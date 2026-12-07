@@ -65,3 +65,44 @@ test('the next button opens today’s results after the last daily question', ()
 test('the question loading failure keeps its exact message', () => {
   assert.equal(sv.gameFlow.questionsLoadFailed, 'Frågorna kunde inte laddas');
 });
+
+test('result squares announce the target name and score', () => {
+  assert.equal(sv.resultScreen.squareLabel('Triangeln', 3), 'Triangeln, 3 poäng');
+});
+
+test('the map toggle offers the result while the map is shown', () => {
+  assert.equal(sv.resultScreen.mapToggle(true), 'Visa resultatet');
+});
+
+test('the map toggle offers the map while results are shown', () => {
+  assert.equal(sv.resultScreen.mapToggle(false), 'Visa på kartan');
+});
+
+test('practice headers include the selected practice label', () => {
+  assert.equal(sv.resultScreen.practiceHeader('Svårt'), 'Övning · Svårt');
+});
+
+test('daily headers use the exact Swedish weekday, day, month, and issue format', () => {
+  const date = new Date(2026, 9, 10, 12);
+  assert.equal(sv.resultScreen.dailyHeader(date, 42), 'lördag 10 oktober · Nr 42');
+});
+
+test('maximum score labels include the maximum', () => {
+  assert.equal(sv.resultScreen.maximumScore(15), 'av 15');
+});
+
+test('maker attribution preserves Swedish quotes and punctuation for titled rounds', () => {
+  assert.equal(sv.resultScreen.makerAttribution('Mina Malmöminnen', 'Ada'), '”Mina Malmöminnen”, inskickat av Ada.');
+});
+
+test('maker attribution falls back to the untitled wording', () => {
+  assert.equal(sv.resultScreen.makerAttribution(undefined, 'Ada'), 'Inskickat av Ada.');
+});
+
+test('the replay button returns practice rounds to today’s round', () => {
+  assert.equal(sv.resultScreen.replayButton(true), 'Dagens omgång');
+});
+
+test('the replay button repeats completed daily rounds', () => {
+  assert.equal(sv.resultScreen.replayButton(false), 'Spela igen');
+});

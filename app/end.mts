@@ -14,6 +14,7 @@ import { follow, ownResult } from './sent.mts';
 import type { Following } from './sent.mts';
 import { reportLink } from './share.mts';
 import { BUILDER_KEY, SAVE_KEY, readJson, writeJson } from './storage.mts';
+import { sv } from './text/sv.mts';
 import type { DayNumbers } from '../types/game.ts';
 
 const HOME = 'malmodle.se';
@@ -193,7 +194,7 @@ function renderSquares(): void {
     b.type = 'button';
     b.className = 'sq';
     b.dataset.band = band(r.result.score);
-    b.setAttribute('aria-label', `${r.q.target.name}, ${r.result.score} poäng`);
+    b.setAttribute('aria-label', sv.resultScreen.squareLabel(r.q.target.name, r.result.score));
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pickSquare(r); });
     b.addEventListener('click', () => {
       if (!wide.matches && !('mapview' in document.body.dataset)) toggleMapView();
@@ -223,7 +224,7 @@ function toggleMapView(): void {
   else delete document.body.dataset.mapview;
   if (on) stopConfetti();
   else cheer();
-  el('endmap').textContent = on ? 'Visa resultatet' : 'Visa på kartan';
+  el('endmap').textContent = sv.resultScreen.mapToggle(on);
   closePlace();
   requestAnimationFrame(() => frameItems(targets(), 300));
 }
@@ -240,15 +241,15 @@ export function finish(cheers = false): void {
   const total = sum(scores());
   const max = set.length * MAX_SCORE;
   el('enddate').textContent = practicing
-    ? `Övning · ${practicing.label}`
-    : `${new Date().toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })} · Nr ${issue(key)}`;
+    ? sv.resultScreen.practiceHeader(practicing.label)
+    : sv.resultScreen.dailyHeader(new Date(), issue(key));
   el('sharecard').hidden = Boolean(practicing);
   el('practise').setAttribute('aria-expanded', String(Boolean(practicing)));
   el('kinds').hidden = !practicing;
-  el('endmax').textContent = `av ${max}`;
+  el('endmax').textContent = sv.resultScreen.maximumScore(max);
   el('endverdict').textContent = verdict(total, max, !practicing);
   el('endby').hidden = !maker();
-  if (maker()) el('endby').textContent = maker()!.title ? `”${maker()!.title}”, inskickat av ${makerName()}.` : `Inskickat av ${makerName()}.`;
+  if (maker()) el('endby').textContent = sv.resultScreen.makerAttribution(maker()!.title, makerName());
   if (!practicing) unlock(unlocks({ total }));
   renderBuilder();
   renderSquares();
@@ -256,7 +257,7 @@ export function finish(cheers = false): void {
   el<HTMLAnchorElement>('elsewherelink').href = `https://${HOME}/#runda=${carry({ key, set, results })}`;
   el('sharenative').hidden = !navigator.share;
   el<HTMLAnchorElement>('report').href = reportLink();
-  el('again').textContent = practicing ? 'Dagens omgång' : 'Spela igen';
+  el('again').textContent = sv.resultScreen.replayButton(Boolean(practicing));
   offerInstall();
   compare();
   countScore(total);

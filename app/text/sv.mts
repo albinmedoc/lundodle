@@ -28,4 +28,13 @@ export const sv = {
     nextButton: (hasNext: boolean, practicing: boolean): string => hasNext ? 'Nästa' : practicing ? 'Se resultat' : 'Se dagens resultat',
     questionsLoadFailed: 'Frågorna kunde inte laddas',
   },
+  resultScreen: {
+    squareLabel: (name: string, score: number): string => `${name}, ${score} poäng`,
+    mapToggle: (showingMap: boolean): string => showingMap ? 'Visa resultatet' : 'Visa på kartan',
+    practiceHeader: (label: string): string => `Övning · ${label}`,
+    dailyHeader: (date: Date, issue: number): string => `${date.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })} · Nr ${issue}`,
+    maximumScore: (max: number): string => `av ${max}`,
+    makerAttribution: (title: string | undefined, name: string): string => title ? `”${title}”, inskickat av ${name}.` : `Inskickat av ${name}.`,
+    replayButton: (practicing: boolean): string => practicing ? 'Dagens omgång' : 'Spela igen',
+  },
 };
