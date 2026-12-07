@@ -1,5 +1,6 @@
 import { MAX_SCORE } from './questions.mts';
 import { SET_SIZE } from './daily.mts';
+import { sv } from './text/sv.mts';
 import type { Counts, Crowd, DayNumbers, You } from '../types/game.ts';
 
 type Why = 'perfect' | 'streak' | 'top';
@@ -32,15 +33,13 @@ export const RETRY = 3 * SECOND;
 export const UNLOCK = { streak: 15, again: 10, total: MAX_TOTAL, top: 0.01, players: 100 };
 
 const NBSP = '\u00a0';
-const BEST = ['Bäst', 'Näst bäst', 'Tredje bäst', 'Fjärde bäst', 'Femte bäst', 'Sjätte bäst', 'Sjunde bäst', 'Åttonde bäst', 'Nionde bäst', 'Tionde bäst'];
-const ORDINAL = ['första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde', 'åttonde', 'nionde', 'tionde'];
-const WORDS = ['noll', 'en', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'];
+const PRODUCT = 'Malmödle';
 
 const count = (n: number): string => n.toLocaleString('sv-SE');
-const say = (n: number): string => WORDS[n] ?? count(n);
+const say = (n: number): string => sv.crowd.numberWords[n] ?? count(n);
 const cap = (text: string): string => text[0]!.toUpperCase() + text.slice(1);
 const percent = (share: number): string => `${Math.round(100 * share)}${NBSP}%`;
-const others = (n: number): string => `${say(n)} ${n === 1 ? 'annan' : 'andra'}`;
+const others = (n: number): string => sv.crowd.others(n, say(n));
 
 const binOf = (total: number): number => Math.min(BINS - 1, Math.floor(total / BIN));
 
@@ -110,11 +109,11 @@ export function unlocks({ total, streak = 0, crowd = null }: { total: number, st
   return null;
 }
 
-export const unlockedText = (why: Why, streak = UNLOCK.streak): string => `Upplåst idag, eftersom du ${{
-  perfect: `fick ${count(UNLOCK.total)} poäng`,
-  streak: `har spelat ${say(streak)} dagar i rad`,
-  top: 'är bland den bästa procenten',
-}[why]}.`;
+export const unlockedText = (why: Why, streak = UNLOCK.streak): string => ({
+  perfect: () => sv.crowd.unlocked.perfect(count(UNLOCK.total)),
+  streak: () => sv.crowd.unlocked.streak(say(streak)),
+  top: sv.crowd.unlocked.top,
+}[why]());
 
 export const counted = (saved: { players: number }, file: any): boolean => Number.isInteger(file?.players) && file.players >= saved.players;
 
@@ -147,23 +146,19 @@ export const shown = (players: number, early = false): boolean => players >= FEW
 
 export function waiting(players: number, { recent = 0, paused = false }: { recent?: number, paused?: boolean } = {}) {
   const left = Math.max(1, FEWEST_TO_RANK - players);
-  const when = `när ${left === 1 ? 'en' : say(left)} till har spelat.`;
-  const invite = 'Dela Malmödle med en vän';
-  if (paused) return { text: `Statistiken visas ${when}`, invite, early: null };
+  const when = left === 1 ? sv.crowd.waiting.whenOne : sv.crowd.waiting.whenMany(say(left));
+  const invite = sv.crowd.waiting.invite(PRODUCT);
+  if (paused) return { text: sv.crowd.waiting.paused(when), invite, early: null };
   const peek = players >= FEWEST_TO_PEEK;
-  const lately = recent ? `${cap(others(recent))} spelade klart senaste kvarten.${peek ? ' ' : ''}`
-    : `Kika in igen om en stund${peek ? ', eller ' : '.'}`;
+  const lately = recent ? sv.crowd.waiting.recent(cap(others(recent)), peek) : sv.crowd.waiting.later(peek);
   return {
-    text: `Statistiken visas automatiskt ${when}\n${lately}`,
+    text: sv.crowd.waiting.automatic(when, lately),
     invite,
-    early: peek ? { link: recent ? 'Visa ändå' : 'visa ändå', after: '?' } : null,
+    early: peek ? recent ? sv.crowd.waiting.earlyRecent : sv.crowd.waiting.earlyLater : null,
   };
 }
 
-export const pausedText = (time: Date) => ({
-  text: `Automatisk uppdatering pausad ${time.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}`,
-  button: 'Uppdatera',
-});
+export const pausedText = (time: Date) => sv.crowd.paused(time.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }));
 
 export function place(crowd: Crowd): Standing | null {
   const { players, you } = crowd;
@@ -171,26 +166,28 @@ export function place(crowd: Crowd): Standing | null {
   const named = rank <= PLACES_NAMED && rank <= Math.ceil(players * TOP_PART);
   if (!named && rank / players > TOP_ALWAYS) return null;
   const tied = tiedWith(crowd);
-  const of = `av ${say(players)} spelare idag.`;
-  if (!tied) return { head: BEST[you.above] ?? `Plats ${count(rank)}`, dek: cap(of) };
-  const shared = ORDINAL[you.above] ? `Delad ${ORDINAL[you.above]}plats` : `Delad ${count(rank)}:e plats`;
-  return { head: shared, dek: `Med ${others(tied)}, ${of}` };
+  const of = sv.crowd.place.of(say(players));
+  if (!tied) return { head: sv.crowd.rank.best[you.above] ?? sv.crowd.place.namedFallback(count(rank)), dek: cap(of) };
+  const ordinal = sv.crowd.rank.ordinal[you.above];
+  const shared = ordinal ? sv.crowd.place.sharedNamed(ordinal) : sv.crowd.place.sharedFallback(count(rank));
+  return { head: shared, dek: sv.crowd.place.withTies(others(tied), of) };
 }
 
-const BANDS: [number, string][] = [
-  [0.95, 'Bland de allra bästa'],
-  [0.9, 'Bland de bästa'],
-  [0.75, 'Översta fjärdedelen'],
-  [2 / 3, 'Översta tredjedelen'],
-  [0.5, 'Övre halvan'],
-  [1 / 3, 'Undre halvan'],
-  [0.25, 'Understa tredjedelen'],
-  [0, 'Understa fjärdedelen'],
+type Band = keyof typeof sv.crowd.field.bands;
+const BANDS: [number, Band][] = [
+  [0.95, 'veryBest'],
+  [0.9, 'best'],
+  [0.75, 'topQuarter'],
+  [2 / 3, 'topThird'],
+  [0.5, 'upperHalf'],
+  [1 / 3, 'lowerHalf'],
+  [0.25, 'bottomThird'],
+  [0, 'bottomQuarter'],
 ];
 
 export function field(crowd: Crowd): Standing {
   const share = beaten(crowd);
-  return { head: BANDS.find(([from]) => share >= from)![1], dek: `Totalt ${say(crowd.players)} spelare idag.` };
+  return { head: sv.crowd.field.bands[BANDS.find(([from]) => share >= from)![1]], dek: sv.crowd.field.total(say(crowd.players)) };
 }
 
 export const standing = (crowd: Crowd): Standing => place(crowd) ?? field(crowd);
@@ -198,7 +195,7 @@ export const standing = (crowd: Crowd): Standing => place(crowd) ?? field(crowd)
 
 export function rankLabel(crowd: Crowd): string {
   const rank = count(crowd.you.above + 1);
-  return tiedWith(crowd) ? `delad plats ${rank}` : `plats ${rank}`;
+  return sv.crowd.rank.label(Boolean(tiedWith(crowd)), rank);
 }
 
 export function beatenText(crowd: Crowd): string {
@@ -211,8 +208,8 @@ export const belowText = (below: number, of: number): string => `${Math.floor((1
 
 export function aside(crowd: Crowd): string | null {
   const share = beaten(crowd);
-  if (share === 1) return 'snyggt jobbat';
-  return share <= LOW_SHARE ? 'men du är säkert bra på annat' : null;
+  if (share === 1) return sv.crowd.aside.best;
+  return share <= LOW_SHARE ? sv.crowd.aside.low : null;
 }
 
 export function highlight({ players, you, atLeast, better }: Crowd): Highlight | null {
@@ -232,29 +229,23 @@ export function strongest({ players, you, atLeast }: Crowd): { i: number, beaten
 }
 
 export const strongestText = (name: string, { beaten }: { beaten: number }) => ({
-  kicker: 'Din starkaste fråga',
-  text: `${name} gick bättre för dig än för ${percent(beaten)} av spelarna.`,
+  ...sv.crowd.strongest(name, percent(beaten)),
 });
 
-export const practiceTip = {
-  kicker: 'Tips',
-  before: 'Prova Malmödles ',
-  link: 'övningsläge',
-  after: '.',
-};
+export const practiceTip = sv.crowd.practice(PRODUCT);
 
 export function highlightText(name: string, { score, count: n, better, share }: Highlight, players: number) {
   if (score >= MAX_SCORE) {
-    const kicker = 'Mitt i prick';
-    if (n === 1) return { kicker, text: `Du är först med att pricka ${name} idag.` };
-    if (n < FEW_HITS) return { kicker, text: `Du är en av ${say(n)} som prickat ${name} idag.` };
-    return { kicker, text: `Du hör till de ${percent(share)} som prickat ${name} idag.`, detail: `Ni är ${say(n)} stycken.` };
+    const kicker = sv.crowd.highlight.kicker.exact;
+    if (n === 1) return { kicker, text: sv.crowd.highlight.exactFirst(name) };
+    if (n < FEW_HITS) return { kicker, text: sv.crowd.highlight.exactFew(say(n), name) };
+    return { kicker, text: sv.crowd.highlight.exactShare(percent(share), name), detail: sv.crowd.highlight.exactDetail(say(n)) };
   }
-  const kicker = 'Nära nog';
+  const kicker = sv.crowd.highlight.kicker.near;
   const tied = n - 1 - better;
-  const closer = better === 1 ? 'en spelare' : say(better);
-  const alike = tied ? `${cap(others(tied))} var lika nära.` : null;
-  if (better === 0) return { kicker, text: tied ? `Ingen var närmare ${name} än du.` : `Du var närmast ${name} av alla idag.`, detail: alike };
-  if (better < FEW_HITS) return { kicker, text: `Bara ${closer} var närmare ${name} än du.`, detail: alike };
-  return { kicker, text: `Du var närmare ${name} än ${percent((players - n) / (players - 1))} av spelarna idag.`, detail: `Bara ${closer} var närmare.` };
+  const closer = better === 1 ? sv.crowd.highlight.onePlayer : say(better);
+  const alike = tied ? sv.crowd.highlight.alike(cap(others(tied))) : null;
+  if (better === 0) return { kicker, text: tied ? sv.crowd.highlight.noneCloser(name) : sv.crowd.highlight.nearest(name), detail: alike };
+  if (better < FEW_HITS) return { kicker, text: sv.crowd.highlight.fewCloser(closer, name), detail: alike };
+  return { kicker, text: sv.crowd.highlight.nearShare(percent((players - n) / (players - 1)), name), detail: sv.crowd.highlight.closerDetail(closer) };
 }

@@ -1,5 +1,6 @@
 import { MAX_TOTAL, aside, beatenText, belowText, columns, countBelow, pausedText, rankLabel, shown, waiting } from './crowd.mts';
 import { make } from './dom.mts';
+import { sv } from './text/sv.mts';
 import type { Crowd } from '../types/game.ts';
 
 const W = 300;
@@ -8,6 +9,7 @@ const WIDTH = 20;
 const SNAP = 8;
 const STEP = 10;
 const NS = 'http://www.w3.org/2000/svg';
+const PRODUCT = 'Malmödle';
 const KEYS: Record<string, number> = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP, PageDown: -100, PageUp: 100 };
 
 type XY = [number, number];
@@ -61,10 +63,10 @@ function outline(ys: number[]): string {
 async function invite(link: HTMLElement): Promise<void> {
   const url = new URL('/', location.href).href;
   try {
-    if (navigator.share) await navigator.share({ title: 'Malmödle', url });
+    if (navigator.share) await navigator.share({ title: sv.chart.shareTitle(PRODUCT), url });
     else {
       await navigator.clipboard.writeText(url);
-      link.textContent = 'Länken är kopierad';
+      link.textContent = sv.chart.copiedLink;
       link.dataset.done = '';
     }
   } catch {}
@@ -220,7 +222,7 @@ function reader(p: Parts, s: State) {
     const share = mine
       ? beatenText(crowd)
       : belowText(countBelow(crowd, score), crowd.players - (someone || attempt ? 1 : 0));
-    const who = mine ? 'Du, ' : attempt ? `Försök ${attempt}, ` : '';
+    const who = sv.chart.scorePrefix({ mine, attempt });
     graph.dataset.hover = mine ? 'you' : '';
     for (const node of [cursor, cursorScore, cursorShare]) {
       node.style.left = `${100 * t}%`;
@@ -236,7 +238,7 @@ function reader(p: Parts, s: State) {
       });
     };
     for (const node of [p.you, ...p.numbers.children, ...p.tryTags.children]) node.classList.toggle('faded', covered(node));
-    return `${who}${score} poäng: bättre än ${share}`;
+    return sv.chart.spokenScore(who, score, share);
   };
 
   const hide = () => {
@@ -279,7 +281,7 @@ function placeTries(p: Parts, tries: number[], mine: number): void {
   const apart = (t: number) => (Math.abs(t - mine) / MAX_TOTAL) * p.graph.clientWidth > 48;
   p.tryLines.replaceChildren(...tries.map((t) => svg('line', { class: 'try', x1: x(t), x2: x(t), y1: 0, y2: H, 'vector-effect': 'non-scaling-stroke' })));
   p.tryTags.replaceChildren(...tries.map((t, i) => {
-    const tag = make('span', 'try', `försök ${i + 2}`);
+    const tag = make('span', 'try', sv.chart.tryLabel(i + 2));
     tag.style.left = `${(100 * t) / MAX_TOTAL}%`;
     tag.dataset.edge = edgeOf(t / MAX_TOTAL);
     tag.hidden = !apart(t);
@@ -294,7 +296,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
   const hide = reader(p, s);
   const { graph } = p;
 
-  const describe = (c: Crowd): string => `Poängen för dagens ${c.players} spelare. Du fick ${c.you.total} och var bättre än ${beatenText(c)} av de andra, ${rankLabel(c)}.${s.tries.length ? ` Dina omspelningar, som inte räknas: ${s.tries.join(', ')}.` : ''} Piltangenterna visar andra poäng.`;
+  const describe = (c: Crowd): string => sv.chart.description(c.players, c.you.total, beatenText(c), rankLabel(c), s.tries);
 
   const say = () => {
     const stop = s.paused ? pausedText(s.paused) : null;
@@ -312,7 +314,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
     p.refresh.hidden = !stop;
     if (stop) p.refresh.textContent = stop.button;
     p.link.hidden = !words;
-    if (words && !('done' in p.link.dataset)) p.link.textContent = `${words.invite} →`;
+    if (words && !('done' in p.link.dataset)) p.link.textContent = sv.chart.invite(words.invite);
     if (s.paused) graph.dataset.paused = '';
     else delete graph.dataset.paused;
     if (s.crowd) graph.setAttribute('aria-label', s.paused ? p.waitText.textContent! : describe(s.crowd));
@@ -337,7 +339,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
     graph.setAttribute('role', 'group');
     graph.setAttribute('aria-label', describe(next));
     s.mine = make('span', 'mine', String(next.you.total));
-    p.you.replaceChildren(make('span', 'who', 'Du'), make('span', 'sep', ', '), s.mine);
+    p.you.replaceChildren(make('span', 'who', sv.chart.you), make('span', 'sep', ', '), s.mine);
     placeTries(p, s.tries, next.you.total);
     p.rank.textContent = rankLabel(next);
     p.ticks.replaceChildren(...(others(next) ?? []).map((t) => {
@@ -346,7 +348,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
       return tick;
     }));
     const extra = aside(next);
-    p.numbers.replaceChildren(make('span', 'beaten', `Bättre än ${beatenText(next)}`));
+    p.numbers.replaceChildren(make('span', 'beaten', sv.chart.betterThan(beatenText(next))));
     if (extra) p.numbers.append(make('span', 'sep', '·'), make('span', 'aside', extra));
     const first = !s.ranked;
     s.ranked = true;
