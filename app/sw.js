@@ -12,6 +12,7 @@ const CODE_FILES = [
   '/sent.mjs',
   '/share.mjs',
   '/install.mjs',
+  '/text/sv.mjs',
   '/dom.mjs',
   '/storage.mjs',
   '/palette.mjs',

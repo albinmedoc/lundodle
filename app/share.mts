@@ -1,6 +1,7 @@
 import { shareText } from './daily.mts';
 import { el } from './dom.mts';
 import { round, scores } from './round.mts';
+import { sv } from './text/sv.mts';
 
 const resultText = (): string => shareText({ key: round.key, scores: scores(), url: `${location.origin}/` });
 
@@ -24,11 +25,11 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 async function share(): Promise<void> {
   const ok = await copy(resultText());
   const button = el('share');
-  button.textContent = ok ? 'Kopierat ✓' : 'Kunde inte kopiera';
+  button.textContent = ok ? sv.share.state.copied : sv.share.state.failed;
   button.dataset.state = ok ? 'done' : 'failed';
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {
-    button.textContent = 'Kopiera resultat';
+    button.textContent = sv.share.state.idle;
     delete button.dataset.state;
   }, 2500);
 }
@@ -42,15 +43,8 @@ async function shareNative(): Promise<void> {
 }
 
 export function reportLink(): string {
-  const body = [
-    `Datum: ${round.key}`,
-    `Webbläsare: ${navigator.userAgent}`,
-    '',
-    'Vad blev fel?',
-    '',
-  ].join('\n');
   const url = new URL('https://github.com/OskarDamkjaer/malmodle/issues/new');
-  url.searchParams.set('body', body);
+  url.searchParams.set('body', sv.share.reportBody(round.key, navigator.userAgent));
   return url.href;
 }
 
