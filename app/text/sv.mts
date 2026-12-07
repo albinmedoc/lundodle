@@ -20,4 +20,12 @@ export const sv = {
       firefox: (product: string): string => `Lägg ${product} på hemskärmen: öppna menyn ⋮ och välj Lägg till på startskärmen.`,
     },
   },
+  gameFlow: {
+    pinHint: (coarse: boolean): string => `${coarse ? 'Tryck' : 'Klicka'} eller håll inne för att gissa`,
+    questionProgress: (current: number, total: number): string => `Fråga ${current} av ${total}`,
+    showOnMap: 'Visa på kartan',
+    guestDescription: (title: string | undefined): string => title ? `”${title}”` : 'dagens frågor',
+    nextButton: (hasNext: boolean, practicing: boolean): string => hasNext ? 'Nästa' : practicing ? 'Se resultat' : 'Se dagens resultat',
+    questionsLoadFailed: 'Frågorna kunde inte laddas',
+  },
 };

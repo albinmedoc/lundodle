@@ -25,3 +25,43 @@ test('each install prompt keeps its exact wording and interpolates the product n
   assert.equal(sv.install.prompt.ios('Malmödle'), 'Lägg Malmödle på hemskärmen: tryck på Dela och välj Lägg till på hemskärmen.');
   assert.equal(sv.install.prompt.firefox('Malmödle'), 'Lägg Malmödle på hemskärmen: öppna menyn ⋮ och välj Lägg till på startskärmen.');
 });
+
+test('the pin hint uses the touch-specific verb for coarse pointers', () => {
+  assert.equal(sv.gameFlow.pinHint(true), 'Tryck eller håll inne för att gissa');
+});
+
+test('the pin hint uses the click-specific verb for precise pointers', () => {
+  assert.equal(sv.gameFlow.pinHint(false), 'Klicka eller håll inne för att gissa');
+});
+
+test('question progress formats the current and total question counts', () => {
+  assert.equal(sv.gameFlow.questionProgress(2, 5), 'Fråga 2 av 5');
+});
+
+test('the map result action keeps its exact label', () => {
+  assert.equal(sv.gameFlow.showOnMap, 'Visa på kartan');
+});
+
+test('guest descriptions quote the supplied title', () => {
+  assert.equal(sv.gameFlow.guestDescription('Mina Malmöminnen'), '”Mina Malmöminnen”');
+});
+
+test('guest descriptions fall back when no title is supplied', () => {
+  assert.equal(sv.gameFlow.guestDescription(undefined), 'dagens frågor');
+});
+
+test('the next button advances while questions remain', () => {
+  assert.equal(sv.gameFlow.nextButton(true, false), 'Nästa');
+});
+
+test('the next button opens results after the last practice question', () => {
+  assert.equal(sv.gameFlow.nextButton(false, true), 'Se resultat');
+});
+
+test('the next button opens today’s results after the last daily question', () => {
+  assert.equal(sv.gameFlow.nextButton(false, false), 'Se dagens resultat');
+});
+
+test('the question loading failure keeps its exact message', () => {
+  assert.equal(sv.gameFlow.questionsLoadFailed, 'Frågorna kunde inte laddas');
+});

@@ -9,13 +9,14 @@ import { arrived, current, greeted, greetedNow, maker, makerName, round, save, s
 import type { Played, Practice } from './round.mts';
 import { recall } from './saved.mts';
 import { SAVE_KEY, forget } from './storage.mts';
+import { sv } from './text/sv.mts';
 import { namedLines, streetNear, tileAt } from './tiles.mts';
 import type { Item, Option, Position, Question } from '../types/game.ts';
 
 const HOLD = 400;
 const HOLD_QUIET = 200;
 const HOLD_SLOP = 8;
-const PIN_HINT = `${matchMedia('(pointer: coarse)').matches ? 'Tryck' : 'Klicka'} eller håll inne för att gissa`;
+const PIN_HINT = sv.gameFlow.pinHint(matchMedia('(pointer: coarse)').matches);
 const PIN_HEIGHT = 42;
 const PIN_ROOM = 12;
 let aimed = false;
@@ -32,7 +33,7 @@ function renderDots(): void {
     if (i === round.index && round.phase !== 'end') li.dataset.current = '';
     dots.append(li);
   });
-  dots.setAttribute('aria-label', `Fråga ${round.index + 1} av ${round.set.length}`);
+  dots.setAttribute('aria-label', sv.gameFlow.questionProgress(round.index + 1, round.set.length));
 }
 
 function start(): void {
@@ -71,7 +72,7 @@ function play(questions: Question[], before: Played[] = []): void {
   hide('end', 'result', 'info', 'guest', 'start');
   delete document.body.dataset.ended;
   delete document.body.dataset.mapview;
-  el('endmap').textContent = 'Visa på kartan';
+  el('endmap').textContent = sv.gameFlow.showOnMap;
   hideLabels();
   showScored([]);
   if (round.index === round.set.length) finish();
@@ -88,7 +89,7 @@ function greet(): void {
   hint(false);
   el('guestday').textContent = guestDay(round.key);
   el('guestby').textContent = makerName();
-  el('guestwhat').textContent = maker()!.title ? `”${maker()!.title}”` : 'dagens frågor';
+  el('guestwhat').textContent = sv.gameFlow.guestDescription(maker()!.title);
   reveal('guest', 'start');
   el('begin').focus({ preventScroll: true });
   requestAnimationFrame(() => frameHome(round.today));
@@ -253,7 +254,7 @@ async function answer(value: Position | string, keyed = false): Promise<void> {
   hide('choices');
   showInfo(q.target);
   reveal('result');
-  el('next').textContent = round.index + 1 < round.set.length ? 'Nästa' : round.practicing ? 'Se resultat' : 'Se dagens resultat';
+  el('next').textContent = sv.gameFlow.nextButton(round.index + 1 < round.set.length, Boolean(round.practicing));
   el('next').focus({ preventScroll: true });
 }
 
@@ -325,7 +326,7 @@ loaded.then(async () => {
     round.made = quiz.made;
     setupLayers(map);
   } catch (err) {
-    fail('Frågorna kunde inte laddas', err);
+    fail(sv.gameFlow.questionsLoadFailed, err);
     return;
   }
   progress(1);
