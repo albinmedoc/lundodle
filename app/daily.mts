@@ -1,4 +1,5 @@
 import { MAX_SCORE, TYPES } from './questions.mts';
+import { sv } from './text/sv.mts';
 import type { Built, Decoy, Item, Kind, Made, MadeDay, Own, Question, Result, Rng, Slot, TypeName } from '../types/game.ts';
 
 type Group = 'area' | 'street' | 'place';
@@ -11,6 +12,7 @@ type Era = { decks: Record<DeckName, Deck>, cursor: (key: string) => Tally, deal
 type Mix = { point: [number, number], identify: [number, number], special: [number, number], type: TypeName };
 type Band = 'green' | 'yellow' | 'orange' | 'red';
 type Named = { target: { name: string } };
+type VerdictKey = keyof typeof sv.daily.verdict.copy;
 
 export const SPLITS = [
   { area: 4, street: 2, place: 4, weight: 4 },
@@ -501,6 +503,7 @@ export function band(score: number): Band {
 export const BAND_COLORS = { green: '#2e9e4f', yellow: '#f2c230', orange: '#f08a24', red: '#db3a2f' };
 
 const SQUARES: Record<Band, string> = { green: '🟩', yellow: '🟨', orange: '🟧', red: '🟥' };
+const PRODUCT = 'Malmödle';
 
 export function square(score: number): string {
   return SQUARES[band(score)];
@@ -508,26 +511,20 @@ export function square(score: number): string {
 
 export function shareText({ key, scores, url }: { key: string, scores: number[], url?: string }): string {
   const total = scores.reduce((sum, s) => sum + s, 0);
-  return [
-    `Malmödle ${key}`,
-    `${total}/${scores.length * MAX_SCORE}`,
-    scores.map(square).join(''),
-    url,
-  ].filter(Boolean).join('\n');
+  return sv.daily.shareResult(PRODUCT, key, total, scores.length * MAX_SCORE, scores.map(square).join(''), url);
 }
 
-const VERDICTS: [number, string, string][] = [
-  [0.9, 'Snyggt!', 'Välkommen tillbaka imorgon.'],
-  [0.7, 'Riktigt bra!', 'Ses imorgon.'],
-  [0.5, 'Bra jobbat!', 'Ny omgång imorgon.'],
-  [0.3, 'På god väg.', 'Försök igen imorgon.'],
-  [0, 'Öva en gång till.', 'Försök igen imorgon.'],
+const VERDICTS: [number, VerdictKey][] = [
+  [0.9, 'excellent'],
+  [0.7, 'great'],
+  [0.5, 'good'],
+  [0.3, 'progress'],
+  [0, 'practice'],
 ];
 
 export function verdict(total: number, max: number, daily?: boolean): string {
-  const [share, praise, tomorrow] = VERDICTS.find(([least]) => total / max >= least)!;
-  if (!daily) return praise;
-  return share ? `${praise} ${tomorrow}` : tomorrow;
+  const [share, key] = VERDICTS.find(([least]) => total / max >= least)!;
+  return sv.daily.verdict.format(sv.daily.verdict.copy[key], Boolean(daily), Boolean(share));
 }
 
 export const targetsOf = (set: Named[]): string[] => set.map((q) => q.target.name);

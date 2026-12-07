@@ -47,6 +47,37 @@ export const sv = {
       return choiceSide ? `${text} ${choice} ligger ${choiceSide} om ${from}.` : text;
     },
   },
+  questions: {
+    pointPrompt: (name: string, region?: string): string => region !== undefined ? `Var ligger ${name} i ${region}?` : `Var ligger ${name}?`,
+    identifyPrompt: 'Vad ligger här?',
+    neighbourPrompt: (side: string, from: string): string => `Vilket område ligger direkt ${side} om ${from}?`,
+    routePrompt: (from: string, to: string): string => `Vilken gata går från ${from} till ${to}?`,
+    readMore: {
+      source: 'Läs mer',
+      maps: 'Google Maps',
+    },
+  },
+  daily: {
+    shareResult: (product: string, key: string, total: number, max: number, squares: string, url?: string): string => [
+      `${product} ${key}`,
+      `${total}/${max}`,
+      squares,
+      url,
+    ].filter(Boolean).join('\n'),
+    verdict: {
+      copy: {
+        excellent: { praise: 'Snyggt!', tomorrow: 'Välkommen tillbaka imorgon.' },
+        great: { praise: 'Riktigt bra!', tomorrow: 'Ses imorgon.' },
+        good: { praise: 'Bra jobbat!', tomorrow: 'Ny omgång imorgon.' },
+        progress: { praise: 'På god väg.', tomorrow: 'Försök igen imorgon.' },
+        practice: { praise: 'Öva en gång till.', tomorrow: 'Försök igen imorgon.' },
+      },
+      format: (copy: { praise: string, tomorrow: string }, daily: boolean, includePraise: boolean): string => {
+        if (!daily) return copy.praise;
+        return includePraise ? `${copy.praise} ${copy.tomorrow}` : copy.tomorrow;
+      },
+    },
+  },
   resultScreen: {
     squareLabel: (name: string, score: number): string => `${name}, ${score} poäng`,
     mapToggle: (showingMap: boolean): string => showingMap ? 'Visa resultatet' : 'Visa på kartan',
