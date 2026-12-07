@@ -76,6 +76,7 @@ const mounts = [...MOUNTS, ...DEV_MOUNTS]
 
 function toFile(urlPath) {
   const clean = normalize(decodeURIComponent(urlPath)).replace(/\/+$/, '') || '/';
+  if (clean === '/index.template.html') return null;
   for (const m of mounts) {
     if (m.file && clean === m.base) return resolve(root, m.file);
     if (m.dir && (clean === m.base || clean.startsWith(`${m.base}/`))) {

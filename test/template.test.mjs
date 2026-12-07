@@ -134,6 +134,22 @@ test('the dev server renders GET and HEAD HTML without app/index.html', async ()
     assert.equal(head.status, 200);
     assert.equal(Number(head.headers.get('content-length')), Buffer.byteLength(html));
     assert.equal(await head.text(), '');
+
+    const template = readFileSync('app/index.template.html', 'utf8');
+    for (const [path, method] of [
+      ['/index.template.html', 'GET'],
+      ['/index.template.html?probe=1', 'GET'],
+      ['/index%2Etemplate%2Ehtml', 'GET'],
+      ['/index.template.html', 'HEAD'],
+      ['/index%2Etemplate%2Ehtml', 'HEAD'],
+    ]) {
+      const denied = await fetch(`http://127.0.0.1:${port}${path}`, { method });
+      const deniedBody = await denied.text();
+      assert.equal(denied.status, 404, `${method} ${path}`);
+      assert.equal(deniedBody.includes(template), false, `${method} ${path}`);
+      assert.doesNotMatch(deniedBody, /{{[A-Za-z][A-Za-z0-9]*}}/, `${method} ${path}`);
+      assert.equal(deniedBody.includes('<title>{{productName}}</title>'), false, `${method} ${path}`);
+    }
   } finally {
     child.kill();
   }
