@@ -1,0 +1,22 @@
+{
+  "id": "malmo",
+  "productName": "Malmödle",
+  "cityName": "Malmö",
+  "domain": "malmodle.se",
+  "repository": "OskarDamkjaer/malmodle",
+  "locale": "sv-SE",
+  "seedNamespace": "malmo",
+  "dates": {
+    "epoch": "2026-01-01",
+    "launch": "2026-10-10",
+    "spaced": "2026-10-21"
+  },
+  "map": {
+    "file": "malmo.pmtiles",
+    "minZoom": 6,
+    "maxZoom": 16
+  },
+  "features": {
+    "handmadeDays": true
+  }
+}
