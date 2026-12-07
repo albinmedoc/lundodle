@@ -91,7 +91,11 @@ export function revealChoice(q: Question, result: Result): void {
     add(q.to, 'context');
     add(q.target, 'answer');
     if (!right) add(byName.get(result.choice!), 'hit');
-    el('explain').textContent = sv.choiceReveal.routeExplanation(right, q.target.name, q.from!.name, q.to!.name, result.choice!);
+    if (right) {
+      el('explain').textContent = sv.choiceReveal.routeExplanation(q.target.name, q.from!.name, q.to!.name);
+    } else {
+      el('explain').textContent = sv.choiceReveal.identifyExplanation(false, q.target.name, result.choice!);
+    }
   } else if (q.type === 'neighbour') {
     add(q.from, 'context');
     add(q.target, 'answer');

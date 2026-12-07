@@ -171,12 +171,12 @@ test('wrong identify explanations contrast the target and choice', () => {
   assert.equal(sv.choiceReveal.identifyExplanation(false, 'Triangeln', 'Möllevångstorget'), 'Det är Triangeln, inte Möllevångstorget.');
 });
 
-test('right route explanations name both endpoints', () => {
-  assert.equal(sv.choiceReveal.routeExplanation(true, 'Linje 1', 'Centralen', 'Värnhem', 'unused'), 'Linje 1 går från Centralen till Värnhem.');
+test('route explanations name both endpoints', () => {
+  assert.equal(sv.choiceReveal.routeExplanation('Linje 1', 'Centralen', 'Värnhem'), 'Linje 1 går från Centralen till Värnhem.');
 });
 
-test('wrong route explanations contrast the target and choice', () => {
-  assert.equal(sv.choiceReveal.routeExplanation(false, 'Linje 1', 'Centralen', 'Värnhem', 'Linje 2'), 'Det är Linje 1, inte Linje 2.');
+test('wrong route explanations use the shared wrong-choice wording', () => {
+  assert.equal(sv.choiceReveal.identifyExplanation(false, 'Linje 1', 'Linje 2'), 'Det är Linje 1, inte Linje 2.');
 });
 
 test('right neighbour explanations name the target side and origin', () => {
