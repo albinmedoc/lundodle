@@ -122,6 +122,14 @@ test('the wait counts down in words, says who finished lately, and can be skippe
   assert.equal(shown(2, true), true);
 });
 
+test('waiting returns fresh early copy objects', () => {
+  const first = waiting(2).early;
+  const second = waiting(2).early;
+  assert.notStrictEqual(first, second);
+  first.link = 'ändrad';
+  assert.deepEqual(second, { link: 'visa ändå', after: '?' });
+});
+
 test('the last quarter hour counts the others who finished in it', () => {
   const now = Date.parse('2026-10-18T12:00:00Z');
   const ago = (min) => now - min * 60000;
@@ -220,6 +228,12 @@ test('the day builder unlocks with a full score, fifteen days in a row and every
   assert.equal(unlocks({ total: 900, crowd: crowd(1000, 9) }), 'top');
   assert.equal(unlocks({ total: 900, crowd: crowd(1000, 10) }), null);
   for (const why of ['perfect', 'streak', 'top']) assert.match(unlockedText(why), /^Upplåst idag, eftersom du .+\.$/);
+});
+
+test('unlock copy preserves eager reason construction and invalid lookup behavior', () => {
+  assert.throws(() => unlockedText('perfect', null), TypeError);
+  assert.throws(() => unlockedText('top', null), TypeError);
+  assert.equal(unlockedText('invalid', 25), 'Upplåst idag, eftersom du undefined.');
 });
 
 test('the day file counts you once it has at least as many players as your post saw', () => {

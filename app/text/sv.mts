@@ -80,19 +80,29 @@ export const sv = {
   },
   crowd: {
     numberWords: ['noll', 'en', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'],
-    others: (n: number, spoken: string): string => `${spoken} ${n === 1 ? 'annan' : 'andra'}`,
+    others: {
+      one: (spoken: string): string => `${spoken} annan`,
+      many: (spoken: string): string => `${spoken} andra`,
+    },
     unlocked: {
-      perfect: (score: string): string => `Upplåst idag, eftersom du fick ${score} poäng.`,
-      streak: (days: string): string => `Upplåst idag, eftersom du har spelat ${days} dagar i rad.`,
-      top: (): string => 'Upplåst idag, eftersom du är bland den bästa procenten.',
+      perfect: (score: string): string => `fick ${score} poäng`,
+      streak: (days: string): string => `har spelat ${days} dagar i rad`,
+      top: 'är bland den bästa procenten',
+      wrap: (reason: string): string => `Upplåst idag, eftersom du ${reason}.`,
     },
     waiting: {
       whenOne: 'när en till har spelat.',
       whenMany: (left: string): string => `när ${left} till har spelat.`,
       paused: (when: string): string => `Statistiken visas ${when}`,
       automatic: (when: string, lately: string): string => `Statistiken visas automatiskt ${when}\n${lately}`,
-      recent: (others: string, peek: boolean): string => `${others} spelade klart senaste kvarten.${peek ? ' ' : ''}`,
-      later: (peek: boolean): string => `Kika in igen om en stund${peek ? ', eller ' : '.'}`,
+      recent: {
+        peek: (others: string): string => `${others} spelade klart senaste kvarten. `,
+        wait: (others: string): string => `${others} spelade klart senaste kvarten.`,
+      },
+      later: {
+        peek: 'Kika in igen om en stund, eller ',
+        wait: 'Kika in igen om en stund.',
+      },
       invite: (product: string): string => `Dela ${product} med en vän`,
       earlyRecent: { link: 'Visa ändå', after: '?' },
       earlyLater: { link: 'visa ändå', after: '?' },
@@ -101,7 +111,10 @@ export const sv = {
     rank: {
       best: ['Bäst', 'Näst bäst', 'Tredje bäst', 'Fjärde bäst', 'Femte bäst', 'Sjätte bäst', 'Sjunde bäst', 'Åttonde bäst', 'Nionde bäst', 'Tionde bäst'],
       ordinal: ['första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde', 'åttonde', 'nionde', 'tionde'],
-      label: (tied: boolean, rank: string): string => `${tied ? 'delad plats' : 'plats'} ${rank}`,
+      label: {
+        tied: (rank: string): string => `delad plats ${rank}`,
+        untied: (rank: string): string => `plats ${rank}`,
+      },
     },
     place: {
       namedFallback: (rank: string): string => `Plats ${rank}`,
@@ -144,10 +157,15 @@ export const sv = {
   chart: {
     shareTitle: (product: string): string => product,
     copiedLink: 'Länken är kopierad',
-    scorePrefix: ({ mine, attempt }: { mine?: boolean, attempt?: number }): string => mine ? 'Du, ' : attempt ? `Försök ${attempt}, ` : '',
+    scorePrefix: {
+      mine: 'Du, ',
+      attempt: (attempt: number): string => `Försök ${attempt}, `,
+      plain: '',
+    },
     spokenScore: (who: string, score: number, share: string): string => `${who}${score} poäng: bättre än ${share}`,
     tryLabel: (attempt: number): string => `försök ${attempt}`,
-    description: (players: number, total: number, share: string, rank: string, tries: number[]): string => `Poängen för dagens ${players} spelare. Du fick ${total} och var bättre än ${share} av de andra, ${rank}.${tries.length ? ` Dina omspelningar, som inte räknas: ${tries.join(', ')}.` : ''} Piltangenterna visar andra poäng.`,
+    replayDescription: (tries: string): string => ` Dina omspelningar, som inte räknas: ${tries}.`,
+    description: (players: number, total: number, share: string, rank: string, replay = ''): string => `Poängen för dagens ${players} spelare. Du fick ${total} och var bättre än ${share} av de andra, ${rank}.${replay} Piltangenterna visar andra poäng.`,
     you: 'Du',
     betterThan: (share: string): string => `Bättre än ${share}`,
     invite: (text: string): string => `${text} →`,

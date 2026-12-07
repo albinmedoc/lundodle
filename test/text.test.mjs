@@ -273,22 +273,24 @@ test('crowd rank and number-word tables keep their exact Swedish entries', () =>
 });
 
 test('crowd copy formats other players in singular and plural', () => {
-  assert.equal(sv.crowd.others(1, 'en'), 'en annan');
-  assert.equal(sv.crowd.others(4, 'fyra'), 'fyra andra');
+  assert.equal(sv.crowd.others.one('en'), 'en annan');
+  assert.equal(sv.crowd.others.many('fyra'), 'fyra andra');
 });
 
 test('crowd unlock reasons keep every exact variant', () => {
-  assert.equal(sv.crowd.unlocked.perfect('1 000'), 'Upplåst idag, eftersom du fick 1 000 poäng.');
-  assert.equal(sv.crowd.unlocked.streak('25'), 'Upplåst idag, eftersom du har spelat 25 dagar i rad.');
-  assert.equal(sv.crowd.unlocked.top(), 'Upplåst idag, eftersom du är bland den bästa procenten.');
+  assert.equal(sv.crowd.unlocked.wrap(sv.crowd.unlocked.perfect('1 000')), 'Upplåst idag, eftersom du fick 1 000 poäng.');
+  assert.equal(sv.crowd.unlocked.wrap(sv.crowd.unlocked.streak('25')), 'Upplåst idag, eftersom du har spelat 25 dagar i rad.');
+  assert.equal(sv.crowd.unlocked.wrap(sv.crowd.unlocked.top), 'Upplåst idag, eftersom du är bland den bästa procenten.');
 });
 
 test('crowd waiting copy preserves paused, recent and peek spacing', () => {
   const when = sv.crowd.waiting.whenMany('sju');
   assert.equal(when, 'när sju till har spelat.');
   assert.equal(sv.crowd.waiting.paused(when), 'Statistiken visas när sju till har spelat.');
-  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.recent('Fyra andra', true)), 'Statistiken visas automatiskt när sju till har spelat.\nFyra andra spelade klart senaste kvarten. ');
-  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.later(true)), 'Statistiken visas automatiskt när sju till har spelat.\nKika in igen om en stund, eller ');
+  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.recent.peek('Fyra andra')), 'Statistiken visas automatiskt när sju till har spelat.\nFyra andra spelade klart senaste kvarten. ');
+  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.recent.wait('Fyra andra')), 'Statistiken visas automatiskt när sju till har spelat.\nFyra andra spelade klart senaste kvarten.');
+  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.later.peek), 'Statistiken visas automatiskt när sju till har spelat.\nKika in igen om en stund, eller ');
+  assert.equal(sv.crowd.waiting.automatic(when, sv.crowd.waiting.later.wait), 'Statistiken visas automatiskt när sju till har spelat.\nKika in igen om en stund.');
   assert.equal(sv.crowd.waiting.invite('Malmödle'), 'Dela Malmödle med en vän');
   assert.deepEqual(sv.crowd.waiting.earlyRecent, { link: 'Visa ändå', after: '?' });
   assert.deepEqual(sv.crowd.waiting.earlyLater, { link: 'visa ändå', after: '?' });
@@ -301,8 +303,8 @@ test('crowd paused, place, rank and field copy keeps exact wording', () => {
   assert.equal(sv.crowd.place.sharedFallback('12'), 'Delad 12:e plats');
   assert.equal(sv.crowd.place.of('tolv'), 'av tolv spelare idag.');
   assert.equal(sv.crowd.place.withTies('två andra', 'av 250 spelare idag.'), 'Med två andra, av 250 spelare idag.');
-  assert.equal(sv.crowd.rank.label(false, '2'), 'plats 2');
-  assert.equal(sv.crowd.rank.label(true, '3'), 'delad plats 3');
+  assert.equal(sv.crowd.rank.label.untied('2'), 'plats 2');
+  assert.equal(sv.crowd.rank.label.tied('3'), 'delad plats 3');
   assert.deepEqual(sv.crowd.field.bands, {
     veryBest: 'Bland de allra bästa', best: 'Bland de bästa', topQuarter: 'Översta fjärdedelen', topThird: 'Översta tredjedelen', upperHalf: 'Övre halvan', lowerHalf: 'Undre halvan', bottomThird: 'Understa tredjedelen', bottomQuarter: 'Understa fjärdedelen',
   });
@@ -332,16 +334,17 @@ test('crowd highlight copy covers exact and near variants', () => {
 test('chart sharing and score labels preserve exact visible copy', () => {
   assert.equal(sv.chart.shareTitle('Malmödle'), 'Malmödle');
   assert.equal(sv.chart.copiedLink, 'Länken är kopierad');
-  assert.equal(sv.chart.scorePrefix({ mine: true }), 'Du, ');
-  assert.equal(sv.chart.scorePrefix({ attempt: 3 }), 'Försök 3, ');
-  assert.equal(sv.chart.scorePrefix({}), '');
+  assert.equal(sv.chart.scorePrefix.mine, 'Du, ');
+  assert.equal(sv.chart.scorePrefix.attempt(3), 'Försök 3, ');
+  assert.equal(sv.chart.scorePrefix.plain, '');
   assert.equal(sv.chart.spokenScore('Försök 3, ', 450, '72 %'), 'Försök 3, 450 poäng: bättre än 72 %');
   assert.equal(sv.chart.tryLabel(2), 'försök 2');
 });
 
 test('chart descriptions include replay scores only when present', () => {
-  assert.equal(sv.chart.description(100, 640, '83 %', 'plats 17', []), 'Poängen för dagens 100 spelare. Du fick 640 och var bättre än 83 % av de andra, plats 17. Piltangenterna visar andra poäng.');
-  assert.equal(sv.chart.description(100, 640, '83 %', 'plats 17', [500, 550]), 'Poängen för dagens 100 spelare. Du fick 640 och var bättre än 83 % av de andra, plats 17. Dina omspelningar, som inte räknas: 500, 550. Piltangenterna visar andra poäng.');
+  assert.equal(sv.chart.description(100, 640, '83 %', 'plats 17'), 'Poängen för dagens 100 spelare. Du fick 640 och var bättre än 83 % av de andra, plats 17. Piltangenterna visar andra poäng.');
+  const replay = sv.chart.replayDescription('500, 550');
+  assert.equal(sv.chart.description(100, 640, '83 %', 'plats 17', replay), 'Poängen för dagens 100 spelare. Du fick 640 och var bättre än 83 % av de andra, plats 17. Dina omspelningar, som inte räknas: 500, 550. Piltangenterna visar andra poäng.');
 });
 
 test('chart markers, comparison and invite arrow keep their exact copy', () => {

@@ -60,7 +60,7 @@ function outline(ys: number[]): string {
   return `M${pts[0].join(',')} ${monotone(pts)}`;
 }
 
-async function invite(link: HTMLElement): Promise<void> {
+export async function invite(link: HTMLElement): Promise<void> {
   const url = new URL('/', location.href).href;
   try {
     if (navigator.share) await navigator.share({ title: sv.chart.shareTitle(PRODUCT), url });
@@ -71,6 +71,15 @@ async function invite(link: HTMLElement): Promise<void> {
     }
   } catch {}
 }
+
+export const scorePrefix = ({ mine, attempt }: Pick<Point, 'mine' | 'attempt'>): string => mine
+  ? sv.chart.scorePrefix.mine
+  : attempt ? sv.chart.scorePrefix.attempt(attempt) : sv.chart.scorePrefix.plain;
+
+export const chartDescription = (crowd: Crowd, tries: number[]): string => {
+  const replay = tries.length ? sv.chart.replayDescription(tries.join(', ')) : undefined;
+  return sv.chart.description(crowd.players, crowd.you.total, beatenText(crowd), rankLabel(crowd), replay);
+};
 
 function others(crowd: Crowd): number[] | null {
   if (!crowd.totals) return null;
@@ -222,7 +231,7 @@ function reader(p: Parts, s: State) {
     const share = mine
       ? beatenText(crowd)
       : belowText(countBelow(crowd, score), crowd.players - (someone || attempt ? 1 : 0));
-    const who = sv.chart.scorePrefix({ mine, attempt });
+    const who = scorePrefix({ mine, attempt });
     graph.dataset.hover = mine ? 'you' : '';
     for (const node of [cursor, cursorScore, cursorShare]) {
       node.style.left = `${100 * t}%`;
@@ -296,7 +305,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
   const hide = reader(p, s);
   const { graph } = p;
 
-  const describe = (c: Crowd): string => sv.chart.description(c.players, c.you.total, beatenText(c), rankLabel(c), s.tries);
+  const describe = (c: Crowd): string => chartDescription(c, s.tries);
 
   const say = () => {
     const stop = s.paused ? pausedText(s.paused) : null;

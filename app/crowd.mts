@@ -39,7 +39,7 @@ const count = (n: number): string => n.toLocaleString('sv-SE');
 const say = (n: number): string => sv.crowd.numberWords[n] ?? count(n);
 const cap = (text: string): string => text[0]!.toUpperCase() + text.slice(1);
 const percent = (share: number): string => `${Math.round(100 * share)}${NBSP}%`;
-const others = (n: number): string => sv.crowd.others(n, say(n));
+const others = (n: number): string => (n === 1 ? sv.crowd.others.one : sv.crowd.others.many)(say(n));
 
 const binOf = (total: number): number => Math.min(BINS - 1, Math.floor(total / BIN));
 
@@ -109,11 +109,11 @@ export function unlocks({ total, streak = 0, crowd = null }: { total: number, st
   return null;
 }
 
-export const unlockedText = (why: Why, streak = UNLOCK.streak): string => ({
-  perfect: () => sv.crowd.unlocked.perfect(count(UNLOCK.total)),
-  streak: () => sv.crowd.unlocked.streak(say(streak)),
+export const unlockedText = (why: Why, streak = UNLOCK.streak): string => sv.crowd.unlocked.wrap({
+  perfect: sv.crowd.unlocked.perfect(count(UNLOCK.total)),
+  streak: sv.crowd.unlocked.streak(say(streak)),
   top: sv.crowd.unlocked.top,
-}[why]());
+}[why]);
 
 export const counted = (saved: { players: number }, file: any): boolean => Number.isInteger(file?.players) && file.players >= saved.players;
 
@@ -150,11 +150,14 @@ export function waiting(players: number, { recent = 0, paused = false }: { recen
   const invite = sv.crowd.waiting.invite(PRODUCT);
   if (paused) return { text: sv.crowd.waiting.paused(when), invite, early: null };
   const peek = players >= FEWEST_TO_PEEK;
-  const lately = recent ? sv.crowd.waiting.recent(cap(others(recent)), peek) : sv.crowd.waiting.later(peek);
+  const lately = recent
+    ? (peek ? sv.crowd.waiting.recent.peek : sv.crowd.waiting.recent.wait)(cap(others(recent)))
+    : peek ? sv.crowd.waiting.later.peek : sv.crowd.waiting.later.wait;
+  const early = recent ? sv.crowd.waiting.earlyRecent : sv.crowd.waiting.earlyLater;
   return {
     text: sv.crowd.waiting.automatic(when, lately),
     invite,
-    early: peek ? recent ? sv.crowd.waiting.earlyRecent : sv.crowd.waiting.earlyLater : null,
+    early: peek ? { ...early } : null,
   };
 }
 
@@ -195,7 +198,7 @@ export const standing = (crowd: Crowd): Standing => place(crowd) ?? field(crowd)
 
 export function rankLabel(crowd: Crowd): string {
   const rank = count(crowd.you.above + 1);
-  return sv.crowd.rank.label(Boolean(tiedWith(crowd)), rank);
+  return (tiedWith(crowd) ? sv.crowd.rank.label.tied : sv.crowd.rank.label.untied)(rank);
 }
 
 export function beatenText(crowd: Crowd): string {
