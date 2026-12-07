@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cityContext } from '../scripts/lib/city.mts';
@@ -57,6 +57,40 @@ test('city paths stay within the repository root', () => {
     assert.throws(() => city.path(relative), /unsafe path/);
   }
   assert.equal(city.path('cities/malmo/bbox.json'), resolve('cities/malmo/bbox.json'));
+});
+
+test('city paths reject symlink escapes and allow new outputs', () => {
+  const city = configured(valid);
+  const outside = mkdtempSync(join(tmpdir(), 'city-outside-'));
+  try {
+    const context = city.load();
+    symlinkSync(outside, join(context.root, 'link'));
+    assert.throws(() => context.path('link/secret'), /unsafe path/);
+    assert.equal(context.path('new/deeper/file'), join(context.root, 'new/deeper/file'));
+  } finally {
+    city.remove();
+    rmSync(outside, { recursive: true });
+  }
+});
+
+test('city profiles reject symlinked directories and files outside the repository', () => {
+  for (const target of ['directory', 'file']) {
+    const root = mkdtempSync(join(tmpdir(), 'city-config-'));
+    const outside = mkdtempSync(join(tmpdir(), 'city-outside-'));
+    try {
+      mkdirSync(join(root, 'cities'), { recursive: true });
+      writeFileSync(join(outside, 'city.json'), JSON.stringify(valid));
+      if (target === 'directory') symlinkSync(outside, join(root, 'cities/test'));
+      else {
+        mkdirSync(join(root, 'cities/test'));
+        symlinkSync(join(outside, 'city.json'), join(root, 'cities/test/city.json'));
+      }
+      assert.throws(() => cityContext('test', root), /unsafe path/);
+    } finally {
+      rmSync(root, { recursive: true });
+      rmSync(outside, { recursive: true });
+    }
+  }
 });
 
 test('city profiles require exactly the documented fields', () => {

@@ -1,15 +1,38 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CityConfig } from '../../types/city.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
+function existingAncestor(path: string): string {
+  while (true) {
+    try {
+      lstatSync(path);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      const parent = dirname(path);
+      if (parent === path) throw error;
+      path = parent;
+      continue;
+    }
+    return realpathSync(path);
+  }
+}
+
 function safePath(root: string, relative: string): string {
   const out = resolve(root, relative);
-  if (/^(?:[A-Za-z]:[\\/]|[\\/])/.test(relative) || relative.split(/[\\/]/).includes('..') || !out.startsWith(`${root}${sep}`)) {
-    throw new Error(`unsafe path: ${relative}`);
+  const unsafe = () => { throw new Error(`unsafe path: ${relative}`); };
+  if (/^(?:[A-Za-z]:[\\/]|[\\/])/.test(relative) || relative.split(/[\\/]/).includes('..') || !out.startsWith(`${root}${sep}`)) unsafe();
+  let realRoot: string;
+  let ancestor: string;
+  try {
+    realRoot = realpathSync(root);
+    ancestor = existingAncestor(out);
+  } catch {
+    return unsafe();
   }
+  if (ancestor !== realRoot && !ancestor.startsWith(`${realRoot}${sep}`)) unsafe();
   return out;
 }
 
@@ -87,16 +110,18 @@ export type CityContext = {
 
 export function cityContext(id: string, root = ROOT): CityContext {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`invalid city id: ${id}`);
-  root = resolve(root);
-  const file = resolve(root, 'cities', id, 'city.json');
-  if (!existsSync(file)) throw new Error(`unknown city: ${id}`);
+  root = realpathSync(resolve(root));
+  const cityRoot = safePath(root, `cities/${id}`);
+  const candidate = safePath(root, `cities/${id}/city.json`);
+  if (!existsSync(candidate)) throw new Error(`unknown city: ${id}`);
+  const file = safePath(cityRoot, 'city.json');
   const config = validateCity(JSON.parse(readFileSync(file, 'utf8')));
   if (config.id !== id) throw new Error(`city id ${config.id} does not match ${id}`);
   return {
     config,
     root,
-    build: resolve(root, 'build'),
-    cache: resolve(root, 'data/cache'),
+    build: safePath(root, 'build'),
+    cache: safePath(root, 'data/cache'),
     path: (relative) => safePath(root, relative),
   };
 }
