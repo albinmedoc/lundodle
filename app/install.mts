@@ -1,5 +1,6 @@
 import { el } from './dom.mts';
 import { round } from './round.mts';
+import { sv } from './text/sv.mts';
 
 let installEvent: any = null;
 const standalone = (): boolean => matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
@@ -7,12 +8,13 @@ const ios = /iPhone|iPod/.test(navigator.userAgent);
 const firefox = /Android.*Firefox\//.test(navigator.userAgent);
 const phone: boolean = (navigator as any).userAgentData?.mobile
   ?? (ios || /Android.*Mobile/.test(navigator.userAgent) || matchMedia('(pointer: coarse) and (max-width: 599px)').matches);
+const PRODUCT = 'Malmödle';
 
 export function offerInstall(): void {
   const text = !phone || standalone() ? null
-    : installEvent ? 'Lägg Malmödle på hemskärmen, så är nästa omgång ett tryck bort.'
-    : ios ? 'Lägg Malmödle på hemskärmen: tryck på Dela och välj Lägg till på hemskärmen.'
-    : firefox ? 'Lägg Malmödle på hemskärmen: öppna menyn ⋮ och välj Lägg till på startskärmen.'
+    : installEvent ? sv.install.prompt.available(PRODUCT)
+    : ios ? sv.install.prompt.ios(PRODUCT)
+    : firefox ? sv.install.prompt.firefox(PRODUCT)
     : null;
   el('install').hidden = !text;
   el('installtext').textContent = text ?? '';
