@@ -106,3 +106,47 @@ test('the replay button returns practice rounds to today’s round', () => {
 test('the replay button repeats completed daily rounds', () => {
   assert.equal(sv.resultScreen.replayButton(false), 'Spela igen');
 });
+
+test('map outcomes celebrate an exact hit in the info panel', () => {
+  assert.equal(sv.mapReveal.infoOutcome('map', true, 'unused'), 'Mitt i prick.');
+});
+
+test('map outcomes report the formatted miss distance in the info panel', () => {
+  assert.equal(sv.mapReveal.infoOutcome('map', false, '250 m'), '250 m bort.');
+});
+
+test('choice outcomes confirm a right answer in the info panel', () => {
+  assert.equal(sv.mapReveal.infoOutcome('choice', true, 'unused'), 'Rätt.');
+});
+
+test('choice outcomes report the selected wrong answer in the info panel', () => {
+  assert.equal(sv.mapReveal.infoOutcome('choice', false, 'Möllevångstorget'), 'Du svarade Möllevångstorget.');
+});
+
+test('photo credits include the author and licence', () => {
+  assert.equal(sv.mapReveal.photoCredit('Ada', 'CC BY 4.0'), 'Foto: Ada, CC BY 4.0');
+});
+
+test('single-location summaries use the singular wording and supplied location label', () => {
+  assert.equal(sv.mapReveal.branchSummary('Stortorget', 1, 'Malmö'), 'Stortorget finns på ett ställe i Malmö.');
+});
+
+test('multi-location summaries use the count and plural wording', () => {
+  assert.equal(sv.mapReveal.branchSummary('Kungsgatan', 3, 'Lund'), 'Kungsgatan finns på 3 ställen i Lund.');
+});
+
+test('outside-region summaries append the selected branch warning', () => {
+  assert.equal(sv.mapReveal.branchSummary('Kungsgatan', 3, 'Malmö', 'Malmö'), 'Kungsgatan finns på 3 ställen i Malmö. Den du pekade ut ligger utanför Malmö.');
+});
+
+test('point verdicts celebrate an exact hit without a period', () => {
+  assert.equal(sv.mapReveal.pointVerdict(true, 'unused'), 'Mitt i prick');
+});
+
+test('point verdicts report the formatted miss distance without a period', () => {
+  assert.equal(sv.mapReveal.pointVerdict(false, '1,2 km'), '1,2 km bort');
+});
+
+test('map hit explanations identify the selected location', () => {
+  assert.equal(sv.mapReveal.hitExplanation('Ribersborg'), 'Det där var Ribersborg.');
+});

@@ -28,6 +28,16 @@ export const sv = {
     nextButton: (hasNext: boolean, practicing: boolean): string => hasNext ? 'Nästa' : practicing ? 'Se resultat' : 'Se dagens resultat',
     questionsLoadFailed: 'Frågorna kunde inte laddas',
   },
+  mapReveal: {
+    infoOutcome: (input: 'map' | 'choice', right: boolean, answer: string): string => input === 'map' ? right ? 'Mitt i prick.' : `${answer} bort.` : right ? 'Rätt.' : `Du svarade ${answer}.`,
+    photoCredit: (author: string, licence: string): string => `Foto: ${author}, ${licence}`,
+    branchSummary: (name: string, count: number, location: string, outsideRegion?: string): string => {
+      const text = `${name} finns på ${count === 1 ? 'ett ställe' : `${count} ställen`} i ${location}.`;
+      return outsideRegion !== undefined ? `${text} Den du pekade ut ligger utanför ${outsideRegion}.` : text;
+    },
+    pointVerdict: (right: boolean, distance: string): string => right ? 'Mitt i prick' : `${distance} bort`,
+    hitExplanation: (name: string): string => `Det där var ${name}.`,
+  },
   resultScreen: {
     squareLabel: (name: string, score: number): string => `${name}, ${score} poäng`,
     mapToggle: (showingMap: boolean): string => showingMap ? 'Visa resultatet' : 'Visa på kartan',

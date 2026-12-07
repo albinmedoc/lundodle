@@ -3,16 +3,17 @@ import { el, reveal } from './dom.mts';
 import { frameReveal, show, showTap } from './map.ts';
 import { MAX_SCORE, answerOf, formatDistance, readMore, several } from './questions.mts';
 import { round, typeOf } from './round.mts';
+import { sv } from './text/sv.mts';
 import type { Played } from './round.mts';
 import type { Geometry, Item, Option, Question, Region, Result } from '../types/game.ts';
 
 type Mark = { item: Item | Option | Region, role: string, named: boolean };
 
 function outcome({ q, result }: Played): string {
-  if (typeOf(q).input === 'map') {
-    return result.score === MAX_SCORE ? 'Mitt i prick.' : `${formatDistance(result.distance!)} bort.`;
-  }
-  return result.score === MAX_SCORE ? 'Rätt.' : `Du svarade ${result.choice}.`;
+  const input = typeOf(q).input;
+  const right = result.score === MAX_SCORE;
+  const answer = input === 'map' ? right ? '' : formatDistance(result.distance!) : result.choice!;
+  return sv.mapReveal.infoOutcome(input, right, answer);
 }
 
 export function showInfo(item: Item & { photos?: { src: string, source: string, author: string, licence: string }[] }, played?: Played): void {
@@ -48,7 +49,7 @@ export function showInfo(item: Item & { photos?: { src: string, source: string, 
     link.href = photo.source;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = `Foto: ${photo.author}, ${photo.licence}`;
+    link.textContent = sv.mapReveal.photoCredit(photo.author, photo.licence);
     credit.append(link);
     figure.append(img, credit);
   }
@@ -57,20 +58,19 @@ export function showInfo(item: Item & { photos?: { src: string, source: string, 
   reveal('info');
 }
 
-function branches(q: Question, result: Result): string {
-  const count = answerOf(q).coordinates.length;
-  const text = `${q.target.name} finns på ${count === 1 ? 'ett ställe' : `${count} ställen`} i ${q.region?.name ?? 'Malmö'}.`;
-  return result.outside ? `${text} Den du pekade ut ligger utanför ${q.region!.name}.` : text;
-}
-
 export function revealPoint(q: Question, result: Result): void {
   const marks: Mark[] = q.region ? [{ item: q.region, role: 'context', named: true }] : [];
   marks.push({ item: { ...q.target, geometry: answerOf(q) }, role: 'answer', named: true });
   if (result.hit) marks.push({ item: result.hit, role: 'hit', named: true });
   show(marks);
   showTap(result.tap!, result.near);
-  el('verdict').textContent = result.score === MAX_SCORE ? 'Mitt i prick' : `${formatDistance(result.distance!)} bort`;
-  el('explain').textContent = result.hit ? `Det där var ${result.hit.name}.` : several(q.target) ? branches(q, result) : '';
+  const right = result.score === MAX_SCORE;
+  el('verdict').textContent = sv.mapReveal.pointVerdict(right, right ? '' : formatDistance(result.distance!));
+  el('explain').textContent = result.hit
+    ? sv.mapReveal.hitExplanation(result.hit.name)
+    : several(q.target)
+      ? sv.mapReveal.branchSummary(q.target.name, answerOf(q).coordinates.length, q.region?.name ?? 'Malmö', result.outside ? q.region!.name : undefined)
+      : '';
   const shown: Geometry[] = q.region ? [q.region.geometry] : several(q.target) ? [] : [q.target.geometry];
   requestAnimationFrame(() => frameReveal(shown, several(q.target) ? [result.tap!, result.near!] : [result.tap!]));
 }
