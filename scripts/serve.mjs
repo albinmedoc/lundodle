@@ -11,11 +11,15 @@ import { localR2 } from './lib/r2.mts';
 import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
-import { arg, readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
+import { renderTemplate, siteModel } from './lib/template.mts';
 
 const port = Number(arg('--port', 8080));
 const host = arg('--host', '127.0.0.1');
 const root = resolve(process.cwd());
+const city = cityContext(cityArg()).config;
+const index = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(city));
 const db = localD1(arg('--db', ':memory:'));
 const fake = Number(arg('--fake', 0));
 const trickle = Number(arg('--trickle', 0));
@@ -146,9 +150,15 @@ createServer((req, res) => {
     return;
   }
 
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store', 'content-length': Buffer.byteLength(index) });
+    res.end(req.method === 'HEAD' ? undefined : index);
+    return;
+  }
+
   if (MOVED.includes(url.pathname.replace(/\/?$/, '/'))) {
     res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' });
-    res.end(req.method === 'HEAD' ? undefined : movedPage);
+    res.end(req.method === 'HEAD' ? undefined : movedPage(city.productName));
     return;
   }
 

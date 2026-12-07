@@ -2,18 +2,18 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Malmödle</title>
+<title>{{productName}}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<meta name="description" content="Tio platser i Malmö om dagen. Hitta dem på kartan.">
+<meta name="description" content="{{description}}">
 <meta name="theme-color" content="#f4f1ea">
-<meta property="og:title" content="Malmödle">
-<meta property="og:description" content="Tio platser i Malmö om dagen. Hitta dem på kartan.">
+<meta property="og:title" content="{{productName}}">
+<meta property="og:description" content="{{description}}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://malmodle.se/">
-<meta property="og:image" content="https://malmodle.se/icons/og.png">
+<meta property="og:url" content="{{canonicalUrl}}">
+<meta property="og:image" content="{{ogImageUrl}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Turning Torso, vitt mot blått">
+<meta property="og:image:alt" content="{{ogImageAlt}}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 <body>
 <div id="map"></div>
 <div id="aim" aria-hidden="true"></div>
-<p id="aimhint">Flytta kartan med piltangenterna, zooma med + och −, svara med Enter.</p>
+<p id="aimhint">{{keyboardHint}}</p>
 <p id="pinhint"></p>
 
 <section id="question" class="panel" data-edge="top" hidden>
@@ -37,90 +37,90 @@
 
 <section id="guest" class="panel" data-edge="top" hidden>
   <h1><span id="guestday"></span>!</h1>
-  <p>Tack till <span id="guestby"></span> som skickat in <span id="guestwhat"></span>.</p>
+  <p>{{guestThanksBefore}} <span id="guestby"></span> {{guestThanksMiddle}} <span id="guestwhat"></span>.</p>
 </section>
 
 <section id="start" class="panel" data-edge="bottom" hidden>
-  <button id="begin" type="button" class="primary">Börja</button>
+  <button id="begin" type="button" class="primary">{{begin}}</button>
 </section>
 
 
 <section id="choices" class="panel" data-edge="bottom" hidden></section>
 
 <section id="guess" class="panel" data-edge="bottom" hidden>
-  <button id="guessbutton" type="button" class="primary">Gissa</button>
-  <button id="unpin" type="button" aria-label="Ta bort nålen">✕</button>
+  <button id="guessbutton" type="button" class="primary">{{guess}}</button>
+  <button id="unpin" type="button" aria-label="{{unpinLabel}}">✕</button>
 </section>
 
 <section id="result" class="panel" data-edge="bottom" role="status" hidden>
   <div class="row">
-    <p class="score"><strong id="points" class="band"></strong><span>poäng</span></p>
+    <p class="score"><strong id="points" class="band"></strong><span>{{points}}</span></p>
     <p id="verdict"></p>
   </div>
   <p id="explain"></p>
-  <button id="next" type="button" class="primary">Nästa</button>
+  <button id="next" type="button" class="primary">{{next}}</button>
 </section>
 
 <aside id="info" class="panel" data-edge="side" hidden>
-  <button id="infoclose" type="button" aria-label="Stäng">×</button>
+  <button id="infoclose" type="button" aria-label="{{close}}">×</button>
   <figure id="infophoto"></figure>
   <div class="text">
     <p id="infolabel"></p>
     <h2 id="infoname"></h2>
     <p id="infoscore" hidden><span id="infopoints" class="band"></span><span id="infooutcome"></span></p>
     <p id="infoabout"></p>
-    <p id="infolinks"><a id="infosource" target="_blank" rel="noopener">Läs mer</a><a id="infostreet" target="_blank" rel="noopener">Gatuvy</a></p>
+    <p id="infolinks"><a id="infosource" target="_blank" rel="noopener">{{readMore}}</a><a id="infostreet" target="_blank" rel="noopener">{{streetView}}</a></p>
   </div>
 </aside>
 
 <section id="end" hidden>
   <div class="sheet" data-edge="left">
     <header>
-      <p class="masthead">Malmödle</p>
+      <p class="masthead">{{productName}}</p>
       <p id="enddate"></p>
       <p id="endby" hidden></p>
       <p class="total"><strong id="endscore"></strong><span id="endmax"></span></p>
       <p id="endverdict"></p>
-      <p id="elsewhere" hidden><a id="elsewherelink">Spela på malmodle.se</a> för mer statistik.</p>
+      <p id="elsewhere" hidden><a id="elsewherelink">{{elsewhereLink}}</a> {{elsewhereAfter}}</p>
     </header>
     <div id="crowd" hidden></div>
     <p id="builder" hidden>
       <span id="builderwhy"></span>
-      <a id="builderlink" href="/bygg/">Bygg en egen dag</a>
-      <span class="phone">Bygg-verktyget funkar bara på datorn.</span>
+      <a id="builderlink" href="/bygg/">{{builderLink}}</a>
+      <span class="phone">{{builderPhone}}</span>
     </p>
     <div class="round">
       <div id="endsquares" class="squares"></div>
       <div id="sharecard" class="shareactions">
-        <button id="share" type="button" class="primary">Kopiera resultat</button>
-        <button id="sharenative" type="button" hidden>Dela</button>
+        <button id="share" type="button" class="primary">{{share}}</button>
+        <button id="sharenative" type="button" hidden>{{shareNative}}</button>
       </div>
     </div>
     <div class="actions">
-      <button id="practise" type="button" aria-expanded="false" aria-controls="kinds">Öva</button>
-      <button id="again" type="button">Spela igen</button>
+      <button id="practise" type="button" aria-expanded="false" aria-controls="kinds">{{practise}}</button>
+      <button id="again" type="button">{{again}}</button>
     </div>
     <div id="kinds" class="kinds" hidden></div>
-    <button id="endmap" type="button">Visa på kartan</button>
+    <button id="endmap" type="button">{{showMap}}</button>
     <div id="install" class="install" hidden>
       <p id="installtext"></p>
-      <button id="installbutton" type="button" hidden>Installera</button>
+      <button id="installbutton" type="button" hidden>{{install}}</button>
     </div>
   </div>
 </section>
 
-<a id="report" href="https://github.com/OskarDamkjaer/malmodle/issues/new" target="_blank" rel="noopener">Rapportera ett fel</a>
+<a id="report" href="{{reportUrl}}" target="_blank" rel="noopener">{{report}}</a>
 
 <div id="maptip">
-  <button id="maptipbutton" type="button" aria-label="Om kartan" aria-describedby="maptiptext" aria-expanded="false">i</button>
-  <span id="maptiptext" role="tooltip">Tryck på en plats på kartan för att läsa om den.</span>
+  <button id="maptipbutton" type="button" aria-label="{{mapTipLabel}}" aria-describedby="maptiptext" aria-expanded="false">i</button>
+  <span id="maptiptext" role="tooltip">{{mapTipText}}</span>
 </div>
 
 <div id="boot">
   <div class="brand">
     <img class="mark" src="/icons/icon.svg" alt="" width="64" height="64">
-    <h1>Malmödle</h1>
-    <p>Kan du Malmö?</p>
+    <h1>{{productName}}</h1>
+    <p>{{tagline}}</p>
   </div>
   <div class="bar"><i id="bootbar"></i></div>
   <p id="bootmsg" role="status"></p>

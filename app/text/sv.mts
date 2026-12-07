@@ -1,9 +1,39 @@
+const site = {
+  description: (city: string): string => `Tio platser i ${city} om dagen. Hitta dem på kartan.`,
+  keyboardHint: 'Flytta kartan med piltangenterna, zooma med + och −, svara med Enter.',
+  guestThanksBefore: 'Tack till',
+  guestThanksMiddle: 'som skickat in',
+  begin: 'Börja',
+  guess: 'Gissa',
+  unpinLabel: 'Ta bort nålen',
+  points: 'poäng',
+  next: 'Nästa',
+  close: 'Stäng',
+  readMore: 'Läs mer',
+  streetView: 'Gatuvy',
+  elsewhereLink: (domain: string): string => `Spela på ${domain}`,
+  elsewhereAfter: 'för mer statistik.',
+  builderLink: 'Bygg en egen dag',
+  builderPhone: 'Bygg-verktyget funkar bara på datorn.',
+  share: 'Kopiera resultat',
+  shareNative: 'Dela',
+  practise: 'Öva',
+  again: 'Spela igen',
+  showMap: 'Visa på kartan',
+  install: 'Installera',
+  report: 'Rapportera ett fel',
+  mapTipLabel: 'Om kartan',
+  mapTipText: 'Tryck på en plats på kartan för att läsa om den.',
+  tagline: (city: string): string => `Kan du ${city}?`,
+};
+
 export const sv = {
+  site,
   share: {
     state: {
       copied: 'Kopierat ✓',
       failed: 'Kunde inte kopiera',
-      idle: 'Kopiera resultat',
+      idle: site.share,
     },
     reportBody: (day: string, userAgent: string): string => [
       `Datum: ${day}`,
@@ -23,7 +53,7 @@ export const sv = {
   gameFlow: {
     pinHint: (coarse: boolean): string => `${coarse ? 'Tryck' : 'Klicka'} eller håll inne för att gissa`,
     questionProgress: (current: number, total: number): string => `Fråga ${current} av ${total}`,
-    showOnMap: 'Visa på kartan',
+    showOnMap: site.showMap,
     guestDescription: (title: string | undefined): string => title ? `”${title}”` : 'dagens frågor',
     nextButton: (hasNext: boolean, practicing: boolean): string => hasNext ? 'Nästa' : practicing ? 'Se resultat' : 'Se dagens resultat',
     questionsLoadFailed: 'Frågorna kunde inte laddas',
@@ -53,7 +83,7 @@ export const sv = {
     neighbourPrompt: (side: string, from: string): string => `Vilket område ligger direkt ${side} om ${from}?`,
     routePrompt: (from: string, to: string): string => `Vilken gata går från ${from} till ${to}?`,
     readMore: {
-      source: 'Läs mer',
+      source: site.readMore,
       maps: 'Google Maps',
     },
   },
@@ -177,6 +207,6 @@ export const sv = {
     dailyHeader: (date: Date, issue: number): string => `${date.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })} · Nr ${issue}`,
     maximumScore: (max: number): string => `av ${max}`,
     makerAttribution: (title: string | undefined, name: string): string => title ? `”${title}”, inskickat av ${name}.` : `Inskickat av ${name}.`,
-    replayButton: (practicing: boolean): string => practicing ? 'Dagens omgång' : 'Spela igen',
+    replayButton: (practicing: boolean): string => practicing ? 'Dagens omgång' : site.again,
   },
 };
