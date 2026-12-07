@@ -79,6 +79,21 @@ test('otherwise the headline says which part of the field you landed in', () => 
   assert.equal(standing(at(400, 200)).head, 'Övre halvan');
 });
 
+test('every field band keeps its label at and around the threshold', () => {
+  const players = 1201;
+  const bandAt = (share) => field({ players, you: { above: 0, below: Math.round(share * (players - 1)) } }).head;
+  for (const [share, label] of [
+    [0.95, 'Bland de allra bästa'],
+    [0.90, 'Bland de bästa'],
+    [0.75, 'Översta fjärdedelen'],
+    [2 / 3, 'Översta tredjedelen'],
+    [0.50, 'Övre halvan'],
+    [1 / 3, 'Undre halvan'],
+    [0.25, 'Understa tredjedelen'],
+    [0, 'Understa fjärdedelen'],
+  ]) assert.equal(bandAt(share), label, String(share));
+});
+
 test('your share and place read the same way everywhere', () => {
   assert.equal(beatenText(at(5000, 600)), '88\u00a0%');
   assert.equal(beatenText(at(400, 2)), '99,7\u00a0%');
@@ -105,6 +120,14 @@ test('the wait counts down in words, says who finished lately, and can be skippe
   assert.equal(shown(10), true);
   assert.equal(shown(1, true), false);
   assert.equal(shown(2, true), true);
+});
+
+test('waiting returns fresh early copy objects', () => {
+  const first = waiting(2).early;
+  const second = waiting(2).early;
+  assert.notStrictEqual(first, second);
+  first.link = 'ändrad';
+  assert.deepEqual(second, { link: 'visa ändå', after: '?' });
 });
 
 test('the last quarter hour counts the others who finished in it', () => {
@@ -205,6 +228,12 @@ test('the day builder unlocks with a full score, fifteen days in a row and every
   assert.equal(unlocks({ total: 900, crowd: crowd(1000, 9) }), 'top');
   assert.equal(unlocks({ total: 900, crowd: crowd(1000, 10) }), null);
   for (const why of ['perfect', 'streak', 'top']) assert.match(unlockedText(why), /^Upplåst idag, eftersom du .+\.$/);
+});
+
+test('unlock copy preserves eager reason construction and invalid lookup behavior', () => {
+  assert.throws(() => unlockedText('perfect', null), TypeError);
+  assert.throws(() => unlockedText('top', null), TypeError);
+  assert.equal(unlockedText('invalid', 25), 'Upplåst idag, eftersom du undefined.');
 });
 
 test('the day file counts you once it has at least as many players as your post saw', () => {
