@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue } from '../app/daily.mts';
+import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue, verdict } from '../app/daily.mts';
 import { recall, remember, carry, arrive, played } from '../app/saved.mts';
 import { MAX_SCORE, TYPES } from '../app/questions.mts';
 import { metersBetween } from '../app/geo.mjs';
@@ -380,6 +380,7 @@ test('the neighbour answer is the one area on that side, and no decoy is on that
 test('the shared result is the day, the score and a square per question', () => {
   const text = shareText({ key: '2026-10-10', scores: [100, 50, 0], url: 'https://example.org' });
   assert.equal(text, `Malmödle 2026-10-10\n150/${3 * MAX_SCORE}\n🟩🟧🟥\nhttps://example.org`);
+  assert.equal(shareText({ key: '2026-10-10', scores: [100, 50, 0] }), `Malmödle 2026-10-10\n150/${3 * MAX_SCORE}\n🟩🟧🟥`);
   assert.equal(square(MAX_SCORE), '🟩');
   assert.equal(square(99), '🟨');
   assert.equal(square(80), '🟨');
@@ -387,6 +388,21 @@ test('the shared result is the day, the score and a square per question', () => 
   assert.equal(square(40), '🟧');
   assert.equal(square(39), '🟥');
   assert.equal(square(0), '🟥');
+});
+
+test('verdict thresholds keep their exact inclusive boundaries', () => {
+  const cases = [[1000, 'Snyggt!'], [900, 'Snyggt!'], [899, 'Riktigt bra!'], [700, 'Riktigt bra!'], [699, 'Bra jobbat!'],
+    [500, 'Bra jobbat!'], [499, 'På god väg.'], [300, 'På god väg.'], [299, 'Öva en gång till.'], [0, 'Öva en gång till.']];
+  for (const [total, expected] of cases) assert.equal(verdict(total, 1000), expected, String(total));
+});
+
+test('daily verdicts append tomorrow copy except in the lowest band', () => {
+  assert.equal(verdict(900, 1000, true), 'Snyggt! Välkommen tillbaka imorgon.');
+  assert.equal(verdict(700, 1000, true), 'Riktigt bra! Ses imorgon.');
+  assert.equal(verdict(500, 1000, true), 'Bra jobbat! Ny omgång imorgon.');
+  assert.equal(verdict(300, 1000, true), 'På god väg. Försök igen imorgon.');
+  assert.equal(verdict(299, 1000, true), 'Försök igen imorgon.');
+  assert.equal(verdict(0, 1000, true), 'Försök igen imorgon.');
 });
 
 test('days count on across months and years', () => {

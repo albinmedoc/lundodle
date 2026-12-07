@@ -190,3 +190,74 @@ test('wrong neighbour explanations append the chosen location side when known', 
 test('wrong neighbour explanations omit chosen location detail when its side is unknown', () => {
   assert.equal(sv.choiceReveal.neighbourExplanation('Rådmansvången', 'Triangeln', 'norr', 'Möllevången', undefined), 'Direkt norr om Triangeln ligger Rådmansvången.');
 });
+
+test('point prompts ask for the supplied name without a region', () => {
+  assert.equal(sv.questions.pointPrompt('Triangeln'), 'Var ligger Triangeln?');
+});
+
+test('point prompts include the supplied region', () => {
+  assert.equal(sv.questions.pointPrompt('Triangeln', 'Innerstaden'), 'Var ligger Triangeln i Innerstaden?');
+});
+
+test('identify prompts keep their exact wording', () => {
+  assert.equal(sv.questions.identifyPrompt, 'Vad ligger här?');
+});
+
+test('neighbour prompts interpolate side and origin', () => {
+  assert.equal(sv.questions.neighbourPrompt('norr', 'Triangeln'), 'Vilket område ligger direkt norr om Triangeln?');
+});
+
+test('route prompts interpolate both endpoints', () => {
+  assert.equal(sv.questions.routePrompt('Centralen', 'Värnhem'), 'Vilken gata går från Centralen till Värnhem?');
+});
+
+test('read-more labels keep their exact wording', () => {
+  assert.deepEqual(sv.questions.readMore, {
+    source: 'Läs mer',
+    maps: 'Google Maps',
+  });
+});
+
+test('daily share results include product, day, score, squares and URL', () => {
+  assert.equal(sv.daily.shareResult('Malmödle', '2026-10-10', 150, 300, '🟩🟧🟥', 'https://example.org'), [
+    'Malmödle 2026-10-10',
+    '150/300',
+    '🟩🟧🟥',
+    'https://example.org',
+  ].join('\n'));
+});
+
+test('daily share results omit an absent URL', () => {
+  assert.equal(sv.daily.shareResult('Malmödle', '2026-10-10', 150, 300, '🟩🟧🟥'), [
+    'Malmödle 2026-10-10',
+    '150/300',
+    '🟩🟧🟥',
+  ].join('\n'));
+});
+
+test('daily verdict entries keep all praise and tomorrow copy', () => {
+  assert.deepEqual(sv.daily.verdict.copy, {
+    excellent: { praise: 'Snyggt!', tomorrow: 'Välkommen tillbaka imorgon.' },
+    great: { praise: 'Riktigt bra!', tomorrow: 'Ses imorgon.' },
+    good: { praise: 'Bra jobbat!', tomorrow: 'Ny omgång imorgon.' },
+    progress: { praise: 'På god väg.', tomorrow: 'Försök igen imorgon.' },
+    practice: { praise: 'Öva en gång till.', tomorrow: 'Försök igen imorgon.' },
+  });
+});
+
+test('non-daily verdicts use praise for every copy entry', () => {
+  for (const copy of Object.values(sv.daily.verdict.copy)) {
+    assert.equal(sv.daily.verdict.format(copy, false, false), copy.praise);
+  }
+});
+
+test('daily verdicts combine praise and tomorrow copy when enabled', () => {
+  for (const copy of Object.values(sv.daily.verdict.copy)) {
+    assert.equal(sv.daily.verdict.format(copy, true, true), `${copy.praise} ${copy.tomorrow}`);
+  }
+});
+
+test('the lowest daily verdict uses only the tomorrow sentence', () => {
+  const copy = sv.daily.verdict.copy.practice;
+  assert.equal(sv.daily.verdict.format(copy, true, false), copy.tomorrow);
+});

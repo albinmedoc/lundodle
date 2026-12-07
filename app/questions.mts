@@ -1,4 +1,5 @@
 import { closest, contains, distanceTo, gap, meanDistance, metersBetween, offset, radius } from './geo.mjs';
+import { sv } from './text/sv.mts';
 import type { BuildInput, Built, Decoy, Geometry, Item, Kind, Option, Own, Position, Prompt, Result, Rng, Showing, Side, View } from '../types/game.ts';
 
 type Choice = Built & { options: string[] };
@@ -84,7 +85,7 @@ const point = {
   },
   prompt(q: Built): Prompt {
     const name = q.target.asked ?? q.target.name;
-    return { title: q.region ? `Var ligger ${name} i ${q.region.name}?` : `Var ligger ${name}?`, detail: q.target.label };
+    return { title: sv.questions.pointPrompt(name, q.region?.name), detail: q.target.label };
   },
   showing: (q: Built): Showing[] => (q.region ? [{ item: q.region, named: true }] : []),
   view: (q: Built): View => (q.region ? { items: [q.region], context: 300 } : 'home'),
@@ -134,7 +135,7 @@ const identify = {
       ...(!others.every(sameLabel(target)) && { mixed: true }),
     };
   },
-  prompt: (q: Choice): Prompt => ({ title: 'Vad ligger här?', detail: q.mixed ? undefined : q.target.label }),
+  prompt: (q: Choice): Prompt => ({ title: sv.questions.identifyPrompt, detail: q.mixed ? undefined : q.target.label }),
   showing: (q: Choice): Showing[] => [{ item: q.target, named: false, role: 'ask' }],
   view: (q: Choice): View => ({ items: [q.target], context: 1500 }),
   grade(q: Choice, choice: string, items?: Item[]): Result {
@@ -173,7 +174,7 @@ const neighbour = {
     }
     return null;
   },
-  prompt: (q: Neighbour): Prompt => ({ title: `Vilket område ligger direkt ${q.side} om ${q.from.name}?`, detail: q.target.label }),
+  prompt: (q: Neighbour): Prompt => ({ title: sv.questions.neighbourPrompt(q.side, q.from.name), detail: q.target.label }),
   showing: (q: Neighbour): Showing[] => [{ item: q.from, named: true }, { item: q.target, named: false, role: 'ask' }],
   view: (q: Neighbour): View => ({ items: [q.from, q.target], context: 1200 }),
   grade(q: Neighbour, choice: string, items?: Item[]): Result {
@@ -240,7 +241,7 @@ const route = {
       ...(!decoys.every(sameLabel(target)) && { mixed: true }),
     };
   },
-  prompt: (q: Route): Prompt => ({ title: `Vilken gata går från ${q.from.name} till ${q.to.name}?`, detail: q.mixed ? undefined : q.target.label }),
+  prompt: (q: Route): Prompt => ({ title: sv.questions.routePrompt(q.from.name, q.to.name), detail: q.mixed ? undefined : q.target.label }),
   showing: (q: Route): Showing[] => [{ item: q.from, named: true }, { item: q.to, named: true }],
   view: (q: Route): View => ({ items: [q.from, q.to], context: 400 }),
   grade(q: Route, choice: string, items?: Item[]): Result {
@@ -253,7 +254,7 @@ const route = {
 export const TYPES = { point, identify, neighbour, route };
 
 export function readMore(item: Item): { text: string, href: string } | null {
-  if (item.source) return { text: 'Läs mer', href: item.source };
+  if (item.source) return { text: sv.questions.readMore.source, href: item.source };
   if (item.kind !== 'landmark') return null;
-  return { text: 'Google Maps', href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, Malmö`)}` };
+  return { text: sv.questions.readMore.maps, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, Malmö`)}` };
 }
