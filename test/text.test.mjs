@@ -83,7 +83,7 @@ test('practice headers include the selected practice label', () => {
 });
 
 test('daily headers use the exact Swedish weekday, day, month, and issue format', () => {
-  const date = new Date('2026-10-10T12:00:00Z');
+  const date = new Date(2026, 9, 10, 12);
   assert.equal(sv.resultScreen.dailyHeader(date, 42), 'lördag 10 oktober · Nr 42');
 });
 
