@@ -199,6 +199,10 @@ test('point prompts include the supplied region', () => {
   assert.equal(sv.questions.pointPrompt('Triangeln', 'Innerstaden'), 'Var ligger Triangeln i Innerstaden?');
 });
 
+test('point prompts preserve a present region with an empty name', () => {
+  assert.equal(sv.questions.pointPrompt('Triangeln', ''), 'Var ligger Triangeln i ?');
+});
+
 test('identify prompts keep their exact wording', () => {
   assert.equal(sv.questions.identifyPrompt, 'Vad ligger här?');
 });

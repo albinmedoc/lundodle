@@ -48,7 +48,7 @@ export const sv = {
     },
   },
   questions: {
-    pointPrompt: (name: string, region?: string): string => region ? `Var ligger ${name} i ${region}?` : `Var ligger ${name}?`,
+    pointPrompt: (name: string, region?: string): string => region !== undefined ? `Var ligger ${name} i ${region}?` : `Var ligger ${name}?`,
     identifyPrompt: 'Vad ligger här?',
     neighbourPrompt: (side: string, from: string): string => `Vilket område ligger direkt ${side} om ${from}?`,
     routePrompt: (from: string, to: string): string => `Vilken gata går från ${from} till ${to}?`,
