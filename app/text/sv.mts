@@ -38,6 +38,15 @@ export const sv = {
     pointVerdict: (right: boolean, distance: string): string => right ? 'Mitt i prick' : `${distance} bort`,
     hitExplanation: (name: string): string => `Det där var ${name}.`,
   },
+  choiceReveal: {
+    verdict: (right: boolean, score: number): string => right ? 'Rätt' : score > 0 ? 'Nära' : 'Fel',
+    identifyExplanation: (right: boolean, target: string, choice: string): string => right ? `Det är ${target}.` : `Det är ${target}, inte ${choice}.`,
+    routeExplanation: (right: boolean, target: string, from: string, to: string, choice: string): string => right ? `${target} går från ${from} till ${to}.` : `Det är ${target}, inte ${choice}.`,
+    neighbourExplanation: (target: string, from: string, side: string, choice?: string, choiceSide?: string): string => {
+      const text = `Direkt ${side} om ${from} ligger ${target}.`;
+      return choiceSide ? `${text} ${choice} ligger ${choiceSide} om ${from}.` : text;
+    },
+  },
   resultScreen: {
     squareLabel: (name: string, score: number): string => `${name}, ${score} poäng`,
     mapToggle: (showingMap: boolean): string => showingMap ? 'Visa resultatet' : 'Visa på kartan',
