@@ -150,3 +150,43 @@ test('point verdicts report the formatted miss distance without a period', () =>
 test('map hit explanations identify the selected location', () => {
   assert.equal(sv.mapReveal.hitExplanation('Ribersborg'), 'Det där var Ribersborg.');
 });
+
+test('choice verdicts prefer the right label over a positive score', () => {
+  assert.equal(sv.choiceReveal.verdict(true, 1), 'Rätt');
+});
+
+test('choice verdicts use the near label for a positive partial score', () => {
+  assert.equal(sv.choiceReveal.verdict(false, 1), 'Nära');
+});
+
+test('choice verdicts use the wrong label for a zero score', () => {
+  assert.equal(sv.choiceReveal.verdict(false, 0), 'Fel');
+});
+
+test('right identify explanations name the target', () => {
+  assert.equal(sv.choiceReveal.identifyExplanation(true, 'Triangeln', 'unused'), 'Det är Triangeln.');
+});
+
+test('wrong identify explanations contrast the target and choice', () => {
+  assert.equal(sv.choiceReveal.identifyExplanation(false, 'Triangeln', 'Möllevångstorget'), 'Det är Triangeln, inte Möllevångstorget.');
+});
+
+test('route explanations name both endpoints', () => {
+  assert.equal(sv.choiceReveal.routeExplanation('Linje 1', 'Centralen', 'Värnhem'), 'Linje 1 går från Centralen till Värnhem.');
+});
+
+test('wrong route explanations use the shared wrong-choice wording', () => {
+  assert.equal(sv.choiceReveal.identifyExplanation(false, 'Linje 1', 'Linje 2'), 'Det är Linje 1, inte Linje 2.');
+});
+
+test('right neighbour explanations name the target side and origin', () => {
+  assert.equal(sv.choiceReveal.neighbourExplanation('Rådmansvången', 'Triangeln', 'norr'), 'Direkt norr om Triangeln ligger Rådmansvången.');
+});
+
+test('wrong neighbour explanations append the chosen location side when known', () => {
+  assert.equal(sv.choiceReveal.neighbourExplanation('Rådmansvången', 'Triangeln', 'norr', 'Möllevången', 'söder'), 'Direkt norr om Triangeln ligger Rådmansvången. Möllevången ligger söder om Triangeln.');
+});
+
+test('wrong neighbour explanations omit chosen location detail when its side is unknown', () => {
+  assert.equal(sv.choiceReveal.neighbourExplanation('Rådmansvången', 'Triangeln', 'norr', 'Möllevången', undefined), 'Direkt norr om Triangeln ligger Rådmansvången.');
+});

@@ -77,7 +77,7 @@ export function revealPoint(q: Question, result: Result): void {
 
 export function revealChoice(q: Question, result: Result): void {
   const right = result.score === MAX_SCORE;
-  el('verdict').textContent = right ? 'Rätt' : result.score > 0 ? 'Nära' : 'Fel';
+  el('verdict').textContent = sv.choiceReveal.verdict(right, result.score);
   const marks: Mark[] = [];
   const add = (item: Mark['item'] | undefined, role: string) => { if (item) marks.push({ item, role, named: true }); };
   const { byName } = round;
@@ -85,25 +85,26 @@ export function revealChoice(q: Question, result: Result): void {
   if (q.type === 'identify') {
     add(q.target, 'answer');
     if (!right) add(byName.get(result.choice!) ?? q.decoys?.find((it) => it.name === result.choice), 'hit');
-    el('explain').textContent = right ? `Det är ${q.target.name}.` : `Det är ${q.target.name}, inte ${result.choice}.`;
+    el('explain').textContent = sv.choiceReveal.identifyExplanation(right, q.target.name, result.choice!);
   } else if (q.type === 'route') {
     add(q.from, 'context');
     add(q.to, 'context');
     add(q.target, 'answer');
     if (!right) add(byName.get(result.choice!), 'hit');
-    el('explain').textContent = right
-      ? `${q.target.name} går från ${q.from!.name} till ${q.to!.name}.`
-      : `Det är ${q.target.name}, inte ${result.choice}.`;
+    if (right) {
+      el('explain').textContent = sv.choiceReveal.routeExplanation(q.target.name, q.from!.name, q.to!.name);
+    } else {
+      el('explain').textContent = sv.choiceReveal.identifyExplanation(false, q.target.name, result.choice!);
+    }
   } else if (q.type === 'neighbour') {
     add(q.from, 'context');
     add(q.target, 'answer');
-    let text = `Direkt ${q.side} om ${q.from!.name} ligger ${q.target.name}.`;
+    let side;
     if (!right) {
       add(byName.get(result.choice!), 'hit');
-      const side = Object.entries(q.from!.beside ?? {}).find(([, n]) => n === result.choice)?.[0];
-      text += side ? ` ${result.choice} ligger ${side} om ${q.from!.name}.` : '';
+      side = Object.entries(q.from!.beside ?? {}).find(([, n]) => n === result.choice)?.[0];
     }
-    el('explain').textContent = text;
+    el('explain').textContent = sv.choiceReveal.neighbourExplanation(q.target.name, q.from!.name, q.side!, result.choice, side);
   }
 
   show(marks);
