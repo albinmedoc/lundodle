@@ -10,9 +10,10 @@ type Owner = { pid?: unknown, token?: unknown, created?: unknown };
 type Hooks = {
   beforeStaleRename?: () => void,
   beforeOrphanGuardRename?: () => void,
+  afterAcquire?: () => void,
   afterReleaseGuard?: () => void,
-  afterReleaseOwner?: () => void,
   afterReleaseLock?: () => void,
+  afterReleaseOwner?: () => void,
 };
 type Options = { timeout?: number, token?: string, hooks?: Hooks };
 
@@ -104,10 +105,9 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
   const unique = token.replaceAll('-', '');
   mkdirSync(dirname(lock), { recursive: true });
   writeFileSync(ownerFile, JSON.stringify({ pid: process.pid, token, created: Date.now() }), { flag: 'wx' });
+  const ownerIdentity = identity(ownerFile);
 
   const removeOwnPath = (path: string): void => {
-    let ownerIdentity: Identity;
-    try { ownerIdentity = identity(ownerFile); } catch { return; }
     extractIfIdentity(path, ownerIdentity, `release-${unique}`, deadline);
   };
 
@@ -119,16 +119,15 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
           linkSync(ownerFile, guard);
         } catch (error: any) {
           if (error.code !== 'EEXIST') throw error;
-          const mine = identity(ownerFile);
           const lockState = observed(lock);
           const guardState = observed(guard);
-          if (!lockState || !same(lockState.identity, mine)) {
+          if (!lockState || !same(lockState.identity, ownerIdentity)) {
             removeOwnPath(lock);
             if (Date.now() >= deadline) throw new Error(`timed out waiting for build lock ${lock}`);
             pause(Math.min(50, Math.max(1, deadline - Date.now())));
             continue;
           }
-          if (!guardState || !same(guardState.identity, mine)) {
+          if (!guardState || !same(guardState.identity, ownerIdentity)) {
             const orphaned = guardState?.owner && !alive(guardState.owner.pid);
             if (orphaned) options.hooks?.beforeOrphanGuardRename?.();
             if (orphaned
@@ -151,22 +150,22 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
             }
           }
         }
-        const mine = identity(ownerFile);
         const lockState = observed(lock);
         const guardState = observed(guard);
-        if (lockState && guardState && same(lockState.identity, mine) && same(guardState.identity, mine)) {
+        if (lockState && guardState && same(lockState.identity, ownerIdentity) && same(guardState.identity, ownerIdentity)) {
+          options.hooks?.afterAcquire?.();
           let released = false;
           return {
             token,
             release() {
               if (released) return;
               released = true;
-              extractIfIdentity(guard, mine, `release-guard-${unique}`, deadline);
+              extractIfIdentity(guard, ownerIdentity, `release-guard-${unique}`, deadline);
               options.hooks?.afterReleaseGuard?.();
-              extractIfIdentity(ownerFile, mine, `release-owner-${unique}`, deadline);
-              options.hooks?.afterReleaseOwner?.();
-              extractIfIdentity(lock, mine, `release-lock-${unique}`, deadline);
+              extractIfIdentity(lock, ownerIdentity, `release-lock-${unique}`, deadline);
               options.hooks?.afterReleaseLock?.();
+              extractIfIdentity(ownerFile, ownerIdentity, `release-owner-${unique}`, deadline);
+              options.hooks?.afterReleaseOwner?.();
             },
           };
         }
@@ -202,9 +201,9 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
       pause(Math.min(50, Math.max(1, deadline - Date.now())));
     }
   } catch (error) {
-    removeOwnPath(lock);
     removeOwnPath(guard);
-    rmSync(ownerFile, { force: true });
+    removeOwnPath(lock);
+    removeOwnPath(ownerFile);
     throw error;
   }
 }
