@@ -4,9 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dateKey } from '../app/daily.mts';
 import { DATA, differs, proofOf } from './lib/proof.mts';
-import { arg } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
 const base = arg('--base', 'origin/main');
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const city = context.config.id;
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
 
@@ -22,14 +25,14 @@ let before;
 try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });
   node('scripts/fetch-dev-assets.mjs');
-  node('scripts/build-quiz.mjs');
-  node('scripts/build-quiz.mjs', '--all', '--out', 'build/data/quiz-all.json');
-  before = await proofOf(there, today);
+  node('scripts/build-quiz.mjs', '--city', city, '--out', `build/${city}/data/quiz.json`, '--pmtiles', `data/cache/${context.config.map.file}`);
+  node('scripts/build-quiz.mjs', '--city', city, '--all', '--out', `build/${city}/data/quiz-all.json`, '--pmtiles', `data/cache/${context.config.map.file}`);
+  before = await proofOf(there, today, city);
 } finally {
   git('worktree', 'remove', '--force', there);
 }
 
-const changed = differs(before, await proofOf('.', today));
+const changed = differs(before, await proofOf('.', today, city));
 if (changed.length) {
   console.error(`proof: this build is not the game ${base} builds`);
   for (const what of changed) console.error(`  - ${what}`);

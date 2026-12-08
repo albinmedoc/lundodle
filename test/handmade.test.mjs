@@ -11,7 +11,7 @@ import { MALMO } from './support/city.mjs';
 register('../scripts/lib/resolve.mts', import.meta.url);
 const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../bygg/handmade.mts');
 
-const QUIZ = 'build/data/quiz.json';
+const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
 const { items: real, decoys } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 

@@ -1,20 +1,21 @@
 import { renderTemplate } from './template.mts';
+import type { CityContext } from './city.mts';
 
-type Mount = { url: string, dir?: string, file?: string };
+export type Mount = { url: string, dir?: string, file?: string };
 
-export const MOUNTS: Mount[] = [
-  { url: '/', dir: 'app' },
-  { url: '/style.json', file: 'build/style.json' },
-  { url: '/data/quiz.json', file: 'build/data/quiz.json' },
-  { url: '/map.pmtiles', file: 'data/cache/malmo.pmtiles' },
-  { url: '/bygg/', dir: 'bygg' },
-  { url: '/bygg/data/all.json', file: 'build/data/quiz-all.json' },
-  { url: '/bygg/data/longlist.json', file: 'places/longlist.json' },
+export const mountsFor = (context: CityContext): Mount[] => [
+  { url: '/', dir: context.path('app') },
+  { url: '/style.json', file: context.buildPath('style.json') },
+  { url: '/data/quiz.json', file: context.buildPath('data/quiz.json') },
+  { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
+  { url: '/bygg/', dir: context.path('bygg') },
+  { url: '/bygg/data/all.json', file: context.buildPath('data/quiz-all.json') },
+  { url: '/bygg/data/longlist.json', file: context.path('places/longlist.json') },
 ];
 
-export const DEV_MOUNTS: Mount[] = [
-  { url: '/dev/', dir: 'dev' },
-  { url: '/dev/data/review.json', file: 'build/review.json' },
+export const devMountsFor = (context: CityContext): Mount[] => [
+  { url: '/dev/', dir: context.path('dev') },
+  { url: '/dev/data/review.json', file: context.buildPath('review.json') },
 ];
 
 export const MOVED =['/natt/', '/papper/', '/klar/'];

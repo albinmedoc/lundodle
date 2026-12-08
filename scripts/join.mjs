@@ -6,7 +6,8 @@ import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } f
 import { LEAD, SOONEST } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
-import { readJson } from './lib/args.mts';
+import { cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
 const CORE = 'learn/core.json';
 const PENDING = 'learn/pending.json';
@@ -16,6 +17,10 @@ const USAGE = 'usage: node scripts/join.mjs [areas] [streets] [bridges] [landmar
 
 const args = process.argv.slice(2);
 const option = (k) => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1] ?? ''; };
+const selectedCity = cityArg(args);
+const cityRoot = option('--city-root') ?? undefined;
+option('--city');
+const context = cityContext(selectedCity, cityRoot);
 const on = option('--on');
 const named = option('--names');
 const dry = args.includes('--dry');
@@ -23,7 +28,7 @@ const sections = args.filter((a) => a !== '--dry');
 
 const dir = mkdtempSync(join(tmpdir(), 'malmodle-join-'));
 
-const build = (name, ...extra) => buildQuiz(join(dir, name), ...extra);
+const build = (name, ...extra) => buildQuiz(context, join(dir, name), ...extra);
 
 function run() {
   const unknown = sections.filter((a) => a.startsWith('-'));
@@ -90,8 +95,8 @@ function run() {
     console.log(`\nWritten: ${Object.keys(files).join(', ')}.`);
   }
   console.log(`\nLeft to do:
-  node scripts/build-quiz.mjs
-  node scripts/build-quiz.mjs --all --out build/data/quiz-all.json
+  node scripts/build-quiz.mjs --city ${context.config.id}
+  node scripts/build-quiz.mjs --city ${context.config.id} --all
   node --test 'test/*.test.mjs'
   commit, open a pull request, merge it, and release it with the Deploy workflow by ${laterKey(day, -SOONEST)}, ${SOONEST} days before ${day}`);
   if (picked.landmarks) console.log(`  ${PLACES} is an input of the map data, so the Check fails at the fetch until a release for the new inputs is published (CONTRIBUTING.md)`);

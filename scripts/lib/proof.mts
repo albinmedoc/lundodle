@@ -9,7 +9,7 @@ import type { GameCityConfig } from '../../types/city.ts';
 import { quizCity } from './quiz.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
-type Proof = { quiz: string, all: string, days: Record<string, string> };
+type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
 
 const AHEAD = 365;
 const TAPS: Position[] = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
@@ -41,12 +41,14 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
 
 export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
 
-export async function proofOf(root: string, today: string): Promise<Proof> {
+export async function proofOf(root: string, today: string, city = 'malmo'): Promise<Proof> {
   const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
   const { dailySet, laterKey } = await load('app/daily.mjs');
   const { TYPES } = await load('app/questions.mjs');
-  const quizText = readFileSync(join(root, 'build/data/quiz.json'), 'utf8');
-  const allText = readFileSync(join(root, 'build/data/quiz-all.json'), 'utf8');
+  const quizPath = `build/${city}/data/quiz.json`;
+  const allPath = `build/${city}/data/quiz-all.json`;
+  const quizText = readFileSync(join(root, quizPath), 'utf8');
+  const allText = readFileSync(join(root, allPath), 'utf8');
   const parsed = JSON.parse(quizText);
   const quiz = { ...parsed, city: quizCity(parsed) };
   const months: Record<string, ReturnType<typeof createHash>> = {};
@@ -58,14 +60,16 @@ export async function proofOf(root: string, today: string): Promise<Proof> {
   return {
     quiz: sha(quizText),
     all: sha(allText),
+    quizPath,
+    allPath,
     days: Object.fromEntries(Object.entries(months).map(([m, h]) => [m, h.digest('hex').slice(0, 16)])),
   };
 }
 
 export function differs(before: Proof, after: Proof): string[] {
   const out: string[] = [];
-  if (before.quiz !== after.quiz) out.push('build/data/quiz.json');
-  if (before.all !== after.all) out.push('build/data/quiz-all.json');
+  if (before.quiz !== after.quiz) out.push(after.quizPath);
+  if (before.all !== after.all) out.push(after.allPath);
   for (const month of new Set([...Object.keys(before.days), ...Object.keys(after.days)])) {
     if (before.days[month] !== after.days[month]) out.push(`what is asked, shown or scored in ${month}`);
   }

@@ -6,7 +6,7 @@ import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../s
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';
 
-const QUIZ = 'build/data/quiz.json';
+const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
 const quiz = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 const FROM = '2027-06-01';

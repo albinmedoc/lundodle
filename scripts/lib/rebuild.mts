@@ -2,11 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { dailySet, laterKey, setId } from '../../app/daily.mts';
 import type { Played, Quiz } from '../../types/data.ts';
 import { readJson } from './args.mts';
+import type { CityContext } from './city.mts';
 import { quizCity } from './quiz.mts';
 
-export function buildQuiz(out: string, ...extra: string[]): Quiz {
+export function buildQuiz(context: CityContext, out: string, ...extra: string[]): Quiz {
   try {
-    execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--out', out, ...extra], { stdio: 'pipe' });
+    execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--city', context.config.id, '--city-root', context.root, '--out', out, ...extra], { stdio: 'pipe' });
   } catch (err) {
     throw new Error(`the quiz does not build:\n${String((err as { stderr: unknown }).stderr).trim()}`);
   }

@@ -87,6 +87,8 @@ export type CityContext = {
   build: string;
   cache: string;
   path: (relative: string) => string;
+  buildPath: (relative: string) => string;
+  cachePath: (relative: string) => string;
 };
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {
@@ -111,8 +113,10 @@ export function cityContext(id: string, root = ROOT): CityContext {
   return {
     config,
     root,
-    build: safePath(root, 'build'),
-    cache: safePath(root, 'data/cache'),
+    build: safePath(root, `build/${id}`),
+    cache: safePath(root, `.cache/${id}`),
     path: (relative) => safePath(root, relative),
+    buildPath: (relative) => safePath(root, `build/${id}/${relative}`),
+    cachePath: (relative) => safePath(root, `.cache/${id}/${relative}`),
   };
 }

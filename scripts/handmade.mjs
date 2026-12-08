@@ -9,22 +9,27 @@ import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
-import { readJson } from './lib/args.mts';
+import { cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
 register('./lib/resolve.mts', import.meta.url);
 const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
 
 const PAGE = 'http://127.0.0.1:8080/dev/review.html';
-const DAYS = 'learn/days.json';
-const DECLINED = 'learn/declined.json';
-const QUIZ = 'build/data/quiz.json';
-const ALL = 'build/data/quiz-all.json';
-const REVIEW = 'build/review.json';
 const SAME_PLACE = 50;
 const USAGE = 'usage: node scripts/handmade.mjs [review | take all | take <id>[@YYYY-MM-DD] ... | decline <id> ...] [--db file.db]';
 
 const args = process.argv.slice(2);
 const flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
+const selectedCity = cityArg(args);
+const cityRoot = flag('--city-root') ?? undefined;
+flag('--city');
+const context = cityContext(selectedCity, cityRoot);
+const DAYS = context.path('learn/days.json');
+const DECLINED = context.path('learn/declined.json');
+const QUIZ = context.buildPath('data/quiz.json');
+const ALL = context.buildPath('data/quiz-all.json');
+const REVIEW = context.buildPath('review.json');
 const file = flag('--db');
 const [command = 'review', ...rest] = args;
 
@@ -91,8 +96,8 @@ const fits = (quiz, day, entry) => {
 };
 
 async function review() {
-  const quiz = buildQuiz(QUIZ);
-  buildQuiz(ALL, '--all');
+  const quiz = buildQuiz(context, QUIZ);
+  buildQuiz(context, ALL, '--all');
   const doc = readJson(DAYS);
   const taken = takenIn(doc);
   const all = await sentIn();
@@ -176,7 +181,7 @@ async function take() {
 
   const dir = mkdtempSync(join(tmpdir(), 'malmodle-take-'));
   try {
-    const before = buildQuiz(join(dir, 'before.json'));
+    const before = buildQuiz(context, join(dir, 'before.json'));
     const blocked = picks.flatMap(({ id }) => blockers(before, rows.get(id)).map((b) => `#${id}: ${b}`));
     if (blocked.length && !all) throw new Error(blocked.join('\n'));
     for (const line of blocked) console.log(`left waiting, ${line}`);
@@ -207,7 +212,7 @@ async function take() {
 
     const text = written({ ...doc, days: { ...doc.days, ...Object.fromEntries(placed.map((p) => [p.day, p.entry])) } });
     writeFileSync(join(dir, 'days.json'), text);
-    const after = buildQuiz(join(dir, 'after.json'), '--days', join(dir, 'days.json'));
+    const after = buildQuiz(context, join(dir, 'after.json'), '--days', join(dir, 'days.json'));
     const first = placed[0].day;
     untouched(before, after, pins, today, first);
     for (const { day, entry, label } of placed) {
@@ -218,8 +223,8 @@ async function take() {
 
     writeFileSync(DAYS, text);
     writeFileSync(PLAYED, pinned(pins));
-    buildQuiz(QUIZ);
-    buildQuiz(ALL, '--all');
+    buildQuiz(context, QUIZ);
+    buildQuiz(context, ALL, '--all');
 
     for (const { day, entry, label } of placed) console.log(`${label}${entry.title ? ` "${entry.title}"` : ''} by ${entry.by ?? 'an unnamed player'} is played on ${weekday(day)} ${day}.`);
     const keys = Object.keys(pins).sort();

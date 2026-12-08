@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { createReadStream, statSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, normalize, extname, join } from 'node:path';
-import { DEV_MOUNTS, MIME, MOUNTS, MOVED, movedPage } from './lib/site.mts';
+import { devMountsFor, MIME, mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { stampWorker } from './lib/stamp.mts';
 import { shiftClock } from './lib/clock.mts';
 import { built, sourceFor } from './lib/strip.mts';
@@ -18,11 +18,16 @@ import { renderTemplate, siteModel } from './lib/template.mts';
 
 const port = Number(arg('--port', 8080));
 const host = arg('--host', '127.0.0.1');
-const root = resolve(process.cwd());
-const city = cityContext(cityArg(), arg('--city-root', undefined)).config;
-const quiz = readJson('build/data/quiz.json');
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const root = context.root;
+const city = context.config;
+const siteMounts = mountsFor(context);
+const quiz = readJson(context.buildPath('data/quiz.json'));
 const quizRuntime = assertQuizCity(quiz, runtimeCityConfig(city));
-const index = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(city));
+const required = siteMounts.filter((mount) => ['/style.json', '/data/quiz.json', '/map.pmtiles'].includes(mount.url));
+const missing = required.map((mount) => mount.file).filter((file) => !existsSync(file));
+if (missing.length) throw new Error(`missing selected city artifacts: ${missing.join(', ')}`);
+const index = renderTemplate(readFileSync(context.path('app/index.template.html'), 'utf8'), siteModel(city));
 const db = localD1(arg('--db', ':memory:'));
 const fake = Number(arg('--fake', 0));
 const trickle = Number(arg('--trickle', 0));
@@ -30,7 +35,7 @@ const shift = Number(arg('--shift', 0));
 if (shift) shiftClock(shift);
 const assets = {
   fetch: async (request) => {
-    const mount = MOUNTS.find((m) => m.file && m.url === new URL(request.url).pathname);
+    const mount = siteMounts.find((m) => m.file && m.url === new URL(request.url).pathname);
     return mount && existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
   },
 };
@@ -73,7 +78,7 @@ async function api(req, res, url) {
   console.log(`${reply.status} ${req.method} ${url.pathname}`);
 }
 
-const mounts = [...MOUNTS, ...DEV_MOUNTS]
+const mounts = [...siteMounts, ...devMountsFor(context)]
   .map((m) => ({ ...m, base: m.url.replace(/\/+$/, '') }))
   .sort((a, b) => b.base.length - a.base.length);
 
@@ -108,7 +113,7 @@ function stampedWorker() {
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
-  return stampWorker(readFileSync('app/sw.js', 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
+  return stampWorker(readFileSync(context.path('app/sw.js'), 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
 }
 
 async function live(res, url) {

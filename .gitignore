@@ -1,6 +1,7 @@
 /data/
 
 /build/
+/.cache/
 
 /tools/*.jar
 

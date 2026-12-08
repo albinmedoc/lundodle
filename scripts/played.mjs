@@ -1,9 +1,11 @@
 import { writeFileSync } from 'node:fs';
 import { dateKey } from '../app/daily.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
-const quiz = readJson('build/data/quiz.json');
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const quiz = readJson(context.buildPath('data/quiz.json'));
 const { days } = readJson(PLAYED);
 const today = dateKey();
 const now = pin(quiz, days, today);
