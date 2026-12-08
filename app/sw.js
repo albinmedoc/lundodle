@@ -57,13 +57,15 @@ const apart = (path) => PAGES_APART.some((prefix) => path.startsWith(prefix));
 
 async function fillCache(name, urls) {
   const cache = await caches.open(name);
-  const results = await Promise.allSettled(urls.map(async (url) => {
+  const found = await Promise.all(urls.map((url) => cache.match(url)));
+  const needed = urls.filter((_, index) => !found[index]);
+  const results = await Promise.allSettled(needed.map(async (url) => {
     const res = await fetch(url, { cache: 'reload' });
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     await cache.put(url, res);
   }));
-  const failed = results.filter((r) => r.status === 'rejected');
-  if (failed.length) console.warn(`sw: ${failed.length} of ${urls.length} failed`, failed.map((f) => f.reason?.message));
+  const failed = results.filter((result) => result.status === 'rejected');
+  if (failed.length) throw new Error(`sw: ${failed.length} of ${needed.length} failed: ${failed.map((failure) => failure.reason?.message).join(', ')}`);
 }
 
 async function ranged(request, res) {
@@ -83,26 +85,30 @@ async function ranged(request, res) {
   });
 }
 
-async function missing(name, urls) {
-  const cache = await caches.open(name);
-  const found = await Promise.all(urls.map((url) => cache.match(url)));
-  return urls.filter((_, i) => !found[i]);
-}
-
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const map = self.registration.active ? await missing(MAP, MAP_FILES) : [];
-    await Promise.all([fillCache(CODE, CODE_FILES), fillCache(MAP, map)]);
+    const existing = new Set(await caches.keys());
+    const map = self.registration.active ? MAP_FILES : [];
+    const fills = await Promise.allSettled([fillCache(CODE, CODE_FILES), fillCache(MAP, map)]);
+    const failed = fills.filter((result) => result.status === 'rejected');
+    if (failed.length) {
+      await Promise.all([CODE, MAP].filter((name) => !existing.has(name)).map((name) => caches.delete(name)));
+      throw failed[0].reason;
+    }
     if (!self.registration.active || !(await caches.has(STEADY))) await self.skipWaiting();
   })());
 });
 
+const version = '[0-9a-f]{12}';
+const ownedCode = (name) => CITY === 'malmo' ? new RegExp(`^malmo-code-${version}$`).test(name) : new RegExp(`^city:${CITY}:code:${version}$`).test(name);
+const ownedMap = (name) => CITY === 'malmo' ? new RegExp(`^malmo-map-${version}$`).test(name) : new RegExp(`^city:${CITY}:map:${version}$`).test(name);
+
 self.addEventListener('activate', (event) => {
   const activated = (async () => {
     const keys = await caches.keys();
-    const takeover = !keys.includes(STEADY) && keys.some((key) => key.startsWith(`${CITY}-code-`) && key !== CODE);
+    const takeover = !keys.includes(STEADY) && keys.some((key) => ownedCode(key) && key !== CODE);
     for (const key of keys) {
-      if (key.startsWith(`${CITY}-`) && ![CODE, MAP, STEADY].includes(key)) await caches.delete(key);
+      if ((ownedCode(key) || ownedMap(key) || key === STEADY) && ![CODE, MAP, STEADY].includes(key)) await caches.delete(key);
     }
     await caches.open(STEADY);
     await self.clients.claim();

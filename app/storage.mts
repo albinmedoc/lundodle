@@ -11,20 +11,25 @@ export type StorageKeys = {
 };
 
 export function storageKeys({ id, storageNamespace }: StorageIdentity): Readonly<StorageKeys> {
+  const legacy = storageNamespace === 'malmodle';
+  const prefix = legacy ? storageNamespace : `city:${storageNamespace}`;
   return Object.freeze({
-    save: storageNamespace,
-    posted: `${storageNamespace}-posted`,
-    builder: `${storageNamespace}-builder`,
-    player: `${storageNamespace}-player`,
-    rescued: `${storageNamespace}-rescued`,
-    greeted: `${storageNamespace}-greeted`,
-    mapCache: `${id}-map`,
+    save: legacy ? prefix : `${prefix}:save`,
+    posted: legacy ? `${prefix}-posted` : `${prefix}:posted`,
+    builder: legacy ? `${prefix}-builder` : `${prefix}:builder`,
+    player: legacy ? `${prefix}-player` : `${prefix}:player`,
+    rescued: legacy ? `${prefix}-rescued` : `${prefix}:rescued`,
+    greeted: legacy ? `${prefix}-greeted` : `${prefix}:greeted`,
+    mapCache: id === 'malmo' ? 'malmo-map' : `city:${id}:map`,
   });
 }
 
+const VERSION = '[0-9a-f]{12}';
+
 export function rescueCacheNames(identity: StorageIdentity, names: string[]): string[] {
-  const { mapCache } = storageKeys(identity);
-  return names.filter((name) => name.startsWith(`${identity.id}-`) && !name.startsWith(mapCache));
+  const code = identity.id === 'malmo' ? new RegExp(`^malmo-code-${VERSION}$`) : new RegExp(`^city:${identity.id}:code:${VERSION}$`);
+  const steady = identity.id === 'malmo' ? 'malmo-steady' : `city:${identity.id}:steady`;
+  return names.filter((name) => code.test(name) || name === steady);
 }
 
 const LEGACY_BUILDER_PREFIX = 'malmodle-bygg';
@@ -61,7 +66,7 @@ export function playerId(identity: StorageIdentity): string {
   const { player } = storageKeys(identity);
   const id = readText(player);
   if (id && PLAYER.test(id)) return id;
-  const fresh = sessionPlayers.get(identity.storageNamespace) ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  if (!writeText(player, fresh)) sessionPlayers.set(identity.storageNamespace, fresh);
+  const fresh = sessionPlayers.get(player) ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (!writeText(player, fresh)) sessionPlayers.set(player, fresh);
   return fresh;
 }

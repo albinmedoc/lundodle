@@ -3,12 +3,14 @@ import { resolve, join } from 'node:path';
 import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, declares, isTyped } from './lib/strip.mts';
-import { arg, cityArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 
 const out = arg('--out', 'build/site');
-const city = cityContext(cityArg()).config;
+const city = cityContext(cityArg(), arg('--city-root', undefined)).config;
+assertQuizCity(readJson('build/data/quiz.json'), runtimeCityConfig(city));
 
 const missing = MOUNTS.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));
 if (missing.length) {

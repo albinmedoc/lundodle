@@ -2,10 +2,9 @@ import { Map, AttributionControl, NavigationControl, addProtocol } from './vendo
 import { bootstrapCityIdentity } from './city.mts';
 import { el } from './dom.mts';
 import { forget, readText, rescueCacheNames, storageKeys, writeText } from './storage.mts';
+import { sv } from './text/sv.mts';
 
 const STUCK = 20000;
-const identity = bootstrapCityIdentity();
-const keys = storageKeys(identity);
 const boot = el('boot');
 const bootmsg = el('bootmsg');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,8 +12,18 @@ const workers = 'serviceWorker' in navigator && (location.protocol === 'https:' 
 const controlled = Boolean(workers?.controller);
 let watch: ReturnType<typeof setTimeout> | undefined;
 let splashGone: () => void;
+let identity: ReturnType<typeof bootstrapCityIdentity>;
+let keys: ReturnType<typeof storageKeys>;
 
 export const booted = new Promise<void>((resolve) => { splashGone = resolve; });
+
+try {
+  identity = bootstrapCityIdentity();
+  keys = storageKeys(identity);
+} catch (err) {
+  fail(sv.gameFlow.questionsLoadFailed, err);
+  throw err;
+}
 
 async function rescue(): Promise<void> {
   if (!workers!.controller || readText(keys.rescued, true)) return;
