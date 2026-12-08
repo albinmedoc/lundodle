@@ -38,4 +38,18 @@ export function arg<T>(name: string, fallback: T): string | T {
   return valueArg(args, name, fallback);
 }
 
+type NumberOptions = { integer?: boolean, min?: number, max?: number, description: string };
+
+export function numberArg(name: string, fallback: number, options: NumberOptions): number {
+  const raw = arg(name, fallback);
+  const value = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(value)
+    || (options.integer && !Number.isInteger(value))
+    || (options.min !== undefined && value < options.min)
+    || (options.max !== undefined && value > options.max)) {
+    throw new Error(`${name} must be ${options.description}`);
+  }
+  return value;
+}
+
 export const readJson = (file: string): any => JSON.parse(readFileSync(file, 'utf8'));

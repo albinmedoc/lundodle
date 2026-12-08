@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync, symlinkSync } from 'node:fs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -473,9 +473,15 @@ test('same-city site builds serialize, recover locks and clean temporary paths o
     }
 
     const lock = join(alpha.build, '.site.lock');
-    writeFileSync(lock, JSON.stringify({ pid: 99999999, created: Date.now() - 60000 }));
-    runScript(root, 'scripts/build-site.mjs', '--city', 'alpha');
-    assert.equal(existsSync(lock), false);
+    const staleToken = '99999999-00000000-0000-4000-8000-000099999999';
+    const staleOwner = `${lock}.owner-${staleToken}`;
+    writeFileSync(staleOwner, JSON.stringify({ pid: 99999999, token: staleToken, created: Date.now() - 60000 }));
+    linkSync(staleOwner, lock);
+    linkSync(staleOwner, `${lock}.guard`);
+    await Promise.all(Array.from({ length: 3 }, () => spawnScript(root, 'scripts/build-site.mjs', '--city', 'alpha')));
+    assert.equal(existsSync(alpha.buildPath('site/index.html')), true);
+    assert.equal(existsSync(alpha.buildPath('site/sw.js')), true);
+    assert.equal(readdirSync(alpha.build).some((name) => name.startsWith('.site.lock') || name.includes('.tmp-') || name.includes('.backup-')), false);
 
     writeFileSync(lock, JSON.stringify({ pid: process.pid, created: Date.now() }));
     const blocked = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'alpha', '--city-root', root], {
@@ -493,7 +499,7 @@ test('same-city site builds serialize, recover locks and clean temporary paths o
       });
       assert.notEqual(failed.status, 0, failure);
       assert.equal(existsSync(alpha.buildPath('site/index.html')), true);
-      assert.equal(readdirSync(alpha.build).some((name) => name.includes('.tmp-') || name.endsWith('.lock') || name.includes('.backup-')), false);
+      assert.equal(readdirSync(alpha.build).some((name) => name.startsWith('.site.lock') || name.includes('.tmp-') || name.includes('.backup-')), false);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

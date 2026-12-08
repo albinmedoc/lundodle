@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { sourceFor } from './strip.mts';
 import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
-import type { GameCityConfig } from '../../types/city.ts';
-import { quizCity } from './quiz.mts';
+import type { GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
+import { assertQuizCity } from './quiz.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
@@ -41,16 +41,18 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
 
 export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
 
-export async function proofOf(root: string, today: string, city = 'malmo'): Promise<Proof> {
-  const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
-  const { dailySet, laterKey } = await load('app/daily.mjs');
-  const { TYPES } = await load('app/questions.mjs');
-  const quizPath = `build/${city}/data/quiz.json`;
-  const allPath = `build/${city}/data/quiz-all.json`;
+export async function proofOf(root: string, today: string, selected: RuntimeCityConfig): Promise<Proof> {
+  const quizPath = `build/${selected.id}/data/quiz.json`;
+  const allPath = `build/${selected.id}/data/quiz-all.json`;
   const quizText = readFileSync(join(root, quizPath), 'utf8');
   const allText = readFileSync(join(root, allPath), 'utf8');
   const parsed = JSON.parse(quizText);
-  const quiz = { ...parsed, city: quizCity(parsed) };
+  const parsedAll = JSON.parse(allText);
+  const quiz = { ...parsed, city: assertQuizCity(parsed, selected) };
+  assertQuizCity(parsedAll, selected);
+  const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
+  const { dailySet, laterKey } = await load('app/daily.mjs');
+  const { TYPES } = await load('app/questions.mjs');
   const months: Record<string, ReturnType<typeof createHash>> = {};
   for (let key = quiz.city.dates.launch; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
     const month = key.slice(0, 7);

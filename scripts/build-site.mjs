@@ -1,5 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync, renameSync, linkSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { basename, dirname, resolve, join } from 'node:path';
 import { mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
@@ -8,6 +7,7 @@ import { arg, cityArg, readJson } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
+import { acquireBuildLock } from './lib/build-lock.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const city = context.config;
@@ -25,55 +25,10 @@ if (missing.length) {
   process.exit(1);
 }
 
-const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-const token = `${process.pid}-${randomUUID()}`;
 const lock = join(dirname(out), `.${basename(out)}.lock`);
-const ownerFile = `${lock}.owner-${token}`;
 const timeout = Number(process.env.LUNDODLE_BUILD_LOCK_TIMEOUT_MS ?? 30000);
-
-function alive(pid) {
-  if (!Number.isSafeInteger(pid) || pid <= 0) return true;
-  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
-}
-
-function acquire() {
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(ownerFile, JSON.stringify({ pid: process.pid, token, created: Date.now() }));
-  const started = Date.now();
-  while (true) {
-    try {
-      linkSync(ownerFile, lock);
-      return;
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-    }
-    let owner;
-    try { owner = JSON.parse(readFileSync(lock, 'utf8')); } catch {}
-    if (owner && !alive(owner.pid)) {
-      const stale = `${lock}.stale-${token}`;
-      try {
-        renameSync(lock, stale);
-        rmSync(stale, { recursive: true, force: true });
-        continue;
-      } catch (error) {
-        rmSync(stale, { recursive: true, force: true });
-        if (!['ENOENT', 'EEXIST'].includes(error.code)) throw error;
-      }
-    }
-    if (Date.now() - started >= timeout) throw new Error(`timed out waiting for build lock ${lock}`);
-    pause(Math.min(50, Math.max(1, timeout - (Date.now() - started))));
-  }
-}
-
-function release() {
-  try {
-    const owner = JSON.parse(readFileSync(lock, 'utf8'));
-    if (owner.token === token) rmSync(lock, { force: true });
-  } catch {}
-  rmSync(ownerFile, { force: true });
-}
-
-try { acquire(); } catch (error) { rmSync(ownerFile, { force: true }); throw error; }
+const held = acquireBuildLock(lock, { timeout });
+const token = held.token;
 const tmp = join(dirname(out), `.${basename(out)}.tmp-${token}`);
 const backup = join(dirname(out), `.${basename(out)}.backup-${token}`);
 let hash;
@@ -130,7 +85,7 @@ try {
   rmSync(tmp, { recursive: true, force: true });
   if (existsSync(backup) && !existsSync(out)) renameSync(backup, out);
   rmSync(backup, { recursive: true, force: true });
-  release();
+  held.release();
 }
 
 let bytes = 0;
