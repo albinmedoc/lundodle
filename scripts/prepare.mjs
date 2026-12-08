@@ -1,9 +1,11 @@
-import { args, cityArg } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 import { runNodeStep } from './lib/orchestrate.mts';
 
 const city = cityArg();
-const rootAt = args.indexOf('--city-root');
-const cityRoot = rootAt >= 0 ? ['--city-root', args[rootAt + 1]] : [];
+const root = arg('--city-root', undefined);
+cityContext(city, root);
+const cityRoot = root ? ['--city-root', root] : [];
 const selected = ['--city', city, ...cityRoot];
 const steps = [
   ['scripts/fetch-app-assets.mjs'],

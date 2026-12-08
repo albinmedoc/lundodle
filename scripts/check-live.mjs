@@ -2,10 +2,11 @@ import { dateKey, laterKey } from '../app/daily.mts';
 import { AHEAD, behind } from './lib/live.mts';
 import { SOONEST } from './lib/made.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { assertQuizCity } from './lib/quiz.mts';
 
-const site = arg('--site', 'https://malmodle.se');
 const context = cityContext(cityArg(), arg('--city-root', undefined));
+const site = arg('--site', `https://${context.config.domain}`);
 const file = arg('--quiz', context.buildPath('data/quiz.json'));
 
 const res = await fetch(`${site}/data/quiz.json`, { cache: 'no-store' });
@@ -15,6 +16,9 @@ if (!res.ok) {
 }
 const live = await res.json();
 const main = readJson(file);
+const selected = runtimeCityConfig(context.config);
+assertQuizCity(main, selected);
+assertQuizCity(live, selected);
 const today = dateKey();
 const days = behind(live, main, today);
 

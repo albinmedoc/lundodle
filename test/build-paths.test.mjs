@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync, symlinkSync } from 'node:fs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
@@ -85,8 +86,8 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
   walk(resolve('scripts'));
   found.sort();
   assert.deepEqual(found, [
-    'scripts/build-districts.mjs:6',
-    'scripts/build-streets.mjs:11',
+    'scripts/build-districts.mjs:5',
+    'scripts/build-streets.mjs:10',
     'scripts/fetch-dev-assets.mjs:12',
     'scripts/fetch-dev-assets.mjs:13',
     'scripts/lib/quiz/inputs.mts:9',
@@ -153,27 +154,27 @@ test('prepare and build forward one explicit city to every city-dependent child 
     const prepared = spawnSync(process.execPath, ['scripts/prepare.mjs', '--city', 'malmo'], { env, encoding: 'utf8' });
     assert.equal(prepared.status, 0, prepared.stderr);
     assert.deepEqual(spy.read(), [
-      ['scripts/fetch-app-assets.mjs'],
-      ['scripts/build-icons.mjs'],
-      ['scripts/build-style.mjs', '--city', 'malmo'],
-      ['scripts/fetch-dev-assets.mjs'],
-      ['scripts/stage-map.mjs', '--city', 'malmo'],
-      ['scripts/build-quiz.mjs', '--city', 'malmo'],
-      ['scripts/build-quiz.mjs', '--all', '--city', 'malmo'],
+      [resolve('scripts/fetch-app-assets.mjs')],
+      [resolve('scripts/build-icons.mjs')],
+      [resolve('scripts/build-style.mjs'), '--city', 'malmo'],
+      [resolve('scripts/fetch-dev-assets.mjs')],
+      [resolve('scripts/stage-map.mjs'), '--city', 'malmo'],
+      [resolve('scripts/build-quiz.mjs'), '--city', 'malmo'],
+      [resolve('scripts/build-quiz.mjs'), '--all', '--city', 'malmo'],
     ]);
 
     rmSync(join(root, 'commands.jsonl'));
     const built = spawnSync(process.execPath, ['scripts/build.mjs', '--city', 'malmo'], { env, encoding: 'utf8' });
     assert.equal(built.status, 0, built.stderr);
     assert.deepEqual(spy.read(), [
-      ['scripts/prepare.mjs', '--city', 'malmo'],
-      ['scripts/build-site.mjs', '--city', 'malmo'],
+      [resolve('scripts/prepare.mjs'), '--city', 'malmo'],
+      [resolve('scripts/build-site.mjs'), '--city', 'malmo'],
     ]);
 
     rmSync(join(root, 'commands.jsonl'));
     const failed = spawnSync(process.execPath, ['scripts/build.mjs', '--city', 'malmo'], { env: { ...env, FAIL_STEP: 'prepare.mjs' }, encoding: 'utf8' });
     assert.equal(failed.status, 7);
-    assert.deepEqual(spy.read(), [['scripts/prepare.mjs', '--city', 'malmo']]);
+    assert.deepEqual(spy.read(), [[resolve('scripts/prepare.mjs'), '--city', 'malmo']]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -193,7 +194,7 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
     assert.deepEqual(spy.read(), []);
     const explicit = spawnSync('npm', ['run', 'prepare', '--', '--city', 'malmo'], { cwd: root, env, encoding: 'utf8' });
     assert.equal(explicit.status, 0, explicit.stdout + explicit.stderr);
-    assert.deepEqual(spy.read(), [['scripts/prepare.mjs', '--city', 'malmo']]);
+    assert.deepEqual(spy.read(), [[join(root, 'scripts/prepare.mjs'), '--city', 'malmo']]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -352,6 +353,207 @@ test('two city quiz, style and site builds are byte-and-mtime isolated, includin
     assert.match(servedBeta.html, /<title>Betadle<\/title>/);
     assert.doesNotMatch(servedAlpha.html + servedBeta.html, /evil/);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('generated namespaces reject symlink components without creating missing roots', () => {
+  const { root } = dualCityRoot();
+  try {
+    rmSync(join(root, 'build'), { recursive: true, force: true });
+    rmSync(join(root, '.cache'), { recursive: true, force: true });
+    const alpha = cityContext('alpha', root);
+    assert.equal(alpha.buildPath('new/deep/file'), join(root, 'build/alpha/new/deep/file'));
+    assert.equal(alpha.cachePath('new/deep/file'), join(root, '.cache/alpha/new/deep/file'));
+    assert.equal(existsSync(join(root, 'build')), false);
+    assert.equal(existsSync(join(root, '.cache')), false);
+
+    mkdirSync(join(root, 'build/beta'), { recursive: true });
+    writeFileSync(join(root, 'build/beta/sentinel'), 'beta');
+    symlinkSync('beta', join(root, 'build/alpha'));
+    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
+
+    rmSync(join(root, 'build/alpha'));
+    mkdirSync(join(root, 'build/alpha/data'), { recursive: true });
+    symlinkSync('../../beta', join(root, 'build/alpha/data/escape'));
+    const safe = cityContext('alpha', root);
+    assert.throws(() => safe.buildPath('data/escape/sentinel'), /unsafe generated path.*symlink/i);
+    assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
+
+    mkdirSync(join(root, '.cache/beta'), { recursive: true });
+    writeFileSync(join(root, '.cache/beta/sentinel'), 'cache-beta');
+    symlinkSync('beta', join(root, '.cache/alpha'));
+    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.equal(readFileSync(join(root, '.cache/beta/sentinel'), 'utf8'), 'cache-beta');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('build-site and serve reject missing or mismatched quiz-all before mutation or listening', () => {
+  const { root } = dualCityRoot();
+  try {
+    const alpha = cityContext('alpha', root);
+    const beta = cityContext('beta', root);
+    mkdirSync(alpha.buildPath('data'), { recursive: true });
+    writeFileSync(alpha.buildPath('data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(alpha.config), items: [] }));
+    writeFileSync(alpha.buildPath('style.json'), '{}');
+    writeFileSync(alpha.cachePath('map.pmtiles'), 'alpha');
+    mkdirSync(alpha.buildPath('site'), { recursive: true });
+    writeFileSync(alpha.buildPath('site/sentinel'), 'complete-old-site');
+
+    for (const value of [null, { city: runtimeCityConfig(beta.config), items: [] }, { city: { ...runtimeCityConfig(alpha.config), domain: 'wrong.example' }, items: [] }]) {
+      if (value) writeFileSync(alpha.buildPath('data/quiz-all.json'), JSON.stringify(value));
+      else rmSync(alpha.buildPath('data/quiz-all.json'), { force: true });
+      const built = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'alpha', '--city-root', root], { cwd: dirname(root), encoding: 'utf8' });
+      assert.notEqual(built.status, 0);
+      assert.equal(readFileSync(alpha.buildPath('site/sentinel'), 'utf8'), 'complete-old-site');
+      const served = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'alpha', '--city-root', root, '--port', '1'], { cwd: dirname(root), encoding: 'utf8' });
+      assert.notEqual(served.status, 0);
+      assert.doesNotMatch(served.stdout, /serving on/);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('strict valued options fail before child execution and never consume another option', () => {
+  const root = mkdtempSync(join(tmpdir(), 'strict-options-'));
+  try {
+    const spy = commandSpy(root);
+    const env = { ...process.env, LUNDODLE_CHILD_RUNNER: spy.runner };
+    for (const script of ['scripts/prepare.mjs', 'scripts/build.mjs']) {
+      for (const argv of [['--city'], ['--city', '--city-root'], ['--city', 'malmo', '--city-root'], ['--city', 'malmo', '--city-root', '--out']]) {
+        const run = spawnSync(process.execPath, [resolve(script), ...argv], { env, encoding: 'utf8' });
+        assert.notEqual(run.status, 0, `${script} ${argv.join(' ')}`);
+      }
+    }
+    assert.deepEqual(spy.read(), []);
+    const quiz = spawnSync(process.execPath, [resolve('scripts/build-quiz.mjs'), '--city', 'malmo', '--out', '--pmtiles'], { encoding: 'utf8' });
+    assert.notEqual(quiz.status, 0);
+    assert.equal(existsSync(resolve('--pmtiles')), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('orchestration is repository-rooted from a hostile cwd and forwards an external city root', () => {
+  const { root } = dualCityRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'hostile-cwd-'));
+  try {
+    const spy = commandSpy(hostile);
+    const env = { ...process.env, LUNDODLE_CHILD_RUNNER: spy.runner };
+    const run = spawnSync(process.execPath, [resolve('scripts/build.mjs'), '--city', 'alpha', '--city-root', root], { cwd: hostile, env, encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(spy.read(), [
+      [resolve('scripts/prepare.mjs'), '--city', 'alpha', '--city-root', root],
+      [resolve('scripts/build-site.mjs'), '--city', 'alpha', '--city-root', root],
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+  }
+});
+
+test('same-city site builds serialize, recover locks and clean temporary paths on failure', { timeout: 180000 }, async () => {
+  const { root } = dualCityRoot();
+  try {
+    const alpha = cityContext('alpha', root);
+    runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha');
+    runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha', '--all');
+    runScript(root, 'scripts/build-style.mjs', '--city', 'alpha');
+    for (let pair = 0; pair < 6; pair += 1) {
+      await Promise.all([
+        spawnScript(root, 'scripts/build-site.mjs', '--city', 'alpha'),
+        spawnScript(root, 'scripts/build-site.mjs', '--city', 'alpha'),
+      ]);
+      assert.equal(existsSync(alpha.buildPath('site/index.html')), true);
+      assert.equal(existsSync(alpha.buildPath('site/sw.js')), true);
+    }
+
+    const lock = join(alpha.build, '.site.lock');
+    writeFileSync(lock, JSON.stringify({ pid: 99999999, created: Date.now() - 60000 }));
+    runScript(root, 'scripts/build-site.mjs', '--city', 'alpha');
+    assert.equal(existsSync(lock), false);
+
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, created: Date.now() }));
+    const blocked = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'alpha', '--city-root', root], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, LUNDODLE_BUILD_LOCK_TIMEOUT_MS: '100' },
+    });
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /timed out waiting for build lock/i);
+    assert.equal(existsSync(lock), true);
+    assert.equal(readdirSync(alpha.build).some((name) => name.startsWith('.site.lock.owner-')), false);
+    rmSync(lock, { recursive: true, force: true });
+
+    for (const failure of ['copy', 'stamp', 'publish']) {
+      const failed = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'alpha', '--city-root', root], {
+        cwd: root, encoding: 'utf8', env: { ...process.env, LUNDODLE_BUILD_SITE_FAIL: failure },
+      });
+      assert.notEqual(failed.status, 0, failure);
+      assert.equal(existsSync(alpha.buildPath('site/index.html')), true);
+      assert.equal(readdirSync(alpha.build).some((name) => name.includes('.tmp-') || name.endsWith('.lock') || name.includes('.backup-')), false);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('played uses the selected root and validates quiz identity before writing', { timeout: 60000 }, () => {
+  const { root } = dualCityRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'played-hostile-'));
+  try {
+    const alpha = cityContext('alpha', root);
+    runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha');
+    const played = alpha.path('learn/played.json');
+    const before = readFileSync(played, 'utf8');
+    mkdirSync(join(hostile, 'learn'), { recursive: true });
+    writeFileSync(join(hostile, 'learn/played.json'), 'hostile');
+    const quiz = JSON.parse(readFileSync(alpha.buildPath('data/quiz.json'), 'utf8'));
+    writeFileSync(alpha.buildPath('data/quiz.json'), JSON.stringify({ ...quiz, city: { ...quiz.city, storageNamespace: 'wrong' } }));
+    const mismatch = spawnSync(process.execPath, [resolve('scripts/played.mjs'), '--city', 'alpha', '--city-root', root], { cwd: hostile, encoding: 'utf8' });
+    assert.notEqual(mismatch.status, 0);
+    assert.match(mismatch.stderr, /quiz city storageNamespace/);
+    assert.equal(readFileSync(played, 'utf8'), before);
+    assert.equal(readFileSync(join(hostile, 'learn/played.json'), 'utf8'), 'hostile');
+
+    writeFileSync(alpha.buildPath('data/quiz.json'), JSON.stringify(quiz));
+    const valid = spawnSync(process.execPath, [resolve('scripts/played.mjs'), '--city', 'alpha', '--city-root', root], { cwd: hostile, encoding: 'utf8' });
+    assert.equal(valid.status, 0, valid.stderr);
+    assert.equal(readFileSync(join(hostile, 'learn/played.json'), 'utf8'), 'hostile');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+  }
+});
+
+test('check-live rejects selected-city identity mismatches before comparing sets', { timeout: 60000 }, async () => {
+  const { root } = dualCityRoot();
+  let requested = '';
+  const server = createServer((req, res) => {
+    requested = req.url;
+    const alpha = cityContext('alpha', root);
+    const local = JSON.parse(readFileSync(alpha.buildPath('data/quiz.json'), 'utf8'));
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ ...local, city: { ...local.city, dates: { ...local.city.dates, spaced: '2026-10-22' } } }));
+  });
+  try {
+    runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha');
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    const port = server.address().port;
+    const child = spawn(process.execPath, [resolve('scripts/check-live.mjs'), '--city', 'alpha', '--city-root', root, '--site', `http://127.0.0.1:${port}`], { cwd: dirname(root), stdio: 'pipe' });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    const code = await new Promise((done, reject) => { child.on('error', reject); child.on('exit', done); });
+    assert.notEqual(code, 0);
+    assert.match(stderr, /quiz city dates\.spaced: expected 2026-10-21, got 2026-10-22/);
+    assert.doesNotMatch(stdout, /deals the same sets/);
+    assert.equal(requested, '/data/quiz.json');
+  } finally {
+    server.close();
     rmSync(root, { recursive: true, force: true });
   }
 });

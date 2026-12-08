@@ -4,9 +4,8 @@ import { dirname } from 'node:path';
 import {
   PolygonIndex, bboxOf, clusterByGap, lineLength, representativePoint, roundPoint,
 } from './lib/geo.mjs';
+import { arg } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
 const districtsFile = arg('--districts', 'build/data/districts.geojson');
 const outFile = arg('--out', 'data/cache/streets.json');

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { dateKey } from '../app/daily.mts';
 import { DATA, differs, proofOf } from './lib/proof.mts';
 import { arg, cityArg } from './lib/args.mts';
@@ -11,7 +11,7 @@ const base = arg('--base', 'origin/main');
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const city = context.config.id;
 const today = dateKey();
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
+const git = (...a) => execFileSync('git', a, { cwd: context.root, encoding: 'utf8' });
 
 const touched = git('diff', '--name-only', base, '--').split('\n').filter((file) => DATA.some((dir) => file.startsWith(dir)));
 if (touched.length) {
@@ -24,15 +24,15 @@ git('worktree', 'add', '--detach', there, base);
 let before;
 try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });
-  node('scripts/fetch-dev-assets.mjs');
-  node('scripts/build-quiz.mjs', '--city', city, '--out', `build/${city}/data/quiz.json`, '--pmtiles', `data/cache/${context.config.map.file}`);
-  node('scripts/build-quiz.mjs', '--city', city, '--all', '--out', `build/${city}/data/quiz-all.json`, '--pmtiles', `data/cache/${context.config.map.file}`);
+  node(resolve(there, 'scripts/fetch-dev-assets.mjs'));
+  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
+  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
   before = await proofOf(there, today, city);
 } finally {
   git('worktree', 'remove', '--force', there);
 }
 
-const changed = differs(before, await proofOf('.', today, city));
+const changed = differs(before, await proofOf(context.root, today, city));
 if (changed.length) {
   console.error(`proof: this build is not the game ${base} builds`);
   for (const what of changed) console.error(`  - ${what}`);

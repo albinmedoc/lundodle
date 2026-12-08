@@ -1,8 +1,9 @@
-import { cityContext } from './city.mts';
-import { devMountsFor, mountsFor } from './site.mts';
-
 const root = new URL('../../', import.meta.url);
-const dirs = [...mountsFor(cityContext('malmo')), ...devMountsFor(cityContext('malmo'))].filter((m) => m.dir).sort((a, b) => b.url.length - a.url.length);
+const dirs = [
+  { url: '/bygg/', dir: 'bygg' },
+  { url: '/dev/', dir: 'dev' },
+  { url: '/', dir: 'app' },
+];
 const served = dirs.map((m) => new URL(`${m.dir}/`, root).href);
 
 export async function resolve(specifier: string, context: { parentURL?: string }, next: (specifier: string, context: object) => unknown) {

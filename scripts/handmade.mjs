@@ -9,7 +9,7 @@ import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
-import { cityArg, readJson } from './lib/args.mts';
+import { cityArg, readJson, takeArg } from './lib/args.mts';
 import { cityContext } from './lib/city.mts';
 
 register('./lib/resolve.mts', import.meta.url);
@@ -20,17 +20,17 @@ const SAME_PLACE = 50;
 const USAGE = 'usage: node scripts/handmade.mjs [review | take all | take <id>[@YYYY-MM-DD] ... | decline <id> ...] [--db file.db]';
 
 const args = process.argv.slice(2);
-const flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const selectedCity = cityArg(args);
-const cityRoot = flag('--city-root') ?? undefined;
-flag('--city');
+const cityRoot = takeArg(args, '--city-root', undefined);
+takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
 const DAYS = context.path('learn/days.json');
 const DECLINED = context.path('learn/declined.json');
 const QUIZ = context.buildPath('data/quiz.json');
 const ALL = context.buildPath('data/quiz-all.json');
 const REVIEW = context.buildPath('review.json');
-const file = flag('--db');
+const PLAYED_FILE = context.path(PLAYED);
+const file = takeArg(args, '--db', null);
 const [command = 'review', ...rest] = args;
 
 const plain = (text) => String(text).replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, ' ');
@@ -197,7 +197,7 @@ async function take() {
     if (twins.length && !all) throw new Error(twins.join('\n'));
     for (const line of twins) console.log(`left waiting, ${line}`);
     if (!picks.length) return console.log('No day waiting can be played yet.');
-    const pins = pin(before, readJson(PLAYED).days, today);
+    const pins = pin(before, readJson(PLAYED_FILE).days, today);
 
     const dated = picks.filter((p) => p.day).map((p) => ({ day: p.day, entry: entryOf(rows.get(p.id)), label: `#${p.id}` }));
     const unfit = fitTogether(before, dated, fits);
@@ -222,7 +222,7 @@ async function take() {
     }
 
     writeFileSync(DAYS, text);
-    writeFileSync(PLAYED, pinned(pins));
+    writeFileSync(PLAYED_FILE, pinned(pins));
     buildQuiz(context, QUIZ);
     buildQuiz(context, ALL, '--all');
 
