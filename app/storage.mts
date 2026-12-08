@@ -11,7 +11,7 @@ export type StorageKeys = {
 };
 
 export function storageKeys({ id, storageNamespace }: StorageIdentity): Readonly<StorageKeys> {
-  const legacy = storageNamespace === 'malmodle';
+  const legacy = id === 'malmo' && storageNamespace === 'malmodle';
   const prefix = legacy ? storageNamespace : `city:${storageNamespace}`;
   return Object.freeze({
     save: legacy ? prefix : `${prefix}:save`,

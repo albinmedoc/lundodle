@@ -11,6 +11,7 @@ const STEADY = "const STEADY = 'city-steady';";
 const MARKERS = { CITY, CODE, MAP, STEADY } as const;
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HASH = /^[0-9a-f]{12}$/;
+const ALLOWED_CITY_TEMPLATES = new Set(['`^city:${CITY}:code:${version}$`', '`^city:${CITY}:map:${version}$`']);
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -45,6 +46,15 @@ function topLevel(source: string, stop: number): boolean {
     }
   }
   return depth === 0 && !quote;
+}
+
+function hasGenericValue(source: string): boolean {
+  if (/['"`]city(?:-code|-map|-steady)?['"`]/.test(source)) return true;
+  if (/(['"])city-?\1\s*\+\s*(['"])-?(?:code|map|steady)\2/.test(source)) return true;
+  for (const [template] of source.matchAll(/`(?:\\.|[^`])*`/g)) {
+    if (template.includes('city') && !ALLOWED_CITY_TEMPLATES.has(template)) return true;
+  }
+  return false;
 }
 
 export function codeHash(dir: string): string {
@@ -84,7 +94,7 @@ export function stampWorker(source: string, city: string, code: string, map: str
       throw new Error(`stamped sw.js has invalid ${name} declaration`);
     }
   }
-  if (Object.values(MARKERS).some((marker) => stamped.includes(marker)) || /['"`]city(?:-code|-map|-steady)?['"`]/.test(stamped)) {
+  if (Object.values(MARKERS).some((marker) => stamped.includes(marker)) || hasGenericValue(stamped)) {
     throw new Error('stamped sw.js retains a generic marker');
   }
   return stamped;

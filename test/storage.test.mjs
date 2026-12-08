@@ -32,6 +32,16 @@ test('adversarial storage namespaces have pairwise-disjoint key sets', () => {
   }
 });
 
+test('Malmö legacy keys require the exact Malmö identity', () => {
+  for (const identity of [
+    { id: 'other', storageNamespace: 'malmodle' },
+    { id: 'malmo-other', storageNamespace: 'malmodle' },
+    { id: 'malmo', storageNamespace: 'other' },
+  ]) {
+    assert.equal(Object.values(storageKeys(identity)).some((key) => key === 'malmodle' || key.startsWith('malmodle-') || key === 'malmo-map'), false);
+  }
+});
+
 test('boot rescue deletes only current-city code and state while preserving both maps and other cities', () => {
   const names = [
     'malmo-code-000000000000', 'malmo-steady', 'malmo-map-000000000000', 'malmo-north-code-000000000000',
