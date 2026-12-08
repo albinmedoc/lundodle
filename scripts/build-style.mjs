@@ -77,7 +77,7 @@ style.metadata = {
 style.sources = {
   openmaptiles: {
     type: 'vector',
-    url: 'pmtiles://malmo.pmtiles',
+    url: 'pmtiles://map.pmtiles',
     attribution: '© <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> '
       + '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
     minzoom,

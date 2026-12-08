@@ -4,7 +4,7 @@ import { PALETTE } from '../app/palette.mts';
 import { dailySet, guestDay, laterKey } from '../app/daily.mts';
 import { TYPES } from '../app/questions.mts';
 import { unlockedText } from '../app/crowd.mts';
-import { BUILDER_KEY, SAVE_KEY } from '../app/storage.mts';
+import { storageKeys } from '../app/storage.mts';
 import { guess, site, underway } from './browser.mjs';
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';
@@ -12,6 +12,7 @@ import { MALMO } from './support/city.mjs';
 const at = site();
 const { skip, clock, open } = at;
 const URL = at.url;
+const { builder: BUILDER_KEY, save: SAVE_KEY } = storageKeys(MALMO);
 
 test('a page of a style that is gone leads to the start page, keeping the hash', { skip }, async () => {
   const { page, context, errors } = await open({ width: 390, height: 844 }, '/natt/#x=1');
@@ -31,6 +32,7 @@ test('invalid runtime city metadata always fails through the question-load error
     ['impossible date', { ...valid, dates: { ...valid.dates, launch: '2026-02-30' } }],
     ['unordered dates', { ...valid, dates: { epoch: '2026-10-11', launch: '2026-10-10', spaced: '2026-10-21' } }],
     ['extreme span', { ...valid, dates: { epoch: '2000-01-01', launch: '2000-01-02', spaced: '2099-01-01' } }],
+    ['bootstrap mismatch', { ...valid, id: 'lund', productName: 'Lundödle', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund' }],
   ];
   const context = await at.browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await clock.pin(context);

@@ -1,6 +1,9 @@
 export const MALMO = Object.freeze({
   id: 'malmo',
   productName: 'Malmödle',
+  domain: 'malmodle.se',
+  repository: 'OskarDamkjaer/malmodle',
+  storageNamespace: 'malmodle',
   seedNamespace: 'malmo',
   dates: Object.freeze({
     epoch: '2026-01-01',

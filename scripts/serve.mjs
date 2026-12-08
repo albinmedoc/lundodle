@@ -108,7 +108,7 @@ function stampedWorker() {
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
-  return stampWorker(readFileSync('app/sw.js', 'utf8'), code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
+  return stampWorker(readFileSync('app/sw.js', 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
 }
 
 async function live(res, url) {

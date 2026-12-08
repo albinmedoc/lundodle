@@ -8,7 +8,7 @@ import { MALMO } from './support/city.mjs';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-test('default and explicit Malmö quiz builds carry exact game city metadata', () => {
+test('default and explicit Malmö quiz builds carry exact runtime city metadata', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quiz-city-'));
   const implicit = join(dir, 'implicit.json');
   const explicit = join(dir, 'explicit.json');

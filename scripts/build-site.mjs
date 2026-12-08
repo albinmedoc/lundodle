@@ -55,7 +55,7 @@ for (const url of MOVED) {
 const worker = join(tmp, 'sw.js');
 const hash = codeHash(tmp);
 const map = mapHash(tmp);
-writeFileSync(worker, stampWorker(readFileSync(worker, 'utf8'), hash, map));
+writeFileSync(worker, stampWorker(readFileSync(worker, 'utf8'), city.id, hash, map));
 
 rmSync(out, { recursive: true, force: true });
 cpSync(tmp, out, { recursive: true });

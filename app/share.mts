@@ -42,9 +42,9 @@ async function shareNative(): Promise<void> {
   }
 }
 
-export function reportLink(): string {
-  const url = new URL('https://github.com/OskarDamkjaer/malmodle/issues/new');
-  url.searchParams.set('body', sv.share.reportBody(round.key, navigator.userAgent));
+export function reportLink(repository: string, key: string, userAgent: string): string {
+  const url = new URL(`https://github.com/${repository}/issues/new`);
+  url.searchParams.set('body', sv.share.reportBody(key, userAgent));
   return url.href;
 }
 

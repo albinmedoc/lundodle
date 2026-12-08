@@ -1,5 +1,6 @@
-const CODE = 'malmo-code';
-const MAP = 'malmo-map';
+const CITY = 'city';
+const CODE = 'city-code';
+const MAP = 'city-map';
 
 const CODE_FILES = [
   '/',
@@ -49,8 +50,8 @@ const CODE_FILES = [
   ].map((range) => `/glyphs/${encodeURIComponent(font)}/${range}.pbf`)),
 ];
 
-const MAP_FILES = ['/malmo.pmtiles'];
-const STEADY = 'malmo-steady';
+const MAP_FILES = ['/map.pmtiles'];
+const STEADY = 'city-steady';
 const PAGES_APART = ['/dev/', '/bygg/'];
 const apart = (path) => PAGES_APART.some((prefix) => path.startsWith(prefix));
 
@@ -99,9 +100,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   const activated = (async () => {
     const keys = await caches.keys();
-    const takeover = !keys.includes(STEADY) && keys.some((key) => key.startsWith('malmo-code') && key !== CODE);
+    const takeover = !keys.includes(STEADY) && keys.some((key) => key.startsWith(`${CITY}-code-`) && key !== CODE);
     for (const key of keys) {
-      if (![CODE, MAP, STEADY].includes(key)) await caches.delete(key);
+      if (key.startsWith(`${CITY}-`) && ![CODE, MAP, STEADY].includes(key)) await caches.delete(key);
     }
     await caches.open(STEADY);
     await self.clients.claim();

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BINS, EXACT_BELOW, aside, beatenText, belowText, columns, countBelow, counted, field, highlight, highlightText,
-  pausedText, place, pollDelay, posted, rankLabel, recentOthers, shown, standing, strongest, strongestText, summarize, tally, waiting,
+  pausedText, place, pollDelay, posted, practiceTip, rankLabel, recentOthers, shown, standing, strongest, strongestText, summarize, tally, waiting,
   UNLOCK, unlockedText, unlocks,
 } from '../app/crowd.mts';
 import { SET_SIZE } from '../app/daily.mts';
@@ -105,26 +105,33 @@ test('your share and place read the same way everywhere', () => {
 });
 
 test('the wait counts down in words, says who finished lately, and can be skipped once there is someone to compare with', () => {
-  assert.match(waiting(1).text, /^Statistiken visas automatiskt när nio till har spelat\.\nKika in igen/);
-  assert.match(waiting(9).text, /när en till har spelat/);
-  assert.match(waiting(3, { recent: 1 }).text, /\nEn annan spelade klart senaste kvarten\. $/);
-  assert.match(waiting(3, { recent: 4 }).text, /\nFyra andra spelade klart senaste kvarten\. $/);
-  assert.equal(waiting(3, { recent: 4, paused: true }).text, 'Statistiken visas när sju till har spelat.');
-  assert.equal(waiting(1).early, null);
-  assert.match(waiting(1).text, /Kika in igen om en stund\.$/);
-  assert.match(waiting(2).text, /\nKika in igen om en stund, eller $/);
-  assert.deepEqual(waiting(2).early, { link: 'visa ändå', after: '?' });
-  assert.equal(waiting(3, { recent: 1 }).early.link, 'Visa ändå');
-  assert.equal(waiting(3, { paused: true }).early, null);
+  const product = 'Malmödle';
+  assert.match(waiting(1, {}, product).text, /^Statistiken visas automatiskt när nio till har spelat\.\nKika in igen/);
+  assert.match(waiting(9, {}, product).text, /när en till har spelat/);
+  assert.match(waiting(3, { recent: 1 }, product).text, /\nEn annan spelade klart senaste kvarten\. $/);
+  assert.match(waiting(3, { recent: 4 }, product).text, /\nFyra andra spelade klart senaste kvarten\. $/);
+  assert.equal(waiting(3, { recent: 4, paused: true }, product).text, 'Statistiken visas när sju till har spelat.');
+  assert.equal(waiting(1, {}, product).early, null);
+  assert.match(waiting(1, {}, product).text, /Kika in igen om en stund\.$/);
+  assert.match(waiting(2, {}, product).text, /\nKika in igen om en stund, eller $/);
+  assert.deepEqual(waiting(2, {}, product).early, { link: 'visa ändå', after: '?' });
+  assert.equal(waiting(3, { recent: 1 }, product).early.link, 'Visa ändå');
+  assert.equal(waiting(3, { paused: true }, product).early, null);
   assert.equal(shown(9), false);
   assert.equal(shown(10), true);
   assert.equal(shown(1, true), false);
   assert.equal(shown(2, true), true);
 });
 
+test('waiting and practice copy use the explicit city product', () => {
+  assert.equal(waiting(1, {}, 'Malmödle').invite, 'Dela Malmödle med en vän');
+  assert.equal(waiting(1, {}, 'Lundödle').invite, 'Dela Lundödle med en vän');
+  assert.equal(practiceTip('Lundödle').before, 'Prova Lundödles ');
+});
+
 test('waiting returns fresh early copy objects', () => {
-  const first = waiting(2).early;
-  const second = waiting(2).early;
+  const first = waiting(2, {}, 'Malmödle').early;
+  const second = waiting(2, {}, 'Malmödle').early;
   assert.notStrictEqual(first, second);
   first.link = 'ändrad';
   assert.deepEqual(second, { link: 'visa ändå', after: '?' });

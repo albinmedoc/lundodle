@@ -6,7 +6,7 @@ import { applyPalette, setupLayers, show } from '/map.ts';
 import { LEVELS, addFalloff, reach } from '/bygg/falloff.js';
 import { unpack } from '/bygg/handmade.mts';
 import { el } from '/dom.mts';
-import { validateGameCity } from '/city.mts';
+import { validateRuntimeCity } from '/city.mts';
 
 
 const params = new URLSearchParams(location.search);
@@ -25,7 +25,7 @@ addProtocol('pmtiles', protocol.tile);
 const style = await fetch('/style.json').then((r) => r.json());
 style.sprite = location.origin + style.sprite;
 style.glyphs = location.origin + style.glyphs;
-style.sources.openmaptiles.url = `pmtiles://${location.origin}/malmo.pmtiles`;
+style.sources.openmaptiles.url = `pmtiles://${location.origin}/map.pmtiles`;
 
 const map = new Map({
   container: 'weekmap',
@@ -56,7 +56,7 @@ baseLabels = map.getStyle().layers.filter((l) => l.type === 'symbol').map((l) =>
 setupLayers(map);
 const quiz = await fetch('/data/quiz.json').then((r) => r.json());
 ({ items, decoys = [], made } = quiz);
-city = validateGameCity(quiz.city);
+city = validateRuntimeCity(quiz.city);
 if (tried.size) made = { ...made, ...Object.fromEntries([...tried].map(([key, { slots }]) => [key, { by: null, slots }])) };
 
 for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-color'], ['focus-circle', 'circle-color'], ['focus-label', 'text-color']]) {

@@ -1,8 +1,8 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateDisplayString, validateGameCity } from '../../app/city.mts';
-import type { CityConfig, GameCityConfig } from '../../types/city.ts';
+import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
+import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -37,7 +37,7 @@ function safePath(root: string, relative: string): string {
   return out;
 }
 
-const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
+const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'storageNamespace', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
 const MAP = ['file', 'minZoom', 'maxZoom'];
 const FEATURES = ['handmadeDays'];
 
@@ -57,28 +57,20 @@ function validLocale(value: string): boolean {
   try { return new Intl.Locale(value).toString() === value; } catch { return false; }
 }
 
-function validDomain(value: string): boolean {
-  return value.length <= 253 && value.includes('.') && value.split('.').every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part));
-}
-
-function validRepository(value: string): boolean {
-  const parts = value.split('/');
-  return parts.length === 2 && parts.every((part) => /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/.test(part));
-}
-
 function validateCity(value: unknown): CityConfig {
   const city = exact(value, 'city', TOP);
   const game = validateGameCity({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates });
   const map = exact(city.map, 'map', MAP);
   const features = exact(city.features, 'features', FEATURES);
-  for (const field of ['domain', 'repository', 'locale']) {
+  for (const field of ['domain', 'repository', 'storageNamespace', 'locale']) {
     if (typeof city[field] !== 'string' || !city[field]) throw new Error(`${field} must be a non-empty string`);
   }
   const cityName = validateDisplayString(city.cityName, 'cityName');
   const ogImageAlt = validateDisplayString(city.ogImageAlt, 'ogImageAlt');
   if (!validLocale(city.locale as string)) throw new Error('locale must be a canonical language tag');
-  if (!validDomain(city.domain as string)) throw new Error('domain must be a hostname');
-  if (!validRepository(city.repository as string)) throw new Error('repository must be owner/name');
+  const domain = validateDomain(city.domain);
+  const repository = validateRepository(city.repository);
+  const storageNamespace = validateSafeIdentifier(city.storageNamespace, 'storageNamespace');
   if (typeof map.file !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.pmtiles$/.test(map.file)) throw new Error('map.file must be a safe PMTiles filename');
   const minZoom = map.minZoom;
   const maxZoom = map.maxZoom;
@@ -86,7 +78,7 @@ function validateCity(value: unknown): CityConfig {
     throw new Error('map zoom must be ordered integers from 0 to 24');
   }
   if (typeof features.handmadeDays !== 'boolean') throw new Error('features.handmadeDays must be a boolean');
-  return { ...(value as CityConfig), ...game, cityName, ogImageAlt, dates: game.dates };
+  return { ...(value as CityConfig), ...game, domain, repository, storageNamespace, cityName, ogImageAlt, dates: game.dates };
 }
 
 export type CityContext = {
@@ -100,6 +92,11 @@ export type CityContext = {
 export function gameCityConfig(city: CityConfig): GameCityConfig {
   const { id, productName, seedNamespace, dates } = city;
   return validateGameCity({ id, productName, seedNamespace, dates });
+}
+
+export function runtimeCityConfig(city: CityConfig): RuntimeCityConfig {
+  const { id, productName, seedNamespace, dates, domain, repository, storageNamespace } = city;
+  return validateRuntimeCity({ id, productName, seedNamespace, dates, domain, repository, storageNamespace });
 }
 
 export function cityContext(id: string, root = ROOT): CityContext {

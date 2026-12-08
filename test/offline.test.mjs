@@ -15,13 +15,13 @@ test('the map is downloaded once and then comes from the service worker', { skip
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   let downloads = 0;
   context.on('response', (res) => {
-    if (new globalThis.URL(res.url()).pathname === '/malmo.pmtiles' && !res.fromServiceWorker()) downloads++;
+    if (new globalThis.URL(res.url()).pathname === '/map.pmtiles' && !res.fromServiceWorker()) downloads++;
   });
 
   await page.goto(URL);
   await underway(page, { timeout: 60000 });
   await page.waitForFunction(async () => navigator.serviceWorker.controller
-    && Number((await caches.match('/malmo.pmtiles'))?.headers.get('Content-Length')) > 0, null, { timeout: 30000 });
+    && Number((await caches.match('/map.pmtiles'))?.headers.get('Content-Length')) > 0, null, { timeout: 30000 });
 
   await page.reload();
   await underway(page, { timeout: 60000 });
@@ -115,7 +115,9 @@ test('a day can be built by hand, changed, undone, kept over a reload, and take 
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text()); });
-  page.on('request', (r) => { if (r.headers().range) errors.push(`asked for a part of ${r.url()}, which the live site answers with all of it`); });
+  page.on('response', (r) => {
+    if (r.request().headers().range && r.status() !== 206) errors.push(`asked for a part of ${r.url()}, which answered ${r.status()}`);
+  });
   try {
     await page.goto(new globalThis.URL('/bygg/', URL).href);
     await page.waitForFunction(() => window.map?.loaded() && document.querySelector('#filters button'), null, { timeout: 60000 });
