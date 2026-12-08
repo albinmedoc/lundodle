@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPACED, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue, verdict } from '../app/daily.mts';
+import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue, verdict } from '../app/daily.mts';
 import { recall, remember, carry, arrive, played } from '../app/saved.mts';
 import { MAX_SCORE, TYPES } from '../app/questions.mts';
 import { metersBetween } from '../app/geo.mjs';
 import { fixture } from './fixture.mjs';
+import { MALMO } from './support/city.mjs';
 
 const items = fixture();
+const { spaced: SPACED } = MALMO.dates;
 const JOINS = laterKey(SPACED, 40);
 const joining = new Set(['Område 5-0', 'Område 5-1', 'Område 5-2', 'Område 5-3', 'Område 5-4', 'Område 5-5', 'Gata 11']);
 const WAIT = { area: 5, street: 3, place: 2 };
@@ -29,7 +31,7 @@ test('the seed is stable', () => {
 
 test('the same day gives the same set', () => {
   const describe = (set) => set.map((q) => `${q.type}:${q.target.name}:${q.options?.join(',') ?? ''}`);
-  assert.deepEqual(describe(dailySet(items, '2026-10-10')), describe(dailySet(items, '2026-10-10')));
+  assert.deepEqual(describe(dailySet(MALMO, items, '2026-10-10')), describe(dailySet(MALMO, items, '2026-10-10')));
 });
 
 test('the days before the spaced deal keep the sets they were played with', () => {
@@ -46,7 +48,7 @@ test('the days before the spaced deal keep the sets they were played with', () =
     ['2026-10-19', 'd0e04b1c'],
     ['2026-10-20', '7e12f4db'],
   ];
-  for (const [day, id] of played) assert.equal(setId(dailySet(items, day)), id, day);
+  for (const [day, id] of played) assert.equal(setId(dailySet(MALMO, items, day)), id, day);
   assert.equal(laterKey(played.at(-1)[0], 1), SPACED);
 });
 
@@ -54,7 +56,7 @@ test('a target waits before it is asked again, from the spaced deal on and acros
   for (const list of [items, grown]) {
     const last = new Map();
     for (let n = 0; n < 120; n++) {
-      for (const q of dailySet(list, laterKey(SPACED, n))) {
+      for (const q of dailySet(MALMO, list, laterKey(SPACED, n))) {
         const since = n - (last.get(q.target.name) ?? -Infinity);
         assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
         last.set(q.target.name, n);
@@ -66,10 +68,10 @@ test('a target waits before it is asked again, from the spaced deal on and acros
 test('items that join on a date leave every day before it as it was', () => {
   const without = fixture().filter((it) => !joining.has(it.name));
   for (let day = '2026-10-10'; day < JOINS; day = laterKey(day, 1)) {
-    assert.equal(full(dailySet(grown, day)), full(dailySet(without, day)), day);
+    assert.equal(full(dailySet(MALMO, grown, day)), full(dailySet(MALMO, without, day)), day);
   }
   for (let seed = 0; seed < 20; seed++) {
-    for (const q of practiceSet(grown, { key: laterKey(JOINS, -1), category: 'area', seed })) {
+    for (const q of practiceSet(MALMO, grown, { key: laterKey(JOINS, -1), category: 'area', seed })) {
       for (const name of [q.target.name, ...(q.options ?? [])]) assert.ok(!joining.has(name), name);
     }
   }
@@ -78,11 +80,11 @@ test('items that join on a date leave every day before it as it was', () => {
 test('items that join on a date are all asked in the first round after it, among the ones already there', () => {
   const asked = new Set();
   for (let n = 0; n < 12; n++) {
-    const areas = dailySet(grown, laterKey(JOINS, n)).filter((q) => q.target.kind === 'area').map((q) => q.target.name);
+    const areas = dailySet(MALMO, grown, laterKey(JOINS, n)).filter((q) => q.target.kind === 'area').map((q) => q.target.name);
     assert.ok(areas.some((name) => !joining.has(name)), `only new areas on ${laterKey(JOINS, n)}`);
     for (const name of areas) asked.add(name);
   }
-  for (let n = 0; n < 40; n++) for (const q of dailySet(grown, laterKey(JOINS, n))) asked.add(q.target.name);
+  for (let n = 0; n < 40; n++) for (const q of dailySet(MALMO, grown, laterKey(JOINS, n))) asked.add(q.target.name);
   for (const name of joining) assert.ok(asked.has(name), name);
 });
 
@@ -98,9 +100,9 @@ test('a place that changes on a date leaves every day before it as it was, and t
   const names = (set) => set.map((q) => q.target.name).sort().join();
   let asked = 0;
   for (let day = '2026-10-10'; day < laterKey(TURNS, 60); day = laterKey(day, 1)) {
-    if (day < TURNS) assert.equal(full(dailySet(turned, day)), full(dailySet(built, day)), day);
-    else assert.equal(names(dailySet(turned, day)), names(dailySet(built, day)), day);
-    for (const q of dailySet(turned, day).filter((x) => x.target.name === 'Plats 5')) {
+    if (day < TURNS) assert.equal(full(dailySet(MALMO, turned, day)), full(dailySet(MALMO, built, day)), day);
+    else assert.equal(names(dailySet(MALMO, turned, day)), names(dailySet(MALMO, built, day)), day);
+    for (const q of dailySet(MALMO, turned, day).filter((x) => x.target.name === 'Plats 5')) {
       assert.equal(q.target.asked, day < TURNS ? undefined : 'en Plats 5', day);
       assert.equal(q.target.geometry.type, day < TURNS ? 'Point' : 'MultiPoint', day);
       if (day >= TURNS) asked++;
@@ -109,7 +111,7 @@ test('a place that changes on a date leaves every day before it as it was, and t
   assert.ok(asked > 0);
   for (const [key, type] of [[laterKey(TURNS, -1), 'Point'], [TURNS, 'MultiPoint']]) {
     for (let seed = 0; seed < 20; seed++) {
-      const q = practiceSet(turned, { key, category: 'byggnad', seed }).find((x) => x.target.name === 'Plats 5');
+      const q = practiceSet(MALMO, turned, { key, category: 'byggnad', seed }).find((x) => x.target.name === 'Plats 5');
       if (q) assert.equal(q.target.geometry.type, type, key);
     }
   }
@@ -128,7 +130,7 @@ const paired = [...fixture(), ...partners];
 
 test('a place that names a live place as its partner leaves every day before it as it was', () => {
   for (let day = '2026-10-10'; day < JOINS; day = laterKey(day, 1)) {
-    assert.equal(full(dailySet(paired, day)), full(dailySet(items, day)), day);
+    assert.equal(full(dailySet(MALMO, paired, day)), full(dailySet(MALMO, items, day)), day);
   }
 });
 
@@ -136,7 +138,7 @@ test('from its date, a place is never asked on the same day as the live place it
   const asked = new Set();
   for (let n = 0; n < 200; n++) {
     const day = laterKey(JOINS, n);
-    const set = dailySet(paired, day);
+    const set = dailySet(MALMO, paired, day);
     const names = set.map((q) => q.target.name);
     assert.ok(!(names.includes('Ubåten') && names.includes('Plats 5')), day);
     assert.ok(!(names.includes('Krogen') && names.includes('Plats 7')), day);
@@ -145,7 +147,7 @@ test('from its date, a place is never asked on the same day as the live place it
   }
   for (const name of ['Ubåten', 'Krogen', 'Plats 5', 'Plats 7']) assert.ok(asked.has(name), name);
   for (let n = 1; n <= 60; n++) {
-    for (const q of dailySet(paired, laterKey(JOINS, -n)).filter((x) => x.target.name === 'Plats 5')) assert.equal(q.target.apart, undefined);
+    for (const q of dailySet(MALMO, paired, laterKey(JOINS, -n)).filter((x) => x.target.name === 'Plats 5')) assert.equal(q.target.apart, undefined);
   }
 });
 
@@ -172,10 +174,10 @@ test('a decoy is offered from the day it comes until the day it leaves', () => {
   const offered = new Set();
   for (let n = -60; n < 60; n++) {
     const day = laterKey(JOINS, n);
-    const set = dailySet(built, day, dated);
-    assert.equal(full(set), full(dailySet(built, day, n < 0 ? before : after)), day);
+    const set = dailySet(MALMO, built, day, dated);
+    assert.equal(full(set), full(dailySet(MALMO, built, day, n < 0 ? before : after)), day);
     for (const q of set) for (const name of q.options ?? []) offered.add(`${n < 0 ? 'before' : 'after'} ${name.split(' ')[0]}`);
-    for (const q of practiceSet(built, { key: day, category: 'byggnad', seed: n + 100, decoys: dated })) {
+    for (const q of practiceSet(MALMO, built, { key: day, category: 'byggnad', seed: n + 100, decoys: dated })) {
       for (const name of q.options ?? []) assert.ok(!name.startsWith(n < 0 ? 'Sedan' : 'Förr'), `${day}: ${name}`);
     }
   }
@@ -184,7 +186,7 @@ test('a decoy is offered from the day it comes until the day it leaves', () => {
 });
 
 const MADE_ON = laterKey(SPACED, 45);
-const lately = (group) => new Set(Array.from({ length: Math.max(WAIT[group], SHOWN_GAP) }, (_, n) => dailySet(items, laterKey(MADE_ON, -1 - n))).flat()
+const lately = (group) => new Set(Array.from({ length: Math.max(WAIT[group], SHOWN_GAP) }, (_, n) => dailySet(MALMO, items, laterKey(MADE_ON, -1 - n))).flat()
   .flatMap((q) => [q.target, q.from, q.to]).filter((it) => it && GROUP[it.kind] === group).map((it) => it.name));
 const free = (kind) => items.filter((it) => it.kind === kind && !lately(GROUP[kind]).has(it.name)).map((it) => it.name);
 const madeSlots = [
@@ -196,18 +198,18 @@ const madeSlots = [
 const made = { [MADE_ON]: { by: 'Anna', slots: madeSlots } };
 
 test('a day made by hand is played as it was made, and the days before it keep their deal', () => {
-  const set = dailySet(items, MADE_ON, [], made);
+  const set = dailySet(MALMO, items, MADE_ON, [], made);
   assert.deepEqual(set.map((q) => [q.target.name, q.type]), madeSlots.map((s) => [s.target, s.type]));
-  assert.equal(full(dailySet(items, MADE_ON, [], made)), full(set));
+  assert.equal(full(dailySet(MALMO, items, MADE_ON, [], made)), full(set));
   for (let day = '2026-10-10'; day < MADE_ON; day = laterKey(day, 1)) {
-    assert.equal(full(dailySet(items, day, [], made)), full(dailySet(items, day)), day);
+    assert.equal(full(dailySet(MALMO, items, day, [], made)), full(dailySet(MALMO, items, day)), day);
   }
 });
 
 const unordered = (set) => set.map((q) => (q.options ? { ...q, options: [...q.options].sort() } : q));
 
 test('a day made by hand asks the same on any date, whatever is asked around it', () => {
-  const on = (day) => full(unordered(dailySet(items, day, [], { [day]: made[MADE_ON] })));
+  const on = (day) => full(unordered(dailySet(MALMO, items, day, [], { [day]: made[MADE_ON] })));
   for (let n = 1; n <= 30; n++) assert.equal(on(laterKey(MADE_ON, n)), on(MADE_ON), laterKey(MADE_ON, n));
 });
 
@@ -217,8 +219,8 @@ test('a day made by hand puts each answer in a place of its own that day, and th
   let compared = 0;
   for (let n = 0; n < 30; n++) {
     const day = laterKey(MADE_ON, n);
-    const set = dailySet(items, day, [], { [day]: { by: null, slots } }).filter((q) => q.options);
-    assert.deepEqual(set, dailySet(items, day, [], { [day]: { by: null, slots } }).filter((q) => q.options));
+    const set = dailySet(MALMO, items, day, [], { [day]: { by: null, slots } }).filter((q) => q.options);
+    assert.deepEqual(set, dailySet(MALMO, items, day, [], { [day]: { by: null, slots } }).filter((q) => q.options));
     const at = set.map((q) => q.options.indexOf(q.target.name));
     const room = Math.min(...set.map((q) => q.options.length));
     if (set.length <= room) assert.equal(new Set(at).size, at.length, `${day}: ${at}`);
@@ -232,7 +234,7 @@ test('a day made by hand puts each answer in a place of its own that day, and th
 test('after a day made by hand, its targets wait like any other, and the days around it keep what they show apart', () => {
   const last = new Map();
   for (let n = 0; n < 120; n++) {
-    for (const q of dailySet(items, laterKey(SPACED, n), [], made)) {
+    for (const q of dailySet(MALMO, items, laterKey(SPACED, n), [], made)) {
       const since = n - (last.get(q.target.name) ?? -Infinity);
       assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
       last.set(q.target.name, n);
@@ -246,7 +248,7 @@ test('what a question names on the map is not asked days before or after, also a
 });
 
 function checkShown(list, made, madeOn) {
-  const sets = Array.from({ length: 60 }, (_, n) => dailySet(list, laterKey(SPACED, n), [], made));
+  const sets = Array.from({ length: 60 }, (_, n) => dailySet(MALMO, list, laterKey(SPACED, n), [], made));
   const byHand = madeOn ? Math.round((Date.parse(madeOn) - Date.parse(SPACED)) / 86400000) : -1;
   sets.forEach((set, n) => {
     if (n === byHand) return;
@@ -262,13 +264,13 @@ function checkShown(list, made, madeOn) {
 }
 
 test('different days give different sets', () => {
-  const firsts = new Set(days.map((d) => dailySet(items, d).map((q) => q.target.name).join()));
+  const firsts = new Set(days.map((d) => dailySet(MALMO, items, d).map((q) => q.target.name).join()));
   assert.equal(firsts.size, days.length);
 });
 
 test('a set is at least half pointing', () => {
   for (const day of days) {
-    const set = dailySet(items, day);
+    const set = dailySet(MALMO, items, day);
     assert.equal(set.length, SET_SIZE);
     const count = (...types) => set.filter((q) => types.includes(q.type)).length;
     assert.ok(count('point') >= count('identify', 'neighbour', 'route'));
@@ -291,7 +293,7 @@ test('each kind keeps to its share of question types', () => {
 
 test('every day starts by pointing at an area', () => {
   for (const day of days) {
-    const [first] = dailySet(items, day);
+    const [first] = dailySet(MALMO, items, day);
     assert.equal(first.type, 'point', day);
     assert.equal(first.target.kind, 'area', day);
   }
@@ -299,7 +301,7 @@ test('every day starts by pointing at an area', () => {
 
 test('every day has 3–5 areas, 1–3 streets and 3–5 places', () => {
   for (const day of days) {
-    const groups = dailySet(items, day).map((q) => GROUP[q.target.kind]);
+    const groups = dailySet(MALMO, items, day).map((q) => GROUP[q.target.kind]);
     const count = (g) => groups.filter((x) => x === g).length;
     assert.ok(count('area') >= 3 && count('area') <= 5, day);
     assert.ok(count('street') >= 1 && count('street') <= 3, day);
@@ -321,7 +323,7 @@ test('every split fills a set, and 4–2–4 is the most common', () => {
 
 test('places that sit together are never asked on the same day', () => {
   for (const day of days) {
-    const set = dailySet(items, day);
+    const set = dailySet(MALMO, items, day);
     const groups = set.map((q) => q.target.apart).filter(Boolean);
     assert.equal(new Set(groups).size, groups.length, day);
   }
@@ -329,25 +331,25 @@ test('places that sit together are never asked on the same day', () => {
 
 test('both special questions turn up over a year', () => {
   const year = Array.from({ length: 365 }, (_, n) => laterKey(SPACED, n));
-  const seen = new Set(year.flatMap((d) => dailySet(items, d).map((q) => q.type)));
+  const seen = new Set(year.flatMap((d) => dailySet(MALMO, items, d).map((q) => q.type)));
   assert.ok(seen.has('neighbour') && seen.has('route'));
 });
 
 test('everything is asked within two rounds of its deck', () => {
-  const asked = new Set(days.flatMap((d) => dailySet(items, d).map((q) => q.target.name)));
+  const asked = new Set(days.flatMap((d) => dailySet(MALMO, items, d).map((q) => q.target.name)));
   for (const it of items) if (Object.values(DECKS).some((d) => d(it))) assert.ok(asked.has(it.name), it.name);
 });
 
 test('no target is asked twice in a day', () => {
   for (const day of days) {
-    const names = dailySet(items, day).map((q) => q.target.name);
+    const names = dailySet(MALMO, items, day).map((q) => q.target.name);
     assert.equal(new Set(names).size, names.length);
   }
 });
 
 test('choice questions offer the answer once', () => {
   for (const day of days) {
-    for (const q of dailySet(items, day)) {
+    for (const q of dailySet(MALMO, items, day)) {
       if (TYPES[q.type].input !== 'choice') continue;
       const right = q.target.name;
       assert.equal(q.options.filter((o) => o === right).length, 1);
@@ -358,7 +360,7 @@ test('choice questions offer the answer once', () => {
 
 test('identify offers things of the same kind', () => {
   for (const day of days) {
-    for (const q of dailySet(items, day).filter((x) => x.type === 'identify')) {
+    for (const q of dailySet(MALMO, items, day).filter((x) => x.type === 'identify')) {
       for (const name of q.options) assert.equal(items.find((it) => it.name === name).kind, q.target.kind);
     }
   }
@@ -366,7 +368,7 @@ test('identify offers things of the same kind', () => {
 
 test('the neighbour answer is the one area on that side, and no decoy is on that side', () => {
   for (const day of days) {
-    for (const q of dailySet(items, day).filter((x) => x.type === 'neighbour')) {
+    for (const q of dailySet(MALMO, items, day).filter((x) => x.type === 'neighbour')) {
       assert.equal(q.from.beside[q.side], q.target.name);
       for (const name of q.options) {
         if (name === q.target.name) continue;
@@ -378,9 +380,9 @@ test('the neighbour answer is the one area on that side, and no decoy is on that
 });
 
 test('the shared result is the day, the score and a square per question', () => {
-  const text = shareText({ key: '2026-10-10', scores: [100, 50, 0], url: 'https://example.org' });
+  const text = shareText(MALMO, { key: '2026-10-10', scores: [100, 50, 0], url: 'https://example.org' });
   assert.equal(text, `Malmödle 2026-10-10\n150/${3 * MAX_SCORE}\n🟩🟧🟥\nhttps://example.org`);
-  assert.equal(shareText({ key: '2026-10-10', scores: [100, 50, 0] }), `Malmödle 2026-10-10\n150/${3 * MAX_SCORE}\n🟩🟧🟥`);
+  assert.equal(shareText(MALMO, { key: '2026-10-10', scores: [100, 50, 0] }), `Malmödle 2026-10-10\n150/${3 * MAX_SCORE}\n🟩🟧🟥`);
   assert.equal(square(MAX_SCORE), '🟩');
   assert.equal(square(99), '🟨');
   assert.equal(square(80), '🟨');
@@ -411,17 +413,17 @@ test('days count on across months and years', () => {
 });
 
 test('the coming days are the targets ahead, each with the first day it is asked', () => {
-  const soon = upcoming(items, '2026-10-20');
+  const soon = upcoming(MALMO, items, '2026-10-20');
   const first = new Map();
-  for (let n = SOON_DAYS; n >= 1; n--) for (const q of dailySet(items, laterKey('2026-10-20', n))) first.set(q.target.name, n);
+  for (let n = SOON_DAYS; n >= 1; n--) for (const q of dailySet(MALMO, items, laterKey('2026-10-20', n))) first.set(q.target.name, n);
   assert.deepEqual([...soon].sort(), [...first].sort());
 });
 
 test('practice takes what is asked soonest', () => {
-  const soon = upcoming(items, '2026-10-20');
+  const soon = upcoming(MALMO, items, '2026-10-20');
   for (const kind of PRACTICE.filter((k) => ['area', 'street'].includes(k.id))) {
     for (const seed of [1, 2, 3]) {
-      const set = practiceSet(items, { key: '2026-10-20', category: kind.id, seed });
+      const set = practiceSet(MALMO, items, { key: '2026-10-20', category: kind.id, seed });
       const picked = set.map((q) => q.target.name).filter((name) => soon.has(name));
       const days = picked.map((name) => soon.get(name)).sort((a, b) => a - b);
       const passed = items.filter((it) => kind.has(it) && soon.has(it.name) && !picked.includes(it.name));
@@ -431,14 +433,14 @@ test('practice takes what is asked soonest', () => {
 });
 
 test('practice asks ten of one kind, some of them coming soon', () => {
-  const soon = upcoming(items, '2026-10-10');
+  const soon = upcoming(MALMO, items, '2026-10-10');
   for (const kind of PRACTICE.filter((k) => ['area', 'street'].includes(k.id))) {
     for (const seed of [1, 2, 3]) {
-      const set = practiceSet(items, { key: '2026-10-10', category: kind.id, seed });
+      const set = practiceSet(MALMO, items, { key: '2026-10-10', category: kind.id, seed });
       assert.equal(set.length, PRACTICE_SIZE);
       assert.equal(new Set(set.map((q) => q.target.name)).size, PRACTICE_SIZE);
       for (const q of set) assert.ok(kind.has(q.target), q.target.name);
-      const today = new Set(dailySet(items, '2026-10-10').map((q) => q.target.name));
+      const today = new Set(dailySet(MALMO, items, '2026-10-10').map((q) => q.target.name));
       const later = items.filter((it) => kind.has(it) && !soon.has(it.name) && !today.has(it.name)).length;
       const coming = set.filter((q) => soon.has(q.target.name)).length;
       if (later >= PRACTICE_SIZE - SOON_SHARE) assert.equal(coming, SOON_SHARE, kind.id);
@@ -448,7 +450,7 @@ test('practice asks ten of one kind, some of them coming soon', () => {
 });
 
 test('practice mixes in the other question types', () => {
-  const types = new Set(practiceSet(items, { key: '2026-10-10', category: 'area', seed: 1 }).map((q) => q.type));
+  const types = new Set(practiceSet(MALMO, items, { key: '2026-10-10', category: 'area', seed: 1 }).map((q) => q.type));
   assert.ok(types.has('point') && types.has('identify'));
 });
 
@@ -457,7 +459,7 @@ const stored = (value) => JSON.parse(JSON.stringify(value));
 
 test('a finished day comes back on the same day only', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const results = set.map((q) => answer(q, 80));
   const saved = stored(remember(null, { key, set, results, finished: true }));
   const back = recall(saved, key, set);
@@ -465,19 +467,19 @@ test('a finished day comes back on the same day only', () => {
   assert.deepEqual(back.map((r) => r.q), set);
   assert.deepEqual(back.map((r) => r.result.score), results.map((r) => r.result.score));
   assert.equal(back[0].result.hit, undefined);
-  assert.deepEqual(recall(saved, '2026-10-11', dailySet(items, '2026-10-11')), []);
+  assert.deepEqual(recall(saved, '2026-10-11', dailySet(MALMO, items, '2026-10-11')), []);
 });
 
 test('a round in progress resumes where it stopped', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const saved = stored(remember(null, { key, set, results: set.slice(0, 4).map((q) => answer(q, 50)), finished: false }));
   assert.equal(recall(saved, key, set).length, 4);
 });
 
 test('a replay in progress keeps the finished day until it ends', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const done = stored(remember(null, { key, set, results: set.map((q) => answer(q, 100)), finished: true }));
   const replay = stored(remember(done, { key, set, results: [answer(set[0], 0)], finished: false }));
   assert.equal(replay.done.length, set.length);
@@ -488,28 +490,28 @@ test('a replay in progress keeps the finished day until it ends', () => {
 });
 
 test('the number of the day counts from launch day as the first', () => {
-  assert.equal(issue('2026-10-10'), 1);
-  assert.equal(issue('2026-10-18'), 9);
-  assert.equal(issue('2026-11-01'), 23);
+  assert.equal(issue(MALMO, '2026-10-10'), 1);
+  assert.equal(issue(MALMO, '2026-10-18'), 9);
+  assert.equal(issue(MALMO, '2026-11-01'), 23);
 });
 
 test('a finished round carried in a link comes back on the same day and set', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const results = set.map((q, i) => answer(q, i * 10));
   const code = carry({ key, set, results });
   assert.match(code, /^[A-Za-z0-9_-]+$/);
   const saved = stored(arrive(null, code, key, set));
   assert.deepEqual(recall(saved, key, set).map((r) => r.result.score), results.map((r) => r.result.score));
   const tomorrow = '2026-10-11';
-  assert.equal(arrive(null, code, tomorrow, dailySet(items, tomorrow)), null);
+  assert.equal(arrive(null, code, tomorrow, dailySet(MALMO, items, tomorrow)), null);
   assert.equal(arrive(null, 'inte-en-runda', key, set), null);
   assert.equal(arrive(null, carry({ key, set, results: results.slice(0, 4) }), key, set), null);
 });
 
 test('a carried round does not replace one already finished here', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const mine = stored(remember(null, { key, set, results: set.map((q) => answer(q, 100)), finished: true }));
   const code = carry({ key, set, results: set.map((q) => answer(q, 0)) });
   assert.equal(arrive(mine, code, key, set), mine);
@@ -519,7 +521,7 @@ test('a carried round does not replace one already finished here', () => {
 
 test('every finished round of the day is counted once, in order', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const round = (score) => set.map((q) => answer(q, score));
   const first = stored(remember(stored(remember(null, { key, set, results: round(10).slice(0, 9), finished: false })), { key, set, results: round(10), finished: true }));
   assert.deepEqual(played(first, key, set), [100]);
@@ -536,7 +538,7 @@ test('every finished round of the day is counted once, in order', () => {
 
 test('a saved day for a different set is ignored', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const saved = stored(remember(null, { key, set, results: set.map((q) => answer(q, 80)), finished: true }));
   saved.targets[0] = 'Någon annanstans';
   assert.deepEqual(recall(saved, key, set), []);
@@ -546,7 +548,7 @@ test('a saved day for a different set is ignored', () => {
 
 test('anything else in storage comes back as nothing', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const good = stored(remember(null, { key, set, results: set.slice(0, 3).map((q) => answer(q, 40)), finished: false }));
   const map = set.findIndex((q) => TYPES[q.type].input === 'map');
   const choice = set.findIndex((q) => TYPES[q.type].input === 'choice');
@@ -576,7 +578,7 @@ test('anything else in storage comes back as nothing', () => {
 
 test('only the parts that parse are kept', () => {
   const key = '2026-10-10';
-  const set = dailySet(items, key);
+  const set = dailySet(MALMO, items, key);
   const done = stored(remember(null, { key, set, results: set.map((q) => answer(q, 100)), finished: true }));
   assert.equal(recall({ ...done, playing: [null] }, key, set).length, set.length);
   for (const { q, result } of recall(done, key, set)) {

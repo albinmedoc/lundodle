@@ -7,6 +7,7 @@ import { unlockedText } from '../app/crowd.mts';
 import { BUILDER_KEY, SAVE_KEY } from '../app/storage.mts';
 import { guess, site, underway } from './browser.mjs';
 import { readJson } from '../scripts/lib/args.mts';
+import { MALMO } from './support/city.mjs';
 
 const at = site();
 const { skip, clock, open } = at;
@@ -17,6 +18,36 @@ test('a page of a style that is gone leads to the start page, keeping the hash',
   assert.equal(await page.evaluate(() => location.pathname + location.hash), '/#x=1');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('invalid runtime city metadata always fails through the question-load error without partial assignment', { skip }, async () => {
+  const valid = structuredClone(MALMO);
+  const cases = [
+    ['missing', undefined],
+    ['unknown field', { ...valid, extra: true }],
+    ['invalid id', { ...valid, id: 'Malmö' }],
+    ['invalid namespace', { ...valid, seedNamespace: '../malmo' }],
+    ['blank product', { ...valid, productName: '  \t' }],
+    ['impossible date', { ...valid, dates: { ...valid.dates, launch: '2026-02-30' } }],
+    ['unordered dates', { ...valid, dates: { epoch: '2026-10-11', launch: '2026-10-10', spaced: '2026-10-21' } }],
+    ['extreme span', { ...valid, dates: { epoch: '2000-01-01', launch: '2000-01-02', spaced: '2099-01-01' } }],
+  ];
+  const context = await at.browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await clock.pin(context);
+  let active;
+  await context.route('**/data/quiz.json', (route) => route.fulfill({ json: active === undefined ? { items: [] } : { city: active, items: [] } }));
+  const page = await context.newPage();
+  try {
+    for (const [name, city] of cases) {
+      active = city;
+      await page.goto(URL);
+      await page.waitForSelector('#boot.failed', { timeout: 60000 });
+      assert.match(await page.textContent('#bootmsg'), /^Frågorna kunde inte laddas\. /, name);
+      assert.equal(await page.evaluate(() => import('/round.mjs').then(({ round }) => round.city)), undefined, name);
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 for (const [name, viewport, touch] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 844 }, true]]) {
@@ -115,9 +146,9 @@ test('the palette is applied to the basemap', { skip }, async () => {
 test('a day made by hand thanks its maker by its title before the first question, once, and a full score shows the day builder that day only', { skip }, async () => {
   const quiz = readJson('build/data/quiz.json');
   const key = clock.day;
-  const slots = dailySet(quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
+  const slots = dailySet(MALMO, quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
   const made = { [key]: { by: 'Kim', title: 'Broarnas dag', slots } };
-  const set = dailySet(quiz.items, key, quiz.decoys, made);
+  const set = dailySet(MALMO, quiz.items, key, quiz.decoys, made);
   const finished = (score) => JSON.stringify({
     version: 1, key, targets: set.map((q) => q.target.name),
     done: set.map((q) => (TYPES[q.type].input === 'map' ? { score, distance: score === 100 ? 0 : 900 } : { score, choice: score === 100 ? q.target.name : 'fel' })),

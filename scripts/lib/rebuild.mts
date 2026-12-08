@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { dailySet, laterKey, setId } from '../../app/daily.mts';
 import type { Played, Quiz } from '../../types/data.ts';
 import { readJson } from './args.mts';
+import { quizCity } from './quiz.mts';
 
 export function buildQuiz(out: string, ...extra: string[]): Quiz {
   try {
@@ -9,14 +10,17 @@ export function buildQuiz(out: string, ...extra: string[]): Quiz {
   } catch (err) {
     throw new Error(`the quiz does not build:\n${String((err as { stderr: unknown }).stderr).trim()}`);
   }
-  return readJson(out);
+  const quiz = readJson(out) as Quiz;
+  return { ...quiz, city: quizCity(quiz) };
 }
 
-const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.items, day, quiz.decoys, quiz.made)
+const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.city, quiz.items, day, quiz.decoys, quiz.made)
   .map((q) => [q.type, q.target.name, q.side, q.from?.name, q.to?.name, q.region?.name, q.options?.map((o: any) => o.name ?? o)]));
 
 export function untouched(before: Quiz, after: Quiz, played: Played, today: string, first: string): void {
-  const changed = Object.entries(played).filter(([day, id]) => setId(dailySet(after.items, day, after.decoys, after.made)) !== id).map(([day]) => day);
+  before = { ...before, city: quizCity(before) };
+  after = { ...after, city: quizCity(after) };
+  const changed = Object.entries(played).filter(([day, id]) => setId(dailySet(after.city, after.items, day, after.decoys, after.made)) !== id).map(([day]) => day);
   if (changed.length) throw new Error(`these days already played would change: ${changed.join(', ')}`);
   const sooner: string[] = [];
   for (let day = today; day < first; day = laterKey(day, 1)) if (asked(before, day) !== asked(after, day)) sooner.push(day);

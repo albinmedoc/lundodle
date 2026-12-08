@@ -1,6 +1,7 @@
 import { dailySet, laterKey } from '../../app/daily.mts';
 import type { Made, MadeDay } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
+import { quizCity } from './quiz.mts';
 
 type Check = (quiz: Quiz, day: string, entry: MadeDay) => string[];
 type Who = (entry: MadeDay, day: string) => unknown;
@@ -19,11 +20,12 @@ export const askedOf = (entry: MadeDay): string => entry.slots.map((s) => s.targ
 const twinOf = (made: Made | undefined, entry: MadeDay, day: string): string | null => Object.keys(made ?? {}).find((other) => other !== day && askedOf(made![other]) === askedOf(entry)) ?? null;
 
 export function problems(quiz: Quiz, day: string, entry: MadeDay): string[] {
+  const city = quizCity(quiz);
   const found: string[] = [];
   if (quiz.made?.[day]) found.push(`${day} already has a day made by hand`);
   const twin = twinOf(quiz.made, entry, day);
   if (twin) found.push(`it asks what the day on ${twin} asks`);
-  const set = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
+  const set = dailySet(city, quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
   for (const slot of entry.slots) {
     const q = set.find((x) => x.target.name === slot.target);
     if (!q) found.push(`${slot.target} is not in the game on ${day}`);

@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cityContext } from '../scripts/lib/city.mts';
+import { cityContext, gameCityConfig } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
+import { MAX_SCHEDULE_DAYS, validateDisplayString, validateGameCity, validateScheduleDay } from '../app/city.mts';
+import { quizCity } from '../scripts/lib/quiz.mts';
 
 const valid = {
   id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
@@ -12,6 +15,7 @@ const valid = {
   map: { file: 'test.pmtiles', minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: true },
 };
+const game = ({ id = 'test', productName = 'Testdle', seedNamespace = 'test', dates = valid.dates } = {}) => ({ id, productName, seedNamespace, dates });
 
 function configured(config) {
   const root = mkdtempSync(join(tmpdir(), 'city-config-'));
@@ -39,6 +43,101 @@ test('Malmö has a validated city profile and current path roots', () => {
   assert.equal(city.build, resolve('build'));
   assert.equal(city.cache, resolve('data/cache'));
   assert.equal(city.path('learn/core.json'), resolve('learn/core.json'));
+});
+
+test('the game city config contains only validated frozen runtime daily identity and schedule', () => {
+  const profile = structuredClone(cityContext('malmo').config);
+  const city = gameCityConfig(profile);
+  assert.deepEqual(city, {
+    id: 'malmo',
+    productName: 'Malmödle',
+    seedNamespace: 'malmo',
+    dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
+  });
+  assert.ok(Object.isFrozen(city));
+  assert.ok(Object.isFrozen(city.dates));
+  profile.dates.epoch = '2025-01-01';
+  assert.equal(city.dates.epoch, '2026-01-01');
+});
+
+test('runtime city validation accepts only the exact game city shape', () => {
+  assert.deepEqual(validateGameCity(game()), game());
+  assert.deepEqual(validateGameCity(game({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund' })), game({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund' }));
+  for (const [value, message] of [
+    [null, /city must be an object/],
+    [[], /city must be an object/],
+    [{ ...game(), extra: true }, /unknown field: extra/],
+    [{ ...game(), id: undefined }, /id/],
+    [{ ...game(), dates: { ...valid.dates, extra: true } }, /dates.extra/],
+    [{ ...game(), dates: [] }, /dates must be an object/],
+    [{ ...game(), id: 'Test' }, /id/],
+    [{ ...game(), seedNamespace: '../test' }, /seedNamespace/],
+    [{ ...game(), productName: ' \t' }, /productName/],
+    [{ ...game(), dates: { ...valid.dates, launch: '2026-02-30' } }, /dates.launch/],
+    [{ ...game(), dates: { epoch: '2026-10-10', launch: '2026-01-01', spaced: '2026-10-21' } }, /date order/],
+  ]) assert.throws(() => validateGameCity(value), message);
+});
+
+test('display metadata rejects whitespace edges and invisible control or format characters', () => {
+  for (const value of ['Malmödle', 'Malmö', 'Turning Torso, vitt mot blått']) {
+    assert.equal(validateDisplayString(value, 'label'), value);
+  }
+  for (const value of ['', ' \t', ' Malmödle', 'Malmödle ', 'Malmö\0', 'Malmö\u202e', 'Malmö\u200b']) {
+    assert.throws(() => validateDisplayString(value, 'label'), /label/);
+    assert.throws(() => validateGameCity(game({ productName: value })), /productName/);
+  }
+});
+
+test('quiz city validation accepts valid metadata and clearly rejects spoofed display metadata', () => {
+  assert.deepEqual(quizCity({ city: game({ productName: 'Malmödle' }) }), game({ productName: 'Malmödle' }));
+  assert.throws(() => quizCity({ city: game({ productName: 'Malmö\u202e' }) }), /invalid quiz city: productName/);
+});
+
+test('serve validates quiz city before fake or trickle player generation', () => {
+  const root = mkdtempSync(join(tmpdir(), 'serve-city-'));
+  try {
+    mkdirSync(join(root, 'app'), { recursive: true });
+    mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'worker'), { recursive: true });
+    symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
+    symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: game({ productName: 'Malmö\u200b' }), items: [] }));
+    for (const flag of ['--fake', '--trickle']) {
+      const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', flag, '1'], {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 3000,
+        killSignal: 'SIGKILL',
+      });
+      assert.equal(run.error, undefined, `${flag} timed out`);
+      assert.notEqual(run.status, 0, flag);
+      assert.match(run.stderr, /invalid quiz city: productName must not contain control or format characters/, flag);
+      assert.doesNotMatch(run.stderr, /TypeError/, flag);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('runtime city validation returns a frozen defensive deep snapshot', () => {
+  const source = game();
+  const city = validateGameCity(source);
+  assert.ok(Object.isFrozen(city));
+  assert.ok(Object.isFrozen(city.dates));
+  source.id = 'changed';
+  source.dates.epoch = '2025-01-01';
+  assert.equal(city.id, 'test');
+  assert.equal(city.dates.epoch, '2026-01-01');
+  assert.throws(() => { city.dates.epoch = '2025-01-01'; }, TypeError);
+});
+
+test('runtime city validation bounds deterministic schedule iteration', () => {
+  const far = game({ dates: { epoch: '2000-01-01', launch: '2000-01-02', spaced: '2099-01-01' } });
+  assert.throws(() => validateGameCity(far), new RegExp(`${MAX_SCHEDULE_DAYS} days`));
+  const city = validateGameCity(game());
+  assert.equal(validateScheduleDay(city, '2027-01-01'), '2027-01-01');
+  assert.throws(() => validateScheduleDay(city, '2099-01-01'), new RegExp(`${MAX_SCHEDULE_DAYS} days`));
+  assert.throws(() => validateScheduleDay(city, '2027-02-30'), /valid YYYY-MM-DD/);
 });
 
 test('Malmö keeps the current bounding box alongside its profile', () => {
@@ -106,6 +205,15 @@ test('city profiles require exactly the documented fields', () => {
   for (const [config, message] of cases) {
     const city = configured(config);
     try { assert.throws(city.load, message); } finally { city.remove(); }
+  }
+});
+
+test('city profiles reject unsafe display metadata', () => {
+  for (const field of ['cityName', 'ogImageAlt']) {
+    for (const value of ['', ' \t', ` ${valid[field]}`, `${valid[field]} `, `${valid[field]}\0`, `${valid[field]}\u202e`, `${valid[field]}\u200b`]) {
+      const city = configured({ ...valid, [field]: value });
+      try { assert.throws(city.load, new RegExp(field)); } finally { city.remove(); }
+    }
   }
 });
 

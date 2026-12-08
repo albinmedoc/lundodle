@@ -1,17 +1,20 @@
-export type CityConfig = {
+export type GameCityConfig = {
   id: string;
   productName: string;
-  cityName: string;
-  domain: string;
-  repository: string;
-  locale: string;
   seedNamespace: string;
-  ogImageAlt: string;
   dates: {
     epoch: string;
     launch: string;
     spaced: string;
   };
+};
+
+export type CityConfig = GameCityConfig & {
+  cityName: string;
+  domain: string;
+  repository: string;
+  locale: string;
+  ogImageAlt: string;
   map: {
     file: string;
     minZoom: number;

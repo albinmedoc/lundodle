@@ -76,7 +76,7 @@ function run() {
   const first = new Map();
   for (let n = 0; n < AHEAD; n++) {
     const key = laterKey(day, n);
-    for (const it of targetsOn(after.items, key, after.made)) if (joining.has(it.name) && !first.has(it.name)) first.set(it.name, key);
+    for (const it of targetsOn(after.city, after.items, key, after.made)) if (joining.has(it.name) && !first.has(it.name)) first.set(it.name, key);
   }
   console.log(`\nFirst asked, over the ${AHEAD} days from ${day}:`);
   const byDay = Map.groupBy(first.keys(), (name) => first.get(name));

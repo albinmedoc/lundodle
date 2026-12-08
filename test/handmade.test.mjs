@@ -6,6 +6,7 @@ import { DECKS, GROUP, SPLITS, dailySet, lasting, laterKey, plan, random, settle
 import { fixture } from './fixture.mjs';
 import { parseHandmade } from '../worker/handmade.mts';
 import { readJson } from '../scripts/lib/args.mts';
+import { MALMO } from './support/city.mjs';
 
 register('../scripts/lib/resolve.mts', import.meta.url);
 const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../bygg/handmade.mts');
@@ -59,7 +60,7 @@ test('an empty day is usual and says nothing about the first question', () => {
 test('the days dealt to players never ask one thing twice or two that belong together, and start with an area', { skip }, () => {
   let key = '2026-10-21';
   for (let n = 0; n < 200; n++, key = laterKey(key, 1)) {
-    const entries = dailySet(real, key, decoys).map((q) => ({ target: q.target.name, group: GROUP[q.target.kind], type: q.type, food: DECKS.food(q.target), apart: q.target.apart }));
+    const entries = dailySet(MALMO, real, key, decoys).map((q) => ({ target: q.target.name, group: GROUP[q.target.kind], type: q.type, food: DECKS.food(q.target), apart: q.target.apart }));
     assert.deepEqual(warned(entries).flat(), [], key);
     assert.equal(typical(entries).lead.usual, true, key);
   }
@@ -219,14 +220,14 @@ test('the game asks a day made by hand as the builder showed it, with the choice
   for (let n = 0; n < 40; n++) {
     const from = laterKey('2027-01-01', n * 3);
     const day = laterKey(from, 9);
-    const slots = dailySet(real, from, decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: n * 10 + i }));
+    const slots = dailySet(MALMO, real, from, decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: n * 10 + i }));
     const seen = assemble(slots, settled(real), lasting(decoys));
     if (!ready(seen)) continue;
     const made = { [day]: { by: null, slots } };
-    assert.equal(show(dailySet(real, day, decoys, made)), show(seen.map((e) => e.q)), day);
+    assert.equal(show(dailySet(MALMO, real, day, decoys, made)), show(seen.map((e) => e.q)), day);
     for (let back = 1; back <= 7; back++) {
       const before = laterKey(day, -back);
-      assert.equal(show(dailySet(real, before, decoys, made)), show(dailySet(real, before, decoys)), before);
+      assert.equal(show(dailySet(MALMO, real, before, decoys, made)), show(dailySet(MALMO, real, before, decoys)), before);
     }
     compared++;
   }

@@ -11,6 +11,7 @@ import { recall } from './saved.mts';
 import { SAVE_KEY, forget } from './storage.mts';
 import { sv } from './text/sv.mts';
 import { namedLines, streetNear, tileAt } from './tiles.mts';
+import { validateGameCity } from './city.mts';
 import type { Item, Option, Position, Question } from '../types/game.ts';
 
 const HOLD = 400;
@@ -39,13 +40,13 @@ function renderDots(): void {
 function start(): void {
   setKey();
   round.practicing = null;
-  play(dailySet(round.items, round.key, round.decoys, round.made));
+  play(dailySet(round.city!, round.items, round.key, round.decoys, round.made));
 }
 
 function resume(): void {
   setKey();
   round.practicing = null;
-  const questions = dailySet(round.items, round.key, round.decoys, round.made);
+  const questions = dailySet(round.city!, round.items, round.key, round.decoys, round.made);
   const before = recall(arrived(questions), round.key, questions);
   if (!before.length) forget(SAVE_KEY);
   try {
@@ -60,8 +61,8 @@ function resume(): void {
 function practise(kind: Practice): void {
   setKey();
   round.practicing = kind;
-  const { items, key, decoys, made } = round;
-  play(practiceSet(items, { key, category: kind.id, seed: Math.floor(Math.random() * 2 ** 32), decoys, made }));
+  const { city, items, key, decoys, made } = round;
+  play(practiceSet(city!, items, { key, category: kind.id, seed: Math.floor(Math.random() * 2 ** 32), decoys, made }));
 }
 
 function play(questions: Question[], before: Played[] = []): void {
@@ -321,16 +322,18 @@ loaded.then(async () => {
   try {
     applyPalette(map);
     const quiz = await fetch('/data/quiz.json').then((r) => r.json());
+    const city = validateGameCity(quiz.city);
+    round.city = city;
     round.items = quiz.items;
     round.decoys = quiz.decoys ?? [];
     round.made = quiz.made;
     setupLayers(map);
+    progress(1);
+    renderKinds(practise);
+    resume();
+    started();
   } catch (err) {
+    round.city = undefined;
     fail(sv.gameFlow.questionsLoadFailed, err);
-    return;
   }
-  progress(1);
-  renderKinds(practise);
-  resume();
-  started();
 });
