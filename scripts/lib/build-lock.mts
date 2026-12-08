@@ -7,7 +7,13 @@ const TOKEN = /^[1-9]\d*-[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]
 
 type Identity = { dev: bigint, ino: bigint };
 type Owner = { pid?: unknown, token?: unknown, created?: unknown };
-type Hooks = { beforeStaleRename?: () => void };
+type Hooks = {
+  beforeStaleRename?: () => void,
+  beforeOrphanGuardRename?: () => void,
+  afterReleaseGuard?: () => void,
+  afterReleaseOwner?: () => void,
+  afterReleaseLock?: () => void,
+};
 type Options = { timeout?: number, token?: string, hooks?: Hooks };
 
 function identity(path: string): Identity {
@@ -82,9 +88,9 @@ function extractIfIdentity(path: string, expected: Identity, suffix: string, dea
   return true;
 }
 
-function cleanupRecordedOwner(lock: string, owner: Owner | undefined): void {
+function cleanupRecordedOwner(lock: string, owner: Owner | undefined, expected: Identity, suffix: string, deadline: number): void {
   if (typeof owner?.token !== 'string' || !TOKEN.test(owner.token)) return;
-  rmSync(`${lock}.owner-${owner.token}`, { force: true });
+  extractIfIdentity(`${lock}.owner-${owner.token}`, expected, suffix, deadline);
 }
 
 export function acquireBuildLock(lock: string, options: Options = {}): { token: string, release: () => void } {
@@ -113,13 +119,36 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
           linkSync(ownerFile, guard);
         } catch (error: any) {
           if (error.code !== 'EEXIST') throw error;
-          const guardState = observed(guard);
           const mine = identity(ownerFile);
-          if (!guardState || !same(guardState.identity, mine)) {
+          const lockState = observed(lock);
+          const guardState = observed(guard);
+          if (!lockState || !same(lockState.identity, mine)) {
             removeOwnPath(lock);
             if (Date.now() >= deadline) throw new Error(`timed out waiting for build lock ${lock}`);
             pause(Math.min(50, Math.max(1, deadline - Date.now())));
             continue;
+          }
+          if (!guardState || !same(guardState.identity, mine)) {
+            const orphaned = guardState?.owner && !alive(guardState.owner.pid);
+            if (orphaned) options.hooks?.beforeOrphanGuardRename?.();
+            if (orphaned
+              && extractIfIdentity(guard, guardState.identity, `orphan-${unique}`, deadline)) {
+              cleanupRecordedOwner(lock, guardState.owner, guardState.identity, `owner-orphan-${unique}`, deadline);
+              try {
+                linkSync(ownerFile, guard);
+              } catch (guardError: any) {
+                if (guardError.code !== 'EEXIST') throw guardError;
+                removeOwnPath(lock);
+                if (Date.now() >= deadline) throw new Error(`timed out waiting for build lock ${lock}`);
+                pause(Math.min(50, Math.max(1, deadline - Date.now())));
+                continue;
+              }
+            } else {
+              removeOwnPath(lock);
+              if (Date.now() >= deadline) throw new Error(`timed out waiting for build lock ${lock}`);
+              pause(Math.min(50, Math.max(1, deadline - Date.now())));
+              continue;
+            }
           }
         }
         const mine = identity(ownerFile);
@@ -132,9 +161,12 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
             release() {
               if (released) return;
               released = true;
-              removeOwnPath(lock);
-              removeOwnPath(guard);
-              rmSync(ownerFile, { force: true });
+              extractIfIdentity(guard, mine, `release-guard-${unique}`, deadline);
+              options.hooks?.afterReleaseGuard?.();
+              extractIfIdentity(ownerFile, mine, `release-owner-${unique}`, deadline);
+              options.hooks?.afterReleaseOwner?.();
+              extractIfIdentity(lock, mine, `release-lock-${unique}`, deadline);
+              options.hooks?.afterReleaseLock?.();
             },
           };
         }
@@ -159,7 +191,7 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
             if (staleGuard && same(staleGuard.identity, stale.identity)) {
               extractIfIdentity(guard, stale.identity, `stale-${unique}`, deadline);
             }
-            cleanupRecordedOwner(lock, stale.owner);
+            cleanupRecordedOwner(lock, stale.owner, stale.identity, `owner-stale-${unique}`, deadline);
             continue;
           }
         } catch (error: any) {
