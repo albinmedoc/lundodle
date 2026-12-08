@@ -64,6 +64,10 @@ test('worker stamping rejects ambiguous, commented, malformed and partly stamped
     `${base}\nconst DECOY = \`city-\${'code'}\`;\n`,
     `${base}\nconst DECOY = \`city\${'-map'}\`;\n`,
     `${base}\nconst DECOY = 'city-' + 'steady';\n`,
+    `${base}\n\`^city:\${CITY}:code:\${version}$\`;\n`,
+    `${base}\ntag\`^city:\${CITY}:code:\${version}$\`;\n`,
+    `${base}\nconst DECOY = 'ci' + 'ty-code';\n`,
+    `${base}\nconst DECOY = 'city-co' + 'de';\n`,
   ]) assert.throws(() => stamp(source));
   assert.throws(() => stampWorker(base, "lund';throw new Error('x')//", '111111111111', '222222222222'), /city id/);
   assert.throws(() => stampWorker(base, 'lund', '11111111111g', '222222222222'), /hash/);

@@ -11,7 +11,7 @@ const STEADY = "const STEADY = 'city-steady';";
 const MARKERS = { CITY, CODE, MAP, STEADY } as const;
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HASH = /^[0-9a-f]{12}$/;
-const ALLOWED_CITY_TEMPLATES = new Set(['`^city:${CITY}:code:${version}$`', '`^city:${CITY}:map:${version}$`']);
+const SOURCE_HASH = 'e7a29fd3ca4384f34b026084cb8a99ae57f0a2ecb8a0ca3b249b3b9a13ddddf3';
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -48,15 +48,6 @@ function topLevel(source: string, stop: number): boolean {
   return depth === 0 && !quote;
 }
 
-function hasGenericValue(source: string): boolean {
-  if (/['"`]city(?:-code|-map|-steady)?['"`]/.test(source)) return true;
-  if (/(['"])city-?\1\s*\+\s*(['"])-?(?:code|map|steady)\2/.test(source)) return true;
-  for (const [template] of source.matchAll(/`(?:\\.|[^`])*`/g)) {
-    if (template.includes('city') && !ALLOWED_CITY_TEMPLATES.has(template)) return true;
-  }
-  return false;
-}
-
 export function codeHash(dir: string): string {
   const hash = createHash('sha256');
   for (const file of files(dir).map((p) => relative(dir, p).split(sep).join('/')).sort()) {
@@ -73,6 +64,7 @@ export function mapHash(dir: string): string {
 export function stampWorker(source: string, city: string, code: string, map: string): string {
   if (!SAFE.test(city)) throw new Error('invalid worker city id');
   if (!HASH.test(code) || !HASH.test(map)) throw new Error('invalid worker hash');
+  if (createHash('sha256').update(source).digest('hex') !== SOURCE_HASH) throw new Error('sw.js does not match the canonical unstamped source');
   for (const [name, marker] of Object.entries(MARKERS)) {
     const canonical = [...source.matchAll(new RegExp(`^${marker.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}$`, 'gm'))];
     const declarations = [...source.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\b`, 'g'))];
@@ -94,7 +86,7 @@ export function stampWorker(source: string, city: string, code: string, map: str
       throw new Error(`stamped sw.js has invalid ${name} declaration`);
     }
   }
-  if (Object.values(MARKERS).some((marker) => stamped.includes(marker)) || hasGenericValue(stamped)) {
+  if (Object.values(MARKERS).some((marker) => stamped.includes(marker))) {
     throw new Error('stamped sw.js retains a generic marker');
   }
   return stamped;
