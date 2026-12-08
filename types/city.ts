@@ -9,10 +9,16 @@ export type GameCityConfig = {
   };
 };
 
-export type CityConfig = GameCityConfig & {
-  cityName: string;
+export type StorageIdentity = Pick<RuntimeCityConfig, 'id' | 'storageNamespace'>;
+
+export type RuntimeCityConfig = GameCityConfig & {
   domain: string;
   repository: string;
+  storageNamespace: string;
+};
+
+export type CityConfig = RuntimeCityConfig & {
+  cityName: string;
   locale: string;
   ogImageAlt: string;
   map: {

@@ -5,12 +5,13 @@ import type { Crowd } from '../types/game.ts';
 
 type Live = { recent?: number, tries?: number[], settled?: () => void };
 
-export function crowdCard({ onPractise, onRefresh }: { onPractise?: () => void, onRefresh?: () => void } = {}) {
+export function crowdCard({ productName, onPractise, onRefresh }: { productName: string, onPractise?: () => void, onRefresh?: () => void }) {
   const node = make('div', 'crowd');
   const top = make('div', 'standing');
   let early = false;
   let last: [Crowd, string[], Live] | null = null;
   const graph = chart({
+    productName,
     onRefresh,
     onEarly: () => {
       early = true;
@@ -32,12 +33,13 @@ export function crowdCard({ onPractise, onRefresh }: { onPractise?: () => void, 
     best.dataset.state = !ready ? 'waiting' : hl || strong || tip ? '' : 'empty';
     if (tip) {
       best.removeAttribute('aria-hidden');
-      const go = make('button', 'inline', practiceTip.link);
+      const tipText = practiceTip(productName);
+      const go = make('button', 'inline', tipText.link);
       go.type = 'button';
       go.addEventListener('click', onPractise);
       const text = make('p', 'text');
-      text.append(practiceTip.before, go, practiceTip.after);
-      best.replaceChildren(make('p', 'kicker', practiceTip.kicker), text);
+      text.append(tipText.before, go, tipText.after);
+      best.replaceChildren(make('p', 'kicker', tipText.kicker), text);
       return;
     }
     if (!hl && !strong) {

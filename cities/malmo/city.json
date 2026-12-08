@@ -4,6 +4,7 @@
   "cityName": "Malmö",
   "domain": "malmodle.se",
   "repository": "OskarDamkjaer/malmodle",
+  "storageNamespace": "malmodle",
   "locale": "sv-SE",
   "seedNamespace": "malmo",
   "ogImageAlt": "Turning Torso, vitt mot blått",

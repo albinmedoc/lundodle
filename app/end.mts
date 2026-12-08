@@ -13,11 +13,11 @@ import { carry, played } from './saved.mts';
 import { follow, ownResult } from './sent.mts';
 import type { Following } from './sent.mts';
 import { reportLink } from './share.mts';
-import { BUILDER_KEY, SAVE_KEY, readJson, writeJson } from './storage.mts';
+import { readJson, storageKeys, writeJson } from './storage.mts';
 import { sv } from './text/sv.mts';
 import type { DayNumbers } from '../types/game.ts';
 
-const HOME = 'malmodle.se';
+
 const FULL = SET_SIZE * MAX_SCORE;
 const PATIENCE = 1500;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,13 +89,14 @@ function countScore(total: number): void {
 }
 
 function unlock(why: ReturnType<typeof unlocks>, streak?: number): void {
-  if (!why || readJson(BUILDER_KEY)?.day === round.key) return;
-  writeJson(BUILDER_KEY, { why, day: round.key, ...(why === 'streak' && { streak }) });
+  const { builder } = storageKeys(round.city!);
+  if (!why || readJson(builder)?.day === round.key) return;
+  writeJson(builder, { why, day: round.key, ...(why === 'streak' && { streak }) });
   renderBuilder();
 }
 
 function renderBuilder(): void {
-  const got = readJson(BUILDER_KEY);
+  const got = readJson(storageKeys(round.city!).builder);
   const today = !round.practicing && got?.day === round.key;
   el('builder').hidden = !today;
   el('builderwhy').textContent = today ? unlockedText(got.why, got.streak) : '';
@@ -119,18 +120,19 @@ async function compare(): Promise<void> {
     countScore(sum(mine));
   }, PATIENCE);
   try {
-    const reply = await ownResult(key, setId(set), mine);
+    const reply = await ownResult(round.city!, key, setId(set), mine);
     await booted;
     if (!reply || turn !== comparing || round.phase !== 'end' || round.practicing) return;
     const { you, day, poll } = reply;
     card ??= crowdCard({
+      productName: round.city!.productName,
       onPractise: () => { if (el('kinds').hidden) toggleKinds(); el('kinds').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
       onRefresh: () => following?.restart(),
     });
     const shownCard = card;
     el('crowd').replaceChildren(shownCard.node);
     const names = set.map((q) => q.target.name);
-    const tries = played(readJson(SAVE_KEY), key, set).slice(1);
+    const tries = played(readJson(storageKeys(round.city!).save), key, set).slice(1);
     const settled = () => {
       if (turn !== comparing) return;
       chartSettled = true;
@@ -253,12 +255,13 @@ export function finish(cheers = false): void {
   if (!practicing) unlock(unlocks({ total }));
   renderBuilder();
   renderSquares();
-  el('elsewhere').hidden = Boolean(practicing) || location.hostname === HOME;
-  el<HTMLAnchorElement>('elsewherelink').href = `https://${HOME}/#runda=${carry({ key, set, results })}`;
+  const city = round.city!;
+  el('elsewhere').hidden = Boolean(practicing) || location.hostname === city.domain;
+  el<HTMLAnchorElement>('elsewherelink').href = `https://${city.domain}/#runda=${carry({ key, set, results })}`;
   el('sharenative').hidden = !navigator.share;
-  el<HTMLAnchorElement>('report').href = reportLink();
+  el<HTMLAnchorElement>('report').href = reportLink(city.repository, key, navigator.userAgent);
   el('again').textContent = sv.resultScreen.replayButton(Boolean(practicing));
-  offerInstall();
+  offerInstall(city.productName);
   compare();
   countScore(total);
 

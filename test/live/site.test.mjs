@@ -107,7 +107,7 @@ for (const site of SITES) {
   test(`${site} opens offline once it has been visited`, { skip }, again(async () => {
     const { page, context, errors } = await open(site, { width: 390, height: 844 }, '/', { workers: 'allow' });
     await page.waitForFunction(async () => navigator.serviceWorker.controller
-      && Number((await caches.match('/malmo.pmtiles'))?.headers.get('Content-Length')) > 0, null, { timeout: 60000 });
+      && Number((await caches.match('/map.pmtiles'))?.headers.get('Content-Length')) > 0, null, { timeout: 60000 });
     await context.setOffline(true);
     errors.length = 0;
     await page.reload();

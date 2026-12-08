@@ -23,7 +23,7 @@ test('chart sharing sends the exact product title and root URL', async () => {
   Object.defineProperty(globalThis, 'location', { configurable: true, value: new URL('https://example.test/result?day=1') });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async (data) => calls.push(data) } });
   try {
-    await invite({ textContent: '', dataset: {} });
+    await invite({ textContent: '', dataset: {} }, 'Malmödle');
     assert.deepEqual(calls, [{ title: 'Malmödle', url: 'https://example.test/' }]);
   } finally {
     if (originalLocation) Object.defineProperty(globalThis, 'location', originalLocation);
@@ -41,7 +41,7 @@ test('chart sharing clipboard fallback writes the root URL and marks the link do
   Object.defineProperty(globalThis, 'location', { configurable: true, value: new URL('https://example.test/result?day=1') });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async (text) => written.push(text) } } });
   try {
-    await invite(link);
+    await invite(link, 'Lundödle');
     assert.deepEqual(written, ['https://example.test/']);
     assert.equal(link.textContent, 'Länken är kopierad');
     assert.equal(link.dataset.done, '');

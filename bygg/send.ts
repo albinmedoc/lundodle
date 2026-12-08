@@ -5,12 +5,14 @@ import { ready, sending } from '/bygg/handmade.mts';
 import { SENT, SENT_SAY } from '/bygg/names.ts';
 import { b, save } from '/bygg/state.ts';
 
+const LEGACY_MALMO_IDENTITY = { id: 'malmo', storageNamespace: 'malmodle' };
+
 const draft = (player?: string) => JSON.stringify(sending({ slots: b.slots, entries: b.entries, notes: b.notes, name: b.credit, title: b.dayTitle, remark: b.remark, player }));
 
 async function send() {
   if (!ready(b.entries) || b.outcome?.state === 'sending') return;
   const day = draft();
-  const body = draft(playerId());
+  const body = draft(playerId(LEGACY_MALMO_IDENTITY));
   b.outcome = { draft: day, state: 'sending' };
   renderSend();
   let state = 'error';

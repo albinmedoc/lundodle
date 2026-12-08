@@ -1,5 +1,6 @@
 import { el } from '/dom.mts';
-import { SAVE_KEY, forget } from '/storage.mts';
+import { bootstrapCityIdentity } from '/city.mts';
+import { forget, storageKeys } from '/storage.mts';
 
 const SIZES = [['phone', 'Telefon', 390, 844], ['small', 'Liten telefon', 375, 667], ['tablet', 'Platta', 1100, 800], ['desktop', 'Dator', 1440, 900]];
 
@@ -30,7 +31,7 @@ function render() {
 }
 
 el('restart').addEventListener('click', () => {
-  forget(SAVE_KEY);
+  forget(storageKeys(bootstrapCityIdentity(frame.contentDocument.documentElement)).save);
   frame.contentWindow.location.reload();
 });
 addEventListener('resize', fit);

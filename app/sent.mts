@@ -1,6 +1,7 @@
 import { RETRY, counted, pollDelay, posted } from './crowd.mts';
-import { POSTED_KEY, playerId, readJson, writeJson } from './storage.mts';
+import { playerId, readJson, storageKeys, writeJson } from './storage.mts';
 import type { DayNumbers, You } from '../types/game.ts';
+import type { StorageIdentity } from '../types/city.ts';
 
 type Reply = { you: You, poll: string, day: DayNumbers };
 type Pausing = { pause(at: Date | null): void };
@@ -28,14 +29,15 @@ async function postResult(body: string): Promise<Reply | null> {
   }
 }
 
-export async function ownResult(day: string, id: string, scores: number[]): Promise<Reply | null> {
-  const saved = posted(readJson(POSTED_KEY), day, id);
+export async function ownResult(identity: StorageIdentity, day: string, id: string, scores: number[]): Promise<Reply | null> {
+  const { posted: postedKey } = storageKeys(identity);
+  const saved = posted(readJson(postedKey), day, id);
   if (saved) {
     const file = await fetchDay(saved.poll);
     if (counted(saved, file)) return { you: saved.you, poll: saved.poll, day: file! };
   }
-  const reply = await postResult(JSON.stringify({ day, set: id, player: playerId(), scores }));
-  if (reply?.poll) writeJson(POSTED_KEY, { day, set: id, you: reply.you, poll: reply.poll, players: reply.day.players });
+  const reply = await postResult(JSON.stringify({ day, set: id, player: playerId(identity), scores }));
+  if (reply?.poll) writeJson(postedKey, { day, set: id, you: reply.you, poll: reply.poll, players: reply.day.players });
   return reply;
 }
 

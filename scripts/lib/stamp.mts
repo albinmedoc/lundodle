@@ -2,16 +2,50 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-const UNHASHED = new Set(['sw.js', 'malmo.pmtiles']);
+const UNHASHED = new Set(['sw.js', 'map.pmtiles']);
 const APART = /^bygg\//;
-const CODE = "const CODE = 'malmo-code';";
-const MAP = "const MAP = 'malmo-map';";
+const CITY = "const CITY = 'city';";
+const CODE = "const CODE = 'city-code';";
+const MAP = "const MAP = 'city-map';";
+const STEADY = "const STEADY = 'city-steady';";
+const MARKERS = { CITY, CODE, MAP, STEADY } as const;
+const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const HASH = /^[0-9a-f]{12}$/;
+const SOURCE_HASH = 'e7a29fd3ca4384f34b026084cb8a99ae57f0a2ecb8a0ca3b249b3b9a13ddddf3';
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const p = join(dir, entry.name);
     return entry.isDirectory() ? files(p) : [p];
   });
+}
+
+function topLevel(source: string, stop: number): boolean {
+  let depth = 0;
+  let quote = '';
+  for (let i = 0; i < stop; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+    if (quote) {
+      if (char === '\\') i += 1;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '/' && next === '/') {
+      i = source.indexOf('\n', i + 2);
+      if (i < 0 || i >= stop) break;
+    } else if (char === '/' && next === '*') {
+      i = source.indexOf('*/', i + 2);
+      if (i < 0 || i >= stop) return false;
+      i += 1;
+    } else if (char === "'" || char === '"' || char === '`') quote = char;
+    else if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0 && !quote;
 }
 
 export function codeHash(dir: string): string {
@@ -24,12 +58,36 @@ export function codeHash(dir: string): string {
 }
 
 export function mapHash(dir: string): string {
-  return createHash('sha256').update(readFileSync(join(dir, 'malmo.pmtiles'))).digest('hex').slice(0, 12);
+  return createHash('sha256').update(readFileSync(join(dir, 'map.pmtiles'))).digest('hex').slice(0, 12);
 }
 
-export function stampWorker(source: string, code: string, map: string): string {
-  for (const line of [CODE, MAP]) if (!source.includes(line)) throw new Error(`sw.js has no ${line}`);
-  return source
-    .replace(CODE, `const CODE = 'malmo-code-${code}';`)
-    .replace(MAP, `const MAP = 'malmo-map-${map}';`);
+export function stampWorker(source: string, city: string, code: string, map: string): string {
+  if (!SAFE.test(city)) throw new Error('invalid worker city id');
+  if (!HASH.test(code) || !HASH.test(map)) throw new Error('invalid worker hash');
+  if (createHash('sha256').update(source).digest('hex') !== SOURCE_HASH) throw new Error('sw.js does not match the canonical unstamped source');
+  for (const [name, marker] of Object.entries(MARKERS)) {
+    const canonical = [...source.matchAll(new RegExp(`^${marker.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}$`, 'gm'))];
+    const declarations = [...source.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\b`, 'g'))];
+    if (canonical.length !== 1 || declarations.length !== 1 || !topLevel(source, canonical[0].index!)) {
+      throw new Error(`sw.js must have exactly one canonical top-level ${name} declaration`);
+    }
+  }
+  const prefix = city === 'malmo' ? 'malmo' : `city:${city}`;
+  const expected = {
+    CITY: `const CITY = '${city}';`,
+    CODE: `const CODE = '${prefix}${city === 'malmo' ? '-' : ':'}code${city === 'malmo' ? '-' : ':'}${code}';`,
+    MAP: `const MAP = '${prefix}${city === 'malmo' ? '-' : ':'}map${city === 'malmo' ? '-' : ':'}${map}';`,
+    STEADY: `const STEADY = '${prefix}${city === 'malmo' ? '-' : ':'}steady';`,
+  };
+  let stamped = source;
+  for (const name of Object.keys(MARKERS) as (keyof typeof MARKERS)[]) stamped = stamped.replace(MARKERS[name], expected[name]);
+  for (const [name, declaration] of Object.entries(expected)) {
+    if ([...stamped.matchAll(new RegExp(`^${declaration.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}$`, 'gm'))].length !== 1) {
+      throw new Error(`stamped sw.js has invalid ${name} declaration`);
+    }
+  }
+  if (Object.values(MARKERS).some((marker) => stamped.includes(marker))) {
+    throw new Error('stamped sw.js retains a generic marker');
+  }
+  return stamped;
 }

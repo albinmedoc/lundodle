@@ -9,13 +9,13 @@ const WIDTH = 20;
 const SNAP = 8;
 const STEP = 10;
 const NS = 'http://www.w3.org/2000/svg';
-const PRODUCT = 'Malmödle';
+
 const KEYS: Record<string, number> = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP, PageDown: -100, PageUp: 100 };
 
 type XY = [number, number];
 type Curve = (t: number) => number;
 type Point = { score: number, mine?: boolean, someone?: boolean, attempt?: number };
-type Hooks = { onRefresh?: () => void, onEarly?: () => void };
+type Hooks = { productName: string, onRefresh?: () => void, onEarly?: () => void };
 type Live = { recent?: number, tries?: number[], ready?: boolean, settled?: () => void };
 type Parts = ReturnType<typeof build>;
 type State = {
@@ -60,10 +60,10 @@ function outline(ys: number[]): string {
   return `M${pts[0].join(',')} ${monotone(pts)}`;
 }
 
-export async function invite(link: HTMLElement): Promise<void> {
+export async function invite(link: HTMLElement, productName: string): Promise<void> {
   const url = new URL('/', location.href).href;
   try {
-    if (navigator.share) await navigator.share({ title: sv.chart.shareTitle(PRODUCT), url });
+    if (navigator.share) await navigator.share({ title: sv.chart.shareTitle(productName), url });
     else {
       await navigator.clipboard.writeText(url);
       link.textContent = sv.chart.copiedLink;
@@ -90,7 +90,7 @@ function others(crowd: Crowd): number[] | null {
 
 let ids = 0;
 
-function build({ onRefresh, onEarly }: Hooks) {
+function build({ productName, onRefresh, onEarly }: Hooks) {
   const id = `crowd${ids++}`;
   const drawing = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const defs = svg('defs');
@@ -121,7 +121,7 @@ function build({ onRefresh, onEarly }: Hooks) {
   const waitText = make('p');
   const link = make('button', 'invite');
   link.type = 'button';
-  link.addEventListener('click', () => invite(link));
+  link.addEventListener('click', () => invite(link, productName));
   const refresh = make('button', 'invite refresh');
   refresh.type = 'button';
   refresh.hidden = true;
@@ -298,8 +298,8 @@ function placeTries(p: Parts, tries: number[], mine: number): void {
   }));
 }
 
-export function chart({ onRefresh, onEarly }: Hooks = {}) {
-  const p = build({ onRefresh, onEarly });
+export function chart({ productName, onRefresh, onEarly }: Hooks) {
+  const p = build({ productName, onRefresh, onEarly });
   const s: State = { crowd: null, paused: null, waitingFor: null, tries: [], focus: null, mine: null, ranked: false };
   const { draw, morph, rewind } = drawer(p, s);
   const hide = reader(p, s);
@@ -309,7 +309,7 @@ export function chart({ onRefresh, onEarly }: Hooks = {}) {
 
   const say = () => {
     const stop = s.paused ? pausedText(s.paused) : null;
-    const words = s.waitingFor ? waiting(s.waitingFor.players, { recent: s.waitingFor.recent, paused: Boolean(s.paused) }) : null;
+    const words = s.waitingFor ? waiting(s.waitingFor.players, { recent: s.waitingFor.recent, paused: Boolean(s.paused) }, productName) : null;
     const peek = words?.early && onEarly ? words.early : null;
     if (peek) {
       p.early.textContent = peek.link;

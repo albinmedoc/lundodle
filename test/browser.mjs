@@ -2,7 +2,7 @@ import { after, before } from 'node:test';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { SAVE_KEY } from '../app/storage.mts';
+import { storageKeys } from '../app/storage.mts';
 import { shiftClock, shiftTo } from '../scripts/lib/clock.mts';
 
 const loaded = await import('playwright-core').catch(() => null);
@@ -94,7 +94,7 @@ export function site() {
   async function open(viewport, path = '/', saved, device = {}) {
     const context = await at.browser.newContext({ viewport, ...device, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await at.clock.pin(context);
-    if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [SAVE_KEY, saved]);
+    if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [storageKeys({ id: 'malmo', storageNamespace: 'malmodle' }).save, saved]);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));

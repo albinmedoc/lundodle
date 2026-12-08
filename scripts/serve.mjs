@@ -12,14 +12,16 @@ import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
-import { quizCity } from './lib/quiz.mts';
+import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 
 const port = Number(arg('--port', 8080));
 const host = arg('--host', '127.0.0.1');
 const root = resolve(process.cwd());
-const city = cityContext(cityArg()).config;
+const city = cityContext(cityArg(), arg('--city-root', undefined)).config;
+const quiz = readJson('build/data/quiz.json');
+const quizRuntime = assertQuizCity(quiz, runtimeCityConfig(city));
 const index = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(city));
 const db = localD1(arg('--db', ':memory:'));
 const fake = Number(arg('--fake', 0));
@@ -36,11 +38,9 @@ const env = { DB: db, LIVE: localR2(), LIVE_URL: '/live', ASSETS: assets };
 const ctx = { waitUntil: (promise) => promise.catch((err) => console.error(err)) };
 
 function fakePlayers() {
-  const quiz = readJson('build/data/quiz.json');
-  const city = quizCity(quiz);
   const { items, decoys, made } = quiz;
   const key = dateKey();
-  const set = dailySet(city, items, key, decoys, made);
+  const set = dailySet(quizRuntime, items, key, decoys, made);
   const rng = random(set.length);
   const ease = set.map(() => 0.15 + rng() * 0.8);
   let p = 0;
@@ -108,7 +108,7 @@ function stampedWorker() {
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
-  return stampWorker(readFileSync('app/sw.js', 'utf8'), code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
+  return stampWorker(readFileSync('app/sw.js', 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
 }
 
 async function live(res, url) {

@@ -36,6 +36,8 @@ test('templates do not parse placeholder-like text inside substituted values', (
 test('the Malmö site model keeps exact identity, links, metadata and static labels', () => {
   assert.deepEqual(siteModel(cityContext('malmo').config), {
     productName: 'Malmödle',
+    cityId: 'malmo',
+    storageNamespace: 'malmodle',
     description: 'Tio platser i Malmö om dagen. Hitta dem på kartan.',
     canonicalUrl: 'https://malmodle.se/',
     ogImageUrl: 'https://malmodle.se/icons/og.png',
@@ -69,10 +71,32 @@ test('the Malmö site model keeps exact identity, links, metadata and static lab
   });
 });
 
+test('a Lund-like site model keeps product, domain, repository and storage identity separate', () => {
+  const city = {
+    ...cityContext('malmo').config,
+    id: 'lund',
+    productName: 'Lundödle',
+    cityName: 'Lund',
+    domain: 'lundodle.se',
+    repository: 'owner/lundodle',
+    storageNamespace: 'lundodle',
+    seedNamespace: 'lund',
+  };
+  const model = siteModel(city);
+  assert.equal(model.productName, 'Lundödle');
+  assert.equal(model.cityId, 'lund');
+  assert.equal(model.storageNamespace, 'lundodle');
+  assert.equal(model.canonicalUrl, 'https://lundodle.se/');
+  assert.equal(model.elsewhereLink, 'Spela på lundodle.se');
+  assert.equal(model.reportUrl, 'https://github.com/owner/lundodle/issues/new');
+  assert.equal(model.tagline, 'Kan du Lund?');
+});
+
 test('the Malmö template renders all current metadata, links and visible static copy', () => {
   const template = readFileSync('app/index.template.html', 'utf8');
   const html = renderTemplate(template, siteModel(cityContext('malmo').config));
   for (const exact of [
+    '<html lang="sv" data-city-id="malmo" data-storage-namespace="malmodle">',
     '<title>Malmödle</title>',
     '<meta name="description" content="Tio platser i Malmö om dagen. Hitta dem på kartan.">',
     '<meta property="og:url" content="https://malmodle.se/">',
@@ -98,14 +122,25 @@ test('moved pages render a city-specific title without changing redirect behavio
 `);
 });
 
-test('site builds render index.html and exclude the source template', () => {
+test('default and explicit Malmö site builds keep exact HTML, map and worker identity', () => {
   const root = mkdtempSync(join(tmpdir(), 'site-template-'));
-  const out = join(root, 'site');
+  const implicit = join(root, 'implicit');
+  const explicit = join(root, 'explicit');
   try {
-    execFileSync(process.execPath, ['scripts/build-site.mjs', '--city', 'malmo', '--out', out]);
+    execFileSync(process.execPath, ['scripts/build-site.mjs', '--out', implicit]);
+    execFileSync(process.execPath, ['scripts/build-site.mjs', '--city', 'malmo', '--out', explicit]);
     const expected = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(cityContext('malmo').config));
-    assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), expected);
-    assert.equal(existsSync(join(out, 'index.template.html')), false);
+    for (const out of [implicit, explicit]) {
+      assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), expected);
+      assert.equal(existsSync(join(out, 'index.template.html')), false);
+      assert.equal(existsSync(join(out, 'map.pmtiles')), true);
+      assert.equal(existsSync(join(out, 'malmo.pmtiles')), false);
+      const worker = readFileSync(join(out, 'sw.js'), 'utf8');
+      assert.match(worker, /^const CODE = 'malmo-code-[0-9a-f]{12}';$/m);
+      assert.match(worker, /^const MAP = 'malmo-map-[0-9a-f]{12}';$/m);
+      assert.match(worker, /^const STEADY = 'malmo-steady';$/m);
+    }
+    assert.equal(readFileSync(join(implicit, 'index.html'), 'utf8'), readFileSync(join(explicit, 'index.html'), 'utf8'));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -134,6 +169,15 @@ test('the dev server renders GET and HEAD HTML without app/index.html', async ()
     assert.equal(head.status, 200);
     assert.equal(Number(head.headers.get('content-length')), Buffer.byteLength(html));
     assert.equal(await head.text(), '');
+
+    const map = await fetch(`http://127.0.0.1:${port}/map.pmtiles`, { headers: { Range: 'bytes=0-15' } });
+    assert.equal(map.status, 206);
+    assert.equal((await map.arrayBuffer()).byteLength, 16);
+    assert.match(map.headers.get('content-range'), /^bytes 0-15\//);
+    const mapHead = await fetch(`http://127.0.0.1:${port}/map.pmtiles`, { method: 'HEAD' });
+    assert.equal(mapHead.status, 200);
+    assert.ok(Number(mapHead.headers.get('content-length')) > 16);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/malmo.pmtiles`)).status, 404);
 
     const template = readFileSync('app/index.template.html', 'utf8');
     for (const [path, method] of [

@@ -30,6 +30,8 @@ export function renderTemplate(template: string, values: Record<string, string>)
 export function siteModel(city: CityConfig): Record<string, string> {
   return {
     productName: city.productName,
+    cityId: city.id,
+    storageNamespace: city.storageNamespace,
     description: sv.site.description(city.cityName),
     canonicalUrl: `https://${city.domain}/`,
     ogImageUrl: `https://${city.domain}/icons/og.png`,

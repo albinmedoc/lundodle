@@ -1,16 +1,16 @@
 import { dateKey, inPlay, onDay } from './daily.mts';
 import { TYPES } from './questions.mts';
 import { arrive, remember } from './saved.mts';
-import { GREETED_KEY, SAVE_KEY, readJson, readText, writeJson, writeText } from './storage.mts';
+import { readJson, readText, storageKeys, writeJson, writeText } from './storage.mts';
 import type { Decoy, Item, Made, MadeDay, Question, QuestionType, Result } from '../types/game.ts';
-import type { GameCityConfig } from '../types/city.ts';
+import type { RuntimeCityConfig } from '../types/city.ts';
 
 export type Played = { q: Question, result: Result };
 export type Practice = { id: string, label: string };
 type Phase = 'loading' | 'greeting' | 'asking' | 'grading' | 'answered' | 'end';
 
 export const round = {
-  city: undefined as GameCityConfig | undefined,
+  city: undefined as RuntimeCityConfig | undefined,
   items: [] as Item[],
   today: [] as Item[],
   decoys: [] as Decoy[],
@@ -36,22 +36,24 @@ export function setKey(): void {
 }
 
 export function arrived(questions: Question[]): unknown {
-  const saved = readJson(SAVE_KEY);
+  const { save } = storageKeys(round.city!);
+  const saved = readJson(save);
   const code = new URLSearchParams(location.hash.slice(1)).get('runda');
   if (!code) return saved;
   history.replaceState(null, '', location.pathname + location.search);
   const carried = arrive(saved, code, round.key, questions);
-  if (carried !== saved) writeJson(SAVE_KEY, carried);
+  if (carried !== saved) writeJson(save, carried);
   return carried;
 }
 
 export function save(finished: boolean): void {
   if (round.practicing) return;
   const { key, set, results } = round;
-  try { writeJson(SAVE_KEY, remember(readJson(SAVE_KEY), { key, set, results, finished })); } catch {}
+  const { save } = storageKeys(round.city!);
+  try { writeJson(save, remember(readJson(save), { key, set, results, finished })); } catch {}
 }
 
 export const maker = (): MadeDay | null => (!round.practicing && round.made?.[round.key]) || null;
 export const makerName = (): string => maker()!.by ?? 'en spelare';
-export const greeted = (): boolean => readText(GREETED_KEY, true) === round.key;
-export const greetedNow = (): boolean => writeText(GREETED_KEY, round.key, true);
+export const greeted = (): boolean => readText(storageKeys(round.city!).greeted, true) === round.key;
+export const greetedNow = (): boolean => writeText(storageKeys(round.city!).greeted, round.key, true);

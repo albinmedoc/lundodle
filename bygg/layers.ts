@@ -12,8 +12,8 @@ type Faded = Layer & { fade: [string, unknown][] };
 
 const protocol = new pmtiles.Protocol();
 addProtocol('pmtiles', protocol.tile);
-const archive = await fetch('/malmo.pmtiles').then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`malmo.pmtiles: ${r.status}`))));
-protocol.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([archive], 'malmo.pmtiles'))));
+const archive = await fetch('/map.pmtiles').then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`map.pmtiles: ${r.status}`))));
+protocol.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([archive], 'map.pmtiles'))));
 style.sprite = location.origin + style.sprite;
 style.glyphs = location.origin + style.glyphs;
 

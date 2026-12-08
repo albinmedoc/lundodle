@@ -8,10 +8,10 @@ import { revealChoice, revealPoint, showInfo } from './reveal.mts';
 import { arrived, current, greeted, greetedNow, maker, makerName, round, save, setKey, typeOf } from './round.mts';
 import type { Played, Practice } from './round.mts';
 import { recall } from './saved.mts';
-import { SAVE_KEY, forget } from './storage.mts';
+import { forget, storageKeys } from './storage.mts';
 import { sv } from './text/sv.mts';
 import { namedLines, streetNear, tileAt } from './tiles.mts';
-import { validateGameCity } from './city.mts';
+import { bootstrapCityIdentity, validateRuntimeCity } from './city.mts';
 import type { Item, Option, Position, Question } from '../types/game.ts';
 
 const HOLD = 400;
@@ -48,12 +48,12 @@ function resume(): void {
   round.practicing = null;
   const questions = dailySet(round.city!, round.items, round.key, round.decoys, round.made);
   const before = recall(arrived(questions), round.key, questions);
-  if (!before.length) forget(SAVE_KEY);
+  if (!before.length) forget(storageKeys(round.city!).save);
   try {
     play(questions, before);
   } catch (err) {
     console.error(err);
-    forget(SAVE_KEY);
+    forget(storageKeys(round.city!).save);
     play(questions);
   }
 }
@@ -322,7 +322,9 @@ loaded.then(async () => {
   try {
     applyPalette(map);
     const quiz = await fetch('/data/quiz.json').then((r) => r.json());
-    const city = validateGameCity(quiz.city);
+    const city = validateRuntimeCity(quiz.city);
+    const bootstrap = bootstrapCityIdentity();
+    if (bootstrap.id !== city.id || bootstrap.storageNamespace !== city.storageNamespace) throw new Error('Sidans stadsidentitet stämmer inte med frågorna');
     round.city = city;
     round.items = quiz.items;
     round.decoys = quiz.decoys ?? [];

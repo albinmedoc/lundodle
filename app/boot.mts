@@ -1,6 +1,8 @@
 import { Map, AttributionControl, NavigationControl, addProtocol } from './vendor/maplibre-gl.mjs';
+import { bootstrapCityIdentity } from './city.mts';
 import { el } from './dom.mts';
-import { MAP_CACHE, RESCUED_KEY, forget, readText, writeText } from './storage.mts';
+import { forget, readText, rescueCacheNames, storageKeys, writeText } from './storage.mts';
+import { sv } from './text/sv.mts';
 
 const STUCK = 20000;
 const boot = el('boot');
@@ -10,16 +12,26 @@ const workers = 'serviceWorker' in navigator && (location.protocol === 'https:' 
 const controlled = Boolean(workers?.controller);
 let watch: ReturnType<typeof setTimeout> | undefined;
 let splashGone: () => void;
+let identity: ReturnType<typeof bootstrapCityIdentity>;
+let keys: ReturnType<typeof storageKeys>;
 
 export const booted = new Promise<void>((resolve) => { splashGone = resolve; });
 
+try {
+  identity = bootstrapCityIdentity();
+  keys = storageKeys(identity);
+} catch (err) {
+  fail(sv.gameFlow.questionsLoadFailed, err);
+  throw err;
+}
+
 async function rescue(): Promise<void> {
-  if (!workers!.controller || readText(RESCUED_KEY, true)) return;
-  if (!writeText(RESCUED_KEY, '1', true)) return;
+  if (!workers!.controller || readText(keys.rescued, true)) return;
+  if (!writeText(keys.rescued, '1', true)) return;
   console.warn('boot: stuck with the offline worker, starting over without it');
   try {
     for (const reg of await workers!.getRegistrations()) await reg.unregister();
-    for (const key of await caches.keys()) if (!key.startsWith(MAP_CACHE)) await caches.delete(key);
+    for (const key of rescueCacheNames(identity, await caches.keys())) await caches.delete(key);
   } catch (err) {
     console.warn('boot:', err);
   }
@@ -46,7 +58,7 @@ export function progress(fraction: number): void {
 
 export function started(): void {
   clearTimeout(watch);
-  forget(RESCUED_KEY, true);
+  forget(keys.rescued, true);
   setTimeout(() => {
     boot.classList.add('done');
     setTimeout(splashGone, reducedMotion ? 0 : 450);
@@ -118,7 +130,7 @@ let archiveFile: File;
 try {
   const protocol = new pmtiles.Protocol();
   addProtocol('pmtiles', protocol.tile);
-  archiveFile = await loadArchive('/malmo.pmtiles');
+  archiveFile = await loadArchive('/map.pmtiles');
   opened = new pmtiles.PMTiles(new pmtiles.FileSource(archiveFile));
   protocol.add(opened);
 } catch (err) {
@@ -163,5 +175,5 @@ map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 export const loaded = new Promise<void>((resolve) => { map.on('load', () => resolve()); });
 
 if (workers && !controlled) {
-  workers.ready.then((reg) => reg.active?.postMessage({ url: '/malmo.pmtiles', file: archiveFile }));
+  workers.ready.then((reg) => reg.active?.postMessage({ url: '/map.pmtiles', file: archiveFile }));
 }

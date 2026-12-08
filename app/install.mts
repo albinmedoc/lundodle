@@ -8,13 +8,12 @@ const ios = /iPhone|iPod/.test(navigator.userAgent);
 const firefox = /Android.*Firefox\//.test(navigator.userAgent);
 const phone: boolean = (navigator as any).userAgentData?.mobile
   ?? (ios || /Android.*Mobile/.test(navigator.userAgent) || matchMedia('(pointer: coarse) and (max-width: 599px)').matches);
-const PRODUCT = 'Malmödle';
 
-export function offerInstall(): void {
+export function offerInstall(productName: string): void {
   const text = !phone || standalone() ? null
-    : installEvent ? sv.install.prompt.available(PRODUCT)
-    : ios ? sv.install.prompt.ios(PRODUCT)
-    : firefox ? sv.install.prompt.firefox(PRODUCT)
+    : installEvent ? sv.install.prompt.available(productName)
+    : ios ? sv.install.prompt.ios(productName)
+    : firefox ? sv.install.prompt.firefox(productName)
     : null;
   el('install').hidden = !text;
   el('installtext').textContent = text ?? '';
@@ -25,21 +24,21 @@ async function install(): Promise<void> {
   const event = installEvent;
   if (!event) return;
   installEvent = null;
-  offerInstall();
+  offerInstall(round.city!.productName);
   try {
     await event.prompt();
     await event.userChoice;
   } catch {}
-  offerInstall();
+  offerInstall(round.city!.productName);
 }
 
 addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installEvent = e;
-  if (round.phase === 'end') offerInstall();
+  if (round.phase === 'end') offerInstall(round.city!.productName);
 });
 addEventListener('appinstalled', () => {
   installEvent = null;
-  if (round.phase === 'end') offerInstall();
+  if (round.phase === 'end') offerInstall(round.city!.productName);
 });
 el('installbutton').addEventListener('click', install);

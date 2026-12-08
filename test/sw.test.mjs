@@ -4,24 +4,28 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { stampWorker } from '../scripts/lib/stamp.mts';
 import { builtName, sourceFor } from '../scripts/lib/strip.mts';
-import { MAP_CACHE } from '../app/storage.mts';
+import { storageKeys } from '../app/storage.mts';
 
 const ORIGIN = 'https://malmodle.se';
 const OLD = 'malmo-code-000000000000';
 const NEW = 'malmo-code-111111111111';
-const source = (code) => stampWorker(readFileSync('app/sw.js', 'utf8'), code.replace('malmo-code-', ''), '222222222222');
+const cacheName = (city, kind, hash) => city === 'malmo' ? `malmo-${kind}-${hash}` : `city:${city}:${kind}:${hash}`;
+const steadyName = (city) => city === 'malmo' ? 'malmo-steady' : `city:${city}:steady`;
+const source = (code, city = 'malmo') => stampWorker(readFileSync('app/sw.js', 'utf8'), city, code.slice(-12), '222222222222');
 
 const PAGES = { game: '/', builder: '/bygg/', week: '/dev/week.html' };
 
-function worker({ code = OLD, online = true, full = false, active = false, pages = {}, open: opened = ['game'], store = new Map() } = {}) {
+function worker({ city = 'malmo', code = OLD, online = true, full = false, active = false, pages = {}, open: opened = ['game'], store = new Map(), failFetch = [], failPut = [], delayedPut = [] } = {}) {
   const keyOf = (req) => new URL(typeof req === 'string' ? req : req.url, ORIGIN).pathname;
   const open = async (name) => {
     if (!store.has(name)) store.set(name, new Map());
     const cache = store.get(name);
     return {
       put: async (req, res) => {
-        if (full) throw new Error('QuotaExceededError');
-        cache.set(keyOf(req), res);
+        const key = keyOf(req);
+        if (delayedPut.includes(key)) await new Promise((resolve) => setImmediate(resolve));
+        if (full || failPut.includes(key)) throw new Error('QuotaExceededError');
+        cache.set(key, res);
       },
       match: async (req) => cache.get(keyOf(req))?.clone(),
     };
@@ -37,20 +41,22 @@ function worker({ code = OLD, online = true, full = false, active = false, pages
     const path = keyOf(req);
     fetched.push(path);
     if (!online) throw new TypeError('offline');
+    if (failFetch.includes(path)) return new Response('failed', { status: 503 });
     if (path === '/index.html') return new Response(null, { status: 307, headers: { Location: '/' } });
     return new Response(pages[path] ?? 'fresh');
   };
   const listeners = {};
   const skipped = [];
+  const claimed = [];
   const reloaded = [];
   const windows = opened.map((id) => ({ id, url: ORIGIN + PAGES[id], navigate: async (url) => { reloaded.push(url); } }));
   const self = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
     registration: { active: active ? {} : null },
     skipWaiting: async () => { skipped.push(true); },
-    clients: { claim: async () => {}, matchAll: async () => windows, get: () => new Promise(() => {}) },
+    clients: { claim: async () => { claimed.push(true); }, matchAll: async () => windows, get: () => new Promise(() => {}) },
   };
-  vm.runInNewContext(source(code), { self, caches, fetch, Response, Blob, URL, Headers, console, Promise, location: new URL(ORIGIN) });
+  vm.runInNewContext(source(code, city), { self, caches, fetch, Response, Blob, URL, Headers, console, Promise, location: new URL(ORIGIN) });
 
   const dispatch = async (type, event) => {
     const waits = [];
@@ -64,6 +70,7 @@ function worker({ code = OLD, online = true, full = false, active = false, pages
   return {
     fetched,
     skipped,
+    claimed,
     reloaded,
     store,
     async seed(entries, name = code) {
@@ -147,20 +154,20 @@ test('a request from a worker that is still starting is answered without waiting
 
 test('a range of the cached map is answered with just those bytes', async () => {
   const sw = worker({ online: false });
-  await sw.seed({ '/malmo.pmtiles': '0123456789' }, 'malmo-map-222222222222');
-  const part = await sw.navigate('/malmo.pmtiles', 'cors', { Range: 'bytes=2-5' });
+  await sw.seed({ '/map.pmtiles': '0123456789' }, 'malmo-map-222222222222');
+  const part = await sw.navigate('/map.pmtiles', 'cors', { Range: 'bytes=2-5' });
   assert.equal(part.status, 206);
   assert.equal(part.headers.get('Content-Range'), 'bytes 2-5/10');
   assert.equal(await part.text(), '2345');
-  const rest = await sw.navigate('/malmo.pmtiles', 'cors', { Range: 'bytes=8-' });
+  const rest = await sw.navigate('/map.pmtiles', 'cors', { Range: 'bytes=8-' });
   assert.equal(await rest.text(), '89');
-  assert.equal((await sw.navigate('/malmo.pmtiles', 'cors', { Range: 'bytes=20-' })).status, 416);
-  assert.equal(await (await sw.navigate('/malmo.pmtiles', 'cors')).text(), '0123456789');
+  assert.equal((await sw.navigate('/map.pmtiles', 'cors', { Range: 'bytes=20-' })).status, 416);
+  assert.equal(await (await sw.navigate('/map.pmtiles', 'cors')).text(), '0123456789');
 });
 
 test('a full cache does not stop the answer from the network', async () => {
-  const sw = worker({ full: true, pages: { '/malmo.pmtiles': 'tiles' } });
-  assert.equal(await (await sw.navigate('/malmo.pmtiles', 'cors')).text(), 'tiles');
+  const sw = worker({ full: true, pages: { '/map.pmtiles': 'tiles' } });
+  assert.equal(await (await sw.navigate('/map.pmtiles', 'cors')).text(), 'tiles');
 });
 
 test('the first worker takes over at once', async () => {
@@ -179,6 +186,39 @@ test('a new version waits for the page to ask for it', async () => {
   assert.equal(next.skipped.length, 0);
   await next.message('skip');
   assert.equal(next.skipped.length, 1);
+});
+
+for (const [failure, options] of [
+  ['code fetch', { failFetch: ['/app.js'] }],
+  ['map fetch', { failFetch: ['/map.pmtiles'] }],
+  ['cache put', { failPut: ['/app.js'] }],
+]) {
+  test(`a failed ${failure} rejects install, removes new candidates and preserves the active worker`, async () => {
+    const store = new Map();
+    const old = worker({ store });
+    await old.seed({ '/': 'old start' });
+    await old.seed({ '/map.pmtiles': 'old map' }, cacheName('malmo', 'map', '000000000000'));
+    const next = worker({ code: NEW, active: true, store, delayedPut: ['/style.json'], ...options });
+    await assert.rejects(next.install());
+    assert.equal(next.skipped.length, 0);
+    assert.equal(next.claimed.length, 0);
+    assert.equal(store.has(NEW), false);
+    assert.equal(store.has(cacheName('malmo', 'map', '222222222222')), false);
+    assert.equal(await old.cachedText('/', OLD), 'old start');
+    assert.equal(await old.cachedText('/map.pmtiles', cacheName('malmo', 'map', '000000000000')), 'old map');
+  });
+}
+
+test('a failed refill preserves an existing complete same-name cache', async () => {
+  const store = new Map();
+  const next = worker({ code: NEW, active: true, store, failFetch: ['/style.json'] });
+  await next.seed({ '/': 'complete start', '/app.js': 'complete app' }, NEW);
+  await assert.rejects(next.install());
+  assert.equal(await next.cachedText('/', NEW), 'complete start');
+  assert.equal(await next.cachedText('/app.js', NEW), 'complete app');
+  assert.equal(store.has(NEW), true);
+  assert.equal(next.skipped.length, 0);
+  assert.equal(next.claimed.length, 0);
 });
 
 test('a new version takes over from a worker that cannot ask for it, and reloads its pages', async () => {
@@ -207,17 +247,57 @@ test('taking over clears the old version and keeps the map', async () => {
   const store = new Map();
   const old = worker({ store });
   await old.seed({ '/': 'old start' });
-  await old.seed({ '/malmo.pmtiles': 'tiles' }, 'malmo-map-222222222222');
+  await old.seed({ '/map.pmtiles': 'tiles' }, 'malmo-map-222222222222');
   const next = worker({ code: NEW, active: true, store });
   await next.install();
   await next.activate();
   assert.ok(!store.has(OLD));
   assert.ok(store.has(NEW));
-  assert.equal(await next.cachedText('/malmo.pmtiles', 'malmo-map-222222222222'), 'tiles');
+  assert.equal(await next.cachedText('/map.pmtiles', 'malmo-map-222222222222'), 'tiles');
+});
+
+test('activating one city never deletes another city caches', async () => {
+  const store = new Map();
+  const malmo = worker({ store });
+  await malmo.seed({ '/': 'malmo old' }, OLD);
+  await malmo.seed({ '/map.pmtiles': 'malmo map' }, 'malmo-map-222222222222');
+  const lundCode = cacheName('lund', 'code', '333333333333');
+  const lundOld = cacheName('lund', 'code', '000000000000');
+  const lundMap = cacheName('lund', 'map', '222222222222');
+  const lund = worker({ city: 'lund', code: lundCode, active: true, store });
+  await lund.seed({ '/': 'lund old' }, lundOld);
+  await lund.seed({ '/map.pmtiles': 'lund map' }, lundMap);
+  await lund.install();
+  await lund.activate();
+  assert.ok(store.has(OLD));
+  assert.ok(store.has('malmo-map-222222222222'));
+  assert.ok(!store.has(lundOld));
+  assert.ok(store.has(lundMap));
+  assert.ok(store.has(lundCode));
+});
+
+test('activation owns only exact city cache formats, not prefix-related or unrelated names', async () => {
+  const store = new Map();
+  const currentCode = cacheName('mal', 'code', '111111111111');
+  const current = worker({ city: 'mal', code: currentCode, active: true, store });
+  for (const name of [
+    cacheName('mal', 'code', '000000000000'), cacheName('mal', 'map', '000000000000'), steadyName('mal'),
+    cacheName('mal-mo', 'code', '000000000000'), cacheName('lund', 'code', '000000000000'),
+    'mal-code-000000000000', 'city:mal:code:not-a-hash', 'unrelated',
+  ]) await current.seed({ '/': name }, name);
+  await current.install();
+  await current.activate();
+  assert.equal(store.has(cacheName('mal', 'code', '000000000000')), false);
+  assert.equal(store.has(cacheName('mal', 'map', '000000000000')), false);
+  assert.equal(store.has(steadyName('mal')), true);
+  assert.equal(store.has(currentCode), true);
+  for (const name of [cacheName('mal-mo', 'code', '000000000000'), cacheName('lund', 'code', '000000000000'), 'mal-code-000000000000', 'city:mal:code:not-a-hash', 'unrelated']) {
+    assert.equal(store.has(name), true, name);
+  }
 });
 
 test('the worker caches every module the page loads, and names the map cache as the page does', () => {
-  const text = readFileSync('app/sw.js', 'utf8');
+  const text = source(OLD);
   const listed = new Set([...text.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]));
   const seen = new Set();
   const walk = (url) => {
@@ -230,5 +310,5 @@ test('the worker caches every module the page loads, and names the map cache as 
   walk('/app.js');
   assert.ok(seen.size > 8);
   assert.deepEqual([...seen].filter((url) => !listed.has(url)), []);
-  assert.ok(text.includes(`const MAP = '${MAP_CACHE}';`));
+  assert.match(text, new RegExp(`^const MAP = '${storageKeys({ id: 'malmo', storageNamespace: 'malmodle' }).mapCache}-[0-9a-f]{12}';$`, 'm'));
 });

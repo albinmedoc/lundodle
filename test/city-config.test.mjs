@@ -4,18 +4,19 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cityContext, gameCityConfig } from '../scripts/lib/city.mts';
+import { cityContext, gameCityConfig, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
-import { MAX_SCHEDULE_DAYS, validateDisplayString, validateGameCity, validateScheduleDay } from '../app/city.mts';
-import { quizCity } from '../scripts/lib/quiz.mts';
+import { MAX_SCHEDULE_DAYS, bootstrapCityIdentity, validateDisplayString, validateGameCity, validateRuntimeCity, validateScheduleDay } from '../app/city.mts';
+import { assertQuizCity, quizCity } from '../scripts/lib/quiz.mts';
 
 const valid = {
-  id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
+  id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', storageNamespace: 'testdle', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
   map: { file: 'test.pmtiles', minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: true },
 };
 const game = ({ id = 'test', productName = 'Testdle', seedNamespace = 'test', dates = valid.dates } = {}) => ({ id, productName, seedNamespace, dates });
+const runtime = ({ domain = valid.domain, repository = valid.repository, storageNamespace = valid.storageNamespace, ...overrides } = {}) => ({ ...game(overrides), domain, repository, storageNamespace });
 
 function configured(config) {
   const root = mkdtempSync(join(tmpdir(), 'city-config-'));
@@ -32,6 +33,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     cityName: 'Malmö',
     domain: 'malmodle.se',
     repository: 'OskarDamkjaer/malmodle',
+    storageNamespace: 'malmodle',
     locale: 'sv-SE',
     seedNamespace: 'malmo',
     ogImageAlt: 'Turning Torso, vitt mot blått',
@@ -78,6 +80,31 @@ test('runtime city validation accepts only the exact game city shape', () => {
   ]) assert.throws(() => validateGameCity(value), message);
 });
 
+test('quiz runtime city validation includes frozen browser identity', () => {
+  const source = runtime({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
+  const city = validateRuntimeCity(source);
+  assert.deepEqual(city, source);
+  assert.ok(Object.isFrozen(city));
+  assert.ok(Object.isFrozen(city.dates));
+  source.domain = 'changed.example';
+  assert.equal(city.domain, 'lundodle.se');
+  for (const [value, message] of [
+    [{ ...runtime(), domain: undefined }, /domain/],
+    [{ ...runtime(), repository: 'owner' }, /repository/],
+    [{ ...runtime(), storageNamespace: 'Test' }, /storageNamespace/],
+    [{ ...runtime(), storageNamespace: '../test' }, /storageNamespace/],
+    [{ ...runtime(), surprise: true }, /unknown field: surprise/],
+  ]) assert.throws(() => validateRuntimeCity(value), message);
+});
+
+test('bootstrap identity reads and validates the rendered root attributes', () => {
+  const root = { getAttribute: (name) => ({ 'data-city-id': 'malmo', 'data-storage-namespace': 'malmodle' })[name] ?? null };
+  assert.deepEqual(bootstrapCityIdentity(root), { id: 'malmo', storageNamespace: 'malmodle' });
+  assert.ok(Object.isFrozen(bootstrapCityIdentity(root)));
+  assert.throws(() => bootstrapCityIdentity({ getAttribute: () => null }), /data-city-id/);
+  assert.throws(() => bootstrapCityIdentity({ getAttribute: (name) => name === 'data-city-id' ? 'lund' : 'Lundödle' }), /data-storage-namespace/);
+});
+
 test('display metadata rejects whitespace edges and invisible control or format characters', () => {
   for (const value of ['Malmödle', 'Malmö', 'Turning Torso, vitt mot blått']) {
     assert.equal(validateDisplayString(value, 'label'), value);
@@ -89,31 +116,81 @@ test('display metadata rejects whitespace edges and invisible control or format 
 });
 
 test('quiz city validation accepts valid metadata and clearly rejects spoofed display metadata', () => {
-  assert.deepEqual(quizCity({ city: game({ productName: 'Malmödle' }) }), game({ productName: 'Malmödle' }));
-  assert.throws(() => quizCity({ city: game({ productName: 'Malmö\u202e' }) }), /invalid quiz city: productName/);
+  assert.deepEqual(quizCity({ city: runtime({ productName: 'Malmödle' }) }), runtime({ productName: 'Malmödle' }));
+  assert.throws(() => quizCity({ city: runtime({ productName: 'Malmö\u202e' }) }), /invalid quiz city: productName/);
 });
 
-test('serve validates quiz city before fake or trickle player generation', () => {
+test('selected quiz city comparison is exact and reports the mismatched field', () => {
+  const expected = runtime({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
+  assert.deepEqual(assertQuizCity({ city: structuredClone(expected) }, expected), expected);
+  assert.throws(() => assertQuizCity({ city: { ...expected, id: 'malmo' } }, expected), /quiz city id: expected lund, got malmo/);
+  assert.throws(() => assertQuizCity({ city: { ...expected, domain: 'wrong.example' } }, expected), /quiz city domain: expected lundodle.se, got wrong.example/);
+  assert.throws(() => assertQuizCity({ city: { ...expected, dates: { ...expected.dates, launch: '2026-10-11' } } }, expected), /quiz city dates.launch/);
+});
+
+test('serve validates the selected quiz city before normal, fake or trickle startup', () => {
   const root = mkdtempSync(join(tmpdir(), 'serve-city-'));
   try {
     mkdirSync(join(root, 'app'), { recursive: true });
     mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'cities/lund'), { recursive: true });
     mkdirSync(join(root, 'worker'), { recursive: true });
     symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
     symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
-    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: game({ productName: 'Malmö\u200b' }), items: [] }));
-    for (const flag of ['--fake', '--trickle']) {
-      const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', flag, '1'], {
+    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
+    writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
+    for (const extra of [[], ['--fake', '1'], ['--trickle', '1']]) {
+      const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'lund', '--city-root', root, '--port', '1', ...extra], {
         cwd: root,
         encoding: 'utf8',
         timeout: 3000,
         killSignal: 'SIGKILL',
       });
-      assert.equal(run.error, undefined, `${flag} timed out`);
-      assert.notEqual(run.status, 0, flag);
-      assert.match(run.stderr, /invalid quiz city: productName must not contain control or format characters/, flag);
-      assert.doesNotMatch(run.stderr, /TypeError/, flag);
+      const label = extra[0] ?? 'normal';
+      assert.equal(run.error, undefined, `${label} timed out`);
+      assert.notEqual(run.status, 0, label);
+      assert.match(run.stderr, /quiz city id: expected lund, got malmo/, label);
+      assert.doesNotMatch(run.stderr, /EADDRINUSE|TypeError/, label);
     }
+    const wrongDomain = { ...runtimeCityConfig(lund), domain: 'wrong.example' };
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: wrongDomain, items: [] }));
+    for (const extra of [[], ['--fake', '1'], ['--trickle', '1']]) {
+      const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'lund', '--city-root', root, '--port', '1', ...extra], {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 3000,
+        killSignal: 'SIGKILL',
+      });
+      assert.notEqual(run.status, 0);
+      assert.match(run.stderr, /quiz city domain: expected lundodle.se, got wrong.example/);
+      assert.doesNotMatch(run.stderr, /EADDRINUSE|TypeError/);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('build-site validates quiz identity before touching an existing output', () => {
+  const root = mkdtempSync(join(tmpdir(), 'build-city-'));
+  const out = join(root, 'site');
+  try {
+    mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'cities/lund'), { recursive: true });
+    mkdirSync(out, { recursive: true });
+    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
+    writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
+    writeFileSync(join(out, 'marker'), 'keep');
+    const run = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'lund', '--city-root', root, '--out', out], { cwd: root, encoding: 'utf8' });
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, /quiz city id: expected lund, got malmo/);
+    assert.equal(readFileSync(join(out, 'marker'), 'utf8'), 'keep');
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: { ...runtimeCityConfig(lund), domain: 'wrong.example' }, items: [] }));
+    const sameId = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'lund', '--city-root', root, '--out', out], { cwd: root, encoding: 'utf8' });
+    assert.notEqual(sameId.status, 0);
+    assert.match(sameId.stderr, /quiz city domain: expected lundodle.se, got wrong.example/);
+    assert.equal(readFileSync(join(out, 'marker'), 'utf8'), 'keep');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

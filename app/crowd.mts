@@ -33,7 +33,7 @@ export const RETRY = 3 * SECOND;
 export const UNLOCK = { streak: 15, again: 10, total: MAX_TOTAL, top: 0.01, players: 100 };
 
 const NBSP = '\u00a0';
-const PRODUCT = 'Malmödle';
+
 
 const count = (n: number): string => n.toLocaleString('sv-SE');
 const say = (n: number): string => sv.crowd.numberWords[n] ?? count(n);
@@ -144,10 +144,10 @@ const beaten = ({ players, you }: Crowd): number => you.below / (players - 1);
 
 export const shown = (players: number, early = false): boolean => players >= FEWEST_TO_RANK || (early && players >= FEWEST_TO_PEEK);
 
-export function waiting(players: number, { recent = 0, paused = false }: { recent?: number, paused?: boolean } = {}) {
+export function waiting(players: number, { recent = 0, paused = false }: { recent?: number, paused?: boolean } = {}, productName: string) {
   const left = Math.max(1, FEWEST_TO_RANK - players);
   const when = left === 1 ? sv.crowd.waiting.whenOne : sv.crowd.waiting.whenMany(say(left));
-  const invite = sv.crowd.waiting.invite(PRODUCT);
+  const invite = sv.crowd.waiting.invite(productName);
   if (paused) return { text: sv.crowd.waiting.paused(when), invite, early: null };
   const peek = players >= FEWEST_TO_PEEK;
   const lately = recent
@@ -235,7 +235,7 @@ export const strongestText = (name: string, { beaten }: { beaten: number }) => (
   ...sv.crowd.strongest(name, percent(beaten)),
 });
 
-export const practiceTip = sv.crowd.practice(PRODUCT);
+export const practiceTip = (productName: string) => sv.crowd.practice(productName);
 
 export function highlightText(name: string, { score, count: n, better, share }: Highlight, players: number) {
   if (score >= MAX_SCORE) {

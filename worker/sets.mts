@@ -1,5 +1,5 @@
 import { dailySet, setId } from '../app/daily.mts';
-import { validateGameCity } from '../app/city.mts';
+import { validateRuntimeCity } from '../app/city.mts';
 import type { Decoy, Item, Made } from '../types/game.ts';
 import type { GameCityConfig } from '../types/city.ts';
 import type { Assets, Env } from '../types/worker.ts';
@@ -15,7 +15,7 @@ async function items(env: Env, url: string): Promise<Loaded | null> {
     const loading = env.ASSETS.fetch(new Request(new URL(QUIZ, url)))
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`${QUIZ}: ${res.status}`))))
       .then((quiz): Loaded => {
-        const city = validateGameCity(quiz.city);
+        const city = validateRuntimeCity(quiz.city);
         return { city, items: quiz.items, decoys: quiz.decoys ?? [], made: quiz.made, sets: new Map() };
       });
     loaded.set(env.ASSETS, loading);
