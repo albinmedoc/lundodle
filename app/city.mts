@@ -1,0 +1,61 @@
+import type { GameCityConfig } from '../types/city.ts';
+
+const FIELDS = ['id', 'productName', 'seedNamespace', 'dates'];
+const DATE_FIELDS = ['epoch', 'launch', 'spaced'];
+const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DAY = 86400000;
+export const MAX_SCHEDULE_DAYS = 5000;
+
+function object(value: unknown, field: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${field} must be an object`);
+  return value as Record<string, unknown>;
+}
+
+function exact(value: unknown, field: string, fields: string[]): Record<string, unknown> {
+  const found = object(value, field);
+  for (const key of Object.keys(found)) if (!fields.includes(key)) throw new Error(`unknown field: ${field === 'city' ? '' : `${field}.`}${key}`);
+  for (const key of fields) if (!Object.hasOwn(found, key)) throw new Error(`missing field: ${field === 'city' ? '' : `${field}.`}${key}`);
+  return found;
+}
+
+function validDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}
+
+function dayNumber(value: string): number {
+  return Date.parse(`${value}T00:00:00Z`) / DAY;
+}
+
+function bounded(from: string, to: string): void {
+  if (Math.abs(dayNumber(to) - dayNumber(from)) > MAX_SCHEDULE_DAYS) throw new Error(`schedule range must not exceed ${MAX_SCHEDULE_DAYS} days`);
+}
+
+export function snapshotGameCity(city: GameCityConfig): Readonly<GameCityConfig> {
+  const dates = Object.freeze({ epoch: city.dates.epoch, launch: city.dates.launch, spaced: city.dates.spaced });
+  return Object.freeze({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates });
+}
+
+export function validateGameCity(value: unknown): Readonly<GameCityConfig> {
+  const city = exact(value, 'city', FIELDS);
+  const dates = exact(city.dates, 'dates', DATE_FIELDS);
+  if (typeof city.id !== 'string' || !SAFE.test(city.id)) throw new Error('id must be a safe city id');
+  if (typeof city.seedNamespace !== 'string' || !SAFE.test(city.seedNamespace)) throw new Error('seedNamespace must be a safe identifier');
+  if (typeof city.productName !== 'string' || !city.productName.trim()) throw new Error('productName must be a non-empty string');
+  for (const field of DATE_FIELDS) if (!validDate(dates[field])) throw new Error(`dates.${field} must be a valid YYYY-MM-DD date`);
+  const [epoch, launch, spaced] = DATE_FIELDS.map((field) => dates[field] as string);
+  if (!(epoch < launch && launch < spaced)) throw new Error('date order must be epoch, launch, spaced');
+  bounded(epoch, spaced);
+  return snapshotGameCity({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: { epoch, launch, spaced } });
+}
+
+export function validateScheduleDay(city: GameCityConfig, value: unknown): string {
+  if (!validDate(value)) throw new Error('schedule day must be a valid YYYY-MM-DD date');
+  bounded(city.dates.epoch, value);
+  return value;
+}
+
+export function gameCityKey(city: GameCityConfig): string {
+  return JSON.stringify([city.id, city.productName, city.seedNamespace, city.dates.epoch, city.dates.launch, city.dates.spaced]);
+}

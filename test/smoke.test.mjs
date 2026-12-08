@@ -20,15 +20,34 @@ test('a page of a style that is gone leads to the start page, keeping the hash',
   await context.close();
 });
 
-test('quiz data with missing or malformed city metadata fails through the question-load error', { skip }, async () => {
+test('invalid runtime city metadata always fails through the question-load error without partial assignment', { skip }, async () => {
+  const valid = structuredClone(MALMO);
+  const cases = [
+    ['missing', undefined],
+    ['unknown field', { ...valid, extra: true }],
+    ['invalid id', { ...valid, id: 'Malmö' }],
+    ['invalid namespace', { ...valid, seedNamespace: '../malmo' }],
+    ['blank product', { ...valid, productName: '  \t' }],
+    ['impossible date', { ...valid, dates: { ...valid.dates, launch: '2026-02-30' } }],
+    ['unordered dates', { ...valid, dates: { epoch: '2026-10-11', launch: '2026-10-10', spaced: '2026-10-21' } }],
+    ['extreme span', { ...valid, dates: { epoch: '2000-01-01', launch: '2000-01-02', spaced: '2099-01-01' } }],
+  ];
   const context = await at.browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await clock.pin(context);
-  await context.route('**/data/quiz.json', (route) => route.fulfill({ json: { city: {}, items: [] } }));
+  let active;
+  await context.route('**/data/quiz.json', (route) => route.fulfill({ json: active === undefined ? { items: [] } : { city: active, items: [] } }));
   const page = await context.newPage();
-  await page.goto(URL);
-  await page.waitForSelector('#boot.failed', { timeout: 60000 });
-  assert.equal(await page.textContent('#bootmsg'), 'Frågorna kunde inte laddas. quiz city is missing or malformed');
-  await context.close();
+  try {
+    for (const [name, city] of cases) {
+      active = city;
+      await page.goto(URL);
+      await page.waitForSelector('#boot.failed', { timeout: 60000 });
+      assert.match(await page.textContent('#bootmsg'), /^Frågorna kunde inte laddas\. /, name);
+      assert.equal(await page.evaluate(() => import('/round.mjs').then(({ round }) => round.city)), undefined, name);
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 for (const [name, viewport, touch] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 844 }, true]]) {

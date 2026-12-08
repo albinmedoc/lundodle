@@ -104,6 +104,10 @@ test('pinning keeps the days already pinned and adds the rest through today', ()
   assert.match(days[today], /^[0-9a-f]+$/);
 });
 
+test('pinning reports invalid runtime city metadata before reading its schedule', () => {
+  assert.throws(() => pin({ city: {}, items: [] }, {}, LAUNCH), /invalid quiz city: missing field: id/);
+});
+
 const TODAY = '2027-03-10';
 const LAST = '2027-03-09';
 const ahead = (n) => laterKey(TODAY, n);

@@ -11,6 +11,7 @@ import { recall } from './saved.mts';
 import { SAVE_KEY, forget } from './storage.mts';
 import { sv } from './text/sv.mts';
 import { namedLines, streetNear, tileAt } from './tiles.mts';
+import { validateGameCity } from './city.mts';
 import type { Item, Option, Position, Question } from '../types/game.ts';
 
 const HOLD = 400;
@@ -321,21 +322,18 @@ loaded.then(async () => {
   try {
     applyPalette(map);
     const quiz = await fetch('/data/quiz.json').then((r) => r.json());
-    const city = quiz.city;
-    if (!city || ![city.id, city.productName, city.seedNamespace, city.dates?.epoch, city.dates?.launch, city.dates?.spaced].every((value) => typeof value === 'string' && value)) {
-      throw new Error('quiz city is missing or malformed');
-    }
+    const city = validateGameCity(quiz.city);
     round.city = city;
     round.items = quiz.items;
     round.decoys = quiz.decoys ?? [];
     round.made = quiz.made;
     setupLayers(map);
+    progress(1);
+    renderKinds(practise);
+    resume();
+    started();
   } catch (err) {
+    round.city = undefined;
     fail(sv.gameFlow.questionsLoadFailed, err);
-    return;
   }
-  progress(1);
-  renderKinds(practise);
-  resume();
-  started();
 });

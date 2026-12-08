@@ -1,5 +1,6 @@
 import { MAX_SCORE, TYPES } from './questions.mts';
 import { sv } from './text/sv.mts';
+import { gameCityKey, snapshotGameCity, validateScheduleDay } from './city.mts';
 import type { Built, Decoy, Item, Kind, Made, MadeDay, Own, Question, Result, Rng, Slot, TypeName } from '../types/game.ts';
 import type { GameCityConfig } from '../types/city.ts';
 
@@ -133,12 +134,12 @@ function daysBetween(from: string, to: string): string[] {
   return out;
 }
 
-export const issue = (city: GameCityConfig, key: string): number => dayCount(city.dates.launch, key) + 1;
+export const issue = (city: GameCityConfig, key: string): number => dayCount(city.dates.launch, validateScheduleDay(city, key)) + 1;
 
 const tallies = new Map<string, Tally[]>();
 
 function dealt(city: GameCityConfig, key: string): Tally {
-  const cacheKey = `${city.id}|${city.productName}|${city.seedNamespace}|${city.dates.epoch}|${city.dates.launch}|${city.dates.spaced}`;
+  const cacheKey = gameCityKey(city);
   if (!tallies.has(cacheKey)) tallies.set(cacheKey, [Object.fromEntries(Object.keys(DECKS).map((d) => [d, 0])) as Tally]);
   const tally = tallies.get(cacheKey)!;
   const at = dayCount(city.dates.epoch, key);
@@ -395,22 +396,24 @@ function dealer(city: GameCityConfig, items: Item[], made: Made) {
 const dealers = new Map<string, WeakMap<Item[], WeakMap<Made, ReturnType<typeof dealer>>>>();
 
 function dealerFor(city: GameCityConfig, items: Item[], made = NONE) {
-  const key = `${city.id}|${city.productName}|${city.seedNamespace}|${city.dates.epoch}|${city.dates.launch}|${city.dates.spaced}`;
+  const key = gameCityKey(city);
   if (!dealers.has(key)) dealers.set(key, new WeakMap());
   const byItems = dealers.get(key)!;
   if (!byItems.has(items)) byItems.set(items, new WeakMap());
   const byMade = byItems.get(items)!;
-  if (!byMade.has(made)) byMade.set(made, dealer(city, items, made));
+  if (!byMade.has(made)) byMade.set(made, dealer(snapshotGameCity(city), items, made));
   return byMade.get(made)!;
 }
 
 const names = (targets: (Item | null)[]) => new Set(targets.filter(Boolean).map((it) => it!.name));
 
 export function targetsOn(city: GameCityConfig, items: Item[], key: string, made = NONE): Item[] {
+  validateScheduleDay(city, key);
   return dealerFor(city, items, made).on(key).targets.filter(Boolean) as Item[];
 }
 
 export function dailySet(city: GameCityConfig, items: Item[], key: string, decoys: Decoy[] = [], made = NONE): Question[] {
+  validateScheduleDay(city, key);
   const { on, pool, ahead, madeOn } = dealerFor(city, items, made);
   const { slots, targets } = on(key);
   const today = decoysOn(decoys, key);
@@ -472,12 +475,14 @@ const FRIDAY = 5;
 export const guestDay = (key: string): string => (new Date(`${key}T00:00Z`).getUTCDay() === FRIDAY ? 'Gästfredag' : 'Gästdag');
 
 export function upcoming(city: GameCityConfig, items: Item[], key: string, days = SOON_DAYS, made = NONE): Map<string, number> {
+  validateScheduleDay(city, key);
   const soon = new Map<string, number>();
   for (let n = days; n >= 1; n--) for (const it of targetsOn(city, items, laterKey(key, n), made)) soon.set(it.name, n);
   return soon;
 }
 
 export function practiceSet(city: GameCityConfig, all: Item[], { key, category, seed, decoys = [], made = NONE }: { key: string, category: string, seed: number, decoys?: Decoy[], made?: Made }): Question[] {
+  validateScheduleDay(city, key);
   const items = dealerFor(city, all, made).pool(key);
   const kind = PRACTICE.find((c) => c.id === category)!;
   const pool = items.filter(kind.has).sort((a, b) => (a.name < b.name ? -1 : 1));

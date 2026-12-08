@@ -6,6 +6,7 @@ import { sourceFor } from './strip.mts';
 import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
 import type { GameCityConfig } from '../../types/city.ts';
+import { quizCity } from './quiz.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, days: Record<string, string> };
@@ -46,7 +47,8 @@ export async function proofOf(root: string, today: string): Promise<Proof> {
   const { TYPES } = await load('app/questions.mjs');
   const quizText = readFileSync(join(root, 'build/data/quiz.json'), 'utf8');
   const allText = readFileSync(join(root, 'build/data/quiz-all.json'), 'utf8');
-  const quiz = JSON.parse(quizText);
+  const parsed = JSON.parse(quizText);
+  const quiz = { ...parsed, city: quizCity(parsed) };
   const months: Record<string, ReturnType<typeof createHash>> = {};
   for (let key = quiz.city.dates.launch; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
     const month = key.slice(0, 7);

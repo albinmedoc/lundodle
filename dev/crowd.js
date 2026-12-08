@@ -3,6 +3,7 @@ import { NEAR_SCORE, TYPES } from '/questions.mts';
 import { summarize, tally } from '/crowd.mts';
 import { crowdCard } from '/crowd-view.ts';
 import { rounds, sum } from '/dev/fake.mjs';
+import { validateGameCity } from '/city.mts';
 
 let days = [];
 
@@ -144,7 +145,9 @@ function render() {
 
 const el = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 
-const { city, items, decoys = [], made } = await (await fetch('/data/quiz.json')).json();
+const quiz = await (await fetch('/data/quiz.json')).json();
+const { items, decoys = [], made } = quiz;
+const city = validateGameCity(quiz.city);
 const today = new Date();
 days = Array.from({ length: 14 }, (_, d) => {
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);

@@ -6,6 +6,7 @@ import { applyPalette, setupLayers, show } from '/map.ts';
 import { LEVELS, addFalloff, reach } from '/bygg/falloff.js';
 import { unpack } from '/bygg/handmade.mts';
 import { el } from '/dom.mts';
+import { validateGameCity } from '/city.mts';
 
 
 const params = new URLSearchParams(location.search);
@@ -53,7 +54,9 @@ await new Promise((resolve) => map.on('load', resolve));
 applyPalette(map);
 baseLabels = map.getStyle().layers.filter((l) => l.type === 'symbol').map((l) => l.id);
 setupLayers(map);
-({ city, items, decoys = [], made } = await fetch('/data/quiz.json').then((r) => r.json()));
+const quiz = await fetch('/data/quiz.json').then((r) => r.json());
+({ items, decoys = [], made } = quiz);
+city = validateGameCity(quiz.city);
 if (tried.size) made = { ...made, ...Object.fromEntries([...tried].map(([key, { slots }]) => [key, { by: null, slots }])) };
 
 for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-color'], ['focus-circle', 'circle-color'], ['focus-label', 'text-color']]) {

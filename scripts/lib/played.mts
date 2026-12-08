@@ -1,11 +1,13 @@
 import { dailySet, laterKey, setId } from '../../app/daily.mts';
 import type { Played, Quiz } from '../../types/data.ts';
+import { quizCity } from './quiz.mts';
 
 export const PLAYED = 'learn/played.json';
 
 export function pin(quiz: Quiz, days: Played, today: string): Played {
+  const city = quizCity(quiz);
   const out = { ...days };
-  for (let day = quiz.city.dates.launch; day <= today; day = laterKey(day, 1)) out[day] ??= setId(dailySet(quiz.city, quiz.items, day, quiz.decoys, quiz.made));
+  for (let day = city.dates.launch; day <= today; day = laterKey(day, 1)) out[day] ??= setId(dailySet(city, quiz.items, day, quiz.decoys, quiz.made));
   return out;
 }
 

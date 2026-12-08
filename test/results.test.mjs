@@ -14,6 +14,7 @@ import worker from '../worker/index.mts';
 import { dailySet, laterKey, setId } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
 import { MALMO } from './support/city.mjs';
+import { daySet } from '../worker/sets.mts';
 
 const NOW = Date.parse('2026-10-13T12:00:00Z');
 const secret = (n) => n.toString(16).padStart(32, '0');
@@ -21,6 +22,22 @@ const ITEMS = fixture();
 const setFor = (day, items = ITEMS) => setId(dailySet(MALMO, items, day));
 const assets = (items = ITEMS) => ({ fetch: async () => Response.json({ city: MALMO, items }) });
 const good = { day: '2026-10-13', set: setFor('2026-10-13'), player: secret(1), scores: [100, 80, 0, 50, 100, 100, 20, 90, 60, 100] };
+
+test('worker set loading rejects missing, malformed and extreme city metadata before daily work', async () => {
+  const cases = [
+    undefined,
+    {},
+    { ...MALMO, extra: true },
+    { ...MALMO, dates: { epoch: '2000-01-01', launch: '2000-01-02', spaced: '2099-01-01' } },
+  ];
+  for (const city of cases) {
+    let itemsRead = false;
+    const quiz = { city, get items() { itemsRead = true; throw new Error('daily work started'); } };
+    const ASSETS = { fetch: async () => ({ ok: true, json: async () => quiz }) };
+    assert.equal(await daySet({ ASSETS }, 'https://example.test/api/result', good.day), null);
+    assert.equal(itemsRead, false);
+  }
+});
 
 test('a result is a day near today, a set, a player and ten scores', () => {
   assert.deepEqual(parseResult(good, NOW), good);
