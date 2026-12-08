@@ -154,18 +154,25 @@ export function acquireBuildLock(lock: string, options: Options = {}): { token: 
         const guardState = observed(guard);
         if (lockState && guardState && same(lockState.identity, ownerIdentity) && same(guardState.identity, ownerIdentity)) {
           options.hooks?.afterAcquire?.();
-          let released = false;
+          let releaseStage = 0;
           return {
             token,
             release() {
-              if (released) return;
-              released = true;
-              extractIfIdentity(guard, ownerIdentity, `release-guard-${unique}`, deadline);
-              options.hooks?.afterReleaseGuard?.();
-              extractIfIdentity(lock, ownerIdentity, `release-lock-${unique}`, deadline);
-              options.hooks?.afterReleaseLock?.();
-              extractIfIdentity(ownerFile, ownerIdentity, `release-owner-${unique}`, deadline);
-              options.hooks?.afterReleaseOwner?.();
+              if (releaseStage === 0) {
+                extractIfIdentity(guard, ownerIdentity, `release-guard-${unique}`, deadline);
+                releaseStage = 1;
+                options.hooks?.afterReleaseGuard?.();
+              }
+              if (releaseStage === 1) {
+                extractIfIdentity(lock, ownerIdentity, `release-lock-${unique}`, deadline);
+                releaseStage = 2;
+                options.hooks?.afterReleaseLock?.();
+              }
+              if (releaseStage === 2) {
+                extractIfIdentity(ownerFile, ownerIdentity, `release-owner-${unique}`, deadline);
+                releaseStage = 3;
+                options.hooks?.afterReleaseOwner?.();
+              }
             },
           };
         }

@@ -290,6 +290,106 @@ test('release keeps the original inode allocated until replacement-sensitive loc
   }
 });
 
+for (const [hook, remaining] of [
+  ['afterReleaseGuard', { lock: true, owner: true }],
+  ['afterReleaseLock', { lock: false, owner: true }],
+  ['afterReleaseOwner', { lock: false, owner: false }],
+]) {
+  test(`release resumes after ${hook} throws without rerunning the completed stage`, () => {
+    const root = mkdtempSync(join(tmpdir(), `build-lock-release-retry-${hook}-`));
+    const lock = join(root, '.site.lock');
+    const token = validToken(99999970 + ['afterReleaseGuard', 'afterReleaseLock', 'afterReleaseOwner'].indexOf(hook));
+    const owner = `${lock}.owner-${token}`;
+    const ownerPin = `${owner}.pin`;
+    const replacementBytes = `replacement-${hook}`;
+    let replacementIdentity;
+    const events = [];
+    try {
+      const fail = (stage) => {
+        events.push(stage);
+        if (stage !== hook) return;
+        rmSync(owner, { force: true });
+        writeFileSync(owner, replacementBytes, { flag: 'wx' });
+        replacementIdentity = statSync(owner, { bigint: true });
+        rmSync(ownerPin);
+        throw new Error(`injected ${hook} failure`);
+      };
+      const held = acquireBuildLock(lock, {
+        timeout: 1000,
+        token,
+        hooks: {
+          afterReleaseGuard() { fail('afterReleaseGuard'); },
+          afterReleaseLock() { fail('afterReleaseLock'); },
+          afterReleaseOwner() { fail('afterReleaseOwner'); },
+        },
+      });
+      linkSync(owner, ownerPin);
+
+      assert.throws(() => held.release(), new RegExp(`injected ${hook} failure`));
+      assert.deepEqual(events, ['afterReleaseGuard', 'afterReleaseLock', 'afterReleaseOwner'].slice(0, ['afterReleaseGuard', 'afterReleaseLock', 'afterReleaseOwner'].indexOf(hook) + 1));
+      assert.equal(existsSync(`${lock}.guard`), false);
+      assert.equal(existsSync(lock), remaining.lock);
+      assert.equal(existsSync(owner), true);
+
+      held.release();
+      held.release();
+      assert.deepEqual(events, ['afterReleaseGuard', 'afterReleaseLock', 'afterReleaseOwner']);
+      assert.equal(existsSync(lock), false);
+      assert.equal(existsSync(`${lock}.guard`), false);
+      const replacementAfterRetry = statSync(owner, { bigint: true });
+      assert.equal(replacementAfterRetry.dev, replacementIdentity.dev);
+      assert.equal(replacementAfterRetry.ino, replacementIdentity.ino);
+      assert.equal(readFileSync(owner, 'utf8'), replacementBytes);
+
+      const contender = acquireBuildLock(lock, { timeout: 1000 });
+      contender.release();
+      assert.equal(existsSync(lock), false);
+      assert.equal(existsSync(`${lock}.guard`), false);
+      assert.equal(readFileSync(owner, 'utf8'), replacementBytes);
+      rmSync(owner);
+      assert.deepEqual(lockFiles(root), []);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('release retries the same stage when identity-aware cleanup throws', () => {
+  const root = mkdtempSync(join(tmpdir(), 'build-lock-release-cleanup-retry-'));
+  const lock = join(root, '.site.lock');
+  const token = validToken(99999973);
+  const owner = `${lock}.owner-${token}`;
+  const extractedGuard = `${lock}.guard.release-guard-${token.replaceAll('-', '')}`;
+  let guardHooks = 0;
+  try {
+    const held = acquireBuildLock(lock, {
+      timeout: 1000,
+      token,
+      hooks: { afterReleaseGuard() { guardHooks += 1; } },
+    });
+    mkdirSync(extractedGuard);
+
+    assert.throws(() => held.release());
+    assert.equal(guardHooks, 0);
+    assert.equal(existsSync(`${lock}.guard`), true);
+    assert.equal(existsSync(lock), true);
+    assert.equal(existsSync(owner), true);
+
+    rmSync(extractedGuard, { recursive: true });
+    held.release();
+    assert.equal(guardHooks, 1);
+    assert.equal(existsSync(`${lock}.guard`), false);
+    assert.equal(existsSync(lock), false);
+    assert.equal(existsSync(owner), false);
+
+    const contender = acquireBuildLock(lock, { timeout: 1000 });
+    contender.release();
+    assert.deepEqual(lockFiles(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('release crash points leave only recoverable states and no residue after takeover', () => {
   const root = mkdtempSync(join(tmpdir(), 'build-lock-release-crash-'));
   const worker = join(root, 'release-worker.mjs');
