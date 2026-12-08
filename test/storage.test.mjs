@@ -18,13 +18,13 @@ test('a second city has non-colliding browser storage and cache keys', () => {
   assert.equal(a.some((key) => b.includes(key)), false);
   assert.deepEqual(storageKeys(lund), {
     save: 'city:lundodle:save', posted: 'city:lundodle:posted', builder: 'city:lundodle:builder', player: 'city:lundodle:player',
-    rescued: 'city:lundodle:rescued', greeted: 'city:lundodle:greeted', mapCache: 'city:lund:map',
+    rescued: 'city:lundodle:rescued', greeted: 'city:lundodle:greeted', mapCache: 'city:lund:lundodle:map',
   });
 });
 
 test('adversarial storage namespaces have pairwise-disjoint key sets', () => {
   const namespaces = ['malmodle', 'malmodle-posted', 'malmodle-player', 'lund', 'lund-posted', 'a', 'a-posted'];
-  const sets = namespaces.map((storageNamespace) => new Set(Object.values(storageKeys({ id: storageNamespace, storageNamespace })).filter((key) => !key.includes(':map'))));
+  const sets = namespaces.map((storageNamespace) => new Set(Object.values(storageKeys({ id: 'shared', storageNamespace }))));
   for (let i = 0; i < sets.length; i += 1) {
     for (let j = i + 1; j < sets.length; j += 1) {
       assert.deepEqual([...sets[i]].filter((key) => sets[j].has(key)), [], `${namespaces[i]} collides with ${namespaces[j]}`);

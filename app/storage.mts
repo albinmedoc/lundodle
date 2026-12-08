@@ -20,7 +20,7 @@ export function storageKeys({ id, storageNamespace }: StorageIdentity): Readonly
     player: legacy ? `${prefix}-player` : `${prefix}:player`,
     rescued: legacy ? `${prefix}-rescued` : `${prefix}:rescued`,
     greeted: legacy ? `${prefix}-greeted` : `${prefix}:greeted`,
-    mapCache: id === 'malmo' ? 'malmo-map' : `city:${id}:map`,
+    mapCache: id === 'malmo' && legacy ? 'malmo-map' : `city:${id}:${storageNamespace}:map`,
   });
 }
 

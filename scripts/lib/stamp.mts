@@ -84,7 +84,7 @@ export function stampWorker(source: string, city: string, code: string, map: str
       throw new Error(`stamped sw.js has invalid ${name} declaration`);
     }
   }
-  if (Object.values(MARKERS).some((marker) => stamped.includes(marker)) || /['"]city(?:-code|-map|-steady)?['"]/.test(stamped)) {
+  if (Object.values(MARKERS).some((marker) => stamped.includes(marker)) || /['"`]city(?:-code|-map|-steady)?['"`]/.test(stamped)) {
     throw new Error('stamped sw.js retains a generic marker');
   }
   return stamped;
