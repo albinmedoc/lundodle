@@ -1,3 +1,5 @@
+import { renderTemplate } from './template.mts';
+
 type Mount = { url: string, dir?: string, file?: string };
 
 export const MOUNTS: Mount[] = [
@@ -17,13 +19,15 @@ export const DEV_MOUNTS: Mount[] = [
 
 export const MOVED =['/natt/', '/papper/', '/klar/'];
 
-export const movedPage = `<!doctype html>
+const MOVED_TEMPLATE = `<!doctype html>
 <meta charset="utf-8">
-<title>Malmödle</title>
+<title>{{productName}}</title>
 <link rel="canonical" href="/">
 <script>location.replace('/' + location.search + location.hash);</script>
 <meta http-equiv="refresh" content="0; url=/">
 `;
+
+export const movedPage = (productName: string): string => renderTemplate(MOVED_TEMPLATE, { productName });
 
 export const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

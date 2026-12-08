@@ -6,6 +6,7 @@
   "repository": "OskarDamkjaer/malmodle",
   "locale": "sv-SE",
   "seedNamespace": "malmo",
+  "ogImageAlt": "Turning Torso, vitt mot blått",
   "dates": {
     "epoch": "2026-01-01",
     "launch": "2026-10-10",

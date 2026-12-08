@@ -36,7 +36,7 @@ function safePath(root: string, relative: string): string {
   return out;
 }
 
-const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'locale', 'seedNamespace', 'dates', 'map', 'features'];
+const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
 const DATES = ['epoch', 'launch', 'spaced'];
 const MAP = ['file', 'minZoom', 'maxZoom'];
 const FEATURES = ['handmadeDays'];
@@ -77,7 +77,7 @@ function validateCity(value: unknown): CityConfig {
   const dates = exact(city.dates, 'dates', DATES);
   const map = exact(city.map, 'map', MAP);
   const features = exact(city.features, 'features', FEATURES);
-  for (const field of ['id', 'productName', 'cityName', 'domain', 'repository', 'locale', 'seedNamespace']) {
+  for (const field of ['id', 'productName', 'cityName', 'domain', 'repository', 'locale', 'seedNamespace', 'ogImageAlt']) {
     if (typeof city[field] !== 'string' || !city[field]) throw new Error(`${field} must be a non-empty string`);
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(city.id as string)) throw new Error('id must be a safe city id');

@@ -7,7 +7,7 @@ import { cityContext } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
 
 const valid = {
-  id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', locale: 'sv-SE', seedNamespace: 'test',
+  id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
   map: { file: 'test.pmtiles', minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: true },
@@ -30,6 +30,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     repository: 'OskarDamkjaer/malmodle',
     locale: 'sv-SE',
     seedNamespace: 'malmo',
+    ogImageAlt: 'Turning Torso, vitt mot blått',
     dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
     map: { file: 'malmo.pmtiles', minZoom: 6, maxZoom: 16 },
     features: { handmadeDays: true },
@@ -96,6 +97,7 @@ test('city profiles reject symlinked directories and files outside the repositor
 test('city profiles require exactly the documented fields', () => {
   const cases = [
     [{ ...valid, productName: undefined }, /productName/],
+    [{ ...valid, ogImageAlt: undefined }, /ogImageAlt/],
     [{ ...valid, surprise: true }, /unknown field: surprise/],
     [{ ...valid, dates: { ...valid.dates, surprise: 'later' } }, /dates.*surprise/],
     [{ ...valid, map: { ...valid.map, surprise: 12 } }, /map.*surprise/],

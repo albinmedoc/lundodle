@@ -1,0 +1,156 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { cityContext } from '../scripts/lib/city.mts';
+import { renderTemplate, siteModel } from '../scripts/lib/template.mts';
+import { movedPage } from '../scripts/lib/site.mts';
+
+test('templates escape every substituted HTML-sensitive character', () => {
+  assert.equal(renderTemplate('<p>{{value}}</p>', { value: `&<>"'` }), '<p>&amp;&lt;&gt;&quot;&#39;</p>');
+});
+
+test('templates render repeated named placeholders', () => {
+  assert.equal(renderTemplate('{{name}}/{{name}}', { name: 'Malmö' }), 'Malmö/Malmö');
+});
+
+test('templates reject missing and unknown placeholders', () => {
+  assert.throws(() => renderTemplate('{{missing}}', {}), /missing template value: missing/);
+  assert.throws(() => renderTemplate('{{known}} {{unknown}}', { known: 'yes' }), /missing template value: unknown/);
+});
+
+test('templates reject unused provided values', () => {
+  assert.throws(() => renderTemplate('{{used}}', { used: 'yes', unused: 'no' }), /unused template value: unused/);
+});
+
+test('templates reject triple-brace raw syntax', () => {
+  assert.throws(() => renderTemplate('{{{value}}}', { value: '<b>' }), /unknown template placeholder/);
+});
+
+test('templates do not parse placeholder-like text inside substituted values', () => {
+  assert.equal(renderTemplate('{{value}}', { value: '{{literal}}' }), '{{literal}}');
+});
+
+test('the Malmö site model keeps exact identity, links, metadata and static labels', () => {
+  assert.deepEqual(siteModel(cityContext('malmo').config), {
+    productName: 'Malmödle',
+    description: 'Tio platser i Malmö om dagen. Hitta dem på kartan.',
+    canonicalUrl: 'https://malmodle.se/',
+    ogImageUrl: 'https://malmodle.se/icons/og.png',
+    ogImageAlt: 'Turning Torso, vitt mot blått',
+    keyboardHint: 'Flytta kartan med piltangenterna, zooma med + och −, svara med Enter.',
+    guestThanksBefore: 'Tack till',
+    guestThanksMiddle: 'som skickat in',
+    begin: 'Börja',
+    guess: 'Gissa',
+    unpinLabel: 'Ta bort nålen',
+    points: 'poäng',
+    next: 'Nästa',
+    close: 'Stäng',
+    readMore: 'Läs mer',
+    streetView: 'Gatuvy',
+    elsewhereLink: 'Spela på malmodle.se',
+    elsewhereAfter: 'för mer statistik.',
+    builderLink: 'Bygg en egen dag',
+    builderPhone: 'Bygg-verktyget funkar bara på datorn.',
+    share: 'Kopiera resultat',
+    shareNative: 'Dela',
+    practise: 'Öva',
+    again: 'Spela igen',
+    showMap: 'Visa på kartan',
+    install: 'Installera',
+    reportUrl: 'https://github.com/OskarDamkjaer/malmodle/issues/new',
+    report: 'Rapportera ett fel',
+    mapTipLabel: 'Om kartan',
+    mapTipText: 'Tryck på en plats på kartan för att läsa om den.',
+    tagline: 'Kan du Malmö?',
+  });
+});
+
+test('the Malmö template renders all current metadata, links and visible static copy', () => {
+  const template = readFileSync('app/index.template.html', 'utf8');
+  const html = renderTemplate(template, siteModel(cityContext('malmo').config));
+  for (const exact of [
+    '<title>Malmödle</title>',
+    '<meta name="description" content="Tio platser i Malmö om dagen. Hitta dem på kartan.">',
+    '<meta property="og:url" content="https://malmodle.se/">',
+    '<meta property="og:image" content="https://malmodle.se/icons/og.png">',
+    '<meta property="og:image:alt" content="Turning Torso, vitt mot blått">',
+    '<a id="elsewherelink">Spela på malmodle.se</a>',
+    'href="https://github.com/OskarDamkjaer/malmodle/issues/new"',
+    '<p>Kan du Malmö?</p>',
+    'Flytta kartan med piltangenterna, zooma med + och −, svara med Enter.',
+    'Bygg-verktyget funkar bara på datorn.',
+    'Tryck på en plats på kartan för att läsa om den.',
+  ]) assert.ok(html.includes(exact), exact);
+  assert.doesNotMatch(html, /{{|}}/);
+});
+
+test('moved pages render a city-specific title without changing redirect behavior', () => {
+  assert.equal(movedPage('Lundodle'), `<!doctype html>
+<meta charset="utf-8">
+<title>Lundodle</title>
+<link rel="canonical" href="/">
+<script>location.replace('/' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=/">
+`);
+});
+
+test('site builds render index.html and exclude the source template', () => {
+  const root = mkdtempSync(join(tmpdir(), 'site-template-'));
+  const out = join(root, 'site');
+  try {
+    execFileSync(process.execPath, ['scripts/build-site.mjs', '--city', 'malmo', '--out', out]);
+    const expected = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(cityContext('malmo').config));
+    assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), expected);
+    assert.equal(existsSync(join(out, 'index.template.html')), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the dev server renders GET and HEAD HTML without app/index.html', async () => {
+  assert.equal(existsSync('app/index.html'), false);
+  const port = 12000 + process.pid % 1000;
+  const child = spawn(process.execPath, ['scripts/serve.mjs', '--city', 'malmo', '--port', String(port)], { stdio: 'ignore' });
+  try {
+    let response;
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      try {
+        response = await fetch(`http://127.0.0.1:${port}/index.html`);
+        if (response.ok) break;
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert.equal(response?.status, 200);
+    const html = await response.text();
+    assert.match(response.headers.get('content-type'), /^text\/html/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(Number(response.headers.get('content-length')), Buffer.byteLength(html));
+    assert.ok(html.includes('<title>Malmödle</title>'));
+    const head = await fetch(`http://127.0.0.1:${port}/`, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(Number(head.headers.get('content-length')), Buffer.byteLength(html));
+    assert.equal(await head.text(), '');
+
+    const template = readFileSync('app/index.template.html', 'utf8');
+    for (const [path, method] of [
+      ['/index.template.html', 'GET'],
+      ['/index.template.html?probe=1', 'GET'],
+      ['/index%2Etemplate%2Ehtml', 'GET'],
+      ['/index.template.html', 'HEAD'],
+      ['/index%2Etemplate%2Ehtml', 'HEAD'],
+    ]) {
+      const denied = await fetch(`http://127.0.0.1:${port}${path}`, { method });
+      const deniedBody = await denied.text();
+      assert.equal(denied.status, 404, `${method} ${path}`);
+      assert.equal(deniedBody.includes(template), false, `${method} ${path}`);
+      assert.doesNotMatch(deniedBody, /{{[A-Za-z][A-Za-z0-9]*}}/, `${method} ${path}`);
+      assert.equal(deniedBody.includes('<title>{{productName}}</title>'), false, `${method} ${path}`);
+    }
+  } finally {
+    child.kill();
+  }
+});

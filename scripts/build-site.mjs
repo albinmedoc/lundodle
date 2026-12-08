@@ -3,9 +3,12 @@ import { resolve, join } from 'node:path';
 import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, declares, isTyped } from './lib/strip.mts';
-import { arg } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
+import { renderTemplate, siteModel } from './lib/template.mts';
 
 const out = arg('--out', 'build/site');
+const city = cityContext(cityArg()).config;
 
 const missing = MOUNTS.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));
 if (missing.length) {
@@ -39,10 +42,14 @@ for (const entry of readdirSync(tmp, { recursive: true, withFileTypes: true })) 
   if (typeof body === 'string') writeFileSync(builtName(file), body);
 }
 
+const template = join(tmp, 'index.template.html');
+writeFileSync(join(tmp, 'index.html'), renderTemplate(readFileSync(template, 'utf8'), siteModel(city)));
+rmSync(template);
+
 for (const url of MOVED) {
   const dest = join(tmp, url);
   mkdirSync(dest, { recursive: true });
-  writeFileSync(join(dest, 'index.html'), movedPage);
+  writeFileSync(join(dest, 'index.html'), movedPage(city.productName));
 }
 
 const worker = join(tmp, 'sw.js');

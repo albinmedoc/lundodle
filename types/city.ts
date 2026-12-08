@@ -6,6 +6,7 @@ export type CityConfig = {
   repository: string;
   locale: string;
   seedNamespace: string;
+  ogImageAlt: string;
   dates: {
     epoch: string;
     launch: string;
