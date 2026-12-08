@@ -4,6 +4,7 @@ const FIELDS = ['id', 'productName', 'seedNamespace', 'dates'];
 const DATE_FIELDS = ['epoch', 'launch', 'spaced'];
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DAY = 86400000;
+const CONTROL_OR_FORMAT = /[\p{Cc}\p{Cf}]/u;
 export const MAX_SCHEDULE_DAYS = 5000;
 
 function object(value: unknown, field: string): Record<string, unknown> {
@@ -37,17 +38,24 @@ export function snapshotGameCity(city: GameCityConfig): Readonly<GameCityConfig>
   return Object.freeze({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates });
 }
 
+export function validateDisplayString(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`${field} must be a non-empty string`);
+  if (value.trim() !== value) throw new Error(`${field} must not have leading or trailing whitespace`);
+  if (CONTROL_OR_FORMAT.test(value)) throw new Error(`${field} must not contain control or format characters`);
+  return value;
+}
+
 export function validateGameCity(value: unknown): Readonly<GameCityConfig> {
   const city = exact(value, 'city', FIELDS);
   const dates = exact(city.dates, 'dates', DATE_FIELDS);
   if (typeof city.id !== 'string' || !SAFE.test(city.id)) throw new Error('id must be a safe city id');
   if (typeof city.seedNamespace !== 'string' || !SAFE.test(city.seedNamespace)) throw new Error('seedNamespace must be a safe identifier');
-  if (typeof city.productName !== 'string' || !city.productName.trim()) throw new Error('productName must be a non-empty string');
+  const productName = validateDisplayString(city.productName, 'productName');
   for (const field of DATE_FIELDS) if (!validDate(dates[field])) throw new Error(`dates.${field} must be a valid YYYY-MM-DD date`);
   const [epoch, launch, spaced] = DATE_FIELDS.map((field) => dates[field] as string);
   if (!(epoch < launch && launch < spaced)) throw new Error('date order must be epoch, launch, spaced');
   bounded(epoch, spaced);
-  return snapshotGameCity({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: { epoch, launch, spaced } });
+  return snapshotGameCity({ id: city.id, productName, seedNamespace: city.seedNamespace, dates: { epoch, launch, spaced } });
 }
 
 export function validateScheduleDay(city: GameCityConfig, value: unknown): string {

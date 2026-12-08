@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cityContext, gameCityConfig } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
-import { MAX_SCHEDULE_DAYS, validateGameCity, validateScheduleDay } from '../app/city.mts';
+import { MAX_SCHEDULE_DAYS, validateDisplayString, validateGameCity, validateScheduleDay } from '../app/city.mts';
+import { quizCity } from '../scripts/lib/quiz.mts';
 
 const valid = {
   id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
@@ -74,6 +76,47 @@ test('runtime city validation accepts only the exact game city shape', () => {
     [{ ...game(), dates: { ...valid.dates, launch: '2026-02-30' } }, /dates.launch/],
     [{ ...game(), dates: { epoch: '2026-10-10', launch: '2026-01-01', spaced: '2026-10-21' } }, /date order/],
   ]) assert.throws(() => validateGameCity(value), message);
+});
+
+test('display metadata rejects whitespace edges and invisible control or format characters', () => {
+  for (const value of ['Malmödle', 'Malmö', 'Turning Torso, vitt mot blått']) {
+    assert.equal(validateDisplayString(value, 'label'), value);
+  }
+  for (const value of ['', ' \t', ' Malmödle', 'Malmödle ', 'Malmö\0', 'Malmö\u202e', 'Malmö\u200b']) {
+    assert.throws(() => validateDisplayString(value, 'label'), /label/);
+    assert.throws(() => validateGameCity(game({ productName: value })), /productName/);
+  }
+});
+
+test('quiz city validation accepts valid metadata and clearly rejects spoofed display metadata', () => {
+  assert.deepEqual(quizCity({ city: game({ productName: 'Malmödle' }) }), game({ productName: 'Malmödle' }));
+  assert.throws(() => quizCity({ city: game({ productName: 'Malmö\u202e' }) }), /invalid quiz city: productName/);
+});
+
+test('serve validates quiz city before fake or trickle player generation', () => {
+  const root = mkdtempSync(join(tmpdir(), 'serve-city-'));
+  try {
+    mkdirSync(join(root, 'app'), { recursive: true });
+    mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'worker'), { recursive: true });
+    symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
+    symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
+    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: game({ productName: 'Malmö\u200b' }), items: [] }));
+    for (const flag of ['--fake', '--trickle']) {
+      const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', flag, '1'], {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 3000,
+        killSignal: 'SIGKILL',
+      });
+      assert.equal(run.error, undefined, `${flag} timed out`);
+      assert.notEqual(run.status, 0, flag);
+      assert.match(run.stderr, /invalid quiz city: productName must not contain control or format characters/, flag);
+      assert.doesNotMatch(run.stderr, /TypeError/, flag);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('runtime city validation returns a frozen defensive deep snapshot', () => {
@@ -162,6 +205,15 @@ test('city profiles require exactly the documented fields', () => {
   for (const [config, message] of cases) {
     const city = configured(config);
     try { assert.throws(city.load, message); } finally { city.remove(); }
+  }
+});
+
+test('city profiles reject unsafe display metadata', () => {
+  for (const field of ['cityName', 'ogImageAlt']) {
+    for (const value of ['', ' \t', ` ${valid[field]}`, `${valid[field]} `, `${valid[field]}\0`, `${valid[field]}\u202e`, `${valid[field]}\u200b`]) {
+      const city = configured({ ...valid, [field]: value });
+      try { assert.throws(city.load, new RegExp(field)); } finally { city.remove(); }
+    }
   }
 });
 

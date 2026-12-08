@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateGameCity } from '../../app/city.mts';
+import { validateDisplayString, validateGameCity } from '../../app/city.mts';
 import type { CityConfig, GameCityConfig } from '../../types/city.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -49,7 +49,7 @@ function object(value: unknown, field: string): Record<string, unknown> {
 function exact(value: unknown, field: string, fields: string[]): Record<string, unknown> {
   const found = object(value, field);
   for (const key of Object.keys(found)) if (!fields.includes(key)) throw new Error(`unknown field: ${field === 'city' ? '' : `${field}.`}${key}`);
-  for (const key of fields) if (!(key in found)) throw new Error(`missing field: ${field === 'city' ? '' : `${field}.`}${key}`);
+  for (const key of fields) if (!Object.hasOwn(found, key)) throw new Error(`missing field: ${field === 'city' ? '' : `${field}.`}${key}`);
   return found;
 }
 
@@ -71,9 +71,11 @@ function validateCity(value: unknown): CityConfig {
   const game = validateGameCity({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates });
   const map = exact(city.map, 'map', MAP);
   const features = exact(city.features, 'features', FEATURES);
-  for (const field of ['cityName', 'domain', 'repository', 'locale', 'ogImageAlt']) {
+  for (const field of ['domain', 'repository', 'locale']) {
     if (typeof city[field] !== 'string' || !city[field]) throw new Error(`${field} must be a non-empty string`);
   }
+  const cityName = validateDisplayString(city.cityName, 'cityName');
+  const ogImageAlt = validateDisplayString(city.ogImageAlt, 'ogImageAlt');
   if (!validLocale(city.locale as string)) throw new Error('locale must be a canonical language tag');
   if (!validDomain(city.domain as string)) throw new Error('domain must be a hostname');
   if (!validRepository(city.repository as string)) throw new Error('repository must be owner/name');
@@ -84,7 +86,7 @@ function validateCity(value: unknown): CityConfig {
     throw new Error('map zoom must be ordered integers from 0 to 24');
   }
   if (typeof features.handmadeDays !== 'boolean') throw new Error('features.handmadeDays must be a boolean');
-  return { ...(value as CityConfig), ...game, dates: game.dates };
+  return { ...(value as CityConfig), ...game, cityName, ogImageAlt, dates: game.dates };
 }
 
 export type CityContext = {
