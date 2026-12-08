@@ -43,6 +43,7 @@ window.map = map;
 let items = [];
 let decoys = [];
 let made;
+let city;
 let byName = new globalThis.Map();
 let baseLabels = [];
 let rows = [];
@@ -52,7 +53,7 @@ await new Promise((resolve) => map.on('load', resolve));
 applyPalette(map);
 baseLabels = map.getStyle().layers.filter((l) => l.type === 'symbol').map((l) => l.id);
 setupLayers(map);
-({ items, decoys = [], made } = await fetch('/data/quiz.json').then((r) => r.json()));
+({ city, items, decoys = [], made } = await fetch('/data/quiz.json').then((r) => r.json()));
 if (tried.size) made = { ...made, ...Object.fromEntries([...tried].map(([key, { slots }]) => [key, { by: null, slots }])) };
 
 for (const [layer, prop] of [['focus-fill', 'fill-color'], ['focus-line', 'line-color'], ['focus-circle', 'circle-color'], ['focus-label', 'text-color']]) {
@@ -109,7 +110,7 @@ function build() {
   history.replaceState(null, '', `?${new URLSearchParams([['from', from], ['days', count], ...trying.map((t) => ['dag', t])])}`);
   const days = Array.from({ length: count }, (_, n) => {
     const key = laterKey(from, n);
-    return { key, set: dailySet(items, key, decoys, made) };
+    return { key, set: dailySet(city, items, key, decoys, made) };
   });
   const seen = new globalThis.Map();
   const onMap = new globalThis.Map();
@@ -128,7 +129,7 @@ function build() {
     section.className = 'day';
     const h = document.createElement('h2');
     const maker = made?.[key];
-    h.textContent = [`${dayName(key)} · nr ${issue(key)}`, maker && (tried.has(key) ? 'inskickad, på prov' : `${maker.title ? `”${maker.title}” ` : ''}gjord av ${maker.by ?? 'en spelare'}`)].filter(Boolean).join(' · ');
+    h.textContent = [`${dayName(key)} · nr ${issue(city, key)}`, maker && (tried.has(key) ? 'inskickad, på prov' : `${maker.title ? `”${maker.title}” ` : ''}gjord av ${maker.by ?? 'en spelare'}`)].filter(Boolean).join(' · ');
     const groups = {};
     const types = {};
     for (const q of set) {

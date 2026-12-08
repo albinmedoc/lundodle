@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { CityConfig } from '../../types/city.ts';
+import type { CityConfig, GameCityConfig } from '../../types/city.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -107,6 +107,11 @@ export type CityContext = {
   cache: string;
   path: (relative: string) => string;
 };
+
+export function gameCityConfig(city: CityConfig): GameCityConfig {
+  const { id, productName, seedNamespace, dates } = city;
+  return { id, productName, seedNamespace, dates: { ...dates } };
+}
 
 export function cityContext(id: string, root = ROOT): CityContext {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`invalid city id: ${id}`);

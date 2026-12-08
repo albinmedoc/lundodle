@@ -6,6 +6,7 @@ import { localD1 } from '../scripts/lib/d1.mts';
 import { dailySet, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { fixture } from './fixture.mjs';
+import { MALMO } from './support/city.mjs';
 
 const NOW = Date.parse('2026-11-21T12:00:00Z');
 const secret = (n) => n.toString(16).padStart(32, '0');
@@ -82,8 +83,8 @@ test('the sender is the same player their results are kept under', async () => {
   fresh();
   const items = fixture();
   const day = new Date().toISOString().slice(0, 10);
-  env.ASSETS = { fetch: async () => Response.json({ items }) };
-  const result = { day, set: setId(dailySet(items, day)), player: secret(1), scores: Array(10).fill(100) };
+  env.ASSETS = { fetch: async () => Response.json({ city: MALMO, items }) };
+  const result = { day, set: setId(dailySet(MALMO, items, day)), player: secret(1), scores: Array(10).fill(100) };
   await worker.fetch(new Request('http://x/api/result', { method: 'POST', body: JSON.stringify(result) }), env);
   await worker.fetch(new Request('http://x/api/handmade', { method: 'POST', body: JSON.stringify(good) }), env);
   await worker.fetch(new Request('http://x/api/handmade', { method: 'POST', body: JSON.stringify({ ...good, player: secret(2) }) }), env);

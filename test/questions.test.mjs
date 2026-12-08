@@ -4,6 +4,7 @@ import { MAX_SCORE, NEAR_SCORE, TYPES, answerOf, distanceScore, falloff, formatD
 import { dailySet, laterKey, random } from '../app/daily.mts';
 import { band } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
+import { MALMO } from './support/city.mjs';
 
 const items = fixture();
 const byName = (name) => items.find((it) => it.name === name);
@@ -290,7 +291,7 @@ test('a place in several spots is never asked or offered in "Vad ligger här?"',
 test('a place that becomes a chain draws its own luck, so the rest of its day stays as it was', () => {
   const base = fixture();
   let key = '2026-11-01';
-  const pointedAt = (k) => dailySet(base, k).find((q) => q.type === 'point' && q.target.kind === 'landmark');
+  const pointedAt = (k) => dailySet(MALMO, base, k).find((q) => q.type === 'point' && q.target.kind === 'landmark');
   while (!pointedAt(key)) key = laterKey(key, 1);
   const { target } = pointedAt(key);
   const [x, y] = target.point;
@@ -301,8 +302,8 @@ test('a place that becomes a chain draws its own luck, so the rest of its day st
   let regions = 0;
   for (let n = 0; n < 60; n++) {
     const k = laterKey(key, n);
-    const before = dailySet(base, k);
-    const after = dailySet(chained, k);
+    const before = dailySet(MALMO, base, k);
+    const after = dailySet(MALMO, chained, k);
     regions += after.filter((q) => q.region).length;
     if (before.some((q) => q.type === 'identify' && q.target.name === target.name)) continue;
     before.forEach((q, i) => {

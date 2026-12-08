@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cityContext } from '../scripts/lib/city.mts';
+import { cityContext, gameCityConfig } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
 
 const valid = {
@@ -39,6 +39,15 @@ test('Malmö has a validated city profile and current path roots', () => {
   assert.equal(city.build, resolve('build'));
   assert.equal(city.cache, resolve('data/cache'));
   assert.equal(city.path('learn/core.json'), resolve('learn/core.json'));
+});
+
+test('the game city config contains only runtime daily identity and schedule', () => {
+  assert.deepEqual(gameCityConfig(cityContext('malmo').config), {
+    id: 'malmo',
+    productName: 'Malmödle',
+    seedNamespace: 'malmo',
+    dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
+  });
 });
 
 test('Malmö keeps the current bounding box alongside its profile', () => {

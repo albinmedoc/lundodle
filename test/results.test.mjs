@@ -13,12 +13,13 @@ import { join } from 'node:path';
 import worker from '../worker/index.mts';
 import { dailySet, laterKey, setId } from '../app/daily.mts';
 import { fixture } from './fixture.mjs';
+import { MALMO } from './support/city.mjs';
 
 const NOW = Date.parse('2026-10-13T12:00:00Z');
 const secret = (n) => n.toString(16).padStart(32, '0');
 const ITEMS = fixture();
-const setFor = (day, items = ITEMS) => setId(dailySet(items, day));
-const assets = (items = ITEMS) => ({ fetch: async () => Response.json({ items }) });
+const setFor = (day, items = ITEMS) => setId(dailySet(MALMO, items, day));
+const assets = (items = ITEMS) => ({ fetch: async () => Response.json({ city: MALMO, items }) });
 const good = { day: '2026-10-13', set: setFor('2026-10-13'), player: secret(1), scores: [100, 80, 0, 50, 100, 100, 20, 90, 60, 100] };
 
 test('a result is a day near today, a set, a player and ten scores', () => {

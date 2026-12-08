@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { GROUP, LAUNCH, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, SPACED, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
+import { GROUP, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
 import { contains, distanceTo } from '../app/geo.mjs';
 import { TYPES } from '../app/questions.mts';
 import { WAIT } from '../scripts/lib/made.mts';
 import { readJson } from '../scripts/lib/args.mts';
+import { MALMO } from './support/city.mjs';
 
 const QUIZ = 'build/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
 const { items, decoys, made } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
+const { launch: LAUNCH, spaced: SPACED } = MALMO.dates;
 const core = readJson('learn/core.json').core;
 
 test('the app gets exactly the names in core.json', { skip }, () => {
@@ -29,7 +31,7 @@ const lastPlayed = Object.keys(played).sort().at(-1);
 test('every day already played is still the set it was played as', { skip }, () => {
   assert.equal(Object.keys(played).sort()[0], LAUNCH);
   assert.equal(Object.keys(played).length, Math.round((Date.parse(lastPlayed) - Date.parse(LAUNCH)) / 86400000) + 1);
-  for (const [day, id] of Object.entries(played)) assert.equal(setId(dailySet(items, day, decoys, made)), id, day);
+  for (const [day, id] of Object.entries(played)) assert.equal(setId(dailySet(MALMO, items, day, decoys, made)), id, day);
 });
 
 test('a name with a since date joins after the days already played, and is in core.json', { skip }, () => {
@@ -62,7 +64,7 @@ test('a day made by hand comes after the spaced deal began and is played as it w
   for (const [day, { slots }] of Object.entries(made ?? {})) {
     assert.ok(day > SPACED, day);
     assert.ok(day > lastPlayed || played[day], day);
-    const set = dailySet(items, day, decoys, made);
+    const set = dailySet(MALMO, items, day, decoys, made);
     assert.deepEqual(set.map((q) => [q.target.name, q.type]), slots.map((s) => [s.target, s.type]), day);
   }
 });
@@ -137,7 +139,7 @@ test('over two years, a place is never asked on the same day as the place it nam
   for (let n = 0; n < 730; n++) {
     const day = laterKey(LAUNCH, n);
     if (made?.[day]) continue;
-    const groups = dailySet(items, day, [], made).map((q) => groupOf.get(q.target.name)).filter(Boolean);
+    const groups = dailySet(MALMO, items, day, [], made).map((q) => groupOf.get(q.target.name)).filter(Boolean);
     assert.equal(new Set(groups).size, groups.length, day);
   }
 });
@@ -146,7 +148,7 @@ test('a choice question names a label only when every option carries it', { skip
   const LABEL = Object.fromEntries(items.filter((it) => it.category).map((it) => [it.category, it.label]));
   const label = new Map([...decoys.map((d) => [d.name, LABEL[d.category]]), ...items.map((it) => [it.name, it.label])]);
   for (let i = 0; i < 365; i++) {
-    for (const q of dailySet(items, dateKey(new Date(2027, 0, 1 + i)), decoys)) {
+    for (const q of dailySet(MALMO, items, dateKey(new Date(2027, 0, 1 + i)), decoys)) {
       if (TYPES[q.type].input !== 'choice') continue;
       const { detail } = TYPES[q.type].prompt(q);
       if (detail) for (const name of q.options) assert.equal(label.get(name), detail, `${q.target.name}: ${name}`);
@@ -156,7 +158,7 @@ test('a choice question names a label only when every option carries it', { skip
 
 test('a year of daily sets can be built from the real data', { skip }, () => {
   for (let i = 0; i < 365; i++) {
-    const set = dailySet(items, dateKey(new Date(2027, 0, 1 + i)));
+    const set = dailySet(MALMO, items, dateKey(new Date(2027, 0, 1 + i)));
     assert.equal(set.length, 10);
     assert.equal(new Set(set.map((q) => q.target.name)).size, 10);
     assert.equal(set[0].target.kind, 'area');
@@ -172,7 +174,7 @@ test('over a year, an area waits a week before it is asked again, a street or pl
   for (let n = 0; n < 365; n++) {
     const key = laterKey(SPACED, n);
     if (made?.[key]) continue;
-    for (const q of dailySet(items, key, [], made)) {
+    for (const q of dailySet(MALMO, items, key, [], made)) {
       const since = n - (last.get(q.target.name) ?? -Infinity);
       assert.ok(since >= WAIT[GROUP[q.target.kind]], `${q.target.name} again after ${since} days`);
       last.set(q.target.name, n);
@@ -181,7 +183,7 @@ test('over a year, an area waits a week before it is asked again, a street or pl
 });
 
 test('over a year, what a question names on the map is not asked days around it', { skip }, () => {
-  const sets = Array.from({ length: 365 }, (_, n) => dailySet(items, laterKey(SPACED, n), [], made));
+  const sets = Array.from({ length: 365 }, (_, n) => dailySet(MALMO, items, laterKey(SPACED, n), [], made));
   const byHand = (n) => Boolean(made?.[laterKey(SPACED, n)]);
   const asked = new Map();
   sets.forEach((set, n) => byHand(n) || set.forEach((q) => asked.set(q.target.name, [...(asked.get(q.target.name) ?? []), n])));
@@ -198,7 +200,7 @@ test('over a year, what a question names on the map is not asked days around it'
 
 test('every kind turns up over a month', { skip }, () => {
   const kinds = new Set();
-  for (let i = 0; i < 30; i++) for (const q of dailySet(items, dateKey(new Date(2027, 0, 1 + i)))) kinds.add(q.target.kind);
+  for (let i = 0; i < 30; i++) for (const q of dailySet(MALMO, items, dateKey(new Date(2027, 0, 1 + i)))) kinds.add(q.target.kind);
   assert.deepEqual([...kinds].sort(), ['area', 'bridge', 'landmark', 'street']);
 });
 
@@ -206,6 +208,6 @@ test('every item is in exactly one practice kind, and each kind fills a round', 
   for (const it of items) assert.equal(PRACTICE.filter((k) => k.has(it)).length, 1, it.name);
   for (const kind of PRACTICE) {
     assert.ok(items.filter(kind.has).length >= PRACTICE_SIZE, kind.label);
-    assert.equal(practiceSet(items, { key: dateKey(), category: kind.id, seed: 1 }).length, PRACTICE_SIZE, kind.label);
+    assert.equal(practiceSet(MALMO, items, { key: dateKey(), category: kind.id, seed: 1 }).length, PRACTICE_SIZE, kind.label);
   }
 });

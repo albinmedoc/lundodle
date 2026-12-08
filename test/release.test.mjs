@@ -1,12 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LAUNCH, laterKey } from '../app/daily.mts';
+import { laterKey } from '../app/daily.mts';
 import { dateProblems, newDates } from '../scripts/lib/dates.mts';
 import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from '../scripts/lib/join.mts';
 import { SOONEST } from '../scripts/lib/made.mts';
 import { pin } from '../scripts/lib/played.mts';
 import { fixture } from './fixture.mjs';
+import { MALMO } from './support/city.mjs';
+
+const { launch: LAUNCH } = MALMO.dates;
 
 test('core.json, pending.json and places.json are written back byte for byte', () => {
   const core = readFileSync('learn/core.json', 'utf8');
@@ -95,7 +98,7 @@ test('a place leaves pending.json whole for the end of places.json, and its name
 test('pinning keeps the days already pinned and adds the rest through today', () => {
   const items = fixture();
   const today = laterKey(LAUNCH, 3);
-  const days = pin({ items, decoys: [] }, { [LAUNCH]: 'kept' }, today);
+  const days = pin({ city: MALMO, items, decoys: [] }, { [LAUNCH]: 'kept' }, today);
   assert.deepEqual(Object.keys(days), [0, 1, 2, 3].map((n) => laterKey(LAUNCH, n)));
   assert.equal(days[LAUNCH], 'kept');
   assert.match(days[today], /^[0-9a-f]+$/);

@@ -3,12 +3,14 @@ import { TYPES } from './questions.mts';
 import { arrive, remember } from './saved.mts';
 import { GREETED_KEY, SAVE_KEY, readJson, readText, writeJson, writeText } from './storage.mts';
 import type { Decoy, Item, Made, MadeDay, Question, QuestionType, Result } from '../types/game.ts';
+import type { GameCityConfig } from '../types/city.ts';
 
 export type Played = { q: Question, result: Result };
 export type Practice = { id: string, label: string };
 type Phase = 'loading' | 'greeting' | 'asking' | 'grading' | 'answered' | 'end';
 
 export const round = {
+  city: undefined as GameCityConfig | undefined,
   items: [] as Item[],
   today: [] as Item[],
   decoys: [] as Decoy[],

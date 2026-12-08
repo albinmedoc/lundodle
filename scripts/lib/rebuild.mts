@@ -12,11 +12,11 @@ export function buildQuiz(out: string, ...extra: string[]): Quiz {
   return readJson(out);
 }
 
-const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.items, day, quiz.decoys, quiz.made)
+const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.city, quiz.items, day, quiz.decoys, quiz.made)
   .map((q) => [q.type, q.target.name, q.side, q.from?.name, q.to?.name, q.region?.name, q.options?.map((o: any) => o.name ?? o)]));
 
 export function untouched(before: Quiz, after: Quiz, played: Played, today: string, first: string): void {
-  const changed = Object.entries(played).filter(([day, id]) => setId(dailySet(after.items, day, after.decoys, after.made)) !== id).map(([day]) => day);
+  const changed = Object.entries(played).filter(([day, id]) => setId(dailySet(after.city, after.items, day, after.decoys, after.made)) !== id).map(([day]) => day);
   if (changed.length) throw new Error(`these days already played would change: ${changed.join(', ')}`);
   const sooner: string[] = [];
   for (let day = today; day < first; day = laterKey(day, 1)) if (asked(before, day) !== asked(after, day)) sooner.push(day);

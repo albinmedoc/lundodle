@@ -5,8 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { sourceFor } from './strip.mts';
 import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
+import type { GameCityConfig } from '../../types/city.ts';
 
-type Game = { dailySet: (items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
+type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, days: Record<string, string> };
 
 const AHEAD = 365;
@@ -22,7 +23,7 @@ function plain(value: any): unknown {
 
 function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
   const items = quiz.items.filter((it) => !it.since || it.since <= key);
-  return dailySet(quiz.items, key, quiz.decoys ?? [], quiz.made).map((q) => {
+  return dailySet(quiz.city, quiz.items, key, quiz.decoys ?? [], quiz.made).map((q) => {
     const type = TYPES[q.type];
     const answers = type.input === 'map'
       ? TAPS.map(([x, y]): Position => [q.target.point[0] + x, q.target.point[1] + y])
@@ -41,13 +42,13 @@ export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
 
 export async function proofOf(root: string, today: string): Promise<Proof> {
   const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
-  const { LAUNCH, dailySet, laterKey } = await load('app/daily.mjs');
+  const { dailySet, laterKey } = await load('app/daily.mjs');
   const { TYPES } = await load('app/questions.mjs');
   const quizText = readFileSync(join(root, 'build/data/quiz.json'), 'utf8');
   const allText = readFileSync(join(root, 'build/data/quiz-all.json'), 'utf8');
   const quiz = JSON.parse(quizText);
   const months: Record<string, ReturnType<typeof createHash>> = {};
-  for (let key = LAUNCH; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
+  for (let key = quiz.city.dates.launch; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
     const month = key.slice(0, 7);
     months[month] ??= createHash('sha256');
     months[month].update(JSON.stringify(day({ dailySet, TYPES }, quiz, key)));

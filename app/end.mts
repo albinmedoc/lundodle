@@ -242,7 +242,7 @@ export function finish(cheers = false): void {
   const max = set.length * MAX_SCORE;
   el('enddate').textContent = practicing
     ? sv.resultScreen.practiceHeader(practicing.label)
-    : sv.resultScreen.dailyHeader(new Date(), issue(key));
+    : sv.resultScreen.dailyHeader(new Date(), issue(round.city!, key));
   el('sharecard').hidden = Boolean(practicing);
   el('practise').setAttribute('aria-expanded', String(Boolean(practicing)));
   el('kinds').hidden = !practicing;

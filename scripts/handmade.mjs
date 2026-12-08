@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LAUNCH, dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
+import { dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
 import { metersBetween } from '../app/geo.mjs';
 import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
@@ -48,11 +48,11 @@ const senders = async () => new Map((await query('SELECT id, player FROM handmad
 const whoIn = (doc, sender) => (entry, day) => sender.get(entry.sent ?? doc.days[day]?.sent) ?? null;
 const sentIn = async (where = '') => (await query(`SELECT id, at, player, name, title, remark, slots, notes FROM handmade ${where} ORDER BY id`)).map(parse);
 
-async function playedBy(players) {
+async function playedBy(players, launch) {
   const keys = [...new Set(players)].filter((key) => /^[0-9a-f]+$/.test(key));
   if (!keys.length) return new Map();
   const days = [];
-  for (let day = LAUNCH; day <= dateKey(); day = laterKey(day, 1)) days.push(`'${day}'`);
+  for (let day = launch; day <= dateKey(); day = laterKey(day, 1)) days.push(`'${day}'`);
   const rows = await query(`SELECT player, count(*) AS played FROM results WHERE day IN (${days}) AND player IN (${keys.map((key) => `'${key}'`)}) GROUP BY player`);
   return new Map(rows.map((row) => [row.player, row.played]));
 }
@@ -80,7 +80,7 @@ function blockers(quiz, row) {
 
 function shownAs(quiz, day, entry) {
   const seen = assemble(entry.slots, settled(quiz.items), lasting(quiz.decoys));
-  const played = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
+  const played = dailySet(quiz.city, quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
   const changed = seen.filter((e, n) => !e.q || !played[n] || e.q.type !== played[n].type || variant(e.q) !== variant(played[n])).map((e) => e.target);
   return changed.length ? [`${day} would not ask these as the builder showed them: ${changed.join(', ')}`] : [];
 }
@@ -101,7 +101,7 @@ async function review() {
   const soonest = laterKey(today, LEAD);
   const coming = (row) => taken.get(row.id) > today;
   const rows = all.filter((row) => !declined.has(row.id) && (!taken.has(row.id) || coming(row)));
-  const played = await playedBy(rows.map((row) => row.player));
+  const played = await playedBy(rows.map((row) => row.player), quiz.city.dates.launch);
   const ready = rows.filter((row) => !taken.has(row.id) && !blockers(quiz, row).length);
   const who = whoIn(doc, new Map(all.map((row) => [row.id, row.player])));
   const dates = schedule(quiz, ready.map(entryOf), soonest, { check: fits, who });

@@ -3,7 +3,7 @@ import { el } from './dom.mts';
 import { round, scores } from './round.mts';
 import { sv } from './text/sv.mts';
 
-const resultText = (): string => shareText({ key: round.key, scores: scores(), url: `${location.origin}/` });
+const resultText = (): string => shareText(round.city!, { key: round.key, scores: scores(), url: `${location.origin}/` });
 
 async function copy(text: string): Promise<boolean> {
   try {

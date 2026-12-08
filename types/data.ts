@@ -1,6 +1,7 @@
 import type { Decoy, Geometry, Item, Made, MadeDay, Position } from './game.ts';
+import type { GameCityConfig } from './city.ts';
 
-export type Quiz = { items: Item[], decoys?: Decoy[], made?: Made };
+export type Quiz = { city: GameCityConfig, items: Item[], decoys?: Decoy[], made?: Made };
 
 export type Text = { text?: string, description?: string | null, source?: string | null, verified?: boolean };
 type Named = Text & { name: string };

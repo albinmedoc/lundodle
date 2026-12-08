@@ -23,7 +23,7 @@ export function problems(quiz: Quiz, day: string, entry: MadeDay): string[] {
   if (quiz.made?.[day]) found.push(`${day} already has a day made by hand`);
   const twin = twinOf(quiz.made, entry, day);
   if (twin) found.push(`it asks what the day on ${twin} asks`);
-  const set = dailySet(quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
+  const set = dailySet(quiz.city, quiz.items, day, quiz.decoys, { ...(quiz.made ?? {}), [day]: entry });
   for (const slot of entry.slots) {
     const q = set.find((x) => x.target.name === slot.target);
     if (!q) found.push(`${slot.target} is not in the game on ${day}`);
