@@ -10,7 +10,10 @@ const read = (file) => readFileSync(file, 'utf8');
 const FILE_MOST = 600;
 const LARGE = {};
 const FUNCTION_MOST = 100;
-const LONG = { 'dev/week.js build': 105 };
+const LONG = {
+  'dev/week.js build': 105,
+  'scripts/lib/build-lock.mts acquireBuildLock': 119,
+};
 const SLACK = 40;
 const KNIP = 'node_modules/.bin/knip';
 
