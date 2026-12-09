@@ -73,9 +73,7 @@ jobs:
       - name: Publish the map data
         if: steps.release.outputs.exists == 'false'
         run: |
-          archive=$(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetsArchiveName(c.cityContext(process.env.CITY))))")
-          mapfile -t files < <(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetPaths(c.cityContext(process.env.CITY)).join('\\n')))")
-          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$archive" "${files[@]}"
+          archive=$(node scripts/archive-dev-assets.mjs --city "$CITY")
           sha256sum "$archive" | cut -d' ' -f1 > "$archive.sha256"
           gh release create "${{ steps.release.outputs.tag }}" "$archive" "$archive.sha256" \
             --prerelease --title "${{ steps.release.outputs.tag }}" \

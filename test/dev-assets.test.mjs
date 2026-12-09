@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { PIPELINE, PROSE, devAssetPaths, devAssetsArchiveName, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
 import { cityContext } from '../scripts/lib/city.mts';
 
@@ -55,6 +55,30 @@ test('the fetch and the workflow use the same release name', () => {
   assert.match(workflow, /devAssetsTag\(c\.cityContext\(process\.env\.CITY\)\)/);
   assert.match(workflow, /group: map-data-\$\{\{ inputs\.city \}\}/);
   assert.doesNotMatch(workflow, /cityContext\('malmo'\)|--city malmo|data\/cache\/malmo/);
+});
+
+test('archive creation rejects a symlinked generated asset', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-archive-'));
+  const output = join(external, 'archive.tar.gz');
+  const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const file of files) {
+      mkdirSync(join(external, file, '..'), { recursive: true });
+      writeFileSync(join(external, file), file);
+    }
+    mkdirSync(join(external, '.cache/other'), { recursive: true });
+    writeFileSync(join(external, '.cache/other/map.pmtiles'), 'other');
+    rmSync(join(external, '.cache/malmo/map.pmtiles'));
+    symlinkSync(join(external, '.cache/other/map.pmtiles'), join(external, '.cache/malmo/map.pmtiles'));
+    const result = spawnSync(process.execPath, [join(process.cwd(), 'scripts/archive-dev-assets.mjs'), '--city', 'malmo', '--city-root', external, '--out', output], { encoding: 'utf8' });
+    assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /symlink|unsafe path/);
+    assert.equal(existsSync(output), false);
+    assert.equal(readFileSync(join(external, '.cache/other/map.pmtiles'), 'utf8'), 'other');
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+  }
 });
 
 test('an unquoted path in a pipeline script counts as an input', () => {
@@ -144,6 +168,88 @@ test('fetch-dev-assets ignores matching assets and stamp in a hostile cwd for an
   } finally {
     rmSync(external, { recursive: true, force: true });
     rmSync(hostile, { recursive: true, force: true });
+  }
+});
+
+test('fetch-dev-assets revalidates the generated root after download before writing the archive', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-symlink-'));
+  const harness = mkdtempSync(join(tmpdir(), 'dev-assets-harness-'));
+  const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
+  const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const file of files) {
+      mkdirSync(join(payload, file, '..'), { recursive: true });
+      writeFileSync(join(payload, file), `new:${file}`);
+    }
+    const archive = join(harness, 'dev-assets-malmo.tar.gz');
+    execFileSync('tar', ['czf', archive, '-C', payload, ...files]);
+    const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
+    mkdirSync(join(harness, 'bin'));
+    const gh = join(harness, 'bin/gh');
+    writeFileSync(gh, `#!/bin/sh\ncase "$*" in\n  *--silent*) exit 0 ;;\n  *dev-assets-malmo.tar.gz.sha256*) printf 'sha-id\\n' ;;\n  *dev-assets-malmo.tar.gz*) printf 'archive-id\\n' ;;\n  *releases/assets/sha-id*) printf '%s\\n' "$GH_SHA" ;;\n  *releases/assets/archive-id*) rm -rf "$CITY_ROOT/.cache/malmo"; mkdir -p "$CITY_ROOT/.cache/other"; ln -s other "$CITY_ROOT/.cache/malmo"; cat "$GH_ARCHIVE" ;;\n  *) exit 2 ;;\nesac\n`);
+    chmodSync(gh, 0o755);
+    const result = spawnSync(process.execPath, [join(process.cwd(), 'scripts/fetch-dev-assets.mjs'), '--city', 'malmo', '--city-root', external], {
+      cwd: harness,
+      env: { ...process.env, PATH: `${join(harness, 'bin')}:${process.env.PATH}`, GH_SHA: checksum, GH_ARCHIVE: archive, CITY_ROOT: external, GITHUB_REPOSITORY: 'owner/repo' },
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /symlink|unsafe path/);
+    assert.deepEqual(readdirSync(join(external, '.cache/other')), []);
+    for (const file of files) assert.equal(existsSync(join(external, file)), false);
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+    rmSync(harness, { recursive: true, force: true });
+    rmSync(payload, { recursive: true, force: true });
+  }
+});
+
+test('fetch-dev-assets rolls back the complete generation after a later publication fails', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-transaction-'));
+  const harness = mkdtempSync(join(tmpdir(), 'dev-assets-harness-'));
+  const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
+  const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const file of files) {
+      mkdirSync(join(payload, file, '..'), { recursive: true });
+      writeFileSync(join(payload, file), `new:${file}`);
+      mkdirSync(join(external, file, '..'), { recursive: true });
+      writeFileSync(join(external, file), `old:${file}`);
+    }
+    writeFileSync(join(external, '.cache/malmo/dev-assets.tag'), 'old-tag\n');
+    const archive = join(harness, 'dev-assets-malmo.tar.gz');
+    execFileSync('tar', ['czf', archive, '-C', payload, ...files]);
+    const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
+    mkdirSync(join(harness, 'bin'));
+    const gh = join(harness, 'bin/gh');
+    writeFileSync(gh, `#!/bin/sh\ncase "$*" in\n  *--silent*) exit 0 ;;\n  *dev-assets-malmo.tar.gz.sha256*) printf 'sha-id\\n' ;;\n  *dev-assets-malmo.tar.gz*) printf 'archive-id\\n' ;;\n  *releases/assets/sha-id*) printf '%s\\n' "$GH_SHA" ;;\n  *releases/assets/archive-id*) cat "$GH_ARCHIVE" ;;\n  *) exit 2 ;;\nesac\n`);
+    chmodSync(gh, 0o755);
+    const result = spawnSync(process.execPath, [join(process.cwd(), 'scripts/fetch-dev-assets.mjs'), '--city', 'malmo', '--city-root', external], {
+      cwd: harness,
+      env: { ...process.env, PATH: `${join(harness, 'bin')}:${process.env.PATH}`, GH_SHA: checksum, GH_ARCHIVE: archive, GITHUB_REPOSITORY: 'owner/repo', GENERATED_IO_FAIL_AFTER_PUBLICATIONS: '1' },
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /publication failure/);
+    for (const file of files) assert.equal(readFileSync(join(external, file), 'utf8'), `old:${file}`);
+    assert.equal(readFileSync(join(external, '.cache/malmo/dev-assets.tag'), 'utf8'), 'old-tag\n');
+    const residue = [];
+    const visit = (dir) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name);
+        if (name.isDirectory()) visit(path);
+        else if (/\.(?:tmp|bak)$/.test(name.name)) residue.push(path);
+      }
+    };
+    visit(join(external, 'build'));
+    visit(join(external, '.cache'));
+    assert.deepEqual(residue, []);
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+    rmSync(harness, { recursive: true, force: true });
+    rmSync(payload, { recursive: true, force: true });
   }
 });
 

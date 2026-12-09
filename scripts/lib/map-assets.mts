@@ -15,18 +15,20 @@ function bboxFor(context: CityContext): Bbox {
 }
 
 export function mapAssets(context: CityContext) {
+  const cache = `.cache/${context.config.id}`;
+  const build = `build/${context.config.id}`;
   return {
     cityId: context.config.id,
     cityName: context.config.cityName,
     bbox: bboxFor(context),
-    source: context.cachePath('sweden-latest.osm.pbf'),
-    clip: context.cachePath('map.osm.pbf'),
-    planetiler: context.cachePath('planetiler.jar'),
-    map: context.cachePath('map.pmtiles'),
-    districts: context.buildPath('data/districts.geojson'),
-    streets: context.cachePath('streets.json'),
-    shapes: context.cachePath('shapes.json'),
-    cache: context.cache,
-    build: context.build,
+    source: `${cache}/sweden-latest.osm.pbf`,
+    clip: `${cache}/map.osm.pbf`,
+    planetiler: `${cache}/planetiler.jar`,
+    map: `${cache}/map.pmtiles`,
+    districts: `${build}/data/districts.geojson`,
+    streets: `${cache}/streets.json`,
+    shapes: `${cache}/shapes.json`,
+    cache,
+    build,
   };
 }

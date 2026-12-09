@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cityContext, readCityText, writeCityFiles, writeCityText } from '../scripts/lib/city.mts';
+import { cityContext, explicitPath, readCityText, readGeneratedText, writeCityFiles, writeCityText, writeGeneratedFiles } from '../scripts/lib/city.mts';
 
 const profile = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
 
@@ -71,6 +71,80 @@ test('city-scoped reads and writes reject final-file and in-city directory symli
     }
     assert.equal(readFileSync(join(alpha.cityRoot, 'elsewhere/target.json'), 'utf8'), 'target\n');
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('generated reads and transactional writes revalidate root, intermediate and final symlinks', () => {
+  const { root, alpha, beta } = fixture();
+  try {
+    mkdirSync(alpha.cachePath('nested'), { recursive: true });
+    mkdirSync(beta.cachePath('nested'), { recursive: true });
+    writeFileSync(alpha.cachePath('nested/value'), 'alpha\n');
+    writeFileSync(beta.cachePath('nested/value'), 'beta\n');
+    assert.equal(readGeneratedText(alpha, '.cache/alpha/nested/value'), 'alpha\n');
+
+    rmSync(alpha.cachePath('nested'), { recursive: true });
+    symlinkSync(beta.cachePath('nested'), alpha.cachePath('nested'));
+    assert.throws(() => readGeneratedText(alpha, '.cache/alpha/nested/value'), /symlink|unsafe path/);
+    assert.throws(() => writeGeneratedFiles(alpha, [{ relative: '.cache/alpha/nested/value', data: 'changed\n' }]), /symlink|unsafe path/);
+    assert.equal(readFileSync(beta.cachePath('nested/value'), 'utf8'), 'beta\n');
+
+    rmSync(alpha.cache, { recursive: true });
+    symlinkSync(beta.cache, alpha.cache);
+    assert.throws(() => readGeneratedText(alpha, '.cache/alpha/nested/value'), /symlink|unsafe path/);
+    assert.throws(() => writeGeneratedFiles(alpha, [{ relative: '.cache/alpha/new', data: 'changed\n' }]), /symlink|unsafe path/);
+
+    rmSync(alpha.cache);
+    mkdirSync(alpha.cache, { recursive: true });
+    symlinkSync(beta.cachePath('nested/value'), alpha.cachePath('final'));
+    assert.throws(() => readGeneratedText(alpha, '.cache/alpha/final'), /symlink|unsafe path/);
+    assert.throws(() => writeGeneratedFiles(alpha, [{ relative: '.cache/alpha/final', data: 'changed\n' }]), /symlink|unsafe path/);
+    assert.equal(readFileSync(beta.cachePath('nested/value'), 'utf8'), 'beta\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('explicit overrides reject final and intermediate symlinks while allowing external paths', () => {
+  const { root, alpha } = fixture();
+  const external = mkdtempSync(join(tmpdir(), 'city-override-'));
+  try {
+    mkdirSync(join(external, 'real'));
+    writeFileSync(join(external, 'real/value'), 'value');
+    assert.equal(explicitPath(alpha, join(external, 'new/output')), join(external, 'new/output'));
+    symlinkSync(join(external, 'real'), join(external, 'linked'));
+    symlinkSync(join(external, 'real/value'), join(external, 'final'));
+    assert.throws(() => explicitPath(alpha, join(external, 'linked/value')), /symlink|unsafe explicit path/);
+    assert.throws(() => explicitPath(alpha, join(external, 'final')), /symlink|unsafe explicit path/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(external, { recursive: true, force: true });
+  }
+});
+
+test('a failed generated rollback preserves the recoverable backup', () => {
+  const { root, alpha } = fixture();
+  const failAfter = process.env.GENERATED_IO_FAIL_AFTER_PUBLICATIONS;
+  const failRestore = process.env.GENERATED_IO_FAIL_RESTORE;
+  const relative = '.cache/alpha/value';
+  try {
+    mkdirSync(alpha.cache, { recursive: true });
+    writeFileSync(alpha.cachePath('value'), 'old\n');
+    process.env.GENERATED_IO_FAIL_AFTER_PUBLICATIONS = '1';
+    process.env.GENERATED_IO_FAIL_RESTORE = relative;
+    assert.throws(() => writeGeneratedFiles(alpha, [{ relative, data: 'new\n' }]), (error) => {
+      assert.match(String(error), /generated publication failure/);
+      assert.match(String(error), /rollback failed/);
+      assert.match(String(error), /recoverable backups preserved/);
+      return true;
+    });
+    const backups = readdirSync(alpha.cache).filter((name) => name.endsWith('.bak'));
+    assert.equal(backups.length, 1);
+    assert.equal(readFileSync(join(alpha.cache, backups[0]), 'utf8'), 'old\n');
+  } finally {
+    if (failAfter === undefined) delete process.env.GENERATED_IO_FAIL_AFTER_PUBLICATIONS; else process.env.GENERATED_IO_FAIL_AFTER_PUBLICATIONS = failAfter;
+    if (failRestore === undefined) delete process.env.GENERATED_IO_FAIL_RESTORE; else process.env.GENERATED_IO_FAIL_RESTORE = failRestore;
     rmSync(root, { recursive: true, force: true });
   }
 });

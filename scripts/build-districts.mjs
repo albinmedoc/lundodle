@@ -1,26 +1,28 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { arg, cityArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, explicitPath, generatedOrExplicitPath } from './lib/city.mts';
 import { mapAssets } from './lib/map-assets.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const assets = mapAssets(context);
-const rooted = (value) => isAbsolute(value) ? value : context.path(value);
-const outFile = rooted(arg('--out', assets.districts));
-const pbf = rooted(arg('--pbf', assets.clip));
-mkdirSync(dirname(outFile), { recursive: true });
-mkdirSync(assets.cache, { recursive: true });
-const tmp = mkdtempSync(join(assets.cache, '.districts-'));
+const outOverride = arg('--out', undefined);
+const pbfOverride = arg('--pbf', undefined);
+const outFile = () => generatedOrExplicitPath(context, outOverride, assets.districts);
+const pbf = () => generatedOrExplicitPath(context, pbfOverride, assets.clip);
+const cache = () => context.generatedPath(assets.cache);
+mkdirSync(dirname(outFile()), { recursive: true });
+mkdirSync(cache(), { recursive: true });
+const tmp = mkdtempSync(join(cache(), '.districts-'));
+const tmpRelative = relative(context.root, tmp);
+const temp = (name) => context.generatedPath(join(tmpRelative, name));
 
 try {
-  const filtered = join(tmp, 'districts.osm.pbf');
-  const rawFile = join(tmp, 'districts-raw.geojson');
-  execFileSync('osmium', ['tags-filter', pbf, 'r/admin_level=10', '-o', filtered, '--overwrite'], { cwd: context.root, stdio: 'inherit' });
-  execFileSync('osmium', ['export', filtered, '-o', rawFile, '-f', 'geojson', '--geometry-types=polygon', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  execFileSync('osmium', ['tags-filter', pbf(), 'r/admin_level=10', '-o', temp('districts.osm.pbf'), '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  execFileSync('osmium', ['export', temp('districts.osm.pbf'), '-o', temp('districts-raw.geojson'), '-f', 'geojson', '--geometry-types=polygon', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
 
-  const raw = JSON.parse(readFileSync(rawFile, 'utf8'));
+  const raw = JSON.parse(readFileSync(temp('districts-raw.geojson'), 'utf8'));
   const features = [];
   for (const f of raw.features) {
     const p = f.properties ?? {};
@@ -29,11 +31,12 @@ try {
     if (!p.name || !f.geometry || !/Polygon/.test(f.geometry.type)) continue;
     features.push({ type: 'Feature', geometry: f.geometry, properties: { name: p.name } });
   }
-  const staged = join(dirname(outFile), `.${process.pid}.districts.geojson.tmp`);
-  writeFileSync(staged, JSON.stringify({ type: 'FeatureCollection', features }));
-  renameSync(staged, outFile);
-  const kb = (statSync(outFile).size / 1024).toFixed(0);
-  console.log(`-> ${outFile}   ${features.length} delområden, ${kb} KB`);
+  const staged = join(dirname(outFile()), `.${process.pid}.districts.geojson.tmp`);
+  writeFileSync(explicitPath(context, staged), JSON.stringify({ type: 'FeatureCollection', features }));
+  renameSync(explicitPath(context, staged), outFile());
+  const published = outFile();
+  const kb = (statSync(published).size / 1024).toFixed(0);
+  console.log(`-> ${published}   ${features.length} delområden, ${kb} KB`);
 } finally {
-  rmSync(tmp, { recursive: true, force: true });
+  try { rmSync(context.generatedPath(tmpRelative), { recursive: true, force: true }); } catch {}
 }

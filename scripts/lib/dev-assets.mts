@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, resolve } from 'node:path';
 import type { CityContext } from './city.mts';
-import { readCityText } from './city.mts';
+import { explicitPath, readCityText } from './city.mts';
 
 export const PIPELINE = [
   'scripts/build-basemap.sh',
@@ -25,9 +25,9 @@ export function sources(context: CityContext): string[] {
     if (seen.has(file)) return;
     seen.add(file);
     const cityPrefix = `cities/${context.config.id}/`;
-    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(context.path(file), 'utf8');
+    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(explicitPath(context, context.path(file)), 'utf8');
     for (const [, rel] of text.matchAll(IMPORT)) visit(normalize(join(dirname(file), rel)));
-    for (const [, path] of text.matchAll(PATH)) if (!MADE.test(path) && existsSync(context.path(path))) visit(path);
+    for (const [, path] of text.matchAll(PATH)) if (!MADE.test(path) && existsSync(explicitPath(context, context.path(path)))) visit(path);
   };
   [...PIPELINE, ...PIPELINE_SUPPORT].forEach(visit);
   CITY_INPUTS.forEach((file) => visit(relative(context.root, context.cityPath(file))));
@@ -61,7 +61,7 @@ export function devAssetsTag(context: CityContext): string {
   hash.update(JSON.stringify({ id, locale, minZoom: map.minZoom, maxZoom: map.maxZoom })).update('\0');
   const cityPrefix = `cities/${context.config.id}/`;
   for (const file of sources(context)) {
-    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(context.path(file), 'utf8');
+    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(explicitPath(context, context.path(file)), 'utf8');
     hash.update(`${file}\0`).update(read(file, text)).update('\0');
   }
   return `dev-assets-${context.config.id}-${hash.digest('hex').slice(0, 12)}`;

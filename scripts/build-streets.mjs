@@ -1,17 +1,19 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { PolygonIndex, bboxOf, clusterByGap, lineLength, representativePoint, roundPoint } from './lib/geo.mjs';
 import { arg, cityArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, explicitPath, generatedOrExplicitPath } from './lib/city.mts';
 import { mapAssets } from './lib/map-assets.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const assets = mapAssets(context);
-const rooted = (value) => isAbsolute(value) ? value : context.path(value);
-const pbf = rooted(arg('--pbf', assets.clip));
-const districtsFile = rooted(arg('--districts', assets.districts));
-const outFile = rooted(arg('--out', assets.streets));
+const pbfOverride = arg('--pbf', undefined);
+const districtsOverride = arg('--districts', undefined);
+const outOverride = arg('--out', undefined);
+const pbf = () => generatedOrExplicitPath(context, pbfOverride, assets.clip);
+const districtsFile = () => generatedOrExplicitPath(context, districtsOverride, assets.districts);
+const outFile = () => generatedOrExplicitPath(context, outOverride, assets.streets);
 
 const SKIP = new Set(['platform', 'construction', 'proposed', 'raceway']);
 const RANK = {
@@ -26,16 +28,17 @@ const RANK = {
 const rankOf = (h) => RANK[h] ?? 8;
 const CLUSTER_GAP_M = 500;
 
-mkdirSync(assets.cache, { recursive: true });
-const tmp = mkdtempSync(join(assets.cache, '.streets-'));
+mkdirSync(context.generatedPath(assets.cache), { recursive: true });
+const tmp = mkdtempSync(join(context.generatedPath(assets.cache), '.streets-'));
+const tmpRelative = relative(context.root, tmp);
+const temp = (name) => context.generatedPath(join(tmpRelative, name));
 try {
-  const filtered = join(tmp, 'streets.osm.pbf');
-  const rawFile = join(tmp, 'streets-raw.geojson');
-  execFileSync('osmium', ['tags-filter', pbf, 'w/highway', '-o', filtered, '--overwrite'], { cwd: context.root, stdio: 'inherit' });
-  execFileSync('osmium', ['export', filtered, '-o', rawFile, '-f', 'geojson', '--geometry-types=linestring', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
-  const raw = JSON.parse(readFileSync(rawFile, 'utf8'));
-  const districts = JSON.parse(readFileSync(districtsFile, 'utf8'));
-  if (!districts.features.length) throw new Error(`no delområden in ${districtsFile}`);
+  execFileSync('osmium', ['tags-filter', pbf(), 'w/highway', '-o', temp('streets.osm.pbf'), '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  execFileSync('osmium', ['export', temp('streets.osm.pbf'), '-o', temp('streets-raw.geojson'), '-f', 'geojson', '--geometry-types=linestring', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  const raw = JSON.parse(readFileSync(temp('streets-raw.geojson'), 'utf8'));
+  const districtsPath = districtsFile();
+  const districts = JSON.parse(readFileSync(districtsPath, 'utf8'));
+  if (!districts.features.length) throw new Error(`no delområden in ${districtsPath}`);
   const index = new PolygonIndex(districts.features);
 
   const kept = [];
@@ -71,19 +74,20 @@ try {
   }
   streets.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, context.config.locale));
 
-  mkdirSync(dirname(outFile), { recursive: true });
-  const staged = join(dirname(outFile), `.${process.pid}.streets.json.tmp`);
-  writeFileSync(staged, JSON.stringify(streets));
-  renameSync(staged, outFile);
+  mkdirSync(dirname(outFile()), { recursive: true });
+  const staged = join(dirname(outFile()), `.${process.pid}.streets.json.tmp`);
+  writeFileSync(explicitPath(context, staged), JSON.stringify(streets));
+  renameSync(explicitPath(context, staged), outFile());
   const uniqueNames = new Set(streets.map((street) => street.name)).size;
   const split = streets.length - uniqueNames;
-  const kb = (statSync(outFile).size / 1024).toFixed(0);
-  console.log(`\n-> ${outFile}`);
+  const published = outFile();
+  const kb = (statSync(published).size / 1024).toFixed(0);
+  console.log(`\n-> ${published}`);
   console.log(`   named highway ways:          ${named}`);
   console.log(`   dropped (outside ${assets.cityName}): ${outside}`);
   console.log(`   unique names:                ${uniqueNames}`);
   console.log(`   entries (name×cluster):      ${streets.length}  (+${split} from same-name splits)`);
   console.log(`   ${kb} KB`);
 } finally {
-  rmSync(tmp, { recursive: true, force: true });
+  try { rmSync(context.generatedPath(tmpRelative), { recursive: true, force: true }); } catch {}
 }

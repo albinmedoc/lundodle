@@ -1,26 +1,23 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
 import { devAssetPaths, devAssetsArchiveName, devAssetsTag } from './lib/dev-assets.mts';
 import { arg, cityArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, generatedFileExists, readGeneratedFile, readGeneratedText, writeGeneratedFiles } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const TAG = devAssetsTag(context);
 const FILE = devAssetsArchiveName(context);
 const RELATIVE = devAssetPaths(context);
-const CHECKS = RELATIVE.map((path) => context.path(path));
-const STAMP = context.cachePath('dev-assets.tag');
-const tmp = context.cachePath(`.${FILE}.${process.pid}.${randomUUID()}.tmp`);
-const extract = context.cachePath(`.dev-assets-extract-${process.pid}-${randomUUID()}`);
-const staged = [];
+const STAMP = `.cache/${context.config.id}/dev-assets.tag`;
+const tmp = `.cache/${context.config.id}/.${FILE}.${process.pid}.${randomUUID()}.tmp`;
+const extract = `.cache/${context.config.id}/.dev-assets-extract-${process.pid}-${randomUUID()}`;
 
 function allPresent() {
-  return CHECKS.every((path) => existsSync(path));
+  return RELATIVE.every((path) => generatedFileExists(context, path));
 }
 
-const stamp = existsSync(STAMP) ? readFileSync(STAMP, 'utf8').trim() : '';
+const stamp = generatedFileExists(context, STAMP) ? readGeneratedText(context, STAMP).trim() : '';
 if (allPresent() && stamp === TAG) {
   console.log(`fetch-dev-assets: ${TAG} present, nothing to do`);
   process.exit(0);
@@ -72,14 +69,15 @@ function download() {
   }
   console.log(`fetch-dev-assets: downloading ${tag}/${FILE} …`);
   expected = asset(repo, tag, `${FILE}.sha256`).toString().trim();
-  mkdirSync(context.cache, { recursive: true });
-  writeFileSync(tmp, asset(repo, tag, FILE));
+  mkdirSync(context.generatedPath(`.cache/${context.config.id}`), { recursive: true });
+  const archive = asset(repo, tag, FILE);
+  writeFileSync(context.generatedPath(tmp), archive);
 }
 
 function verify() {
-  const got = createHash('sha256').update(readFileSync(tmp)).digest('hex');
+  const got = createHash('sha256').update(readGeneratedFile(context, tmp)).digest('hex');
   if (got !== expected) throw new Error(`checksum mismatch: expected ${expected}, got ${got}`);
-  const listed = execFileSync('tar', ['tzf', tmp], { cwd: context.root, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+  const listed = execFileSync('tar', ['tzf', context.generatedPath(tmp)], { cwd: context.root, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
   const wanted = [...RELATIVE].sort();
   if (listed.length !== wanted.length || listed.some((path, index) => path !== wanted[index])) throw new Error('archive contains files outside the selected city namespace');
   console.log('fetch-dev-assets: checksum and contents ok');
@@ -87,18 +85,20 @@ function verify() {
 
 function unpack() {
   console.log(`fetch-dev-assets: unpacking ${context.config.id} …`);
-  mkdirSync(extract, { recursive: true });
-  execFileSync('tar', ['xzf', tmp, '-C', extract], { cwd: context.root, stdio: 'inherit' });
+  mkdirSync(context.generatedPath(extract), { recursive: true });
+  execFileSync('tar', ['xzf', context.generatedPath(tmp), '-C', context.generatedPath(extract)], { cwd: context.root, stdio: 'inherit' });
+  const writes = [];
   for (const relative of RELATIVE) {
-    const source = join(extract, relative);
+    const source = context.generatedPath(`${extract}/${relative}`);
     if (!lstatSync(source).isFile()) throw new Error(`archive entry is not a regular file: ${relative}`);
-    const target = context.path(relative);
-    mkdirSync(dirname(target), { recursive: true });
-    const stage = join(dirname(target), `.${process.pid}.${randomUUID()}.dev-asset.tmp`);
-    copyFileSync(source, stage);
-    staged.push({ stage, target });
+    writes.push({ relative, data: readGeneratedFile(context, `${extract}/${relative}`) });
   }
-  for (const entry of staged) renameSync(entry.stage, entry.target);
+  writes.push({ relative: STAMP, data: `${tag}\n` });
+  writeGeneratedFiles(context, writes);
+}
+
+function errorMessages(error) {
+  return error instanceof AggregateError ? [error.message, ...error.errors.flatMap(errorMessages)] : [error instanceof Error ? error.message : String(error)];
 }
 
 try {
@@ -106,14 +106,12 @@ try {
   verify();
   unpack();
   if (!allPresent()) throw new Error('archive unpacked but expected files are missing');
-  mkdirSync(dirname(STAMP), { recursive: true });
-  writeFileSync(STAMP, `${tag}\n`);
+  if (readGeneratedText(context, STAMP) !== `${tag}\n`) throw new Error('archive unpacked but the release stamp is missing');
   console.log(`fetch-dev-assets: ${tag} done`);
 } catch (error) {
-  console.error(`fetch-dev-assets: ${error.message}`);
+  for (const message of errorMessages(error)) console.error(`fetch-dev-assets: ${message}`);
   process.exitCode = 1;
 } finally {
-  for (const entry of staged) rmSync(entry.stage, { force: true });
-  rmSync(tmp, { force: true });
-  rmSync(extract, { recursive: true, force: true });
+  try { rmSync(context.generatedPath(tmp), { force: true }); } catch {}
+  try { rmSync(context.generatedPath(extract), { recursive: true, force: true }); } catch {}
 }

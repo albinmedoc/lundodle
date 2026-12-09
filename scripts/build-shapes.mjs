@@ -1,16 +1,17 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { distanceTo } from '../app/geo.mjs';
 import { arg, cityArg } from './lib/args.mts';
-import { cityContext, readCityJson } from './lib/city.mts';
+import { cityContext, explicitPath, generatedOrExplicitPath, readCityJson } from './lib/city.mts';
 import { mapAssets } from './lib/map-assets.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const assets = mapAssets(context);
-const rooted = (value) => isAbsolute(value) ? value : context.path(value);
-const pbf = rooted(arg('--pbf', assets.clip));
-const outFile = rooted(arg('--out', assets.shapes));
+const pbfOverride = arg('--pbf', undefined);
+const outOverride = arg('--out', undefined);
+const pbf = () => generatedOrExplicitPath(context, pbfOverride, assets.clip);
+const outFile = () => generatedOrExplicitPath(context, outOverride, assets.shapes);
 const NEAR_M = 250;
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const places = [
@@ -22,20 +23,19 @@ const places = [
     .map((place) => ({ name: place.name, kind: 'place', ids: place.osm, point: place.lat != null ? [place.lon, place.lat] : null })),
 ];
 
-mkdirSync(assets.cache, { recursive: true });
-const tmp = mkdtempSync(join(assets.cache, '.shapes-'));
+mkdirSync(context.generatedPath(assets.cache), { recursive: true });
+const tmp = mkdtempSync(join(context.generatedPath(assets.cache), '.shapes-'));
+const tmpRelative = relative(context.root, tmp);
+const temp = (name) => context.generatedPath(join(tmpRelative, name));
 try {
   const short = (id) => { const [type, number] = id.split('/'); return `${type[0]}${number}`; };
-  const ids = join(tmp, 'shapes-ids.txt');
-  const filtered = join(tmp, 'shapes.osm.pbf');
-  const rawFile = join(tmp, 'shapes-raw.geojson');
-  writeFileSync(ids, `${[...new Set(places.flatMap((place) => place.ids.map(short)))].join('\n')}\n`);
-  execFileSync('osmium', ['getid', '-r', pbf, '-i', ids, '-o', filtered, '--overwrite'], { cwd: context.root, stdio: 'inherit' });
-  execFileSync('osmium', ['export', filtered, '-o', rawFile, '-f', 'geojson', '-a', 'type,id', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  writeFileSync(temp('shapes-ids.txt'), `${[...new Set(places.flatMap((place) => place.ids.map(short)))].join('\n')}\n`);
+  execFileSync('osmium', ['getid', '-r', pbf(), '-i', temp('shapes-ids.txt'), '-o', temp('shapes.osm.pbf'), '--overwrite'], { cwd: context.root, stdio: 'inherit' });
+  execFileSync('osmium', ['export', temp('shapes.osm.pbf'), '-o', temp('shapes-raw.geojson'), '-f', 'geojson', '-a', 'type,id', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
 
   const byId = new Map();
   const streetOf = new Map();
-  for (const feature of json(rawFile).features) {
+  for (const feature of json(temp('shapes-raw.geojson')).features) {
     const id = `${feature.properties['@type']}/${feature.properties['@id']}`;
     if (!byId.has(id)) byId.set(id, []);
     byId.get(id).push(feature.geometry);
@@ -64,13 +64,13 @@ try {
     const street = place.ids.map((id) => streetOf.get(id)).find(Boolean);
     if (street) streets[`${place.kind}:${place.name}`] = street;
   }
-  mkdirSync(dirname(outFile), { recursive: true });
-  const staged = join(dirname(outFile), `.${process.pid}.shapes.json.tmp`);
-  writeFileSync(staged, JSON.stringify({ shapes, streets }));
-  renameSync(staged, outFile);
+  mkdirSync(dirname(outFile()), { recursive: true });
+  const staged = join(dirname(outFile()), `.${process.pid}.shapes.json.tmp`);
+  writeFileSync(explicitPath(context, staged), JSON.stringify({ shapes, streets }));
+  renameSync(explicitPath(context, staged), outFile());
   const outlined = Object.values(shapes).filter((shape) => shape.type !== 'Point').length;
-  console.log(`build-shapes → ${outFile}: ${outlined} of ${places.length} places have a shape, ${Object.keys(streets).length} a street address`);
+  console.log(`build-shapes → ${outFile()}: ${outlined} of ${places.length} places have a shape, ${Object.keys(streets).length} a street address`);
   if (missing.length) console.log(`  not found: ${missing.join(', ')}`);
 } finally {
-  rmSync(tmp, { recursive: true, force: true });
+  try { rmSync(context.generatedPath(tmpRelative), { recursive: true, force: true }); } catch {}
 }

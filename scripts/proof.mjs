@@ -30,7 +30,7 @@ try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });
   for (const file of devAssetPaths(context)) {
     mkdirSync(resolve(there, file, '..'), { recursive: true });
-    cpSync(resolve(context.root, file), resolve(there, file));
+    cpSync(context.generatedPath(file), resolve(there, file));
   }
   const inputs = resolve(there, 'scripts/lib/quiz/inputs.mts');
   const rebased = readFileSync(inputs, 'utf8')

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cityContext } from '../scripts/lib/city.mts';
@@ -41,19 +41,39 @@ test('map pipeline defaults are neutral and isolated per city context', () => {
       cityId: 'alpha',
       cityName: 'Alpha',
       bbox: { west: 1, south: 2, east: 3, north: 4 },
-      source: join(root, '.cache/alpha/sweden-latest.osm.pbf'),
-      clip: join(root, '.cache/alpha/map.osm.pbf'),
-      planetiler: join(root, '.cache/alpha/planetiler.jar'),
-      map: join(root, '.cache/alpha/map.pmtiles'),
-      districts: join(root, 'build/alpha/data/districts.geojson'),
-      streets: join(root, '.cache/alpha/streets.json'),
-      shapes: join(root, '.cache/alpha/shapes.json'),
-      cache: join(root, '.cache/alpha'),
-      build: join(root, 'build/alpha'),
+      source: '.cache/alpha/sweden-latest.osm.pbf',
+      clip: '.cache/alpha/map.osm.pbf',
+      planetiler: '.cache/alpha/planetiler.jar',
+      map: '.cache/alpha/map.pmtiles',
+      districts: 'build/alpha/data/districts.geojson',
+      streets: '.cache/alpha/streets.json',
+      shapes: '.cache/alpha/shapes.json',
+      cache: '.cache/alpha',
+      build: 'build/alpha',
     });
     assert.notEqual(alpha.map, beta.map);
     assert.notEqual(alpha.districts, beta.districts);
     assert.ok(Object.values(alpha).every((value) => typeof value !== 'string' || !value.includes('/beta/')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('retained map metadata is relative and revalidated after generated namespace replacement', () => {
+  const root = fixtureRoot();
+  try {
+    const alpha = cityContext('alpha', root);
+    const beta = cityContext('beta', root);
+    const retained = mapAssets(alpha).map;
+    assert.equal(retained, '.cache/alpha/map.pmtiles');
+    mkdirSync(alpha.cache, { recursive: true });
+    mkdirSync(beta.cache, { recursive: true });
+    writeFileSync(beta.cachePath('map.pmtiles'), 'beta');
+    rmSync(alpha.cache, { recursive: true });
+    symlinkSync(beta.cache, alpha.cache);
+
+    assert.throws(() => alpha.generatedPath(retained), /symlink|unsafe path/);
+    assert.equal(readFileSync(join(root, '.cache/beta/map.pmtiles'), 'utf8'), 'beta');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -70,6 +90,31 @@ test('generic map production scripts contain no Malmö or legacy generated path 
   ]) {
     const text = readFileSync(resolve(file), 'utf8');
     assert.doesNotMatch(text, /cities\/malmo|malmo\.pmtiles|malmo\.osm|data\/cache|build\/data|outside Malmö/, file);
+  }
+});
+
+test('district publication rejects a generated root replaced after build work', () => {
+  const root = fixtureRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'map-builder-hostile-'));
+  try {
+    const alpha = cityContext('alpha', root);
+    mkdirSync(alpha.cache, { recursive: true });
+    writeFileSync(alpha.cachePath('map.osm.pbf'), 'pbf');
+    mkdirSync(join(hostile, 'bin'));
+    const osmium = join(hostile, 'bin/osmium');
+    writeFileSync(osmium, `#!/bin/sh\nset -eu\nmode=$1\nout=''\nwhile [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then shift; out=$1; fi; shift; done\n[ -n "$out" ]\nif [ "$mode" = export ]; then\n  printf '%s' '{"features":[]}' > "$out"\n  mkdir -p "$CITY_ROOT/build/beta/data"\n  printf beta > "$CITY_ROOT/build/beta/data/districts.geojson"\n  rm -rf "$CITY_ROOT/build/alpha"\n  ln -s beta "$CITY_ROOT/build/alpha"\nelse\n  printf filtered > "$out"\nfi\n`);
+    chmodSync(osmium, 0o755);
+    const result = spawnSync(process.execPath, [resolve('scripts/build-districts.mjs'), '--city', 'alpha', '--city-root', root], {
+      cwd: hostile,
+      env: { ...process.env, PATH: `${join(hostile, 'bin')}:${process.env.PATH}`, CITY_ROOT: root },
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /symlink|unsafe path/);
+    assert.equal(readFileSync(join(root, 'build/beta/data/districts.geojson'), 'utf8'), 'beta');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
   }
 });
 
