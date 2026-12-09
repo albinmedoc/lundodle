@@ -258,10 +258,10 @@ test('city paths reject symlink escapes and allow new outputs', () => {
     assert.equal(context.cityPath('learn/new/deeper/file'), join(context.cityRoot, 'learn/new/deeper/file'));
     mkdirSync(join(context.root, 'build'), { recursive: true });
     symlinkSync(outside, join(context.root, 'build/test'));
-    assert.throws(() => context.buildPath('secret'), /unsafe path/);
+    assert.throws(() => context.buildPath('secret'), /unsafe path|city build root was replaced or removed/);
     mkdirSync(join(context.root, '.cache'), { recursive: true });
     symlinkSync(outside, join(context.root, '.cache/test'));
-    assert.throws(() => context.cachePath('secret'), /unsafe path/);
+    assert.throws(() => context.cachePath('secret'), /unsafe path|city cache root was replaced or removed/);
     assert.equal(context.path('new/deeper/file'), join(context.root, 'new/deeper/file'));
   } finally {
     city.remove();

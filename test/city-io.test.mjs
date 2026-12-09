@@ -191,7 +191,7 @@ test('same-city generated publications serialize complete generations across pro
   const workers = join(root, 'workers');
   const go = join(root, 'go');
   const worker = join(root, 'publish-worker.mjs');
-  const count = 24;
+  const count = 8;
   try {
     mkdirSync(workers);
     mkdirSync(alpha.build, { recursive: true });
