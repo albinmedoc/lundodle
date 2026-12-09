@@ -12,7 +12,7 @@ const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
 const { items, decoys, made } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 const { launch: LAUNCH, spaced: SPACED } = MALMO.dates;
-const core = readJson('learn/core.json').core;
+const core = readJson('cities/malmo/learn/core.json').core;
 
 test('the app gets exactly the names in core.json', { skip }, () => {
   const expected = Object.values(core).flat().sort();
@@ -20,12 +20,12 @@ test('the app gets exactly the names in core.json', { skip }, () => {
 });
 
 test('no pending name reaches the app', { skip }, () => {
-  const pending = new Set(Object.values(readJson('learn/pending.json')).flat().map((e) => (typeof e === 'string' ? e : e.name)));
-  assert.equal(readJson('learn/core.json').pending, undefined);
+  const pending = new Set(Object.values(readJson('cities/malmo/learn/pending.json')).flat().map((e) => (typeof e === 'string' ? e : e.name)));
+  assert.equal(readJson('cities/malmo/learn/core.json').pending, undefined);
   assert.deepEqual(items.filter((it) => pending.has(it.name)).map((it) => it.name), []);
 });
 
-const played = readJson('learn/played.json').days;
+const played = readJson('cities/malmo/learn/played.json').days;
 const lastPlayed = Object.keys(played).sort().at(-1);
 
 test('every day already played is still the set it was played as', { skip }, () => {
@@ -35,7 +35,7 @@ test('every day already played is still the set it was played as', { skip }, () 
 });
 
 test('a name with a since date joins after the days already played, and is in core.json', { skip }, () => {
-  const since = readJson('learn/core.json').since ?? {};
+  const since = readJson('cities/malmo/learn/core.json').since ?? {};
   const listed = new Set(Object.values(core).flat());
   for (const [day, names] of Object.entries(since)) {
     assert.ok(day > SPACED, day);
@@ -70,7 +70,7 @@ test('a day made by hand comes after the spaced deal began and is played as it w
 });
 
 test('a name without a link has none, and every link is a web address', { skip }, () => {
-  const { unlinked } = readJson('learn/sources.json');
+  const { unlinked } = readJson('cities/malmo/learn/sources.json');
   assert.deepEqual(unlinked, [...new Set(unlinked)].sort());
   for (const it of items) {
     if (unlinked.includes(it.name)) assert.equal(it.source, null, it.name);

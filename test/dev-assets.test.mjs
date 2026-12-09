@@ -17,7 +17,7 @@ test('the map data release covers every step of the workflow that builds it', ()
 test('the map data release is named after what the pipeline reads', () => {
   const context = cityContext('malmo');
   const read = sources(context);
-  for (const file of [...PIPELINE, 'cities/malmo/places/places.json', 'learn/bridges.json', 'cities/malmo/landmarks/landmarks.json', 'cities/malmo/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
+  for (const file of [...PIPELINE, 'cities/malmo/places/places.json', 'cities/malmo/learn/bridges.json', 'cities/malmo/landmarks/landmarks.json', 'cities/malmo/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
@@ -46,13 +46,13 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-assets-'));
   mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
   mkdirSync(join(dir, 'config'));
-  mkdirSync(join(dir, 'learn'));
+  mkdirSync(join(dir, 'cities/malmo/learn'), { recursive: true });
   mkdirSync(join(dir, 'cities/malmo/places'), { recursive: true });
   mkdirSync(join(dir, 'cities/malmo/landmarks'), { recursive: true });
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs']) writeFileSync(join(dir, file), '');
   writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
-  writeFileSync(join(dir, 'learn/bridges.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/learn/bridges.json'), '{}');
   writeFileSync(join(dir, 'cities/malmo/city.json'), readFileSync('cities/malmo/city.json'));
   writeFileSync(join(dir, 'cities/malmo/bbox.json'), '{}');
   writeFileSync(join(dir, 'cities/malmo/places/places.json'), '{}');

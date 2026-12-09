@@ -24,12 +24,12 @@ const selectedCity = cityArg(args);
 const cityRoot = takeArg(args, '--city-root', undefined);
 takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
-const DAYS = context.path('learn/days.json');
-const DECLINED = context.path('learn/declined.json');
+const DAYS = context.cityPath('learn/days.json');
+const DECLINED = context.cityPath('learn/declined.json');
 const QUIZ = context.buildPath('data/quiz.json');
 const ALL = context.buildPath('data/quiz-all.json');
 const REVIEW = context.buildPath('review.json');
-const PLAYED_FILE = context.path(PLAYED);
+const PLAYED_FILE = context.cityPath(PLAYED);
 const file = takeArg(args, '--db', null);
 const [command = 'review', ...rest] = args;
 

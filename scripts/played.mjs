@@ -8,7 +8,7 @@ import { assertQuizCity } from './lib/quiz.mts';
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const quiz = readJson(context.buildPath('data/quiz.json'));
 assertQuizCity(quiz, runtimeCityConfig(context.config));
-const played = context.path(PLAYED);
+const played = context.cityPath(PLAYED);
 const { days } = readJson(played);
 const today = dateKey();
 const now = pin(quiz, days, today);

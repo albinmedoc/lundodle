@@ -202,7 +202,7 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
 
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker', 'learn']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   mkdirSync(join(root, 'build/data'), { recursive: true });
   cpSync(resolve('build/data/districts.geojson'), join(root, 'build/data/districts.geojson'));
   mkdirSync(join(root, 'data/cache'), { recursive: true });
@@ -214,7 +214,7 @@ function dualCityRoot() {
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
-    for (const dir of ['places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
+    for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
     cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
@@ -514,7 +514,7 @@ test('played uses the selected root and validates quiz identity before writing',
   try {
     const alpha = cityContext('alpha', root);
     runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha');
-    const played = alpha.path('learn/played.json');
+    const played = alpha.cityPath('learn/played.json');
     const before = readFileSync(played, 'utf8');
     mkdirSync(join(hostile, 'learn'), { recursive: true });
     writeFileSync(join(hostile, 'learn/played.json'), 'hostile');

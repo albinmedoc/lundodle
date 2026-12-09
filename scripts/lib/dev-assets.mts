@@ -14,8 +14,7 @@ const MADE = /^(data|build|tools)\//;
 const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
-const CITY_INPUTS = ['bbox.json', 'places/places.json', 'landmarks/landmarks.json'];
-const SHARED_INPUTS = ['learn/bridges.json'];
+const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json', 'landmarks/landmarks.json'];
 
 export function sources(context: CityContext): string[] {
   const seen = new Set<string>();
@@ -28,7 +27,6 @@ export function sources(context: CityContext): string[] {
     for (const [, path] of text.matchAll(PATH)) if (!MADE.test(path) && existsSync(context.path(path))) visit(path);
   };
   PIPELINE.forEach(visit);
-  SHARED_INPUTS.forEach(visit);
   CITY_INPUTS.forEach((file) => visit(relative(context.root, context.cityPath(file))));
   return [...seen].sort();
 }

@@ -13,9 +13,9 @@ const city = runtimeCityConfig(context.config);
 
 const docs = readInputs(context, {
   places: arg('--places', context.cityPath('places/places.json')),
-  core: arg('--core', context.path('learn/core.json')),
-  pending: arg('--pending', context.path('learn/pending.json')),
-  days: arg('--days', context.path('learn/days.json')),
+  core: arg('--core', context.cityPath('learn/core.json')),
+  pending: arg('--pending', context.cityPath('learn/pending.json')),
+  days: arg('--days', context.cityPath('learn/days.json')),
 });
 
 const problems = [];

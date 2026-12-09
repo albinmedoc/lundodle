@@ -17,10 +17,10 @@ const selectedCity = cityArg(args);
 const cityRoot = takeArg(args, '--city-root', undefined);
 takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
-const CORE = context.path('learn/core.json');
-const PENDING = context.path('learn/pending.json');
+const CORE = context.cityPath('learn/core.json');
+const PENDING = context.cityPath('learn/pending.json');
 const PLACES = context.cityPath('places/places.json');
-const PLAYED_FILE = context.path(PLAYED);
+const PLAYED_FILE = context.cityPath(PLAYED);
 const on = takeArg(args, '--on', null);
 const named = takeArg(args, '--names', null);
 const dry = args.includes('--dry');
@@ -51,7 +51,7 @@ function run() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || laterKey(day, 0) !== day) throw new Error(`${day} is not a date`);
   if (day < soonest) throw new Error(`${day} is too soon: a browser still on the old version would deal the old set, so the first date is ${soonest}`);
 
-  const missing = undescribed(picked, { about: readJson(context.path('learn/about.json')), streets: readJson(context.path('learn/streets.json')), bridges: readJson(context.path('learn/bridges.json')), pending: pendingDoc });
+  const missing = undescribed(picked, { about: readJson(context.cityPath('learn/about.json')), streets: readJson(context.cityPath('learn/streets.json')), bridges: readJson(context.cityPath('learn/bridges.json')), pending: pendingDoc });
   if (missing.length) throw new Error(missing.join('\n'));
 
   const moved = move({ core: coreDoc, pending: pendingDoc, places: readJson(PLACES) }, picked, day);

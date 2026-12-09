@@ -13,7 +13,7 @@ const NEAR_M = 250;
 
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const places = [
-  ...json('learn/bridges.json').bridges
+  ...json(context.cityPath('learn/bridges.json')).bridges
     .filter((b) => b.osm?.length && b.lat != null)
     .map((b) => ({ name: b.name, kind: 'bridge', ids: b.osm, point: [b.lon, b.lat] })),
   ...json(context.cityPath('places/places.json')).places
