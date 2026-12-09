@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { distanceTo } from '../app/geo.mjs';
-import { arg } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
+const context = cityContext(cityArg(), arg('--city-root', undefined));
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
 const outFile = arg('--out', 'data/cache/shapes.json');
 const tmp = 'data/cache';
@@ -14,7 +16,7 @@ const places = [
   ...json('learn/bridges.json').bridges
     .filter((b) => b.osm?.length && b.lat != null)
     .map((b) => ({ name: b.name, kind: 'bridge', ids: b.osm, point: [b.lon, b.lat] })),
-  ...json('places/places.json').places
+  ...json(context.cityPath('places/places.json')).places
     .filter((p) => p.osm.length)
     .map((p) => ({ name: p.name, kind: 'place', ids: p.osm, point: p.lat != null ? [p.lon, p.lat] : null })),
 ];

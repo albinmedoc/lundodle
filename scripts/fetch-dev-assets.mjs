@@ -3,8 +3,11 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { devAssetsTag } from './lib/dev-assets.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
-const TAG = devAssetsTag();
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const TAG = devAssetsTag(context);
 const FILE = 'dev-assets.tar.gz';
 const STAMP = 'data/cache/dev-assets.tag';
 

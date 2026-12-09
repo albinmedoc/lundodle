@@ -43,7 +43,7 @@ function generatedPath(root: string, relative: string): string {
   for (const part of relative.split(/[\\/]/)) {
     current = resolve(current, part);
     try {
-      if (lstatSync(current).isSymbolicLink()) throw new Error(`unsafe generated path (symlink): ${relative}`);
+      if (lstatSync(current).isSymbolicLink()) throw new Error(`unsafe path (symlink): ${relative}`);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
       throw error;
@@ -99,9 +99,11 @@ function validateCity(value: unknown): CityConfig {
 export type CityContext = {
   config: CityConfig;
   root: string;
+  cityRoot: string;
   build: string;
   cache: string;
   path: (relative: string) => string;
+  cityPath: (relative: string) => string;
   buildPath: (relative: string) => string;
   cachePath: (relative: string) => string;
 };
@@ -119,7 +121,7 @@ export function runtimeCityConfig(city: CityConfig): RuntimeCityConfig {
 export function cityContext(id: string, root = ROOT): CityContext {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`invalid city id: ${id}`);
   root = realpathSync(resolve(root));
-  const cityRoot = safePath(root, `cities/${id}`);
+  const cityRoot = generatedPath(root, `cities/${id}`);
   const candidate = safePath(root, `cities/${id}/city.json`);
   if (!existsSync(candidate)) throw new Error(`unknown city: ${id}`);
   const file = safePath(cityRoot, 'city.json');
@@ -128,9 +130,11 @@ export function cityContext(id: string, root = ROOT): CityContext {
   return {
     config,
     root,
+    cityRoot,
     build: generatedPath(root, `build/${id}`),
     cache: generatedPath(root, `.cache/${id}`),
     path: (relative) => safePath(root, relative),
+    cityPath: (relative) => safePath(cityRoot, relative),
     buildPath: (relative) => generatedPath(root, `build/${id}/${relative}`),
     cachePath: (relative) => generatedPath(root, `.cache/${id}/${relative}`),
   };

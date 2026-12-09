@@ -28,7 +28,7 @@ jobs:
       - name: Find the release for these inputs
         id: release
         run: |
-          tag=$(node -e "import('./scripts/lib/dev-assets.mts').then((m) => console.log(m.devAssetsTag()))")
+          tag=$(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetsTag(c.cityContext('malmo'))))")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -51,11 +51,11 @@ jobs:
       - name: Build the map data
         if: steps.release.outputs.exists == 'false'
         run: |
-          scripts/build-basemap.sh
-          node scripts/build-districts.mjs
-          node scripts/build-streets.mjs
-          node scripts/build-shapes.mjs
-          node scripts/build-quiz.mjs
+          scripts/build-basemap.sh --city malmo
+          node scripts/build-districts.mjs --city malmo
+          node scripts/build-streets.mjs --city malmo
+          node scripts/build-shapes.mjs --city malmo
+          node scripts/build-quiz.mjs --city malmo
 
       - name: Publish the map data
         if: steps.release.outputs.exists == 'false'

@@ -48,7 +48,7 @@ test('a name with a since date joins after the days already played, and is in co
 });
 
 test('a place that changes on a date changes after the spaced deal began, keeping its kind and category', { skip }, () => {
-  const curated = new Map(readJson('places/places.json').places.map((p) => [p.name, p]));
+  const curated = new Map(readJson('cities/malmo/places/places.json').places.map((p) => [p.name, p]));
   for (const it of items.filter((x) => x.changes)) {
     assert.equal(it.kind, 'landmark', it.name);
     assert.deepEqual(it.changes.map((c) => c.on), Object.keys(curated.get(it.name).changes).sort(), it.name);

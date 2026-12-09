@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
+import { cityContext } from '../scripts/lib/city.mts';
 
 test('the map data release covers every step of the workflow that builds it', () => {
   const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
@@ -14,12 +15,13 @@ test('the map data release covers every step of the workflow that builds it', ()
 });
 
 test('the map data release is named after what the pipeline reads', () => {
-  const read = sources();
-  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
+  const context = cityContext('malmo');
+  const read = sources(context);
+  for (const file of [...PIPELINE, 'cities/malmo/places/places.json', 'learn/bridges.json', 'cities/malmo/landmarks/landmarks.json', 'cities/malmo/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
-  assert.match(devAssetsTag(), /^dev-assets-[0-9a-f]{12}$/);
+  assert.match(devAssetsTag(context), /^dev-assets-[0-9a-f]{12}$/);
 });
 
 test('a new description or link leaves the map data release as it is, and a new shape does not', () => {
@@ -36,18 +38,26 @@ test('a new description or link leaves the map data release as it is, and a new 
 });
 
 test('the fetch and the workflow use the same release name', () => {
-  assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(\);/);
-  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /m\.devAssetsTag\(\)/);
+  assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(context\);/);
+  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /devAssetsTag\(c\.cityContext\('malmo'\)\)/);
 });
 
 test('an unquoted path in a pipeline script counts as an input', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-assets-'));
   mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
   mkdirSync(join(dir, 'config'));
+  mkdirSync(join(dir, 'learn'));
+  mkdirSync(join(dir, 'cities/malmo/places'), { recursive: true });
+  mkdirSync(join(dir, 'cities/malmo/landmarks'), { recursive: true });
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs']) writeFileSync(join(dir, file), '');
   writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
-  const script = `import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}').then((m) => console.log(JSON.stringify(m.sources())))`;
+  writeFileSync(join(dir, 'learn/bridges.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/city.json'), readFileSync('cities/malmo/city.json'));
+  writeFileSync(join(dir, 'cities/malmo/bbox.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/places/places.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/landmarks/landmarks.json'), '{}');
+  const script = `Promise.all([import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}'), import('${join(process.cwd(), 'scripts/lib/city.mts')}')]).then(([d, c]) => console.log(JSON.stringify(d.sources(c.cityContext('malmo', ${JSON.stringify(dir)})))))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));
   assert.ok(found.includes('config/layers.yml'), found.join(', '));
 });

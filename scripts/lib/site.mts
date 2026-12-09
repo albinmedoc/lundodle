@@ -10,7 +10,7 @@ export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
   { url: '/bygg/', dir: context.path('bygg') },
   { url: '/bygg/data/all.json', file: context.buildPath('data/quiz-all.json') },
-  { url: '/bygg/data/longlist.json', file: context.path('places/longlist.json') },
+  { url: '/bygg/data/longlist.json', file: context.cityPath('places/longlist.json') },
 ];
 
 export const devMountsFor = (context: CityContext): Mount[] => [

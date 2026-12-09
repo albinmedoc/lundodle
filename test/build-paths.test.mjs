@@ -49,7 +49,7 @@ test('site and development mounts derive generated artifacts from one city conte
     { url: '/data/quiz.json', file: city.buildPath('data/quiz.json') },
     { url: '/map.pmtiles', file: city.cachePath('map.pmtiles') },
     { url: '/bygg/data/all.json', file: city.buildPath('data/quiz-all.json') },
-    { url: '/bygg/data/longlist.json', file: city.path('places/longlist.json') },
+    { url: '/bygg/data/longlist.json', file: city.cityPath('places/longlist.json') },
   ]);
   assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [
     { url: '/dev/data/review.json', file: city.buildPath('review.json') },
@@ -88,8 +88,8 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
   assert.deepEqual(found, [
     'scripts/build-districts.mjs:5',
     'scripts/build-streets.mjs:10',
-    'scripts/fetch-dev-assets.mjs:12',
-    'scripts/fetch-dev-assets.mjs:13',
+    'scripts/fetch-dev-assets.mjs:15',
+    'scripts/fetch-dev-assets.mjs:16',
     'scripts/lib/quiz/inputs.mts:9',
   ]);
 });
@@ -157,7 +157,7 @@ test('prepare and build forward one explicit city to every city-dependent child 
       [resolve('scripts/fetch-app-assets.mjs')],
       [resolve('scripts/build-icons.mjs')],
       [resolve('scripts/build-style.mjs'), '--city', 'malmo'],
-      [resolve('scripts/fetch-dev-assets.mjs')],
+      [resolve('scripts/fetch-dev-assets.mjs'), '--city', 'malmo'],
       [resolve('scripts/stage-map.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-quiz.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-quiz.mjs'), '--all', '--city', 'malmo'],
@@ -202,7 +202,7 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
 
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker', 'learn', 'places', 'config']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['app', 'bygg', 'dev', 'worker', 'learn']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   mkdirSync(join(root, 'build/data'), { recursive: true });
   cpSync(resolve('build/data/districts.geojson'), join(root, 'build/data/districts.geojson'));
   mkdirSync(join(root, 'data/cache'), { recursive: true });
@@ -214,6 +214,8 @@ function dualCityRoot() {
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
+    for (const dir of ['places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
+    cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
     cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
@@ -371,20 +373,20 @@ test('generated namespaces reject symlink components without creating missing ro
     mkdirSync(join(root, 'build/beta'), { recursive: true });
     writeFileSync(join(root, 'build/beta/sentinel'), 'beta');
     symlinkSync('beta', join(root, 'build/alpha'));
-    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.throws(() => cityContext('alpha', root), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
 
     rmSync(join(root, 'build/alpha'));
     mkdirSync(join(root, 'build/alpha/data'), { recursive: true });
     symlinkSync('../../beta', join(root, 'build/alpha/data/escape'));
     const safe = cityContext('alpha', root);
-    assert.throws(() => safe.buildPath('data/escape/sentinel'), /unsafe generated path.*symlink/i);
+    assert.throws(() => safe.buildPath('data/escape/sentinel'), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
 
     mkdirSync(join(root, '.cache/beta'), { recursive: true });
     writeFileSync(join(root, '.cache/beta/sentinel'), 'cache-beta');
     symlinkSync('beta', join(root, '.cache/alpha'));
-    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.throws(() => cityContext('alpha', root), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, '.cache/beta/sentinel'), 'utf8'), 'cache-beta');
   } finally {
     rmSync(root, { recursive: true, force: true });

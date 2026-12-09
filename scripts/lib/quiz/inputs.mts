@@ -16,8 +16,8 @@ export function readInputs(context: CityContext, files: { places: string, core: 
     pending: readJson(files.pending),
     sources: readJson(context.path('learn/sources.json')),
     shapes: readJson(context.path('data/cache/shapes.json')),
-    longlist: readJson(context.path('places/longlist.json')),
-    bbox: readJson(context.path('config/bbox.json')),
+    longlist: readJson(context.cityPath('places/longlist.json')),
+    bbox: readJson(context.cityPath('bbox.json')),
     regions: readJson(context.path('learn/regions.json')),
     days: readJson(files.days),
   };

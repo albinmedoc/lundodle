@@ -69,7 +69,7 @@ if (!existsSync(cacheFile) || refresh) {
 const style = readJson(cacheFile);
 const before = style.layers.length;
 
-const { bbox, minzoom, maxzoom } = readJson(context.path('config/bbox.json'));
+const { bbox, minzoom, maxzoom } = readJson(context.cityPath('bbox.json'));
 
 style.name = context.config.cityName;
 style.metadata = {

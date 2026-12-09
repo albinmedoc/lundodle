@@ -19,7 +19,7 @@ takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
 const CORE = context.path('learn/core.json');
 const PENDING = context.path('learn/pending.json');
-const PLACES = context.path('places/places.json');
+const PLACES = context.cityPath('places/places.json');
 const PLAYED_FILE = context.path(PLAYED);
 const on = takeArg(args, '--on', null);
 const named = takeArg(args, '--names', null);
