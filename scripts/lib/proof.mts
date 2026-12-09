@@ -7,6 +7,7 @@ import type { Item, Position, Question, QuestionType } from '../../types/game.ts
 import type { Quiz } from '../../types/data.ts';
 import type { GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
 import { assertQuizCity } from './quiz.mts';
+import type { CityContext } from './city.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
@@ -39,7 +40,9 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
   });
 }
 
-export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
+export function dataPaths(context: CityContext): string[] {
+  return ['city.json', 'bbox.json', 'learn', 'places', 'landmarks'].map((file) => context.cityPath(file).slice(context.root.length + 1));
+}
 
 export async function proofOf(root: string, today: string, selected: RuntimeCityConfig): Promise<Proof> {
   const quizPath = `build/${selected.id}/data/quiz.json`;

@@ -216,10 +216,19 @@ function dualCityRoot() {
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
     for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
     cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
+    for (const file of ['bbox.json', 'learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
+      const selected = join(root, 'cities', id, file);
+      writeFileSync(selected, JSON.stringify({ ...JSON.parse(readFileSync(selected, 'utf8')), sentinel: id }));
+    }
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
     cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
     cpSync(resolve('data/cache/osm-liberty.json'), context.cachePath('osm-liberty.json'));
+  }
+  for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {
+    const hostile = join(root, file);
+    mkdirSync(dirname(hostile), { recursive: true });
+    writeFileSync(hostile, 'malicious old-root sentinel');
   }
   return { root, profiles };
 }

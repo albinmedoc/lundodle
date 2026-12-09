@@ -1,7 +1,9 @@
 import { writeFile, readdir } from 'node:fs/promises';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
-const DIR = 'places/descriptions';
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const DIR = context.cityPath('places/descriptions');
 const MAX = 220;
 const BANNED = ['bästa', 'mysig', 'populär', 'måste', 'perfekt', 'unik', 'fantastisk', 'härlig', 'charmig', 'älskad'];
 const STOP = new Set(['Malmö', 'Malmös', 'Sverige', 'Sveriges', 'Skåne', 'Skånes']);
@@ -59,7 +61,7 @@ async function main() {
     const entries = readJson(`${DIR}/${f}`);
     const out = [];
     for (const e of entries) {
-      const facts = readJson(`places/facts/${slug(e.name)}.json`);
+      const facts = readJson(context.cityPath(`places/facts/${slug(e.name)}.json`));
       const reasons = check(e, facts);
       if (e.text == null) none++;
       else if (reasons.length) fail++;

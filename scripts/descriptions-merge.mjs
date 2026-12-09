@@ -1,7 +1,10 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
-const DIR = 'places/descriptions';
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const DIR = context.cityPath('places/descriptions');
+const STREETS = context.cityPath('learn/streets.json');
 
 const indentOf = (text) => /\n( +)/.exec(text)?.[1].length ?? 2;
 const exists = (file) => readFile(file).then(() => true, () => false);
@@ -12,7 +15,7 @@ async function rewrite(file, update) {
   const before = JSON.stringify(doc);
   update(doc);
   if (JSON.stringify(doc) === before) return;
-  if (file === 'learn/streets.json') {
+  if (file === STREETS) {
     const line = (e) => `{ ${Object.entries(e).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')} }`;
     const byName = new Map(doc.streets.map((e) => [e.name, e]));
     await writeFile(file, text.replace(/^( *)(\{ "name": ("[^"]*").*\})(,?)$/gm, (m, pad, _, name, comma) => `${pad}${line(byName.get(JSON.parse(name)))}${comma}`));
@@ -35,8 +38,8 @@ async function main() {
     }
   }
 
-  const coreDoc = await readJson('learn/core.json');
-  const pendingDoc = await readJson('learn/pending.json');
+  const coreDoc = await readJson(context.cityPath('learn/core.json'));
+  const pendingDoc = await readJson(context.cityPath('learn/pending.json'));
   const counts = {};
   const tally = (kind, ok) => { counts[kind] ??= [0, 0]; counts[kind][ok ? 0 : 1]++; };
   const apply = (entry, name, field, verifiedField) => {
@@ -49,11 +52,11 @@ async function main() {
     return Boolean(e);
   };
 
-  await rewrite('places/places.json', (doc) => { for (const p of doc.places) if (tried.has(p.name)) tally('places', apply(p, p.name, 'description')); });
-  await rewrite('learn/pending.json', (doc) => { for (const p of doc.landmarks) if (tried.has(p.name)) tally('places', apply(p, p.name, 'description')); });
-  await rewrite('learn/streets.json', (doc) => { for (const s of doc.streets) if (tried.has(s.name)) tally('streets', apply(s, s.name, 'description', 'verified' in s)); });
-  await rewrite('learn/bridges.json', (doc) => { for (const b of doc.bridges) if (tried.has(b.name)) tally('bridges', apply(b, b.name, 'description', 'verified' in b)); });
-  await rewrite('learn/about.json', (doc) => {
+  await rewrite(context.cityPath('places/places.json'), (doc) => { for (const p of doc.places) if (tried.has(p.name)) tally('places', apply(p, p.name, 'description')); });
+  await rewrite(context.cityPath('learn/pending.json'), (doc) => { for (const p of doc.landmarks) if (tried.has(p.name)) tally('places', apply(p, p.name, 'description')); });
+  await rewrite(STREETS, (doc) => { for (const s of doc.streets) if (tried.has(s.name)) tally('streets', apply(s, s.name, 'description', 'verified' in s)); });
+  await rewrite(context.cityPath('learn/bridges.json'), (doc) => { for (const b of doc.bridges) if (tried.has(b.name)) tally('bridges', apply(b, b.name, 'description', 'verified' in b)); });
+  await rewrite(context.cityPath('learn/about.json'), (doc) => {
     const core = new Set([...coreDoc.core.areas, ...pendingDoc.areas]);
     for (const name of tried) {
       if (!core.has(name)) continue;

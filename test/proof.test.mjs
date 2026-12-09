@@ -3,11 +3,23 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { differs, proofOf } from '../scripts/lib/proof.mts';
+import { dataPaths, differs, proofOf } from '../scripts/lib/proof.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 
 const skip = !existsSync('build/malmo/data/quiz.json') || !existsSync('build/malmo/data/quiz-all.json') ? 'build/malmo/data is missing' : false;
 const selected = runtimeCityConfig(cityContext('malmo').config);
+
+test('proof data detection is scoped to the selected city profile', () => {
+  const context = cityContext('malmo');
+  assert.deepEqual(dataPaths(context), [
+    'cities/malmo/city.json',
+    'cities/malmo/bbox.json',
+    'cities/malmo/learn',
+    'cities/malmo/places',
+    'cities/malmo/landmarks',
+  ]);
+  assert.equal(dataPaths(context).some((path) => path.includes('cities/lund/')), false);
+});
 
 test('a build is the same game as itself, and a month that differs is named', { skip }, async () => {
   const a = await proofOf('.', '2026-11-25', selected);

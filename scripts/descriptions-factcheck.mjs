@@ -1,7 +1,10 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
-const DIR = 'places/factcheck';
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const DIR = context.cityPath('places/factcheck');
+const STREETS = context.cityPath('learn/streets.json');
 
 const indentOf = (text) => /\n( +)/.exec(text)?.[1].length ?? 2;
 
@@ -11,7 +14,7 @@ async function rewrite(file, update) {
   const before = JSON.stringify(doc);
   update(doc);
   if (JSON.stringify(doc) === before) return;
-  if (file === 'learn/streets.json') {
+  if (file === STREETS) {
     const line = (e) => `{ ${Object.entries(e).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')} }`;
     const byName = new Map(doc.streets.map((e) => [e.name, e]));
     await writeFile(file, text.replace(/^( *)(\{ "name": ("[^"]*").*\})(,?)$/gm, (m, pad, _, name, comma) => `${pad}${line(byName.get(JSON.parse(name)))}${comma}`));
@@ -59,11 +62,11 @@ async function main() {
     if ('verified' in entry) entry.verified = r.verified;
   };
 
-  await rewrite('places/places.json', (doc) => { doc.places.forEach(set('landmark')); });
-  await rewrite('learn/pending.json', (doc) => { doc.landmarks.forEach(set('landmark')); });
-  await rewrite('learn/streets.json', (doc) => { doc.streets.forEach(set('street')); });
-  await rewrite('learn/bridges.json', (doc) => { doc.bridges.forEach(set('bridge')); });
-  await rewrite('learn/about.json', (doc) => {
+  await rewrite(context.cityPath('places/places.json'), (doc) => { doc.places.forEach(set('landmark')); });
+  await rewrite(context.cityPath('learn/pending.json'), (doc) => { doc.landmarks.forEach(set('landmark')); });
+  await rewrite(STREETS, (doc) => { doc.streets.forEach(set('street')); });
+  await rewrite(context.cityPath('learn/bridges.json'), (doc) => { doc.bridges.forEach(set('bridge')); });
+  await rewrite(context.cityPath('learn/about.json'), (doc) => {
     for (const [name, area] of Object.entries(doc.areas)) {
       const r = result(name, 'area');
       if (r) Object.assign(area, r);

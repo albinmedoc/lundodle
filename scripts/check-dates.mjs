@@ -2,11 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { dateKey } from '../app/daily.mts';
 import { DATED, dateProblems, label } from './lib/dates.mts';
 import { PLAYED } from './lib/played.mts';
-import { arg, readJson } from './lib/args.mts';
+import { arg, cityArg, readJson } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
 
 const base = arg('--base', 'origin/main');
+const context = cityContext(cityArg(), arg('--city-root', undefined));
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const git = (...a) => execFileSync('git', a, { cwd: context.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const has = (ref) => { try { git('cat-file', '-e', ref); return true; } catch { return false; } };
 
 if (!base || !has(`${base}^{commit}`)) {
@@ -14,9 +16,10 @@ if (!base || !has(`${base}^{commit}`)) {
   process.exit(1);
 }
 
-const then = Object.fromEntries(Object.entries(DATED).map(([k, file]) => [k, has(`${base}:${file}`) ? JSON.parse(git('show', `${base}:${file}`)) : null]));
-const now = Object.fromEntries(Object.entries(DATED).map(([k, file]) => [k, readJson(file)]));
-const last = Object.keys(readJson(PLAYED).days).sort().at(-1);
+const selectedPath = (file) => context.cityPath(file).slice(context.root.length + 1);
+const then = Object.fromEntries(Object.entries(DATED).map(([k, file]) => [k, has(`${base}:${selectedPath(file)}`) ? JSON.parse(git('show', `${base}:${selectedPath(file)}`)) : null]));
+const now = Object.fromEntries(Object.entries(DATED).map(([k, file]) => [k, readJson(context.cityPath(file))]));
+const last = Object.keys(readJson(context.cityPath(PLAYED)).days).sort().at(-1);
 const today = dateKey();
 const { fresh, problems } = dateProblems(then, now, last, today);
 

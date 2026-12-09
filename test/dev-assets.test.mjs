@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -60,4 +60,33 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   const script = `Promise.all([import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}'), import('${join(process.cwd(), 'scripts/lib/city.mts')}')]).then(([d, c]) => console.log(JSON.stringify(d.sources(c.cityContext('malmo', ${JSON.stringify(dir)})))))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));
   assert.ok(found.includes('config/layers.yml'), found.join(', '));
+});
+
+test('the legacy tag hashes only the selected city inputs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dev-assets-cities-'));
+  try {
+    cpSync('scripts', join(root, 'scripts'), { recursive: true });
+    cpSync('app', join(root, 'app'), { recursive: true });
+    cpSync('types', join(root, 'types'), { recursive: true });
+    const base = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
+    for (const id of ['alpha', 'beta']) {
+      const city = join(root, 'cities', id);
+      mkdirSync(join(city, 'learn'), { recursive: true });
+      mkdirSync(join(city, 'places'), { recursive: true });
+      mkdirSync(join(city, 'landmarks'), { recursive: true });
+      writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}`, map: { ...base.map, file: `${id}.pmtiles` } }));
+      writeFileSync(join(city, 'bbox.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'places/places.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'landmarks/landmarks.json'), JSON.stringify({ sentinel: id }));
+    }
+    const alpha = cityContext('alpha', root);
+    const before = devAssetsTag(alpha);
+    writeFileSync(cityContext('beta', root).cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-beta' }));
+    assert.equal(devAssetsTag(alpha), before);
+    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-alpha' }));
+    assert.notEqual(devAssetsTag(alpha), before);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

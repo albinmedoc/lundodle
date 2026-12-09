@@ -56,6 +56,8 @@ skill in `.claude/skills/` takes the waiting days to a pull request.
 
 ## The data
 
+The data paths below are relative to the selected `cities/<city>/` profile.
+
 - `learn/core.json`: which names the game asks about, and under `since` the
   date each later name joined.
 - `learn/pending.json`: what is on its way in. `areas`, `streets` and

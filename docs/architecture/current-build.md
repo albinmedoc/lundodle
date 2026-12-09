@@ -4,7 +4,7 @@ Reviewed commit: `ef62711083b5945eb3b139156b7de6a9d9870ca0` on `refactor/city-co
 
 ## Architecture
 
-- The repository is configured for one city, Malmö. Curated quiz inputs live in `learn/`, `places/`, `landmarks/`, and `config/bbox.json`; generated quiz and map artifacts use Malmö-specific names such as `data/cache/malmo.pmtiles`.
+- The repository is configured for one city, Malmö. Curated quiz inputs live under the selected `cities/<city>/` profile; generated quiz and map artifacts retain Malmö-specific legacy names such as `data/cache/malmo.pmtiles` until the artifact migration.
 - `scripts/prepare.mjs` fetches browser assets, builds icons and `build/style.json`, fetches the versioned map-data release, and writes `build/data/quiz.json` plus `build/data/quiz-all.json`.
 - The browser application is the unbundled module tree in `app/`. `scripts/build-site.mjs` copies it to `build/site`, strips TypeScript syntax, and mounts the generated style, quiz data, `malmo.pmtiles`, and the `bygg/` day builder.
 - `worker/index.mts` serves `/api/*` beside the static site. `wrangler.jsonc` binds the site to `build/site`, results to D1, and live aggregate data to R2.
