@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -91,6 +91,51 @@ test('all retained paths reject ordinary repository-root replacement', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(old, { recursive: true, force: true });
+  }
+});
+
+test('generated writes reject repository-root replacement before creating any output residue', () => {
+  const { root, alpha } = fixture();
+  const old = `${root}.old`;
+  const relative = 'build/alpha/data/value.json';
+  try {
+    renameSync(root, old);
+    mkdirSync(root);
+
+    assert.throws(() => writeGeneratedFiles(alpha, [{ relative, data: 'changed\n' }]), /repository root.*replaced|identity/);
+    for (const residue of [
+      '.cache',
+      'build',
+      'cities',
+      '.cache/alpha',
+      'build/alpha',
+      'cities/alpha',
+      relative,
+      '.cache/alpha/.generated-publication.lock',
+    ]) assert.equal(existsSync(join(root, residue)), false, residue);
+    assert.equal(readdirSync(root, { recursive: true }).some((entry) => /\.(?:tmp|bak)$|\.generated-publication\.lock/.test(String(entry))), false);
+    assert.deepEqual(readdirSync(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(old, { recursive: true, force: true });
+  }
+});
+
+test('generated writes create initially missing roots while repository identity is unchanged', () => {
+  const { root, alpha } = fixture();
+  try {
+    assert.equal(existsSync(alpha.build), false);
+    assert.equal(existsSync(alpha.cache), false);
+
+    writeGeneratedFiles(alpha, [
+      { relative: 'build/alpha/data/value.json', data: 'build\n' },
+      { relative: '.cache/alpha/value.json', data: 'cache\n' },
+    ]);
+
+    assert.equal(readFileSync(join(alpha.build, 'data/value.json'), 'utf8'), 'build\n');
+    assert.equal(readFileSync(join(alpha.cache, 'value.json'), 'utf8'), 'cache\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
