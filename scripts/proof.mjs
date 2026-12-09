@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dateKey } from '../app/daily.mts';
 import { differs, proofOf } from './lib/proof.mts';
-import { gitDataChanges } from './lib/git-city.mts';
+import { gitDataChangesAtCommit, resolveGitCommit } from './lib/git-city.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 
@@ -14,15 +14,16 @@ const city = context.config.id;
 const selected = runtimeCityConfig(context.config);
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { cwd: context.root, encoding: 'utf8' });
+const commit = resolveGitCommit(context, base);
 
-const touched = gitDataChanges(context, base);
+const touched = gitDataChangesAtCommit(context, commit);
 if (touched.length) {
   console.log(`proof: the data differs from ${base} (${touched.slice(0, 3).join(', ')}${touched.length > 3 ? ', …' : ''}), so the game is meant to`);
   process.exit(0);
 }
 
 const there = mkdtempSync(join(tmpdir(), 'proof-'));
-git('worktree', 'add', '--detach', there, base);
+git('worktree', 'add', '--detach', there, commit);
 let before;
 try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });

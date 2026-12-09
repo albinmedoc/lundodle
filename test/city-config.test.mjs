@@ -276,8 +276,14 @@ test('city data paths reject city-root and intermediate symlinks even inside the
     mkdirSync(join(root, 'cities/beta/learn'), { recursive: true });
     writeFileSync(join(root, 'cities/alpha/city.json'), JSON.stringify({ ...valid, id: 'alpha' }));
     writeFileSync(join(root, 'cities/beta/city.json'), JSON.stringify({ ...valid, id: 'beta' }));
+    mkdirSync(join(root, 'cities/alpha/elsewhere'), { recursive: true });
+    writeFileSync(join(root, 'cities/alpha/elsewhere/final.json'), '{}');
+    symlinkSync(join(root, 'cities/alpha/elsewhere/final.json'), join(root, 'cities/alpha/learn/final.json'));
+    symlinkSync(join(root, 'cities/alpha/elsewhere'), join(root, 'cities/alpha/learn/local'));
     symlinkSync(join(root, 'cities/beta/learn'), join(root, 'cities/alpha/learn/other'));
     const alpha = cityContext('alpha', root);
+    assert.throws(() => alpha.cityPath('learn/final.json'), /symlink|unsafe path/);
+    assert.throws(() => alpha.cityPath('learn/local/final.json'), /symlink|unsafe path/);
     assert.throws(() => alpha.cityPath('learn/other/file.json'), /unsafe path/);
 
     rmSync(join(root, 'cities/alpha'), { recursive: true });

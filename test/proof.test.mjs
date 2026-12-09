@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dataPaths, differs, proofOf } from '../scripts/lib/proof.mts';
@@ -52,4 +53,17 @@ test('proof validates both quiz artifacts against every selected runtime city fi
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('proof fails closed for an invalid base revision before treating city paths as migration absences', () => {
+  const run = spawnSync(process.execPath, [resolve('scripts/proof.mjs'), '--city', 'malmo', '--base', 'not-a-real-revision'], { encoding: 'utf8' });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /commit|revision|fetch it first/i);
+  assert.doesNotMatch(run.stdout, /data differs/);
+});
+
+test('check-dates fails closed for an invalid base revision', () => {
+  const run = spawnSync(process.execPath, [resolve('scripts/check-dates.mjs'), '--city', 'malmo', '--base', 'not-a-real-revision'], { encoding: 'utf8' });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /not a commit|revision|fetch it first/i);
 });

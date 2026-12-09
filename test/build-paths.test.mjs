@@ -49,11 +49,8 @@ test('site and development mounts derive generated artifacts from one city conte
     { url: '/data/quiz.json', file: city.buildPath('data/quiz.json') },
     { url: '/map.pmtiles', file: city.cachePath('map.pmtiles') },
     { url: '/bygg/data/all.json', file: city.buildPath('data/quiz-all.json') },
-    { url: '/bygg/data/longlist.json', file: city.cityPath('places/longlist.json') },
-  ]);
-  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [
-    { url: '/dev/data/review.json', file: city.buildPath('review.json') },
-  ]);
+  ]); assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]);
+  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
 });
 
 test('legacy map staging copies into the selected cache without deleting the release asset', () => {
@@ -91,7 +88,7 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
     'scripts/fetch-dev-assets.mjs:13',
     'scripts/fetch-dev-assets.mjs:14',
     'scripts/lib/quiz/inputs.mts:13',
-    'scripts/proof.mjs:29',
+    'scripts/proof.mjs:30',
   ]);
 });
 
@@ -311,6 +308,8 @@ test('serve rejects mismatched or missing selected artifacts before listening ev
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('serve revalidates a city-owned mount after startup before request I/O', { timeout: 60000 }, async () => { const { root } = dualCityRoot(); const port = 17000 + process.pid % 1000; let child; try { for (const id of ['alpha', 'beta']) { runScript(root, 'scripts/build-quiz.mjs', '--city', id); runScript(root, 'scripts/build-quiz.mjs', '--city', id, '--all'); runScript(root, 'scripts/build-style.mjs', '--city', id); writeFileSync(cityContext(id, root).cachePath('map.pmtiles'), `map-${id}`); } child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'alpha', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' }); let home; for (let attempt = 0; attempt < 100; attempt += 1) { try { home = await fetch(`http://127.0.0.1:${port}/`); if (home.ok) break; } catch {} await new Promise((done) => setTimeout(done, 50)); } assert.equal(home?.status, 200); const ranged = await fetch(`http://127.0.0.1:${port}/bygg/data/longlist.json`, { headers: { Range: 'bytes=0-4' } }); assert.equal(ranged.status, 206); assert.equal((await ranged.arrayBuffer()).byteLength, 5); const alphaPlaces = join(root, 'cities/alpha/places'); rmSync(alphaPlaces, { recursive: true }); symlinkSync(join(root, 'cities/beta/places'), alphaPlaces); const response = await fetch(`http://127.0.0.1:${port}/bygg/data/longlist.json`); assert.notEqual(response.status, 200); assert.doesNotMatch(await response.text(), /beta/i); } finally { child?.kill('SIGKILL'); rmSync(root, { recursive: true, force: true }); } });
 
 test('city-root anchors legacy editorial defaults without rebasing explicit overrides', { timeout: 60000 }, () => {
   const { root } = dualCityRoot();

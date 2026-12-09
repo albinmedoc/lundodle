@@ -4,7 +4,7 @@ import { mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, declares, isTyped } from './lib/strip.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
-import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { cityContext, cityFileExists, readCityFile, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 import { acquireBuildLock } from './lib/build-lock.mts';
@@ -17,7 +17,7 @@ const selected = runtimeCityConfig(city);
 assertQuizCity(readJson(context.buildPath('data/quiz.json')), selected);
 assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
 
-const missing = mounts.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));
+const missing = mounts.filter((m) => m.cityFile ? !cityFileExists(context, m.cityFile) : !existsSync(m.file ?? m.dir)).map((m) => m.cityFile ?? m.file ?? m.dir);
 if (missing.length) {
   console.error('FATAL: nothing to copy from:');
   for (const p of missing) console.error(`  ${p}`);
@@ -38,7 +38,10 @@ try {
   for (const m of mounts) {
     const rel = m.url.replace(/^\/+/, '').replace(/\/+$/, '');
     const dest = rel ? join(tmp, rel) : tmp;
-    if (m.file) {
+    if (m.cityFile) {
+      mkdirSync(resolve(dest, '..'), { recursive: true });
+      writeFileSync(dest, readCityFile(context, m.cityFile));
+    } else if (m.file) {
       mkdirSync(resolve(dest, '..'), { recursive: true });
       cpSync(m.file, dest);
     } else {
