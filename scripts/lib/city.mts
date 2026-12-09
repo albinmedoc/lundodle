@@ -4,8 +4,38 @@ import { basename, dirname, isAbsolute, parse, relative, resolve, sep } from 'no
 import { fileURLToPath } from 'node:url';
 import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
 import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
+import { acquireBuildLock } from './build-lock.mts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+type DirectoryIdentity = { dev: bigint, ino: bigint };
+
+function directoryIdentity(path: string): DirectoryIdentity {
+  const stat = lstatSync(path, { bigint: true });
+  if (stat.isSymbolicLink()) throw new Error(`unsafe path (symlink root): ${path}`);
+  if (!stat.isDirectory()) throw new Error(`unsafe path (not a stable directory): ${path}`);
+  return { dev: stat.dev, ino: stat.ino };
+}
+
+function sameDirectory(a: DirectoryIdentity, b: DirectoryIdentity): boolean {
+  return a.dev === b.dev && a.ino === b.ino;
+}
+
+function stableDirectory(path: string, label: string, required: boolean): () => void {
+  let expected: DirectoryIdentity | undefined;
+  try { expected = directoryIdentity(path); } catch (error) {
+    if (required || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  return () => {
+    let current: DirectoryIdentity;
+    try { current = directoryIdentity(path); } catch (error) {
+      if (!expected && !required && (error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw new Error(`${label} was replaced or removed`, { cause: error });
+    }
+    if (!expected) expected = current;
+    else if (!sameDirectory(expected, current)) throw new Error(`${label} identity was replaced`);
+  };
+}
 
 function existingAncestor(path: string): string {
   while (true) {
@@ -214,7 +244,7 @@ function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions): v
 }
 
 function checkedCityPath(context: CityContext, relative: string): string {
-  return generatedPath(context.cityRoot, relative);
+  return context.cityPath(relative);
 }
 
 export function readCityFile(context: CityContext, relative: string): Buffer {
@@ -275,12 +305,20 @@ export function generatedFileExists(context: CityContext, relative: string): boo
 }
 
 export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[]): void {
-  writeScopedFiles(writes, {
-    path: (relative) => context.generatedPath(relative),
-    label: 'generated',
-    failAfter: 'GENERATED_IO_FAIL_AFTER_PUBLICATIONS',
-    failRestore: 'GENERATED_IO_FAIL_RESTORE',
-  });
+  mkdirSync(context.cache, { recursive: true });
+  const lock = context.cachePath('.generated-publication.lock');
+  const timeout = Number(process.env.LUNDODLE_GENERATED_LOCK_TIMEOUT_MS ?? 30000);
+  const held = acquireBuildLock(lock, { timeout });
+  try {
+    writeScopedFiles(writes, {
+      path: (relative) => context.generatedPath(relative),
+      label: 'generated',
+      failAfter: 'GENERATED_IO_FAIL_AFTER_PUBLICATIONS',
+      failRestore: 'GENERATED_IO_FAIL_RESTORE',
+    });
+  } finally {
+    held.release();
+  }
 }
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {
@@ -302,23 +340,40 @@ export function cityContext(id: string, root = ROOT): CityContext {
   const file = generatedPath(cityRoot, 'city.json');
   const config = validateCity(JSON.parse(readFileSync(file, 'utf8')));
   if (config.id !== id) throw new Error(`city id ${config.id} does not match ${id}`);
+  const checkRoot = stableDirectory(root, 'repository root', true);
+  const checkCityRoot = stableDirectory(cityRoot, 'city source root', true);
+  const buildRoot = resolve(root, `build/${id}`);
+  const cacheRoot = resolve(root, `.cache/${id}`);
+  const checkBuildRoot = stableDirectory(buildRoot, 'city build root', false);
+  const checkCacheRoot = stableDirectory(cacheRoot, 'city cache root', false);
+  const checkedRootPath = (relative: string): string => {
+    checkRoot();
+    return safePath(root, relative);
+  };
+  const checkedCityRootPath = (relative: string): string => {
+    checkRoot();
+    checkCityRoot();
+    return generatedPath(cityRoot, relative);
+  };
+  const checkedGeneratedPath = (relative: string): string => {
+    checkRoot();
+    const build = `build/${id}`;
+    const cache = `.cache/${id}`;
+    if (relative === build || relative.startsWith(`${build}/`)) checkBuildRoot();
+    else if (relative === cache || relative.startsWith(`${cache}/`)) checkCacheRoot();
+    else throw new Error(`unsafe generated path: ${relative}`);
+    return generatedPath(root, relative);
+  };
   return {
     config,
     root,
     cityRoot,
-    build: generatedPath(root, `build/${id}`),
-    cache: generatedPath(root, `.cache/${id}`),
-    path: (relative) => safePath(root, relative),
-    generatedPath: (relative) => {
-      const build = `build/${id}`;
-      const cache = `.cache/${id}`;
-      if (relative !== build && !relative.startsWith(`${build}/`) && relative !== cache && !relative.startsWith(`${cache}/`)) {
-        throw new Error(`unsafe generated path: ${relative}`);
-      }
-      return generatedPath(root, relative);
-    },
-    cityPath: (relative) => generatedPath(cityRoot, relative),
-    buildPath: (relative) => generatedPath(root, `build/${id}/${relative}`),
-    cachePath: (relative) => generatedPath(root, `.cache/${id}/${relative}`),
+    build: checkedGeneratedPath(`build/${id}`),
+    cache: checkedGeneratedPath(`.cache/${id}`),
+    path: checkedRootPath,
+    generatedPath: checkedGeneratedPath,
+    cityPath: checkedCityRootPath,
+    buildPath: (relative) => checkedGeneratedPath(`build/${id}/${relative}`),
+    cachePath: (relative) => checkedGeneratedPath(`.cache/${id}/${relative}`),
   };
 }

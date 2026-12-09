@@ -72,7 +72,7 @@ test('retained map metadata is relative and revalidated after generated namespac
     rmSync(alpha.cache, { recursive: true });
     symlinkSync(beta.cache, alpha.cache);
 
-    assert.throws(() => alpha.generatedPath(retained), /symlink|unsafe path/);
+    assert.throws(() => alpha.generatedPath(retained), /symlink|unsafe path|replaced or removed/);
     assert.equal(readFileSync(join(root, '.cache/beta/map.pmtiles'), 'utf8'), 'beta');
   } finally {
     rmSync(root, { recursive: true, force: true });

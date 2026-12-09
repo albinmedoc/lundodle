@@ -1,9 +1,11 @@
-import { lstatSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
 import { devAssetPaths, devAssetsArchiveName, devAssetsTag } from './lib/dev-assets.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, generatedFileExists, readGeneratedFile, readGeneratedText, writeGeneratedFiles } from './lib/city.mts';
+import { validateDevAsset } from './lib/map-asset-validation.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const TAG = devAssetsTag(context);
@@ -11,7 +13,7 @@ const FILE = devAssetsArchiveName(context);
 const RELATIVE = devAssetPaths(context);
 const STAMP = `.cache/${context.config.id}/dev-assets.tag`;
 const tmp = `.cache/${context.config.id}/.${FILE}.${process.pid}.${randomUUID()}.tmp`;
-const extract = `.cache/${context.config.id}/.dev-assets-extract-${process.pid}-${randomUUID()}`;
+
 
 function allPresent() {
   return RELATIVE.every((path) => generatedFileExists(context, path));
@@ -54,6 +56,7 @@ function asset(repo, tag, name) {
 
 let expected = '';
 let tag = TAG;
+let extracted = new Map();
 function download() {
   const repo = repository();
   if (!published(repo, TAG)) {
@@ -75,9 +78,29 @@ function download() {
 }
 
 function verify() {
-  const got = createHash('sha256').update(readGeneratedFile(context, tmp)).digest('hex');
+  const archive = readGeneratedFile(context, tmp);
+  const got = createHash('sha256').update(archive).digest('hex');
   if (got !== expected) throw new Error(`checksum mismatch: expected ${expected}, got ${got}`);
-  const listed = execFileSync('tar', ['tzf', context.generatedPath(tmp)], { cwd: context.root, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+  const tar = gunzipSync(archive);
+  extracted = new Map();
+  for (let offset = 0; offset + 512 <= tar.length;) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every((byte) => byte === 0)) break;
+    const field = (start, length) => header.subarray(start, start + length).toString().replace(/\0.*$/s, '');
+    const name = [field(345, 155), field(0, 100)].filter(Boolean).join('/');
+    const sizeText = field(124, 12).trim();
+    const size = sizeText ? Number.parseInt(sizeText, 8) : 0;
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error(`invalid archive size for ${name}`);
+    const type = header[156];
+    if (type !== 0 && type !== 48) throw new Error(`archive entry is not a regular file: ${name}`);
+    if (extracted.has(name)) throw new Error(`duplicate archive entry: ${name}`);
+    const start = offset + 512;
+    const end = start + size;
+    if (end > tar.length) throw new Error(`truncated archive entry: ${name}`);
+    extracted.set(name, Buffer.from(tar.subarray(start, end)));
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  const listed = [...extracted.keys()].sort();
   const wanted = [...RELATIVE].sort();
   if (listed.length !== wanted.length || listed.some((path, index) => path !== wanted[index])) throw new Error('archive contains files outside the selected city namespace');
   console.log('fetch-dev-assets: checksum and contents ok');
@@ -85,13 +108,12 @@ function verify() {
 
 function unpack() {
   console.log(`fetch-dev-assets: unpacking ${context.config.id} …`);
-  mkdirSync(context.generatedPath(extract), { recursive: true });
-  execFileSync('tar', ['xzf', context.generatedPath(tmp), '-C', context.generatedPath(extract)], { cwd: context.root, stdio: 'inherit' });
   const writes = [];
   for (const relative of RELATIVE) {
-    const source = context.generatedPath(`${extract}/${relative}`);
-    if (!lstatSync(source).isFile()) throw new Error(`archive entry is not a regular file: ${relative}`);
-    writes.push({ relative, data: readGeneratedFile(context, `${extract}/${relative}`) });
+    const data = extracted.get(relative);
+    if (!data) throw new Error(`archive entry is missing: ${relative}`);
+    validateDevAsset(relative, data);
+    writes.push({ relative, data });
   }
   writes.push({ relative: STAMP, data: `${tag}\n` });
   writeGeneratedFiles(context, writes);
@@ -113,5 +135,4 @@ try {
   process.exitCode = 1;
 } finally {
   try { rmSync(context.generatedPath(tmp), { force: true }); } catch {}
-  try { rmSync(context.generatedPath(extract), { recursive: true, force: true }); } catch {}
 }
