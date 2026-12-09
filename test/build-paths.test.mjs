@@ -96,7 +96,6 @@ test('quiz and style defaults write only inside the selected city namespace whil
   const city = cityContext('malmo');
   mkdirSync(city.cache, { recursive: true });
   cpSync(city.path(`data/cache/${city.config.map.file}`), city.cachePath('map.pmtiles'));
-  cpSync(city.path('data/cache/osm-liberty.json'), city.cachePath('osm-liberty.json'));
   rmSync(city.buildPath('data/quiz.json'), { force: true });
   rmSync(city.buildPath('style.json'), { force: true });
 
@@ -221,7 +220,7 @@ function dualCityRoot() {
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
     cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
-    cpSync(resolve('data/cache/osm-liberty.json'), context.cachePath('osm-liberty.json'));
+    cpSync(cityContext('malmo').cachePath('osm-liberty.json'), context.cachePath('osm-liberty.json'));
   }
   for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {
     const hostile = join(root, file);
