@@ -39,6 +39,12 @@ function safePath(root: string, relative: string): string {
 }
 
 function generatedPath(root: string, relative: string): string {
+  try {
+    if (lstatSync(root).isSymbolicLink()) throw new Error(`unsafe path (symlink root): ${relative}`);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw new Error(`unsafe path: ${relative}`);
+    throw error;
+  }
   const out = safePath(root, relative);
   let current = root;
   for (const part of relative.split(/[\\/]/)) {

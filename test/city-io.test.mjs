@@ -44,6 +44,20 @@ test('city-scoped reads and writes revalidate after an intermediate directory is
   }
 });
 
+test('city-scoped reads and writes revalidate after the city root is replaced', () => {
+  const { root, alpha, beta } = fixture();
+  try {
+    rmSync(alpha.cityRoot, { recursive: true });
+    symlinkSync(beta.cityRoot, alpha.cityRoot);
+
+    assert.throws(() => readCityText(alpha, 'learn/played.json'), /symlink|unsafe path/);
+    assert.throws(() => writeCityText(alpha, 'learn/played.json', 'changed\n'), /symlink|unsafe path/);
+    assert.equal(readFileSync(join(beta.cityRoot, 'learn/played.json'), 'utf8'), 'beta\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('city-scoped reads and writes reject final-file and in-city directory symlinks', () => {
   const { root, alpha } = fixture();
   try {
