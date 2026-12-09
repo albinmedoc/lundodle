@@ -1,11 +1,41 @@
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { basename, dirname, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
 import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
+import { acquireBuildLock } from './build-lock.mts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+type DirectoryIdentity = { dev: bigint, ino: bigint };
+
+function directoryIdentity(path: string): DirectoryIdentity {
+  const stat = lstatSync(path, { bigint: true });
+  if (stat.isSymbolicLink()) throw new Error(`unsafe path (symlink root): ${path}`);
+  if (!stat.isDirectory()) throw new Error(`unsafe path (not a stable directory): ${path}`);
+  return { dev: stat.dev, ino: stat.ino };
+}
+
+function sameDirectory(a: DirectoryIdentity, b: DirectoryIdentity): boolean {
+  return a.dev === b.dev && a.ino === b.ino;
+}
+
+function stableDirectory(path: string, label: string, required: boolean): () => void {
+  let expected: DirectoryIdentity | undefined;
+  try { expected = directoryIdentity(path); } catch (error) {
+    if (required || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  return () => {
+    let current: DirectoryIdentity;
+    try { current = directoryIdentity(path); } catch (error) {
+      if (!expected && !required && (error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw new Error(`${label} was replaced or removed`, { cause: error });
+    }
+    if (!expected) expected = current;
+    else if (!sameDirectory(expected, current)) throw new Error(`${label} identity was replaced`);
+  };
+}
 
 function existingAncestor(path: string): string {
   while (true) {
@@ -51,6 +81,21 @@ function generatedPath(root: string, relative: string): string {
     current = resolve(current, part);
     try {
       if (lstatSync(current).isSymbolicLink()) throw new Error(`unsafe path (symlink): ${relative}`);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
+      throw error;
+    }
+  }
+  return out;
+}
+
+function symlinkFreeAbsolutePath(path: string): string {
+  const out = resolve(path);
+  let current = parse(out).root;
+  for (const part of relative(current, out).split(/[\\/]/).filter(Boolean)) {
+    current = resolve(current, part);
+    try {
+      if (lstatSync(current).isSymbolicLink()) throw new Error(`unsafe explicit path (symlink): ${path}`);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
       throw error;
@@ -110,15 +155,96 @@ export type CityContext = {
   build: string;
   cache: string;
   path: (relative: string) => string;
+  generatedPath: (relative: string) => string;
   cityPath: (relative: string) => string;
   buildPath: (relative: string) => string;
   cachePath: (relative: string) => string;
 };
 
-type CityWrite = { relative: string, data: string | Buffer };
+type ScopedWrite = { relative: string, data: string | Buffer };
+
+type PublicationOptions = {
+  path: (relative: string) => string;
+  label: string;
+  failAfter: string;
+  failRestore: string;
+};
+
+function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions): void {
+  const unique = new Set<string>();
+  const staged: Array<{ relative: string, target: string, temp: string, backup: string | null, published: boolean }> = [];
+  let publicationComplete = false;
+  try {
+    const selected = writes.map(({ relative, data }) => {
+      if (unique.has(relative)) throw new Error(`duplicate ${options.label} write: ${relative}`);
+      unique.add(relative);
+      const target = options.path(relative);
+      const parent = options.path(dirname(relative));
+      return { relative, data, target, parent };
+    });
+    for (const { relative, data, target, parent } of selected) {
+      mkdirSync(parent, { recursive: true });
+      options.path(relative);
+      const temp = resolve(parent, `.${basename(relative)}.${process.pid}.${randomUUID()}.tmp`);
+      const entry = { relative, target, temp, backup: null, published: false };
+      staged.push(entry);
+      let fd: number | undefined;
+      try {
+        fd = openSync(temp, 'wx', 0o600);
+        writeFileSync(fd, data);
+      } finally {
+        if (fd !== undefined) closeSync(fd);
+      }
+    }
+    let published = 0;
+    for (const entry of staged) {
+      const target = options.path(entry.relative);
+      if (target !== entry.target || dirname(realpathSync(entry.temp)) !== realpathSync(dirname(target))) throw new Error(`unsafe path: ${entry.relative}`);
+      if (existsSync(target)) {
+        entry.backup = resolve(dirname(target), `.${basename(target)}.${process.pid}.${randomUUID()}.bak`);
+        renameSync(target, entry.backup);
+      }
+      options.path(entry.relative);
+      renameSync(entry.temp, target);
+      entry.published = true;
+      published++;
+      const failAfter = Number(process.env[options.failAfter] ?? 0);
+      if (failAfter && published >= failAfter) throw new Error(`injected ${options.label} publication failure`);
+    }
+    publicationComplete = true;
+    for (const entry of staged) if (entry.backup) rmSync(entry.backup, { force: true });
+  } catch (error) {
+    if (publicationComplete) throw error;
+    const rollback: Error[] = [];
+    const recoverable: string[] = [];
+    for (const entry of staged.toReversed()) {
+      try {
+        options.path(entry.relative);
+        if (entry.published) rmSync(entry.target, { force: true });
+        if (entry.backup && existsSync(entry.backup)) {
+          if (process.env[options.failRestore] === entry.relative) throw new Error(`injected ${options.label} rollback restoration failure: ${entry.relative}`);
+          renameSync(entry.backup, entry.target);
+        }
+      } catch (rollbackError) {
+        rollback.push(rollbackError as Error);
+        if (entry.backup && existsSync(entry.backup)) recoverable.push(entry.backup);
+      }
+    }
+    if (rollback.length) {
+      throw new AggregateError([error, ...rollback], `${options.label} publication failure; rollback failed for ${staged.filter((entry) => recoverable.includes(entry.backup ?? '')).map((entry) => entry.relative).join(', ')}; recoverable backups preserved: ${recoverable.join(', ')}`);
+    }
+    throw error;
+  } finally {
+    for (const entry of staged) {
+      try {
+        if (dirname(entry.temp) === options.path(dirname(entry.relative))) rmSync(entry.temp, { force: true });
+      } catch {}
+    }
+  }
+}
 
 function checkedCityPath(context: CityContext, relative: string): string {
-  return generatedPath(context.cityRoot, relative);
+  return context.cityPath(relative);
 }
 
 export function readCityFile(context: CityContext, relative: string): Buffer {
@@ -141,76 +267,60 @@ export function readCityDir(context: CityContext, relative: string): string[] {
   return readdirSync(checkedCityPath(context, relative));
 }
 
-export function writeCityFiles(context: CityContext, writes: CityWrite[]): void {
-  const unique = new Set<string>();
-  const staged: Array<{ relative: string, target: string, temp: string, backup: string | null, published: boolean }> = [];
-  let publicationComplete = false;
-  try {
-    for (const { relative, data } of writes) {
-      if (unique.has(relative)) throw new Error(`duplicate city write: ${relative}`);
-      unique.add(relative);
-      const target = checkedCityPath(context, relative);
-      const parent = checkedCityPath(context, dirname(relative));
-      mkdirSync(parent, { recursive: true });
-      checkedCityPath(context, relative);
-      const temp = resolve(parent, `.${basename(relative)}.${process.pid}.${randomUUID()}.tmp`);
-      const entry = { relative, target, temp, backup: null, published: false };
-      staged.push(entry);
-      let fd: number | undefined;
-      try {
-        fd = openSync(temp, 'wx', 0o600);
-        writeFileSync(fd, data);
-      } finally {
-        if (fd !== undefined) closeSync(fd);
-      }
-    }
-    let published = 0;
-    for (const entry of staged) {
-      const target = checkedCityPath(context, entry.relative);
-      if (target !== entry.target || dirname(realpathSync(entry.temp)) !== realpathSync(dirname(target))) throw new Error(`unsafe path: ${entry.relative}`);
-      if (existsSync(target)) {
-        entry.backup = resolve(dirname(target), `.${basename(target)}.${process.pid}.${randomUUID()}.bak`);
-        renameSync(target, entry.backup);
-      }
-      checkedCityPath(context, entry.relative);
-      renameSync(entry.temp, target);
-      entry.published = true;
-      published++;
-      const failAfter = Number(process.env.CITY_IO_FAIL_AFTER_PUBLICATIONS ?? 0);
-      if (failAfter && published >= failAfter) throw new Error('injected city publication failure');
-    }
-    publicationComplete = true;
-    for (const entry of staged) if (entry.backup) rmSync(entry.backup, { force: true });
-  } catch (error) {
-    if (publicationComplete) throw error;
-    const rollback: Error[] = [];
-    const recoverable: string[] = [];
-    for (const entry of staged.toReversed()) {
-      try {
-        checkedCityPath(context, entry.relative);
-        if (entry.published) rmSync(entry.target, { force: true });
-        if (entry.backup && existsSync(entry.backup)) {
-          if (process.env.CITY_IO_FAIL_RESTORE === entry.relative) throw new Error(`injected city rollback restoration failure: ${entry.relative}`);
-          renameSync(entry.backup, entry.target);
-        }
-      } catch (rollbackError) {
-        rollback.push(rollbackError as Error);
-        if (entry.backup && existsSync(entry.backup)) recoverable.push(entry.backup);
-      }
-    }
-    if (rollback.length) {
-      throw new AggregateError([error, ...rollback], `city publication failure; rollback failed for ${staged.filter((entry) => recoverable.includes(entry.backup ?? '')).map((entry) => entry.relative).join(', ')}; recoverable backups preserved: ${recoverable.join(', ')}`);
-    }
-    throw error;
-  } finally {
-    for (const entry of staged) {
-      rmSync(entry.temp, { force: true });
-    }
-  }
+export function writeCityFiles(context: CityContext, writes: ScopedWrite[]): void {
+  writeScopedFiles(writes, {
+    path: (relative) => checkedCityPath(context, relative),
+    label: 'city',
+    failAfter: 'CITY_IO_FAIL_AFTER_PUBLICATIONS',
+    failRestore: 'CITY_IO_FAIL_RESTORE',
+  });
 }
 
 export function writeCityText(context: CityContext, relative: string, data: string | Buffer): void {
   writeCityFiles(context, [{ relative, data }]);
+}
+
+export function readGeneratedFile(context: CityContext, relative: string): Buffer {
+  return readFileSync(context.generatedPath(relative));
+}
+
+export function readGeneratedText(context: CityContext, relative: string): string {
+  return readGeneratedFile(context, relative).toString('utf8');
+}
+
+export function readGeneratedJson(context: CityContext, relative: string): any {
+  return JSON.parse(readGeneratedText(context, relative));
+}
+
+export function explicitPath(context: CityContext, path: string): string {
+  return isAbsolute(path) ? symlinkFreeAbsolutePath(path) : generatedPath(context.root, path);
+}
+
+export function generatedOrExplicitPath(context: CityContext, override: string | undefined, generated: string): string {
+  return override === undefined ? context.generatedPath(generated) : explicitPath(context, override);
+}
+
+export function generatedFileExists(context: CityContext, relative: string): boolean {
+  return existsSync(context.generatedPath(relative));
+}
+
+export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[]): void {
+  const lock = context.cachePath('.generated-publication.lock');
+  mkdirSync(context.cache, { recursive: true });
+  const timeout = Number(process.env.LUNDODLE_GENERATED_LOCK_TIMEOUT_MS ?? 30000);
+  const held = acquireBuildLock(lock, { timeout });
+  try {
+    context.cachePath('.generated-publication.lock');
+    for (const { relative } of writes) context.generatedPath(relative);
+    writeScopedFiles(writes, {
+      path: (relative) => context.generatedPath(relative),
+      label: 'generated',
+      failAfter: 'GENERATED_IO_FAIL_AFTER_PUBLICATIONS',
+      failRestore: 'GENERATED_IO_FAIL_RESTORE',
+    });
+  } finally {
+    held.release();
+  }
 }
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {
@@ -232,15 +342,40 @@ export function cityContext(id: string, root = ROOT): CityContext {
   const file = generatedPath(cityRoot, 'city.json');
   const config = validateCity(JSON.parse(readFileSync(file, 'utf8')));
   if (config.id !== id) throw new Error(`city id ${config.id} does not match ${id}`);
+  const checkRoot = stableDirectory(root, 'repository root', true);
+  const checkCityRoot = stableDirectory(cityRoot, 'city source root', true);
+  const buildRoot = resolve(root, `build/${id}`);
+  const cacheRoot = resolve(root, `.cache/${id}`);
+  const checkBuildRoot = stableDirectory(buildRoot, 'city build root', false);
+  const checkCacheRoot = stableDirectory(cacheRoot, 'city cache root', false);
+  const checkedRootPath = (relative: string): string => {
+    checkRoot();
+    return safePath(root, relative);
+  };
+  const checkedCityRootPath = (relative: string): string => {
+    checkRoot();
+    checkCityRoot();
+    return generatedPath(cityRoot, relative);
+  };
+  const checkedGeneratedPath = (relative: string): string => {
+    checkRoot();
+    const build = `build/${id}`;
+    const cache = `.cache/${id}`;
+    if (relative === build || relative.startsWith(`${build}/`)) checkBuildRoot();
+    else if (relative === cache || relative.startsWith(`${cache}/`)) checkCacheRoot();
+    else throw new Error(`unsafe generated path: ${relative}`);
+    return generatedPath(root, relative);
+  };
   return {
     config,
     root,
     cityRoot,
-    build: generatedPath(root, `build/${id}`),
-    cache: generatedPath(root, `.cache/${id}`),
-    path: (relative) => safePath(root, relative),
-    cityPath: (relative) => generatedPath(cityRoot, relative),
-    buildPath: (relative) => generatedPath(root, `build/${id}/${relative}`),
-    cachePath: (relative) => generatedPath(root, `.cache/${id}/${relative}`),
+    build: checkedGeneratedPath(`build/${id}`),
+    cache: checkedGeneratedPath(`.cache/${id}`),
+    path: checkedRootPath,
+    generatedPath: checkedGeneratedPath,
+    cityPath: checkedCityRootPath,
+    buildPath: (relative) => checkedGeneratedPath(`build/${id}/${relative}`),
+    cachePath: (relative) => checkedGeneratedPath(`.cache/${id}/${relative}`),
   };
 }

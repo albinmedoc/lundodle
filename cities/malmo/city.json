@@ -14,7 +14,7 @@
     "spaced": "2026-10-21"
   },
   "map": {
-    "file": "malmo.pmtiles",
+    "file": "map.pmtiles",
     "minZoom": 6,
     "maxZoom": 16
   },

@@ -12,7 +12,6 @@ const steps = [
   ['scripts/build-icons.mjs'],
   ['scripts/build-style.mjs', ...selected],
   ['scripts/fetch-dev-assets.mjs', ...selected],
-  ['scripts/stage-map.mjs', ...selected],
   ['scripts/build-quiz.mjs', ...selected],
   ['scripts/build-quiz.mjs', '--all', ...selected],
 ];

@@ -31,7 +31,7 @@ test('Git history reads Malmö data before and after the city-profile relocation
   const context = cityContext('malmo');
   assert.equal(gitCityText(context, BASE, 'learn/core.json'), readFileSync(context.cityPath('learn/core.json'), 'utf8'));
   assert.equal(gitCityText(context, 'HEAD', 'learn/core.json'), readFileSync(context.cityPath('learn/core.json'), 'utf8'));
-  assert.deepEqual(gitDataChanges(context, BASE), []);
+  assert.deepEqual(gitDataChanges(context, BASE), ['cities/malmo/city.json']);
 });
 
 test('Git history fallback is isolated to Malmö legacy source paths', () => {

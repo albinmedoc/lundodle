@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sourceFor } from './strip.mts';
@@ -7,7 +6,7 @@ import type { Item, Position, Question, QuestionType } from '../../types/game.ts
 import type { Quiz } from '../../types/data.ts';
 import type { GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
 import { assertQuizCity } from './quiz.mts';
-import { cityContext } from './city.mts';
+import { cityContext, readGeneratedText } from './city.mts';
 import type { CityContext } from './city.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
@@ -49,8 +48,8 @@ export async function proofOf(root: string, today: string, selected: RuntimeCity
   const context = cityContext(selected.id, root);
   const quizPath = `build/${selected.id}/data/quiz.json`;
   const allPath = `build/${selected.id}/data/quiz-all.json`;
-  const quizText = readFileSync(context.buildPath('data/quiz.json'), 'utf8');
-  const allText = readFileSync(context.buildPath('data/quiz-all.json'), 'utf8');
+  const quizText = readGeneratedText(context, quizPath);
+  const allText = readGeneratedText(context, allPath);
   const parsed = JSON.parse(quizText);
   const parsedAll = JSON.parse(allText);
   const quiz = { ...parsed, city: assertQuizCity(parsed, selected) };

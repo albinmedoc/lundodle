@@ -38,7 +38,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     seedNamespace: 'malmo',
     ogImageAlt: 'Turning Torso, vitt mot blått',
     dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-    map: { file: 'malmo.pmtiles', minZoom: 6, maxZoom: 16 },
+    map: { file: 'map.pmtiles', minZoom: 6, maxZoom: 16 },
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));
@@ -258,10 +258,10 @@ test('city paths reject symlink escapes and allow new outputs', () => {
     assert.equal(context.cityPath('learn/new/deeper/file'), join(context.cityRoot, 'learn/new/deeper/file'));
     mkdirSync(join(context.root, 'build'), { recursive: true });
     symlinkSync(outside, join(context.root, 'build/test'));
-    assert.throws(() => context.buildPath('secret'), /unsafe path/);
+    assert.throws(() => context.buildPath('secret'), /unsafe path|city build root was replaced or removed/);
     mkdirSync(join(context.root, '.cache'), { recursive: true });
     symlinkSync(outside, join(context.root, '.cache/test'));
-    assert.throws(() => context.cachePath('secret'), /unsafe path/);
+    assert.throws(() => context.cachePath('secret'), /unsafe path|city cache root was replaced or removed/);
     assert.equal(context.path('new/deeper/file'), join(context.root, 'new/deeper/file'));
   } finally {
     city.remove();
