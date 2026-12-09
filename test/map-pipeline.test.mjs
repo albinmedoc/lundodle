@@ -1,0 +1,126 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { cityContext } from '../scripts/lib/city.mts';
+import { mapAssets } from '../scripts/lib/map-assets.mts';
+
+const fixture = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
+
+function fixtureRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'map-pipeline-'));
+  for (const id of ['alpha', 'beta']) {
+    mkdirSync(join(root, 'cities', id, 'learn'), { recursive: true });
+    mkdirSync(join(root, 'cities', id, 'places'), { recursive: true });
+    writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify({
+      ...fixture,
+      id,
+      cityName: id === 'alpha' ? 'Alpha' : 'Beta',
+      domain: `${id}.example`,
+      repository: `owner/${id}`,
+      storageNamespace: `${id}dle`,
+      seedNamespace: id,
+      map: { ...fixture.map, file: `${id}.pmtiles` },
+    }));
+    writeFileSync(join(root, 'cities', id, 'bbox.json'), JSON.stringify({ bbox: { west: 1, south: 2, east: 3, north: 4 } }));
+    writeFileSync(join(root, 'cities', id, 'learn/bridges.json'), JSON.stringify({ bridges: [] }));
+    writeFileSync(join(root, 'cities', id, 'places/places.json'), JSON.stringify({ places: [] }));
+  }
+  return root;
+}
+
+test('map pipeline defaults are neutral and isolated per city context', () => {
+  const root = fixtureRoot();
+  try {
+    const alpha = mapAssets(cityContext('alpha', root));
+    const beta = mapAssets(cityContext('beta', root));
+    assert.equal(cityContext('malmo').config.map.file, 'map.pmtiles');
+    assert.deepEqual(alpha, {
+      cityId: 'alpha',
+      cityName: 'Alpha',
+      bbox: { west: 1, south: 2, east: 3, north: 4 },
+      source: join(root, '.cache/alpha/sweden-latest.osm.pbf'),
+      clip: join(root, '.cache/alpha/map.osm.pbf'),
+      planetiler: join(root, '.cache/alpha/planetiler.jar'),
+      map: join(root, '.cache/alpha/map.pmtiles'),
+      districts: join(root, 'build/alpha/data/districts.geojson'),
+      streets: join(root, '.cache/alpha/streets.json'),
+      shapes: join(root, '.cache/alpha/shapes.json'),
+      cache: join(root, '.cache/alpha'),
+      build: join(root, 'build/alpha'),
+    });
+    assert.notEqual(alpha.map, beta.map);
+    assert.notEqual(alpha.districts, beta.districts);
+    assert.ok(Object.values(alpha).every((value) => typeof value !== 'string' || !value.includes('/beta/')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('generic map production scripts contain no Malmö or legacy generated path defaults', () => {
+  for (const file of [
+    'scripts/build-basemap.sh',
+    'scripts/build-districts.mjs',
+    'scripts/build-streets.mjs',
+    'scripts/build-shapes.mjs',
+    'scripts/fetch-dev-assets.mjs',
+    'scripts/lib/dev-assets.mts',
+  ]) {
+    const text = readFileSync(resolve(file), 'utf8');
+    assert.doesNotMatch(text, /cities\/malmo|malmo\.pmtiles|malmo\.osm|data\/cache|build\/data|outside Malmö/, file);
+  }
+});
+
+function run(command, args, options) {
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn(command, args, options);
+    let stderr = '';
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('exit', (code) => code === 0 ? resolvePromise() : reject(new Error(`${command} exited ${code}: ${stderr}`)));
+  });
+}
+
+test('parallel basemap builds use only each selected city root from a hostile cwd', async () => {
+  const root = fixtureRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'map-hostile-'));
+  try {
+    const bin = join(hostile, 'bin');
+    mkdirSync(bin);
+    const tool = (name, body) => {
+      const file = join(bin, name);
+      writeFileSync(file, `#!/bin/sh\nset -eu\nprintf '%s|%s\\n' "$PWD" "$*" >> "$MAP_LOG"\n${body}\n`);
+      chmodSync(file, 0o755);
+    };
+    tool('curl', `while [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then shift; printf '%s' "$MAP_PAYLOAD" > "$1"; exit 0; fi; shift; done; exit 2`);
+    tool('osmium', `out=''; while [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then shift; out=$1; fi; shift; done; [ -n "$out" ]; printf '%s' "$MAP_PAYLOAD" > "$out"`);
+    tool('java', `for value in "$@"; do case "$value" in --output=*) out=\${value#--output=} ;; esac; done; [ -n "\${out:-}" ]; printf '%s' "$MAP_PAYLOAD" > "$out"`);
+    for (const sentinel of ['data/cache/map.pmtiles', '.cache/gamma/map.pmtiles', 'build/gamma/data/districts.geojson']) {
+      mkdirSync(join(hostile, sentinel, '..'), { recursive: true });
+      writeFileSync(join(hostile, sentinel), 'hostile');
+    }
+    const script = resolve('scripts/build-basemap.sh');
+    const baseEnv = { ...process.env, PATH: `${bin}:${process.env.PATH}`, MAP_LOG: join(hostile, 'commands.log') };
+    await Promise.all(['alpha', 'beta'].map((id) => run(script, ['--city', id, '--city-root', root], {
+      cwd: hostile,
+      env: { ...baseEnv, MAP_PAYLOAD: id },
+      stdio: ['ignore', 'ignore', 'pipe'],
+    })));
+    for (const id of ['alpha', 'beta']) {
+      const context = cityContext(id, root);
+      assert.equal(readFileSync(context.cachePath('map.pmtiles'), 'utf8'), id);
+      assert.equal(readFileSync(context.cachePath('map.osm.pbf'), 'utf8'), id);
+      assert.equal(readFileSync(context.cachePath('sweden-latest.osm.pbf'), 'utf8'), id);
+      assert.equal(readFileSync(context.cachePath('planetiler.jar'), 'utf8'), id);
+    }
+    for (const line of readFileSync(join(hostile, 'commands.log'), 'utf8').trim().split('\n')) assert.ok(line.startsWith(`${root}|`), line);
+    for (const sentinel of ['data/cache/map.pmtiles', '.cache/gamma/map.pmtiles', 'build/gamma/data/districts.geojson']) {
+      assert.equal(readFileSync(join(hostile, sentinel), 'utf8'), 'hostile');
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+  }
+});

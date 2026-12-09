@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dateKey } from '../app/daily.mts';
@@ -7,6 +7,7 @@ import { differs, proofOf } from './lib/proof.mts';
 import { gitDataChangesAtCommit, resolveGitCommit } from './lib/git-city.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { devAssetPaths } from './lib/dev-assets.mts';
 
 const base = arg('--base', 'origin/main');
 const context = cityContext(cityArg(), arg('--city-root', undefined));
@@ -27,12 +28,19 @@ git('worktree', 'add', '--detach', there, commit);
 let before;
 try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });
-  for (const file of ['build/data/districts.geojson', `data/cache/${context.config.map.file}`, 'data/cache/streets.json', 'data/cache/shapes.json']) {
+  for (const file of devAssetPaths(context)) {
     mkdirSync(resolve(there, file, '..'), { recursive: true });
     cpSync(resolve(context.root, file), resolve(there, file));
   }
-  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
-  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
+  const inputs = resolve(there, 'scripts/lib/quiz/inputs.mts');
+  const rebased = readFileSync(inputs, 'utf8')
+    .replace(/districts: readJson\(context\.path\([^)]+\)\)/, "districts: readJson(context.buildPath('data/districts.geojson'))")
+    .replace(/streetIndex: readJson\(context\.path\([^)]+\)\)/, "streetIndex: readJson(context.cachePath('streets.json'))")
+    .replace(/shapes: readJson\(context\.path\([^)]+\)\)/, "shapes: readJson(context.cachePath('shapes.json'))");
+  writeFileSync(inputs, rebased);
+  const map = resolve(there, `.cache/${city}/map.pmtiles`);
+  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', map);
+  node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', map);
   before = await proofOf(there, today, selected);
 } finally {
   git('worktree', 'remove', '--force', there);

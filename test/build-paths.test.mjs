@@ -53,21 +53,7 @@ test('site and development mounts derive generated artifacts from one city conte
   assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
 });
 
-test('legacy map staging copies into the selected cache without deleting the release asset', () => {
-  const root = fixtureRoot();
-  try {
-    const source = join(root, 'data/cache/lund.pmtiles');
-    mkdirSync(dirname(source), { recursive: true });
-    writeFileSync(source, 'legacy-map');
-    execFileSync(process.execPath, [resolve('scripts/stage-map.mjs'), '--city', 'lund', '--city-root', root], { cwd: root, stdio: 'pipe' });
-    assert.equal(readFileSync(source, 'utf8'), 'legacy-map');
-    assert.equal(readFileSync(cityContext('lund', root).cachePath('map.pmtiles'), 'utf8'), 'legacy-map');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('production scripts keep only the deliberate legacy map-pipeline generated paths', () => {
+test('production scripts contain no legacy global generated paths', () => {
   const found = [];
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -82,20 +68,13 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
   }
   walk(resolve('scripts'));
   found.sort();
-  assert.deepEqual(found, [
-    'scripts/build-districts.mjs:5',
-    'scripts/build-streets.mjs:10',
-    'scripts/fetch-dev-assets.mjs:13',
-    'scripts/fetch-dev-assets.mjs:14',
-    'scripts/lib/quiz/inputs.mts:13',
-    'scripts/proof.mjs:30',
-  ]);
+  assert.deepEqual(found, []);
 });
 
 test('quiz and style defaults write only inside the selected city namespace while explicit outputs remain exact', () => {
   const city = cityContext('malmo');
   mkdirSync(city.cache, { recursive: true });
-  cpSync(city.path(`data/cache/${city.config.map.file}`), city.cachePath('map.pmtiles'));
+  assert.equal(existsSync(city.cachePath('map.pmtiles')), true);
   rmSync(city.buildPath('data/quiz.json'), { force: true });
   rmSync(city.buildPath('style.json'), { force: true });
 
@@ -107,7 +86,7 @@ test('quiz and style defaults write only inside the selected city namespace whil
   const explicitRoot = mkdtempSync(join(tmpdir(), 'build-overrides-'));
   const quiz = join(explicitRoot, 'quiz.json');
   const style = join(explicitRoot, 'style');
-  const map = city.path(`data/cache/${city.config.map.file}`);
+  const map = city.cachePath('map.pmtiles');
   try {
     execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--city', 'malmo', '--out', quiz, '--pmtiles', map], { stdio: 'pipe' });
     execFileSync(process.execPath, ['scripts/build-style.mjs', '--city', 'malmo', '--out', style], { stdio: 'pipe' });
@@ -155,7 +134,7 @@ test('prepare and build forward one explicit city to every city-dependent child 
       [resolve('scripts/build-icons.mjs')],
       [resolve('scripts/build-style.mjs'), '--city', 'malmo'],
       [resolve('scripts/fetch-dev-assets.mjs'), '--city', 'malmo'],
-      [resolve('scripts/stage-map.mjs'), '--city', 'malmo'],
+
       [resolve('scripts/build-quiz.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-quiz.mjs'), '--all', '--city', 'malmo'],
     ]);
@@ -200,10 +179,6 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
   for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
-  mkdirSync(join(root, 'build/data'), { recursive: true });
-  cpSync(resolve('build/data/districts.geojson'), join(root, 'build/data/districts.geojson'));
-  mkdirSync(join(root, 'data/cache'), { recursive: true });
-  for (const file of ['streets.json', 'shapes.json']) cpSync(resolve('data/cache', file), join(root, 'data/cache', file));
   const profiles = {
     alpha: { ...fixture, id: 'alpha', productName: 'Alphadle', cityName: 'Alpha', domain: 'alpha.example', repository: 'owner/alpha', storageNamespace: 'alphadle', seedNamespace: 'alpha', map: { ...fixture.map, file: 'alpha.pmtiles' } },
     beta: { ...fixture, id: 'beta', productName: 'Betadle', cityName: 'Beta', domain: 'beta.example', repository: 'owner/beta', storageNamespace: 'betadle', seedNamespace: 'beta', map: { ...fixture.map, file: 'beta.pmtiles' } },
@@ -219,7 +194,10 @@ function dualCityRoot() {
     }
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
-    cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
+    mkdirSync(context.buildPath('data'), { recursive: true });
+    cpSync(cityContext('malmo').cachePath('map.pmtiles'), context.cachePath('map.pmtiles'));
+    for (const file of ['streets.json', 'shapes.json']) cpSync(cityContext('malmo').cachePath(file), context.cachePath(file));
+    cpSync(cityContext('malmo').buildPath('data/districts.geojson'), context.buildPath('data/districts.geojson'));
     cpSync(cityContext('malmo').cachePath('osm-liberty.json'), context.cachePath('osm-liberty.json'));
   }
   for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {
@@ -463,7 +441,7 @@ test('prepare runs every child in the external repository root instead of a host
     });
     assert.equal(run.status, 0, run.stderr);
     const children = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
-    assert.equal(children.length, 7);
+    assert.equal(children.length, 6);
     assert.deepEqual([...new Set(children.map(({ cwd }) => cwd))], [root]);
     assert.deepEqual(readdirSync(hostile).sort(), ['prepare-children.jsonl', 'runner.mjs']);
   } finally {

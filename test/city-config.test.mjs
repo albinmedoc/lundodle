@@ -38,7 +38,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     seedNamespace: 'malmo',
     ogImageAlt: 'Turning Torso, vitt mot blått',
     dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-    map: { file: 'malmo.pmtiles', minZoom: 6, maxZoom: 16 },
+    map: { file: 'map.pmtiles', minZoom: 6, maxZoom: 16 },
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));

@@ -27,17 +27,16 @@ function copyTree(root, id) {
   cpSync(resolve('cities/malmo/bbox.json'), join(city, 'bbox.json'));
   const context = cityContext(id, root);
   mkdirSync(context.cache, { recursive: true });
-  cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
+  cpSync(cityContext('malmo').cachePath('map.pmtiles'), context.cachePath('map.pmtiles'));
+  for (const file of ['streets.json', 'shapes.json']) cpSync(cityContext('malmo').cachePath(file), context.cachePath(file));
+  mkdirSync(context.buildPath('data'), { recursive: true });
+  cpSync(cityContext('malmo').buildPath('data/districts.geojson'), context.buildPath('data/districts.geojson'));
   return context;
 }
 
 function fixtureRoot() {
   const root = mkdtempSync(join(tmpdir(), 'editorial-cities-'));
   for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
-  mkdirSync(join(root, 'build/data'), { recursive: true });
-  cpSync(resolve('build/data/districts.geojson'), join(root, 'build/data/districts.geojson'));
-  mkdirSync(join(root, 'data/cache'), { recursive: true });
-  for (const file of ['streets.json', 'shapes.json']) cpSync(resolve('data/cache', file), join(root, 'data/cache', file));
   const alpha = copyTree(root, 'alpha');
   const beta = copyTree(root, 'beta');
   for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {

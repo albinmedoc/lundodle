@@ -35,7 +35,7 @@ test('a command a doc gives is one its script takes', () => {
       if (!tracked.includes(script)) continue;
       const source = read(script);
       for (const [flag] of rest.matchAll(/--[a-z-]+/g)) {
-        if (!source.includes(`'${flag}'`)) found.push(`${doc}: ${script} ${flag}`);
+        if (!source.includes(`'${flag}'`) && !(flag === '--city' && source.includes('cityArg('))) found.push(`${doc}: ${script} ${flag}`);
       }
     }
   }

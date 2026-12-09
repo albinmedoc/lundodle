@@ -2,7 +2,17 @@ name: Map data
 
 on:
   workflow_dispatch:
+    inputs:
+      city:
+        description: City profile ID to build
+        required: true
+        type: string
   workflow_call:
+    inputs:
+      city:
+        description: City profile ID to build
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,8 +24,10 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: map-data
+      group: map-data-${{ inputs.city }}
       cancel-in-progress: false
+    env:
+      CITY: ${{ inputs.city }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +40,7 @@ jobs:
       - name: Find the release for these inputs
         id: release
         run: |
-          tag=$(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetsTag(c.cityContext('malmo'))))")
+          tag=$(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetsTag(c.cityContext(process.env.CITY))))")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -51,21 +63,22 @@ jobs:
       - name: Build the map data
         if: steps.release.outputs.exists == 'false'
         run: |
-          scripts/build-basemap.sh --city malmo
-          node scripts/build-districts.mjs
-          node scripts/build-streets.mjs
-          node scripts/build-shapes.mjs --city malmo
-          node scripts/build-quiz.mjs --city malmo --pmtiles data/cache/malmo.pmtiles
+          city="$CITY"
+          scripts/build-basemap.sh --city "$city"
+          node scripts/build-districts.mjs --city "$city"
+          node scripts/build-streets.mjs --city "$city"
+          node scripts/build-shapes.mjs --city "$city"
+          node scripts/build-quiz.mjs --city "$city"
 
       - name: Publish the map data
         if: steps.release.outputs.exists == 'false'
         run: |
-          tar --sort=name --owner=0 --group=0 --numeric-owner -czf dev-assets.tar.gz \
-            build/data/districts.geojson data/cache/malmo.pmtiles data/cache/streets.json \
-            data/cache/shapes.json
-          sha256sum dev-assets.tar.gz | cut -d' ' -f1 > dev-assets.tar.gz.sha256
-          gh release create "${{ steps.release.outputs.tag }}" dev-assets.tar.gz dev-assets.tar.gz.sha256 \
+          archive=$(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetsArchiveName(c.cityContext(process.env.CITY))))")
+          mapfile -t files < <(node -e "Promise.all([import('./scripts/lib/dev-assets.mts'), import('./scripts/lib/city.mts')]).then(([d, c]) => console.log(d.devAssetPaths(c.cityContext(process.env.CITY)).join('\\n')))")
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$archive" "${files[@]}"
+          sha256sum "$archive" | cut -d' ' -f1 > "$archive.sha256"
+          gh release create "${{ steps.release.outputs.tag }}" "$archive" "$archive.sha256" \
             --prerelease --title "${{ steps.release.outputs.tag }}" \
-            --notes "Map data for the quiz build: delområde polygons, the basemap archive and the street index."
+            --notes "Map data for $CITY: delområde polygons, the basemap archive, street index and place shapes."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

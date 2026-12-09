@@ -138,15 +138,17 @@ the first step of the Candidate workflow, and publishes the result as a
 release, which `fetch-dev-assets.mjs` fetches:
 
 ```
-scripts/build-basemap.sh             # OpenStreetMap → data/cache/malmo.pmtiles
-node scripts/build-districts.mjs     # → build/data/districts.geojson
-node scripts/build-streets.mjs       # → data/cache/streets.json
-node scripts/build-shapes.mjs        # → data/cache/shapes.json, outlines and street addresses of places and bridges
+scripts/build-basemap.sh --city malmo         # OpenStreetMap → .cache/malmo/map.pmtiles
+node scripts/build-districts.mjs --city malmo # → build/malmo/data/districts.geojson
+node scripts/build-streets.mjs --city malmo   # → .cache/malmo/streets.json
+node scripts/build-shapes.mjs --city malmo    # → .cache/malmo/shapes.json
 ```
 
-The release is named after a hash of everything these steps read
+The workflow requires an explicit city. It publishes a city-qualified release
+(`dev-assets-<city>-<hash>`) and archive (`dev-assets-<city>.tar.gz`) containing
+only that city's generated namespace. The release is named after a hash of everything these steps read
 (`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
-and `places/places.json`, `learn/bridges.json` and `config/bbox.json`,
+and the selected city's `places/places.json`, `learn/bridges.json`, landmarks and `bbox.json`,
 without the fields that hold only text and links. Changing any of them
 rebuilds the map data on the next push to `main`, from a fresh OpenStreetMap
 extract. Until then the Check of a pull request that changes one fails at the
