@@ -55,7 +55,7 @@ jobs:
           node scripts/build-districts.mjs
           node scripts/build-streets.mjs
           node scripts/build-shapes.mjs --city malmo
-          node scripts/build-quiz.mjs --city malmo
+          node scripts/build-quiz.mjs --city malmo --pmtiles data/cache/malmo.pmtiles
 
       - name: Publish the map data
         if: steps.release.outputs.exists == 'false'

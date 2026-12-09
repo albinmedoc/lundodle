@@ -13,6 +13,7 @@ test('the map data release covers every step of the workflow that builds it', ()
   const steps = workflow.slice(workflow.indexOf('Build the map data'), workflow.indexOf('Publish the map data'));
   const run = [...steps.matchAll(/scripts\/[\w-]+\.(?:mjs|sh)/g)].map(([path]) => path).filter((p) => p !== 'scripts/build-quiz.mjs');
   assert.deepEqual([...new Set(run)].sort(), [...PIPELINE].sort());
+  assert.match(steps, /scripts\/build-quiz\.mjs --city malmo --pmtiles data\/cache\/malmo\.pmtiles/);
 });
 
 test('the map data release is named after what the pipeline reads', () => {
