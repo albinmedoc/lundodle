@@ -306,11 +306,12 @@ export function generatedFileExists(context: CityContext, relative: string): boo
 
 export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[]): void {
   const lock = context.cachePath('.generated-publication.lock');
-  for (const { relative } of writes) context.generatedPath(relative);
   mkdirSync(context.cache, { recursive: true });
   const timeout = Number(process.env.LUNDODLE_GENERATED_LOCK_TIMEOUT_MS ?? 30000);
   const held = acquireBuildLock(lock, { timeout });
   try {
+    context.cachePath('.generated-publication.lock');
+    for (const { relative } of writes) context.generatedPath(relative);
     writeScopedFiles(writes, {
       path: (relative) => context.generatedPath(relative),
       label: 'generated',
