@@ -37,6 +37,21 @@ function safePath(root: string, relative: string): string {
   return out;
 }
 
+function generatedPath(root: string, relative: string): string {
+  const out = safePath(root, relative);
+  let current = root;
+  for (const part of relative.split(/[\\/]/)) {
+    current = resolve(current, part);
+    try {
+      if (lstatSync(current).isSymbolicLink()) throw new Error(`unsafe generated path (symlink): ${relative}`);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') break;
+      throw error;
+    }
+  }
+  return out;
+}
+
 const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'storageNamespace', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
 const MAP = ['file', 'minZoom', 'maxZoom'];
 const FEATURES = ['handmadeDays'];
@@ -87,6 +102,8 @@ export type CityContext = {
   build: string;
   cache: string;
   path: (relative: string) => string;
+  buildPath: (relative: string) => string;
+  cachePath: (relative: string) => string;
 };
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {
@@ -111,8 +128,10 @@ export function cityContext(id: string, root = ROOT): CityContext {
   return {
     config,
     root,
-    build: safePath(root, 'build'),
-    cache: safePath(root, 'data/cache'),
+    build: generatedPath(root, `build/${id}`),
+    cache: generatedPath(root, `.cache/${id}`),
     path: (relative) => safePath(root, relative),
+    buildPath: (relative) => generatedPath(root, `build/${id}/${relative}`),
+    cachePath: (relative) => generatedPath(root, `.cache/${id}/${relative}`),
   };
 }

@@ -1,17 +1,24 @@
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { dailySet, laterKey, setId } from '../../app/daily.mts';
 import type { Played, Quiz } from '../../types/data.ts';
 import { readJson } from './args.mts';
-import { quizCity } from './quiz.mts';
+import type { CityContext } from './city.mts';
+import { runtimeCityConfig } from './city.mts';
+import { assertQuizCity, quizCity } from './quiz.mts';
 
-export function buildQuiz(out: string, ...extra: string[]): Quiz {
+const SCRIPT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const BUILD_QUIZ = resolve(SCRIPT_ROOT, 'scripts/build-quiz.mjs');
+
+export function buildQuiz(context: CityContext, out: string, ...extra: string[]): Quiz {
   try {
-    execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--out', out, ...extra], { stdio: 'pipe' });
+    execFileSync(process.execPath, [BUILD_QUIZ, '--city', context.config.id, '--city-root', context.root, '--out', out, ...extra], { cwd: SCRIPT_ROOT, stdio: 'pipe' });
   } catch (err) {
     throw new Error(`the quiz does not build:\n${String((err as { stderr: unknown }).stderr).trim()}`);
   }
   const quiz = readJson(out) as Quiz;
-  return { ...quiz, city: quizCity(quiz) };
+  return { ...quiz, city: assertQuizCity(quiz, runtimeCityConfig(context.config)) };
 }
 
 const asked = (quiz: Quiz, day: string): string => JSON.stringify(dailySet(quiz.city, quiz.items, day, quiz.decoys, quiz.made)

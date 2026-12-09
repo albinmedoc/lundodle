@@ -146,7 +146,7 @@ test('the palette is applied to the basemap', { skip }, async () => {
 });
 
 test('a day made by hand thanks its maker by its title before the first question, once, and a full score shows the day builder that day only', { skip }, async () => {
-  const quiz = readJson('build/data/quiz.json');
+  const quiz = readJson('build/malmo/data/quiz.json');
   const key = clock.day;
   const slots = dailySet(MALMO, quiz.items, key, quiz.decoys).map((q, i) => ({ target: q.target.name, type: q.type, seed: i + 1 }));
   const made = { [key]: { by: 'Kim', title: 'Broarnas dag', slots } };

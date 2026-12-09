@@ -1,18 +1,23 @@
-import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
-import { MOUNTS, MOVED, movedPage } from './lib/site.mts';
+import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { basename, dirname, resolve, join } from 'node:path';
+import { mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, declares, isTyped } from './lib/strip.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
+import { acquireBuildLock } from './lib/build-lock.mts';
 
-const out = arg('--out', 'build/site');
-const city = cityContext(cityArg(), arg('--city-root', undefined)).config;
-assertQuizCity(readJson('build/data/quiz.json'), runtimeCityConfig(city));
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const city = context.config;
+const out = arg('--out', context.buildPath('site'));
+const mounts = mountsFor(context);
+const selected = runtimeCityConfig(city);
+assertQuizCity(readJson(context.buildPath('data/quiz.json')), selected);
+assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
 
-const missing = MOUNTS.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));
+const missing = mounts.map((m) => m.file ?? m.dir).filter((p) => !existsSync(p));
 if (missing.length) {
   console.error('FATAL: nothing to copy from:');
   for (const p of missing) console.error(`  ${p}`);
@@ -20,48 +25,68 @@ if (missing.length) {
   process.exit(1);
 }
 
-const tmp = `${out}.tmp`;
-rmSync(tmp, { recursive: true, force: true });
-mkdirSync(tmp, { recursive: true });
-
-for (const m of MOUNTS) {
-  const rel = m.url.replace(/^\/+/, '').replace(/\/+$/, '');
-  const dest = rel ? join(tmp, rel) : tmp;
-  if (m.file) {
-    mkdirSync(resolve(dest, '..'), { recursive: true });
-    cpSync(m.file, dest);
-  } else {
-    cpSync(m.dir, dest, { recursive: true });
+const lock = join(dirname(out), `.${basename(out)}.lock`);
+const timeout = Number(process.env.LUNDODLE_BUILD_LOCK_TIMEOUT_MS ?? 30000);
+const held = acquireBuildLock(lock, { timeout });
+const token = held.token;
+const tmp = join(dirname(out), `.${basename(out)}.tmp-${token}`);
+const backup = join(dirname(out), `.${basename(out)}.backup-${token}`);
+let hash;
+let map;
+try {
+  mkdirSync(tmp);
+  for (const m of mounts) {
+    const rel = m.url.replace(/^\/+/, '').replace(/\/+$/, '');
+    const dest = rel ? join(tmp, rel) : tmp;
+    if (m.file) {
+      mkdirSync(resolve(dest, '..'), { recursive: true });
+      cpSync(m.file, dest);
+    } else {
+      cpSync(m.dir, dest, { recursive: true });
+    }
   }
+  if (process.env.LUNDODLE_BUILD_SITE_FAIL === 'copy') throw new Error('injected build-site copy failure');
+
+  for (const entry of readdirSync(tmp, { recursive: true, withFileTypes: true })) {
+    const file = join(entry.parentPath, entry.name);
+    if (!entry.isFile() || entry.parentPath.includes('vendor')) continue;
+    if (declares(file)) { rmSync(file); continue; }
+    const body = built(file);
+    if (isTyped(file)) rmSync(file);
+    if (typeof body === 'string') writeFileSync(builtName(file), body);
+  }
+
+  const template = join(tmp, 'index.template.html');
+  writeFileSync(join(tmp, 'index.html'), renderTemplate(readFileSync(template, 'utf8'), siteModel(city)));
+  rmSync(template);
+
+  for (const url of MOVED) {
+    const dest = join(tmp, url);
+    mkdirSync(dest, { recursive: true });
+    writeFileSync(join(dest, 'index.html'), movedPage(city.productName));
+  }
+
+  const worker = join(tmp, 'sw.js');
+  hash = codeHash(tmp);
+  map = mapHash(tmp);
+  writeFileSync(worker, stampWorker(readFileSync(worker, 'utf8'), city.id, hash, map));
+  if (process.env.LUNDODLE_BUILD_SITE_FAIL === 'stamp') throw new Error('injected build-site stamp failure');
+
+  if (existsSync(out)) renameSync(out, backup);
+  try {
+    if (process.env.LUNDODLE_BUILD_SITE_FAIL === 'publish') throw new Error('injected build-site publication failure');
+    renameSync(tmp, out);
+    rmSync(backup, { recursive: true, force: true });
+  } catch (error) {
+    if (existsSync(backup) && !existsSync(out)) renameSync(backup, out);
+    throw error;
+  }
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+  if (existsSync(backup) && !existsSync(out)) renameSync(backup, out);
+  rmSync(backup, { recursive: true, force: true });
+  held.release();
 }
-
-for (const entry of readdirSync(tmp, { recursive: true, withFileTypes: true })) {
-  const file = join(entry.parentPath, entry.name);
-  if (!entry.isFile() || entry.parentPath.includes('vendor')) continue;
-  if (declares(file)) { rmSync(file); continue; }
-  const body = built(file);
-  if (isTyped(file)) rmSync(file);
-  if (typeof body === 'string') writeFileSync(builtName(file), body);
-}
-
-const template = join(tmp, 'index.template.html');
-writeFileSync(join(tmp, 'index.html'), renderTemplate(readFileSync(template, 'utf8'), siteModel(city)));
-rmSync(template);
-
-for (const url of MOVED) {
-  const dest = join(tmp, url);
-  mkdirSync(dest, { recursive: true });
-  writeFileSync(join(dest, 'index.html'), movedPage(city.productName));
-}
-
-const worker = join(tmp, 'sw.js');
-const hash = codeHash(tmp);
-const map = mapHash(tmp);
-writeFileSync(worker, stampWorker(readFileSync(worker, 'utf8'), city.id, hash, map));
-
-rmSync(out, { recursive: true, force: true });
-cpSync(tmp, out, { recursive: true });
-rmSync(tmp, { recursive: true, force: true });
 
 let bytes = 0;
 let files = 0;

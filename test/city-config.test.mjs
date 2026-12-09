@@ -42,8 +42,8 @@ test('Malmö has a validated city profile and current path roots', () => {
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));
-  assert.equal(city.build, resolve('build'));
-  assert.equal(city.cache, resolve('data/cache'));
+  assert.equal(city.build, resolve('build/malmo'));
+  assert.equal(city.cache, resolve('.cache/malmo'));
   assert.equal(city.path('learn/core.json'), resolve('learn/core.json'));
 });
 
@@ -132,14 +132,14 @@ test('serve validates the selected quiz city before normal, fake or trickle star
   const root = mkdtempSync(join(tmpdir(), 'serve-city-'));
   try {
     mkdirSync(join(root, 'app'), { recursive: true });
-    mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'build/lund/data'), { recursive: true });
     mkdirSync(join(root, 'cities/lund'), { recursive: true });
     mkdirSync(join(root, 'worker'), { recursive: true });
     symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
     symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
     const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
     writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
-    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
+    writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
     for (const extra of [[], ['--fake', '1'], ['--trickle', '1']]) {
       const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'lund', '--city-root', root, '--port', '1', ...extra], {
         cwd: root,
@@ -154,7 +154,7 @@ test('serve validates the selected quiz city before normal, fake or trickle star
       assert.doesNotMatch(run.stderr, /EADDRINUSE|TypeError/, label);
     }
     const wrongDomain = { ...runtimeCityConfig(lund), domain: 'wrong.example' };
-    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: wrongDomain, items: [] }));
+    writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: wrongDomain, items: [] }));
     for (const extra of [[], ['--fake', '1'], ['--trickle', '1']]) {
       const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'lund', '--city-root', root, '--port', '1', ...extra], {
         cwd: root,
@@ -175,18 +175,18 @@ test('build-site validates quiz identity before touching an existing output', ()
   const root = mkdtempSync(join(tmpdir(), 'build-city-'));
   const out = join(root, 'site');
   try {
-    mkdirSync(join(root, 'build/data'), { recursive: true });
+    mkdirSync(join(root, 'build/lund/data'), { recursive: true });
     mkdirSync(join(root, 'cities/lund'), { recursive: true });
     mkdirSync(out, { recursive: true });
     const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
     writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
-    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
+    writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
     writeFileSync(join(out, 'marker'), 'keep');
     const run = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'lund', '--city-root', root, '--out', out], { cwd: root, encoding: 'utf8' });
     assert.notEqual(run.status, 0);
     assert.match(run.stderr, /quiz city id: expected lund, got malmo/);
     assert.equal(readFileSync(join(out, 'marker'), 'utf8'), 'keep');
-    writeFileSync(join(root, 'build/data/quiz.json'), JSON.stringify({ city: { ...runtimeCityConfig(lund), domain: 'wrong.example' }, items: [] }));
+    writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: { ...runtimeCityConfig(lund), domain: 'wrong.example' }, items: [] }));
     const sameId = spawnSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'lund', '--city-root', root, '--out', out], { cwd: root, encoding: 'utf8' });
     assert.notEqual(sameId.status, 0);
     assert.match(sameId.stderr, /quiz city domain: expected lundodle.se, got wrong.example/);
@@ -234,6 +234,8 @@ test('city paths stay within the repository root', () => {
     assert.throws(() => city.path(relative), /unsafe path/);
   }
   assert.equal(city.path('cities/malmo/bbox.json'), resolve('cities/malmo/bbox.json'));
+  assert.equal(city.buildPath('data/quiz.json'), resolve('build/malmo/data/quiz.json'));
+  assert.equal(city.cachePath('map.pmtiles'), resolve('.cache/malmo/map.pmtiles'));
 });
 
 test('city paths reject symlink escapes and allow new outputs', () => {
@@ -243,6 +245,12 @@ test('city paths reject symlink escapes and allow new outputs', () => {
     const context = city.load();
     symlinkSync(outside, join(context.root, 'link'));
     assert.throws(() => context.path('link/secret'), /unsafe path/);
+    mkdirSync(join(context.root, 'build'), { recursive: true });
+    symlinkSync(outside, join(context.root, 'build/test'));
+    assert.throws(() => context.buildPath('secret'), /unsafe path/);
+    mkdirSync(join(context.root, '.cache'), { recursive: true });
+    symlinkSync(outside, join(context.root, '.cache/test'));
+    assert.throws(() => context.cachePath('secret'), /unsafe path/);
     assert.equal(context.path('new/deeper/file'), join(context.root, 'new/deeper/file'));
   } finally {
     city.remove();

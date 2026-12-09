@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { distanceTo } from '../app/geo.mjs';
+import { arg } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
 const outFile = arg('--out', 'data/cache/shapes.json');
 const tmp = 'data/cache';

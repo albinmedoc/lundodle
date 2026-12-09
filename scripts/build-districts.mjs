@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { arg } from './lib/args.mts';
 
-const args = process.argv.slice(2);
-const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const outDir = arg('--out', 'build/data');
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
 const tmp = 'data/cache';

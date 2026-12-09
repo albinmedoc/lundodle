@@ -25,7 +25,7 @@ export function clockOn(day = DAY) {
 }
 
 export async function serve(port, { shift = 0 } = {}, ...args) {
-  const child = spawn(process.execPath, ['scripts/serve.mjs', '--port', String(port), '--shift', String(shift), ...args], { stdio: 'ignore' });
+  const child = spawn(process.execPath, ['scripts/serve.mjs', '--city', 'malmo', '--port', String(port), '--shift', String(shift), ...args], { stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break; } catch {}
     await new Promise((r) => setTimeout(r, 100));
@@ -69,7 +69,7 @@ export async function underway(page, options) {
   await page.waitForSelector('#question:not([hidden])', options);
 }
 
-const NEEDED = ['build/style.json', 'build/data/quiz.json', 'build/data/quiz-all.json', 'data/cache/malmo.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
+const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', 'build/malmo/data/quiz-all.json', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
 
 export function site() {
   process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';

@@ -18,9 +18,38 @@ export function cityArg(argv = args, warn: (message: string) => void = console.w
   return id;
 }
 
+function valueArg<T>(argv: string[], name: string, fallback: T): string | T {
+  const at = argv.indexOf(name);
+  if (at < 0) return fallback;
+  const value = argv[at + 1];
+  if (!value || value.startsWith('--')) throw new Error(`${name} requires a value`);
+  return value;
+}
+
+export function takeArg<T>(argv: string[], name: string, fallback: T): string | T {
+  const at = argv.indexOf(name);
+  if (at < 0) return fallback;
+  const value = valueArg(argv, name, fallback);
+  argv.splice(at, 2);
+  return value;
+}
+
 export function arg<T>(name: string, fallback: T): string | T {
-  const at = args.indexOf(name);
-  return at >= 0 ? args[at + 1] : fallback;
+  return valueArg(args, name, fallback);
+}
+
+type NumberOptions = { integer?: boolean, min?: number, max?: number, description: string };
+
+export function numberArg(name: string, fallback: number, options: NumberOptions): number {
+  const raw = arg(name, fallback);
+  const value = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(value)
+    || (options.integer && !Number.isInteger(value))
+    || (options.min !== undefined && value < options.min)
+    || (options.max !== undefined && value > options.max)) {
+    throw new Error(`${name} must be ${options.description}`);
+  }
+  return value;
 }
 
 export const readJson = (file: string): any => JSON.parse(readFileSync(file, 'utf8'));

@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { createHash } from 'node:crypto';
 import { createReadStream, statSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, normalize, extname, join } from 'node:path';
-import { DEV_MOUNTS, MIME, MOUNTS, MOVED, movedPage } from './lib/site.mts';
+import { devMountsFor, MIME, mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { stampWorker } from './lib/stamp.mts';
 import { shiftClock } from './lib/clock.mts';
 import { built, sourceFor } from './lib/strip.mts';
@@ -11,26 +12,40 @@ import { localR2 } from './lib/r2.mts';
 import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
-import { arg, cityArg, readJson } from './lib/args.mts';
+import { arg, cityArg, numberArg, readJson } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 
-const port = Number(arg('--port', 8080));
+const port = numberArg('--port', 8080, { integer: true, min: 0, max: 65535, description: 'a valid integer from 0 to 65535' });
 const host = arg('--host', '127.0.0.1');
-const root = resolve(process.cwd());
-const city = cityContext(cityArg(), arg('--city-root', undefined)).config;
-const quiz = readJson('build/data/quiz.json');
-const quizRuntime = assertQuizCity(quiz, runtimeCityConfig(city));
-const index = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(city));
-const db = localD1(arg('--db', ':memory:'));
-const fake = Number(arg('--fake', 0));
-const trickle = Number(arg('--trickle', 0));
-const shift = Number(arg('--shift', 0));
+const cityId = cityArg();
+const cityRoot = arg('--city-root', undefined);
+const dbPath = arg('--db', ':memory:');
+const fake = numberArg('--fake', 0, { integer: true, min: 0, description: 'a finite nonnegative integer' });
+const trickle = numberArg('--trickle', 0, { min: 0, description: 'a finite nonnegative number' });
+const shift = numberArg('--shift', 0, { description: 'a finite number' });
+const hostname = typeof host === 'string' && host.endsWith('.') ? host.slice(0, -1) : host;
+const validHost = typeof hostname === 'string' && hostname.length <= 253 && (isIP(hostname) !== 0 || hostname.split('.').every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part)));
+if (!validHost) throw new Error('--host must be a valid host');
+if (typeof dbPath !== 'string' || dbPath.includes('\0')) throw new Error('--db must be a valid database path');
+const context = cityContext(cityId, cityRoot);
+const root = context.root;
+const city = context.config;
+const siteMounts = mountsFor(context);
+const quiz = readJson(context.buildPath('data/quiz.json'));
+const selected = runtimeCityConfig(city);
+const quizRuntime = assertQuizCity(quiz, selected);
+const required = siteMounts.filter((mount) => ['/style.json', '/data/quiz.json', '/bygg/data/all.json', '/map.pmtiles'].includes(mount.url));
+const missing = required.map((mount) => mount.file).filter((file) => !existsSync(file));
+if (missing.length) throw new Error(`missing selected city artifacts: ${missing.join(', ')}`);
+assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
+const index = renderTemplate(readFileSync(context.path('app/index.template.html'), 'utf8'), siteModel(city));
+const db = localD1(dbPath);
 if (shift) shiftClock(shift);
 const assets = {
   fetch: async (request) => {
-    const mount = MOUNTS.find((m) => m.file && m.url === new URL(request.url).pathname);
+    const mount = siteMounts.find((m) => m.file && m.url === new URL(request.url).pathname);
     return mount && existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
   },
 };
@@ -73,7 +88,7 @@ async function api(req, res, url) {
   console.log(`${reply.status} ${req.method} ${url.pathname}`);
 }
 
-const mounts = [...MOUNTS, ...DEV_MOUNTS]
+const mounts = [...siteMounts, ...devMountsFor(context)]
   .map((m) => ({ ...m, base: m.url.replace(/\/+$/, '') }))
   .sort((a, b) => b.base.length - a.base.length);
 
@@ -108,7 +123,7 @@ function stampedWorker() {
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
-  return stampWorker(readFileSync('app/sw.js', 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
+  return stampWorker(readFileSync(context.path('app/sw.js'), 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
 }
 
 async function live(res, url) {

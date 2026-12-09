@@ -8,7 +8,7 @@ import { WAIT } from '../scripts/lib/made.mts';
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';
 
-const QUIZ = 'build/data/quiz.json';
+const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
 const { items, decoys, made } = skip ? { items: [], decoys: [] } : readJson(QUIZ);
 const { launch: LAUNCH, spaced: SPACED } = MALMO.dates;

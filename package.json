@@ -9,6 +9,9 @@
   "scripts": {
     "test": "node --test 'test/*.test.mjs'",
     "test:live": "node --test 'test/live/*.test.mjs'",
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/npm-prepare.mjs",
+    "prepare:city": "node scripts/prepare.mjs",
     "serve": "node scripts/serve.mjs",
     "quiz": "node scripts/build-quiz.mjs"
   },

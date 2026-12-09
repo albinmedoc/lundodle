@@ -1,7 +1,9 @@
-import { DEV_MOUNTS, MOUNTS } from './site.mts';
-
 const root = new URL('../../', import.meta.url);
-const dirs = [...MOUNTS, ...DEV_MOUNTS].filter((m) => m.dir).sort((a, b) => b.url.length - a.url.length);
+const dirs = [
+  { url: '/bygg/', dir: 'bygg' },
+  { url: '/dev/', dir: 'dev' },
+  { url: '/', dir: 'app' },
+];
 const served = dirs.map((m) => new URL(`${m.dir}/`, root).href);
 
 export async function resolve(specifier: string, context: { parentURL?: string }, next: (specifier: string, context: object) => unknown) {

@@ -5,16 +5,17 @@ import { decoysFor } from './lib/quiz/decoys.mts';
 import { readInputs } from './lib/quiz/inputs.mts';
 import { quitOn, writeQuiz } from './lib/quiz/output.mts';
 
-const outFile = arg('--out', 'build/data/quiz.json');
-const archive = arg('--pmtiles', 'data/cache/malmo.pmtiles');
 const everything = args.includes('--all');
-const city = runtimeCityConfig(cityContext(cityArg()).config);
+const context = cityContext(cityArg(), arg('--city-root', undefined));
+const outFile = arg('--out', context.buildPath(`data/quiz${everything ? '-all' : ''}.json`));
+const archive = arg('--pmtiles', context.cachePath('map.pmtiles'));
+const city = runtimeCityConfig(context.config);
 
-const docs = readInputs({
-  places: arg('--places', 'places/places.json'),
-  core: arg('--core', 'learn/core.json'),
-  pending: arg('--pending', 'learn/pending.json'),
-  days: arg('--days', 'learn/days.json'),
+const docs = readInputs(context, {
+  places: arg('--places', context.path('places/places.json')),
+  core: arg('--core', context.path('learn/core.json')),
+  pending: arg('--pending', context.path('learn/pending.json')),
+  days: arg('--days', context.path('learn/days.json')),
 });
 
 const problems = [];

@@ -1,15 +1,41 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { differs, proofOf } from '../scripts/lib/proof.mts';
+import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 
-const skip = !existsSync('build/data/quiz.json') || !existsSync('build/data/quiz-all.json') ? 'build/data is missing' : false;
+const skip = !existsSync('build/malmo/data/quiz.json') || !existsSync('build/malmo/data/quiz-all.json') ? 'build/malmo/data is missing' : false;
+const selected = runtimeCityConfig(cityContext('malmo').config);
 
 test('a build is the same game as itself, and a month that differs is named', { skip }, async () => {
-  const a = await proofOf('.', '2026-11-25');
-  const b = await proofOf('.', '2026-11-25');
+  const a = await proofOf('.', '2026-11-25', selected);
+  const b = await proofOf('.', '2026-11-25', selected);
   assert.deepEqual(differs(a, b), []);
   assert.ok(Object.keys(a.days).includes('2027-11'));
   const other = { ...b, quiz: 'x', days: { ...b.days, '2027-01': 'x' } };
-  assert.deepEqual(differs(a, other), ['build/data/quiz.json', 'what is asked, shown or scored in 2027-01']);
+  assert.deepEqual(differs(a, other), ['build/malmo/data/quiz.json', 'what is asked, shown or scored in 2027-01']);
+});
+
+test('proof validates both quiz artifacts against every selected runtime city field before hashing', { skip }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
+  try {
+    symlinkSync(resolve('app'), join(root, 'app'));
+    mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
+    for (const name of ['quiz.json', 'quiz-all.json']) cpSync(resolve(`build/malmo/data/${name}`), join(root, `build/malmo/data/${name}`));
+    const originals = Object.fromEntries(['quiz.json', 'quiz-all.json'].map((name) => [name, readFileSync(join(root, `build/malmo/data/${name}`), 'utf8')]));
+    for (const name of ['quiz.json', 'quiz-all.json']) {
+      const file = join(root, `build/malmo/data/${name}`);
+      writeFileSync(file, JSON.stringify({ city: { ...selected, domain: 'wrong.example' }, items: [] }));
+      await assert.rejects(proofOf(root, '2026-11-25', selected), /quiz city domain: expected malmodle\.se, got wrong\.example/);
+      writeFileSync(file, JSON.stringify({ city: { ...selected, id: 'lund' }, items: [] }));
+      await assert.rejects(proofOf(root, '2026-11-25', selected), /quiz city id: expected malmo, got lund/);
+      writeFileSync(file, JSON.stringify({ city: null, items: [] }));
+      await assert.rejects(proofOf(root, '2026-11-25', selected), /invalid quiz city/);
+      writeFileSync(file, originals[name]);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

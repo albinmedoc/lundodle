@@ -1,19 +1,23 @@
-import { spawnSync } from 'node:child_process';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext } from './lib/city.mts';
+import { runNodeStep } from './lib/orchestrate.mts';
 
-const STEPS = [
+const city = cityArg();
+const root = arg('--city-root', undefined);
+cityContext(city, root);
+const cityRoot = root ? ['--city-root', root] : [];
+const selected = ['--city', city, ...cityRoot];
+const steps = [
   ['scripts/fetch-app-assets.mjs'],
   ['scripts/build-icons.mjs'],
-  ['scripts/build-style.mjs'],
+  ['scripts/build-style.mjs', ...selected],
   ['scripts/fetch-dev-assets.mjs'],
-  ['scripts/build-quiz.mjs'],
-  ['scripts/build-quiz.mjs', '--all', '--out', 'build/data/quiz-all.json'],
+  ['scripts/stage-map.mjs', ...selected],
+  ['scripts/build-quiz.mjs', ...selected],
+  ['scripts/build-quiz.mjs', '--all', ...selected],
 ];
 
-for (const step of STEPS) {
-  console.log(`prepare: node ${step.join(' ')}`);
-  const { status } = spawnSync(process.execPath, step, { stdio: 'inherit' });
-  if (status !== 0) {
-    console.error(`prepare: node ${step.join(' ')} failed`);
-    process.exit(status ?? 1);
-  }
+for (const step of steps) {
+  const status = runNodeStep(step, 'prepare');
+  if (status !== 0) process.exit(status);
 }
