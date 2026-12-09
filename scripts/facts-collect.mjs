@@ -1,12 +1,12 @@
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { arg, cityArg, readJson } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, readCityDir, readCityJson, writeCityText } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const USER_AGENT = 'malmoemaps-build/1.0 (Lar dig Malmo, a daily map quiz; https://github.com/OskarDamkjaer)';
-const CACHE = 'data/cache/facts';
-const OUT = context.cityPath('places/facts');
+const CACHE = context.path('data/cache/facts');
+const OUT = 'places/facts';
 const CAP = 3000;
 const OSM_KEYS = ['start_date', 'architect', 'cuisine', 'heritage', 'building', 'operator', 'description', 'amenity', 'shop', 'tourism', 'leisure', 'historic', 'sport', 'brand'];
 const WIKIDATA_PROPS = { P31: 'instance of', P571: 'inception', P1619: 'opening', P576: 'dissolved', P84: 'architect', P1435: 'heritage designation', P138: 'named after', P149: 'architectural style', P2048: 'height' };
@@ -188,16 +188,14 @@ function whiteGuide(doc, name) {
 async function main() {
   const only = process.argv.includes('--only') ? new Set(process.argv[process.argv.indexOf('--only') + 1].split(',').map((s) => s.trim())) : null;
   await mkdir(CACHE, { recursive: true });
-  await mkdir(OUT, { recursive: true });
   const [core, pending, places, sources, intros, overpass, voyageSv, voyageEn, konst, wg] = await Promise.all([
-    readJson(context.cityPath('learn/core.json')), readJson(context.cityPath('learn/pending.json')), readJson(context.cityPath('places/places.json')), readJson(context.cityPath('learn/sources.json')), readJson('data/cache/places/wikipedia-intros.json'),
-    readJson('data/cache/places/overpass.json'), readJson('data/cache/places/wikivoyage-sv.json'), readJson('data/cache/places/wikivoyage-en.json'),
-    readJson('data/cache/places/malmo-konst.geojson'), readJson('data/cache/places/whiteguide.json'),
+    readCityJson(context, 'learn/core.json'), readCityJson(context, 'learn/pending.json'), readCityJson(context, 'places/places.json'), readCityJson(context, 'learn/sources.json'), readJson(context.path('data/cache/places/wikipedia-intros.json')),
+    readJson(context.path('data/cache/places/overpass.json')), readJson(context.path('data/cache/places/wikivoyage-sv.json')), readJson(context.path('data/cache/places/wikivoyage-en.json')),
+    readJson(context.path('data/cache/places/malmo-konst.geojson')), readJson(context.path('data/cache/places/whiteguide.json')),
   ]);
   const research = new Map();
-  const researchDir = context.cityPath('places/research');
-  for (const f of (await readdir(researchDir)).filter((f) => f.endsWith('.json'))) {
-    const doc = await readJson(context.cityPath(`places/research/${f}`));
+  for (const f of readCityDir(context, 'places/research').filter((f) => f.endsWith('.json'))) {
+    const doc = readCityJson(context, `places/research/${f}`);
     for (const r of [...(doc.core ?? []), ...(doc.everything ?? [])]) if (r.why) research.set(r.name, r.why);
   }
   const osm = new Map(overpass.elements.map((e) => [`${e.type}/${e.id}`, e.tags ?? {}]));
@@ -273,7 +271,7 @@ async function main() {
     if (isThin) thin++;
     const commons = entity?.claims?.P373?.[0]?.mainsnak?.datavalue?.value ?? null;
     const doc = { name, kind, ...(place && { category: place.category }), thin: isThin, ...(commons && { commons }), snippets };
-    await writeFile(`${OUT}/${slug(name)}.json`, `${JSON.stringify(doc, null, 2)}\n`);
+    writeCityText(context, `${OUT}/${slug(name)}.json`, `${JSON.stringify(doc, null, 2)}\n`);
     console.log(`${isThin ? 'thin ' : '     '} ${kind.padEnd(8)} ${name}: ${snippets.map((s) => s.id).join(', ')}`);
   }
   console.log(`${thin} thin`);

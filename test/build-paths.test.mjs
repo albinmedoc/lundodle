@@ -88,9 +88,10 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
   assert.deepEqual(found, [
     'scripts/build-districts.mjs:5',
     'scripts/build-streets.mjs:10',
-    'scripts/fetch-dev-assets.mjs:15',
-    'scripts/fetch-dev-assets.mjs:16',
-    'scripts/lib/quiz/inputs.mts:9',
+    'scripts/fetch-dev-assets.mjs:13',
+    'scripts/fetch-dev-assets.mjs:14',
+    'scripts/lib/quiz/inputs.mts:13',
+    'scripts/proof.mjs:29',
   ]);
 });
 
@@ -446,6 +447,30 @@ test('strict valued options fail before child execution and never consume anothe
     assert.equal(existsSync(resolve('--pmtiles')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('prepare runs every child in the external repository root instead of a hostile cwd or the controller checkout', () => {
+  const { root } = dualCityRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'prepare-hostile-cwd-'));
+  try {
+    const log = join(hostile, 'prepare-children.jsonl');
+    const runner = join(hostile, 'runner.mjs');
+    writeFileSync(runner, `#!/usr/bin/env node\nimport { appendFileSync } from 'node:fs'; appendFileSync(${JSON.stringify(log)}, JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2) }) + '\\n');`);
+    chmodSync(runner, 0o755);
+    const run = spawnSync(process.execPath, [resolve('scripts/prepare.mjs'), '--city', 'alpha', '--city-root', root], {
+      cwd: hostile,
+      env: { ...process.env, LUNDODLE_CHILD_RUNNER: runner },
+      encoding: 'utf8',
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const children = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.equal(children.length, 7);
+    assert.deepEqual([...new Set(children.map(({ cwd }) => cwd))], [root]);
+    assert.deepEqual(readdirSync(hostile).sort(), ['prepare-children.jsonl', 'runner.mjs']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
   }
 });
 

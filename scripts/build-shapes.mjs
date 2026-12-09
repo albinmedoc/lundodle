@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { distanceTo } from '../app/geo.mjs';
 import { arg, cityArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityContext, readCityJson } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const pbf = arg('--pbf', 'data/cache/malmo.osm.pbf');
@@ -13,10 +13,10 @@ const NEAR_M = 250;
 
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const places = [
-  ...json(context.cityPath('learn/bridges.json')).bridges
+  ...readCityJson(context, 'learn/bridges.json').bridges
     .filter((b) => b.osm?.length && b.lat != null)
     .map((b) => ({ name: b.name, kind: 'bridge', ids: b.osm, point: [b.lon, b.lat] })),
-  ...json(context.cityPath('places/places.json')).places
+  ...readCityJson(context, 'places/places.json').places
     .filter((p) => p.osm.length)
     .map((p) => ({ name: p.name, kind: 'place', ids: p.osm, point: p.lat != null ? [p.lon, p.lat] : null })),
 ];

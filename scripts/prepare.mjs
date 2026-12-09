@@ -4,7 +4,7 @@ import { runNodeStep } from './lib/orchestrate.mts';
 
 const city = cityArg();
 const root = arg('--city-root', undefined);
-cityContext(city, root);
+const context = cityContext(city, root);
 const cityRoot = root ? ['--city-root', root] : [];
 const selected = ['--city', city, ...cityRoot];
 const steps = [
@@ -18,6 +18,6 @@ const steps = [
 ];
 
 for (const step of steps) {
-  const status = runNodeStep(step, 'prepare');
+  const status = runNodeStep(step, 'prepare', context.root);
   if (status !== 0) process.exit(status);
 }

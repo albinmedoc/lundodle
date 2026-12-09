@@ -1,7 +1,7 @@
-import { existsSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { devAssetsTag } from './lib/dev-assets.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext } from './lib/city.mts';
@@ -9,17 +9,16 @@ import { cityContext } from './lib/city.mts';
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const TAG = devAssetsTag(context);
 const FILE = 'dev-assets.tar.gz';
-const STAMP = 'data/cache/dev-assets.tag';
-
 const CHECKS = [
   'build/data/districts.geojson',
   'data/cache/malmo.pmtiles',
   'data/cache/streets.json',
   'data/cache/shapes.json',
-];
+].map((path) => context.path(path));
+const STAMP = context.path('data/cache/dev-assets.tag');
 
 function allPresent() {
-  return CHECKS.every((p) => existsSync(p));
+  return CHECKS.every((path) => existsSync(path));
 }
 
 const stamp = existsSync(STAMP) ? readFileSync(STAMP, 'utf8').trim() : '';
@@ -29,7 +28,7 @@ if (allPresent() && stamp === TAG) {
   process.exit(0);
 }
 
-const tmp = join('/tmp', `dev-assets-${process.pid}.tar.gz`);
+const tmp = context.path(`data/cache/.dev-assets-${process.pid}.tar.gz`);
 
 function repository() {
   if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
@@ -80,6 +79,7 @@ function download() {
   }
   console.log(`fetch-dev-assets: downloading ${tag}/${FILE} …`);
   expected = asset(repo, tag, `${FILE}.sha256`).toString().trim();
+  mkdirSync(dirname(tmp), { recursive: true });
   writeFileSync(tmp, asset(repo, tag, FILE));
 }
 
@@ -95,7 +95,7 @@ function verify() {
 
 function unpack() {
   console.log('fetch-dev-assets: unpacking …');
-  execSync(`tar xzf "${tmp}" 2>/dev/null`, { stdio: 'inherit' });
+  execFileSync('tar', ['xzf', tmp, '-C', context.root], { stdio: 'inherit' });
   rmSync(tmp, { force: true });
 }
 

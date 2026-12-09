@@ -9,6 +9,12 @@ Reviewed commit: `ef62711083b5945eb3b139156b7de6a9d9870ca0` on `refactor/city-co
 - The browser application is the unbundled module tree in `app/`. `scripts/build-site.mjs` copies it to `build/site`, strips TypeScript syntax, and mounts the generated style, quiz data, `malmo.pmtiles`, and the `bygg/` day builder.
 - `worker/index.mts` serves `/api/*` beside the static site. `wrangler.jsonc` binds the site to `build/site`, results to D1, and live aggregate data to R2.
 
+## Filesystem safety boundary
+
+City-scoped production reads and writes accept a `CityContext` plus a relative city path and revalidate containment and symlink components at the I/O boundary. Writes stage same-directory temporary files, revalidate immediately before atomic replacement, and roll back multi-file editorial publication failures. This closes the retained-path replacement case where a city directory is swapped after context creation but before the later read or write.
+
+This is not a kernel-level guarantee against a process that can mutate the repository concurrently inside the final synchronous validation-and-rename sequence. Node does not expose Linux `openat2` directory-fd resolution for these operations, so the build assumes its workspace is not being actively rewritten by a privileged filesystem attacker.
+
 ## Verification
 
 Environment: Node `v22.22.2`, npm `11.11.0`.

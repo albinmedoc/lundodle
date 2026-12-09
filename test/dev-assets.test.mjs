@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -88,5 +88,37 @@ test('the legacy tag hashes only the selected city inputs', () => {
     assert.notEqual(devAssetsTag(alpha), before);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('fetch-dev-assets ignores matching assets and stamp in a hostile cwd for an external city root', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-external-'));
+  const hostile = mkdtempSync(join(tmpdir(), 'dev-assets-hostile-'));
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    const context = cityContext('malmo', external);
+    const tag = devAssetsTag(context);
+    for (const file of ['build/data/districts.geojson', 'data/cache/malmo.pmtiles', 'data/cache/streets.json', 'data/cache/shapes.json']) {
+      mkdirSync(join(hostile, file, '..'), { recursive: true });
+      writeFileSync(join(hostile, file), 'hostile');
+    }
+    writeFileSync(join(hostile, 'data/cache/dev-assets.tag'), `${tag}\n`);
+    mkdirSync(join(hostile, 'bin'));
+    const gh = join(hostile, 'bin/gh');
+    writeFileSync(gh, '#!/bin/sh\nexit 1\n');
+    chmodSync(gh, 0o755);
+    assert.throws(() => execFileSync(process.execPath, [join(process.cwd(), 'scripts/fetch-dev-assets.mjs'), '--city', 'malmo', '--city-root', external], {
+      cwd: hostile,
+      env: { ...process.env, CI: '1', GITHUB_REPOSITORY: 'owner/repo', PATH: `${join(hostile, 'bin')}:${process.env.PATH}` },
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }), (error) => {
+      assert.doesNotMatch(`${error.stdout ?? ''}${error.stderr ?? ''}`, /present, nothing to do/);
+      return true;
+    });
+    assert.equal(readFileSync(join(hostile, 'data/cache/dev-assets.tag'), 'utf8'), `${tag}\n`);
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
   }
 });

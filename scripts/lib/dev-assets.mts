@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, resolve } from 'node:path';
 import type { CityContext } from './city.mts';
+import { readCityText } from './city.mts';
 
 export const PIPELINE = [
   'scripts/build-basemap.sh',
@@ -22,7 +23,8 @@ export function sources(context: CityContext): string[] {
     file = relative(context.root, resolve(context.root, file));
     if (seen.has(file)) return;
     seen.add(file);
-    const text = readFileSync(context.path(file), 'utf8');
+    const cityPrefix = `cities/${context.config.id}/`;
+    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(context.path(file), 'utf8');
     for (const [, rel] of text.matchAll(IMPORT)) visit(normalize(join(dirname(file), rel)));
     for (const [, path] of text.matchAll(PATH)) if (!MADE.test(path) && existsSync(context.path(path))) visit(path);
   };
@@ -40,6 +42,10 @@ export function read(file: string, text = readFileSync(file, 'utf8')): string {
 
 export function devAssetsTag(context: CityContext): string {
   const hash = createHash('sha256');
-  for (const file of sources(context)) hash.update(`${file}\0`).update(read(file, readFileSync(context.path(file), 'utf8'))).update('\0');
+  const cityPrefix = `cities/${context.config.id}/`;
+  for (const file of sources(context)) {
+    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(context.path(file), 'utf8');
+    hash.update(`${file}\0`).update(read(file, text)).update('\0');
+  }
   return `dev-assets-${hash.digest('hex').slice(0, 12)}`;
 }

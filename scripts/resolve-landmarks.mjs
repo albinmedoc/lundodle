@@ -1,14 +1,13 @@
-import { writeFileSync } from 'node:fs';
 import { geocode } from './lib/nominatim.mjs';
-import { arg, args, cityArg, readJson } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { arg, args, cityArg } from './lib/args.mts';
+import { cityContext, readCityJson, writeCityText } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const refresh = args.includes('--refresh');
-const srcFile = context.cityPath('landmarks/landmarks.json');
+const srcFile = 'landmarks/landmarks.json';
 
-const src = readJson(srcFile);
-const { bbox } = readJson(context.cityPath('bbox.json'));
+const src = readCityJson(context, srcFile);
+const { bbox } = readCityJson(context, 'bbox.json');
 const viewbox = [bbox.west, bbox.south, bbox.east, bbox.north];
 
 const pending = src.landmarks.filter((l) => typeof l.lat !== 'number' || typeof l.lon !== 'number');
@@ -35,7 +34,7 @@ for (const l of pending) {
   console.log(`  · ${l.name}: ${hit.display_name}`);
 }
 
-writeFileSync(srcFile, `${JSON.stringify(src, null, 2)}\n`);
+writeCityText(context, srcFile, `${JSON.stringify(src, null, 2)}\n`);
 
 const unverified = src.landmarks.filter((l) => l.verified !== true).map((l) => l.name);
 if (unverified.length) {

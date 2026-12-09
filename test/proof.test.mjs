@@ -34,6 +34,8 @@ test('proof validates both quiz artifacts against every selected runtime city fi
   const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
   try {
     symlinkSync(resolve('app'), join(root, 'app'));
+    mkdirSync(join(root, 'cities'), { recursive: true });
+    cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
     mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
     for (const name of ['quiz.json', 'quiz-all.json']) cpSync(resolve(`build/malmo/data/${name}`), join(root, `build/malmo/data/${name}`));
     const originals = Object.fromEntries(['quiz.json', 'quiz-all.json'].map((name) => [name, readFileSync(join(root, `build/malmo/data/${name}`), 'utf8')]));

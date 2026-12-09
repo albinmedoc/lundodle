@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dateKey } from '../app/daily.mts';
-import { dataPaths, differs, proofOf } from './lib/proof.mts';
+import { differs, proofOf } from './lib/proof.mts';
+import { gitDataChanges } from './lib/git-city.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 
@@ -14,8 +15,7 @@ const selected = runtimeCityConfig(context.config);
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { cwd: context.root, encoding: 'utf8' });
 
-const data = dataPaths(context);
-const touched = git('diff', '--name-only', base, '--').split('\n').filter((file) => data.some((path) => file === path || file.startsWith(`${path}/`)));
+const touched = gitDataChanges(context, base);
 if (touched.length) {
   console.log(`proof: the data differs from ${base} (${touched.slice(0, 3).join(', ')}${touched.length > 3 ? ', …' : ''}), so the game is meant to`);
   process.exit(0);
@@ -26,7 +26,10 @@ git('worktree', 'add', '--detach', there, base);
 let before;
 try {
   const node = (...a) => execFileSync(process.execPath, a, { cwd: there, stdio: ['ignore', 'ignore', 'inherit'] });
-  node(resolve(there, 'scripts/fetch-dev-assets.mjs'), '--city', city, '--city-root', there);
+  for (const file of ['build/data/districts.geojson', `data/cache/${context.config.map.file}`, 'data/cache/streets.json', 'data/cache/shapes.json']) {
+    mkdirSync(resolve(there, file, '..'), { recursive: true });
+    cpSync(resolve(context.root, file), resolve(there, file));
+  }
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', resolve(there, `data/cache/${context.config.map.file}`));
   before = await proofOf(there, today, selected);

@@ -1,5 +1,6 @@
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { basename, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
 import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
@@ -107,6 +108,87 @@ export type CityContext = {
   buildPath: (relative: string) => string;
   cachePath: (relative: string) => string;
 };
+
+type CityWrite = { relative: string, data: string | Buffer };
+
+function checkedCityPath(context: CityContext, relative: string): string {
+  return safePath(context.cityRoot, relative);
+}
+
+export function readCityText(context: CityContext, relative: string): string {
+  return readFileSync(checkedCityPath(context, relative), 'utf8');
+}
+
+export function readCityJson(context: CityContext, relative: string): any {
+  return JSON.parse(readCityText(context, relative));
+}
+
+export function cityFileExists(context: CityContext, relative: string): boolean {
+  return existsSync(checkedCityPath(context, relative));
+}
+
+export function readCityDir(context: CityContext, relative: string): string[] {
+  return readdirSync(checkedCityPath(context, relative));
+}
+
+export function writeCityFiles(context: CityContext, writes: CityWrite[]): void {
+  const unique = new Set<string>();
+  const staged: Array<{ relative: string, target: string, temp: string, backup: string | null, published: boolean }> = [];
+  try {
+    for (const { relative, data } of writes) {
+      if (unique.has(relative)) throw new Error(`duplicate city write: ${relative}`);
+      unique.add(relative);
+      const target = checkedCityPath(context, relative);
+      const parent = checkedCityPath(context, dirname(relative));
+      mkdirSync(parent, { recursive: true });
+      checkedCityPath(context, relative);
+      const temp = resolve(parent, `.${basename(relative)}.${process.pid}.${randomUUID()}.tmp`);
+      const fd = openSync(temp, 'wx', 0o600);
+      try { writeFileSync(fd, data); } finally { closeSync(fd); }
+      staged.push({ relative, target, temp, backup: null, published: false });
+    }
+    let published = 0;
+    for (const entry of staged) {
+      const target = checkedCityPath(context, entry.relative);
+      if (target !== entry.target || dirname(realpathSync(entry.temp)) !== realpathSync(dirname(target))) throw new Error(`unsafe path: ${entry.relative}`);
+      if (existsSync(target)) {
+        entry.backup = resolve(dirname(target), `.${basename(target)}.${process.pid}.${randomUUID()}.bak`);
+        renameSync(target, entry.backup);
+      }
+      try {
+        checkedCityPath(context, entry.relative);
+        renameSync(entry.temp, target);
+        entry.published = true;
+        published++;
+        const failAfter = Number(process.env.CITY_IO_FAIL_AFTER_PUBLICATIONS ?? 0);
+        if (failAfter && published >= failAfter) throw new Error('injected city publication failure');
+      } catch (error) {
+        if (entry.backup && !existsSync(target)) renameSync(entry.backup, target);
+        throw error;
+      }
+    }
+    for (const entry of staged) if (entry.backup) rmSync(entry.backup, { force: true });
+  } catch (error) {
+    for (const entry of staged.toReversed()) {
+      try {
+        checkedCityPath(context, entry.relative);
+        if (entry.published) rmSync(entry.target, { force: true });
+        if (entry.backup && existsSync(entry.backup)) renameSync(entry.backup, entry.target);
+        rmSync(entry.temp, { force: true });
+      } catch {}
+    }
+    throw error;
+  } finally {
+    for (const entry of staged) {
+      rmSync(entry.temp, { force: true });
+      if (entry.backup) rmSync(entry.backup, { force: true });
+    }
+  }
+}
+
+export function writeCityText(context: CityContext, relative: string, data: string | Buffer): void {
+  writeCityFiles(context, [{ relative, data }]);
+}
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {
   const { id, productName, seedNamespace, dates } = city;

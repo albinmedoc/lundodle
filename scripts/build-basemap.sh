@@ -9,12 +9,11 @@ OUT="$CACHE/malmo.pmtiles"
 JAR=tools/planetiler.jar
 GEOFABRIK="https://download.geofabrik.de/europe/sweden-latest.osm.pbf"
 
-mkdir -p "$CACHE" tools
-
 BBOX=$(node scripts/city-path.mjs "$@" bbox.json)
 read -r WEST SOUTH EAST NORTH < <(node -e '
   const b=require(process.argv[1]).bbox;
   console.log(`${b.west} ${b.south} ${b.east} ${b.north}`);' "$BBOX")
+mkdir -p "$CACHE" tools
 echo "bbox: W$WEST S$SOUTH E$EAST N$NORTH"
 
 if [ -x /opt/homebrew/opt/openjdk@21/bin/java ]; then

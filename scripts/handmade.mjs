@@ -9,8 +9,8 @@ import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
-import { cityArg, readJson, takeArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityArg, takeArg } from './lib/args.mts';
+import { cityContext, readCityJson, writeCityFiles, writeCityText } from './lib/city.mts';
 
 register('./lib/resolve.mts', import.meta.url);
 const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
@@ -24,12 +24,12 @@ const selectedCity = cityArg(args);
 const cityRoot = takeArg(args, '--city-root', undefined);
 takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
-const DAYS = context.cityPath('learn/days.json');
-const DECLINED = context.cityPath('learn/declined.json');
-const QUIZ = context.buildPath('data/quiz.json');
-const ALL = context.buildPath('data/quiz-all.json');
-const REVIEW = context.buildPath('review.json');
-const PLAYED_FILE = context.cityPath(PLAYED);
+const DAYS = 'learn/days.json';
+const DECLINED = 'learn/declined.json';
+const QUIZ = 'data/quiz.json';
+const ALL = 'data/quiz-all.json';
+const REVIEW = 'review.json';
+const PLAYED_FILE = PLAYED;
 const file = takeArg(args, '--db', null);
 const [command = 'review', ...rest] = args;
 
@@ -63,7 +63,7 @@ async function playedBy(players, launch) {
 }
 
 const entryOf = (row) => ({ by: row.name || null, ...(row.title && { title: row.title }), sent: row.id, slots: row.slots.map(({ target, type, seed }) => ({ target, type, seed })) });
-const declinedIn = () => new Set(readJson(DECLINED).declined);
+const declinedIn = () => new Set(readCityJson(context, DECLINED).declined);
 const takenIn = (doc) => new Map(Object.entries(doc.days).filter(([, entry]) => entry.sent).map(([day, entry]) => [entry.sent, day]));
 const outsideOf = (quiz, row) => {
   const inGame = new Map(settled(quiz.items).map((it) => [it.name, it]));
@@ -96,9 +96,9 @@ const fits = (quiz, day, entry) => {
 };
 
 async function review() {
-  const quiz = buildQuiz(context, QUIZ);
-  buildQuiz(context, ALL, '--all');
-  const doc = readJson(DAYS);
+  const quiz = buildQuiz(context, context.buildPath(QUIZ));
+  buildQuiz(context, context.buildPath(ALL), '--all');
+  const doc = readCityJson(context, DAYS);
   const taken = takenIn(doc);
   const all = await sentIn();
   const declined = declinedIn();
@@ -124,7 +124,7 @@ async function review() {
     };
   }).sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9') || a.id - b.id);
   const scheduled = Object.entries(doc.days).map(([day, entry]) => ({ day, by: entry.by ?? null, title: entry.title ?? null, sent: entry.sent ?? null }));
-  writeFileSync(REVIEW, `${JSON.stringify({ today, soonest, apart: APART, scheduled, days }, null, 2)}\n`);
+  writeFileSync(context.buildPath(REVIEW), `${JSON.stringify({ today, soonest, apart: APART, scheduled, days }, null, 2)}\n`);
 
   if (!days.length) console.log('No days are waiting.');
   const rowOf = new Map(rows.map((row) => [row.id, row]));
@@ -156,7 +156,7 @@ function picked() {
 }
 
 async function waiting() {
-  const taken = takenIn(readJson(DAYS));
+  const taken = takenIn(readCityJson(context, DAYS));
   const declined = declinedIn();
   return (await sentIn()).filter((row) => !taken.has(row.id) && !declined.has(row.id)).map((row) => ({ id: row.id, day: null }));
 }
@@ -171,7 +171,7 @@ async function take() {
     if (day && !isDate(day)) throw new Error(`#${id}: ${day} is not a date`);
     if (day && day < soonest) throw new Error(`#${id}: ${day} is too soon: a made day changes the days around it, so the first date is ${soonest}`);
   }
-  const doc = readJson(DAYS);
+  const doc = readCityJson(context, DAYS);
   const taken = takenIn(doc);
   for (const { id } of picks) if (taken.has(id)) throw new Error(`#${id} is already played on ${taken.get(id)}`);
   const declined = declinedIn();
@@ -197,7 +197,7 @@ async function take() {
     if (twins.length && !all) throw new Error(twins.join('\n'));
     for (const line of twins) console.log(`left waiting, ${line}`);
     if (!picks.length) return console.log('No day waiting can be played yet.');
-    const pins = pin(before, readJson(PLAYED_FILE).days, today);
+    const pins = pin(before, readCityJson(context, PLAYED_FILE).days, today);
 
     const dated = picks.filter((p) => p.day).map((p) => ({ day: p.day, entry: entryOf(rows.get(p.id)), label: `#${p.id}` }));
     const unfit = fitTogether(before, dated, fits);
@@ -221,10 +221,9 @@ async function take() {
       if (found.length) throw new Error(`${label}: ${found.join('\n  ')}`);
     }
 
-    writeFileSync(DAYS, text);
-    writeFileSync(PLAYED_FILE, pinned(pins));
-    buildQuiz(context, QUIZ);
-    buildQuiz(context, ALL, '--all');
+    writeCityFiles(context, [{ relative: DAYS, data: text }, { relative: PLAYED_FILE, data: pinned(pins) }]);
+    buildQuiz(context, context.buildPath(QUIZ));
+    buildQuiz(context, context.buildPath(ALL), '--all');
 
     for (const { day, entry, label } of placed) console.log(`${label}${entry.title ? ` "${entry.title}"` : ''} by ${entry.by ?? 'an unnamed player'} is played on ${weekday(day)} ${day}.`);
     const keys = Object.keys(pins).sort();
@@ -242,12 +241,12 @@ async function take() {
 async function decline() {
   const picks = picked();
   if (picks.some((p) => p.day)) throw new Error(USAGE);
-  const taken = takenIn(readJson(DAYS));
+  const taken = takenIn(readCityJson(context, DAYS));
   for (const { id } of picks) if (taken.has(id)) throw new Error(`#${id} is played on ${taken.get(id)}, so it cannot be declined`);
   const found = new Set((await query(`SELECT id FROM handmade WHERE id IN (${picks.map((p) => p.id)})`)).map((row) => row.id));
   for (const { id } of picks) if (!found.has(id)) throw new Error(`no day #${id} has been sent in`);
   const declined = [...new Set([...declinedIn(), ...picks.map((p) => p.id)])].sort((a, b) => a - b);
-  writeFileSync(DECLINED, `${JSON.stringify({ declined }, null, 2)}\n`);
+  writeCityText(context, DECLINED, `${JSON.stringify({ declined }, null, 2)}\n`);
   console.log(`Declined ${picks.map((p) => `#${p.id}`).join(', ')} in ${DECLINED}; review leaves them out. Nothing in D1 changed.`);
 }
 

@@ -6,8 +6,8 @@ import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } f
 import { LEAD, SOONEST } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
-import { cityArg, readJson, takeArg } from './lib/args.mts';
-import { cityContext } from './lib/city.mts';
+import { cityArg, takeArg } from './lib/args.mts';
+import { cityContext, readCityJson, writeCityFiles } from './lib/city.mts';
 
 const AHEAD = 60;
 const USAGE = 'usage: node scripts/join.mjs [areas] [streets] [bridges] [landmarks] [--names "A, B"] [--on YYYY-MM-DD] [--dry]';
@@ -17,10 +17,10 @@ const selectedCity = cityArg(args);
 const cityRoot = takeArg(args, '--city-root', undefined);
 takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
-const CORE = context.cityPath('learn/core.json');
-const PENDING = context.cityPath('learn/pending.json');
-const PLACES = context.cityPath('places/places.json');
-const PLAYED_FILE = context.cityPath(PLAYED);
+const CORE = 'learn/core.json';
+const PENDING = 'learn/pending.json';
+const PLACES = 'places/places.json';
+const PLAYED_FILE = PLAYED;
 const on = takeArg(args, '--on', null);
 const named = takeArg(args, '--names', null);
 const dry = args.includes('--dry');
@@ -36,13 +36,13 @@ function run() {
 
   const today = dateKey();
   const before = build('before.json');
-  const played = readJson(PLAYED_FILE).days;
+  const played = readCityJson(context, PLAYED_FILE).days;
   const days = pin(before, played, today);
   const added = Object.keys(days).length - Object.keys(played).length;
   console.log(`${PLAYED}: ${added} day${added === 1 ? '' : 's'} to pin, ${Object.keys(days).length} in all, through ${today}`);
 
-  const coreDoc = readJson(CORE);
-  const pendingDoc = readJson(PENDING);
+  const coreDoc = readCityJson(context, CORE);
+  const pendingDoc = readCityJson(context, PENDING);
   const picked = pick(pendingDoc, sections, named ? named.split(',').map((n) => n.trim()).filter(Boolean) : []);
   const joining = new Set(Object.values(picked).flat());
 
@@ -51,10 +51,10 @@ function run() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || laterKey(day, 0) !== day) throw new Error(`${day} is not a date`);
   if (day < soonest) throw new Error(`${day} is too soon: a browser still on the old version would deal the old set, so the first date is ${soonest}`);
 
-  const missing = undescribed(picked, { about: readJson(context.cityPath('learn/about.json')), streets: readJson(context.cityPath('learn/streets.json')), bridges: readJson(context.cityPath('learn/bridges.json')), pending: pendingDoc });
+  const missing = undescribed(picked, { about: readCityJson(context, 'learn/about.json'), streets: readCityJson(context, 'learn/streets.json'), bridges: readCityJson(context, 'learn/bridges.json'), pending: pendingDoc });
   if (missing.length) throw new Error(missing.join('\n'));
 
-  const moved = move({ core: coreDoc, pending: pendingDoc, places: readJson(PLACES) }, picked, day);
+  const moved = move({ core: coreDoc, pending: pendingDoc, places: readCityJson(context, PLACES) }, picked, day);
   const files = {
     [CORE]: coreWritten(moved.core),
     [PENDING]: pendingWritten(moved.pending),
@@ -91,7 +91,7 @@ function run() {
 
   if (dry) console.log(`\nNothing written (--dry).`);
   else {
-    for (const [file, text] of Object.entries(files)) writeFileSync(file, text);
+    writeCityFiles(context, Object.entries(files).map(([relative, data]) => ({ relative, data })));
     console.log(`\nWritten: ${Object.keys(files).join(', ')}.`);
   }
   console.log(`\nLeft to do:

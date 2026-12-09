@@ -12,10 +12,10 @@ const archive = arg('--pmtiles', context.cachePath('map.pmtiles'));
 const city = runtimeCityConfig(context.config);
 
 const docs = readInputs(context, {
-  places: arg('--places', context.cityPath('places/places.json')),
-  core: arg('--core', context.cityPath('learn/core.json')),
-  pending: arg('--pending', context.cityPath('learn/pending.json')),
-  days: arg('--days', context.cityPath('learn/days.json')),
+  places: arg('--places', undefined),
+  core: arg('--core', undefined),
+  pending: arg('--pending', undefined),
+  days: arg('--days', undefined),
 });
 
 const problems = [];
