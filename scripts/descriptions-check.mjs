@@ -1,6 +1,7 @@
-import { writeFile, readdir } from 'node:fs/promises';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext, readCityDir, readCityJson, writeCityFiles } from './lib/city.mts';
 
+const context = cityContext(cityArg(), arg('--city-root', undefined));
 const DIR = 'places/descriptions';
 const MAX = 220;
 const BANNED = ['bästa', 'mysig', 'populär', 'måste', 'perfekt', 'unik', 'fantastisk', 'härlig', 'charmig', 'älskad'];
@@ -52,14 +53,15 @@ export function check(entry, facts) {
   return reasons;
 }
 
-async function main() {
-  const batches = (await readdir(DIR)).filter((f) => /^[\w-]+\.json$/.test(f) && !/\.(check|verdict)\.json$/.test(f));
+function main() {
+  const batches = readCityDir(context, DIR).filter((f) => /^[\w-]+\.json$/.test(f) && !/\.(check|verdict)\.json$/.test(f));
   let pass = 0, fail = 0, none = 0;
+  const writes = [];
   for (const f of batches) {
-    const entries = readJson(`${DIR}/${f}`);
+    const entries = readCityJson(context, `${DIR}/${f}`);
     const out = [];
     for (const e of entries) {
-      const facts = readJson(`places/facts/${slug(e.name)}.json`);
+      const facts = readCityJson(context, `places/facts/${slug(e.name)}.json`);
       const reasons = check(e, facts);
       if (e.text == null) none++;
       else if (reasons.length) fail++;
@@ -67,9 +69,10 @@ async function main() {
       out.push({ name: e.name, text: e.text, ok: e.text != null && !reasons.length, reasons });
       if (reasons.length) console.log(`✗ ${e.name}: ${reasons.join('; ')}`);
     }
-    await writeFile(`${DIR}/${f.replace(/\.json$/, '.check.json')}`, `${JSON.stringify(out, null, 2)}\n`);
+    writes.push({ relative: `${DIR}/${f.replace(/\.json$/, '.check.json')}`, data: `${JSON.stringify(out, null, 2)}\n` });
   }
+  writeCityFiles(context, writes);
   console.log(`${pass} pass, ${fail} rejected, ${none} without text`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+if (import.meta.url === `file://${process.argv[1]}`) main();

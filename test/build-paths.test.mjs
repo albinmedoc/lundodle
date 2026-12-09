@@ -49,11 +49,8 @@ test('site and development mounts derive generated artifacts from one city conte
     { url: '/data/quiz.json', file: city.buildPath('data/quiz.json') },
     { url: '/map.pmtiles', file: city.cachePath('map.pmtiles') },
     { url: '/bygg/data/all.json', file: city.buildPath('data/quiz-all.json') },
-    { url: '/bygg/data/longlist.json', file: city.path('places/longlist.json') },
-  ]);
-  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [
-    { url: '/dev/data/review.json', file: city.buildPath('review.json') },
-  ]);
+  ]); assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]);
+  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
 });
 
 test('legacy map staging copies into the selected cache without deleting the release asset', () => {
@@ -88,9 +85,10 @@ test('production scripts keep only the deliberate legacy map-pipeline generated 
   assert.deepEqual(found, [
     'scripts/build-districts.mjs:5',
     'scripts/build-streets.mjs:10',
-    'scripts/fetch-dev-assets.mjs:12',
     'scripts/fetch-dev-assets.mjs:13',
-    'scripts/lib/quiz/inputs.mts:9',
+    'scripts/fetch-dev-assets.mjs:14',
+    'scripts/lib/quiz/inputs.mts:13',
+    'scripts/proof.mjs:30',
   ]);
 });
 
@@ -98,7 +96,6 @@ test('quiz and style defaults write only inside the selected city namespace whil
   const city = cityContext('malmo');
   mkdirSync(city.cache, { recursive: true });
   cpSync(city.path(`data/cache/${city.config.map.file}`), city.cachePath('map.pmtiles'));
-  cpSync(city.path('data/cache/osm-liberty.json'), city.cachePath('osm-liberty.json'));
   rmSync(city.buildPath('data/quiz.json'), { force: true });
   rmSync(city.buildPath('style.json'), { force: true });
 
@@ -157,7 +154,7 @@ test('prepare and build forward one explicit city to every city-dependent child 
       [resolve('scripts/fetch-app-assets.mjs')],
       [resolve('scripts/build-icons.mjs')],
       [resolve('scripts/build-style.mjs'), '--city', 'malmo'],
-      [resolve('scripts/fetch-dev-assets.mjs')],
+      [resolve('scripts/fetch-dev-assets.mjs'), '--city', 'malmo'],
       [resolve('scripts/stage-map.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-quiz.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-quiz.mjs'), '--all', '--city', 'malmo'],
@@ -202,7 +199,7 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
 
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker', 'learn', 'places', 'config']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   mkdirSync(join(root, 'build/data'), { recursive: true });
   cpSync(resolve('build/data/districts.geojson'), join(root, 'build/data/districts.geojson'));
   mkdirSync(join(root, 'data/cache'), { recursive: true });
@@ -214,10 +211,21 @@ function dualCityRoot() {
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
+    for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
+    cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
+    for (const file of ['bbox.json', 'learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
+      const selected = join(root, 'cities', id, file);
+      writeFileSync(selected, JSON.stringify({ ...JSON.parse(readFileSync(selected, 'utf8')), sentinel: id }));
+    }
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
     cpSync(resolve('data/cache/malmo.pmtiles'), context.cachePath('map.pmtiles'));
-    cpSync(resolve('data/cache/osm-liberty.json'), context.cachePath('osm-liberty.json'));
+    cpSync(cityContext('malmo').cachePath('osm-liberty.json'), context.cachePath('osm-liberty.json'));
+  }
+  for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {
+    const hostile = join(root, file);
+    mkdirSync(dirname(hostile), { recursive: true });
+    writeFileSync(hostile, 'malicious old-root sentinel');
   }
   return { root, profiles };
 }
@@ -300,6 +308,8 @@ test('serve rejects mismatched or missing selected artifacts before listening ev
   }
 });
 
+test('serve revalidates a city-owned mount after startup before request I/O', { timeout: 60000 }, async () => { const { root } = dualCityRoot(); const port = 17000 + process.pid % 1000; let child; try { for (const id of ['alpha', 'beta']) { runScript(root, 'scripts/build-quiz.mjs', '--city', id); runScript(root, 'scripts/build-quiz.mjs', '--city', id, '--all'); runScript(root, 'scripts/build-style.mjs', '--city', id); writeFileSync(cityContext(id, root).cachePath('map.pmtiles'), `map-${id}`); } child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'alpha', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' }); let home; for (let attempt = 0; attempt < 100; attempt += 1) { try { home = await fetch(`http://127.0.0.1:${port}/`); if (home.ok) break; } catch {} await new Promise((done) => setTimeout(done, 50)); } assert.equal(home?.status, 200); const ranged = await fetch(`http://127.0.0.1:${port}/bygg/data/longlist.json`, { headers: { Range: 'bytes=0-4' } }); assert.equal(ranged.status, 206); assert.equal((await ranged.arrayBuffer()).byteLength, 5); const alphaPlaces = join(root, 'cities/alpha/places'); rmSync(alphaPlaces, { recursive: true }); symlinkSync(join(root, 'cities/beta/places'), alphaPlaces); const response = await fetch(`http://127.0.0.1:${port}/bygg/data/longlist.json`); assert.notEqual(response.status, 200); assert.doesNotMatch(await response.text(), /beta/i); } finally { child?.kill('SIGKILL'); rmSync(root, { recursive: true, force: true }); } });
+
 test('city-root anchors legacy editorial defaults without rebasing explicit overrides', { timeout: 60000 }, () => {
   const { root } = dualCityRoot();
   try {
@@ -371,20 +381,20 @@ test('generated namespaces reject symlink components without creating missing ro
     mkdirSync(join(root, 'build/beta'), { recursive: true });
     writeFileSync(join(root, 'build/beta/sentinel'), 'beta');
     symlinkSync('beta', join(root, 'build/alpha'));
-    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.throws(() => cityContext('alpha', root), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
 
     rmSync(join(root, 'build/alpha'));
     mkdirSync(join(root, 'build/alpha/data'), { recursive: true });
     symlinkSync('../../beta', join(root, 'build/alpha/data/escape'));
     const safe = cityContext('alpha', root);
-    assert.throws(() => safe.buildPath('data/escape/sentinel'), /unsafe generated path.*symlink/i);
+    assert.throws(() => safe.buildPath('data/escape/sentinel'), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, 'build/beta/sentinel'), 'utf8'), 'beta');
 
     mkdirSync(join(root, '.cache/beta'), { recursive: true });
     writeFileSync(join(root, '.cache/beta/sentinel'), 'cache-beta');
     symlinkSync('beta', join(root, '.cache/alpha'));
-    assert.throws(() => cityContext('alpha', root), /unsafe generated path.*symlink/i);
+    assert.throws(() => cityContext('alpha', root), /unsafe path.*symlink/i);
     assert.equal(readFileSync(join(root, '.cache/beta/sentinel'), 'utf8'), 'cache-beta');
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -435,6 +445,30 @@ test('strict valued options fail before child execution and never consume anothe
     assert.equal(existsSync(resolve('--pmtiles')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('prepare runs every child in the external repository root instead of a hostile cwd or the controller checkout', () => {
+  const { root } = dualCityRoot();
+  const hostile = mkdtempSync(join(tmpdir(), 'prepare-hostile-cwd-'));
+  try {
+    const log = join(hostile, 'prepare-children.jsonl');
+    const runner = join(hostile, 'runner.mjs');
+    writeFileSync(runner, `#!/usr/bin/env node\nimport { appendFileSync } from 'node:fs'; appendFileSync(${JSON.stringify(log)}, JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2) }) + '\\n');`);
+    chmodSync(runner, 0o755);
+    const run = spawnSync(process.execPath, [resolve('scripts/prepare.mjs'), '--city', 'alpha', '--city-root', root], {
+      cwd: hostile,
+      env: { ...process.env, LUNDODLE_CHILD_RUNNER: runner },
+      encoding: 'utf8',
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const children = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.equal(children.length, 7);
+    assert.deepEqual([...new Set(children.map(({ cwd }) => cwd))], [root]);
+    assert.deepEqual(readdirSync(hostile).sort(), ['prepare-children.jsonl', 'runner.mjs']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
   }
 });
 
@@ -512,7 +546,7 @@ test('played uses the selected root and validates quiz identity before writing',
   try {
     const alpha = cityContext('alpha', root);
     runScript(root, 'scripts/build-quiz.mjs', '--city', 'alpha');
-    const played = alpha.path('learn/played.json');
+    const played = alpha.cityPath('learn/played.json');
     const before = readFileSync(played, 'utf8');
     mkdirSync(join(hostile, 'learn'), { recursive: true });
     writeFileSync(join(hostile, 'learn/played.json'), 'hostile');

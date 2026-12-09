@@ -1,25 +1,26 @@
-import { readFile, writeFile, readdir } from 'node:fs/promises';
-import { readJson } from './lib/args.mts';
+import { arg, cityArg } from './lib/args.mts';
+import { cityContext, readCityDir, readCityJson, readCityText, writeCityFiles } from './lib/city.mts';
 
+const context = cityContext(cityArg(), arg('--city-root', undefined));
 const DIR = 'places/factcheck';
+const STREETS = 'learn/streets.json';
 
 const indentOf = (text) => /\n( +)/.exec(text)?.[1].length ?? 2;
 
-async function rewrite(file, update) {
-  const text = await readFile(file, 'utf8');
+function rewritten(relative, update) {
+  const text = readCityText(context, relative);
   const doc = JSON.parse(text);
   const before = JSON.stringify(doc);
   update(doc);
-  if (JSON.stringify(doc) === before) return;
-  if (file === 'learn/streets.json') {
+  if (JSON.stringify(doc) === before) return null;
+  if (relative === STREETS) {
     const line = (e) => `{ ${Object.entries(e).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')} }`;
     const byName = new Map(doc.streets.map((e) => [e.name, e]));
-    await writeFile(file, text.replace(/^( *)(\{ "name": ("[^"]*").*\})(,?)$/gm, (m, pad, _, name, comma) => `${pad}${line(byName.get(JSON.parse(name)))}${comma}`));
-  } else {
-    const out = JSON.stringify(doc, null, indentOf(text));
-    const flat = !/\["[^"\n]*"[,\]]/.test(text) ? out : out.replace(/\[\n\s+("[^"\n]*"(?:,\n\s+"[^"\n]*")*)\n\s+\]/g, (m, items) => `[${items.split(/,\n\s+/).join(', ')}]`);
-    await writeFile(file, `${flat}\n`);
+    return text.replace(/^( *)(\{ "name": ("[^"]*").*\})(,?)$/gm, (m, pad, _, name, comma) => `${pad}${line(byName.get(JSON.parse(name)))}${comma}`);
   }
+  const out = JSON.stringify(doc, null, indentOf(text));
+  const flat = !/\["[^"\n]*"[,\]]/.test(text) ? out : out.replace(/\[\n\s+("[^"\n]*"(?:,\n\s+"[^"\n]*")*)\n\s+\]/g, (m, items) => `[${items.split(/,\n\s+/).join(', ')}]`);
+  return `${flat}\n`;
 }
 
 function problems(text) {
@@ -30,13 +31,14 @@ function problems(text) {
   return found;
 }
 
-async function main() {
-  const files = (await readdir(DIR)).filter((f) => /^out-\d+\.json$/.test(f));
-  const batches = (await readdir(DIR)).filter((f) => /^batch-\d+\.json$/.test(f));
+function main() {
+  const names = readCityDir(context, DIR);
+  const files = names.filter((f) => /^out-\d+\.json$/.test(f));
+  const batches = names.filter((f) => /^batch-\d+\.json$/.test(f));
   const kinds = new Map();
-  for (const f of batches) for (const e of await readJson(`${DIR}/${f}`)) kinds.set(e.name, e);
+  for (const f of batches) for (const e of readCityJson(context, `${DIR}/${f}`)) kinds.set(e.name, e);
   const results = new Map();
-  for (const f of files) for (const r of await readJson(`${DIR}/${f}`)) results.set(r.name, r);
+  for (const f of files) for (const r of readCityJson(context, `${DIR}/${f}`)) results.set(r.name, r);
 
   const counts = { ok: 0, fix: 0, remove: 0 };
   const warnings = [];
@@ -59,20 +61,24 @@ async function main() {
     if ('verified' in entry) entry.verified = r.verified;
   };
 
-  await rewrite('places/places.json', (doc) => { doc.places.forEach(set('landmark')); });
-  await rewrite('learn/pending.json', (doc) => { doc.landmarks.forEach(set('landmark')); });
-  await rewrite('learn/streets.json', (doc) => { doc.streets.forEach(set('street')); });
-  await rewrite('learn/bridges.json', (doc) => { doc.bridges.forEach(set('bridge')); });
-  await rewrite('learn/about.json', (doc) => {
-    for (const [name, area] of Object.entries(doc.areas)) {
-      const r = result(name, 'area');
-      if (r) Object.assign(area, r);
-    }
-  });
+  const updates = [
+    ['places/places.json', (doc) => { doc.places.forEach(set('landmark')); }],
+    ['learn/pending.json', (doc) => { doc.landmarks.forEach(set('landmark')); }],
+    [STREETS, (doc) => { doc.streets.forEach(set('street')); }],
+    ['learn/bridges.json', (doc) => { doc.bridges.forEach(set('bridge')); }],
+    ['learn/about.json', (doc) => {
+      for (const [name, area] of Object.entries(doc.areas)) {
+        const r = result(name, 'area');
+        if (r) Object.assign(area, r);
+      }
+    }],
+  ].map(([relative, update]) => ({ relative, data: rewritten(relative, update) })).filter(({ data }) => data !== null);
 
+  for (const { data } of updates) JSON.parse(data);
+  writeCityFiles(context, updates);
   console.log(`${counts.ok} ok, ${counts.fix} fixed, ${counts.remove} removed`);
   if (missing.length) console.log(`not checked yet (${missing.length}): ${missing.join(', ')}`);
   for (const w of warnings) console.log(`check: ${w}`);
 }
 
-await main();
+main();

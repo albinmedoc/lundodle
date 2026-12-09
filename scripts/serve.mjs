@@ -13,7 +13,7 @@ import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
 import { arg, cityArg, numberArg, readJson } from './lib/args.mts';
-import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { cityContext, cityFileExists, readCityFile, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 
@@ -45,8 +45,14 @@ const db = localD1(dbPath);
 if (shift) shiftClock(shift);
 const assets = {
   fetch: async (request) => {
-    const mount = siteMounts.find((m) => m.file && m.url === new URL(request.url).pathname);
-    return mount && existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
+    const mount = siteMounts.find((m) => (m.file || m.cityFile) && m.url === new URL(request.url).pathname);
+    if (!mount) return new Response('Not found', { status: 404 });
+    try {
+      if (mount.cityFile) return new Response(readCityFile(context, mount.cityFile));
+      return existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
   },
 };
 const env = { DB: db, LIVE: localR2(), LIVE_URL: '/live', ASSETS: assets };
@@ -96,6 +102,7 @@ function toFile(urlPath) {
   const clean = normalize(decodeURIComponent(urlPath)).replace(/\/+$/, '') || '/';
   if (clean === '/index.template.html') return null;
   for (const m of mounts) {
+    if (m.cityFile && clean === m.base) return { cityFile: m.cityFile };
     if (m.file && clean === m.base) return resolve(root, m.file);
     if (m.dir && (clean === m.base || clean.startsWith(`${m.base}/`))) {
       const rel = clean.slice(m.base.length + 1);
@@ -109,6 +116,7 @@ function toFile(urlPath) {
 }
 
 function served(m) {
+  if (m.cityFile) return cityFileExists(context, m.cityFile) ? [context.cityPath(m.cityFile)] : [];
   if (m.file) return existsSync(m.file) ? [m.file] : [];
   return readdirSync(m.dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
 }
@@ -135,6 +143,26 @@ async function live(res, url) {
   }
   res.writeHead(200, { 'content-type': file.httpMetadata.contentType, 'cache-control': file.httpMetadata.cacheControl });
   res.end(file.body);
+}
+
+function sendBuffer(req, res, body, type) {
+  const headers = { 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'no-store' };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  if (range) {
+    const [, rawStart, rawEnd] = range;
+    const start = rawStart ? Number(rawStart) : body.length - Number(rawEnd);
+    const end = rawStart && rawEnd ? Math.min(Number(rawEnd), body.length - 1) : body.length - 1;
+    if (start >= body.length || start < 0 || end < start) {
+      res.writeHead(416, { 'content-range': `bytes */${body.length}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1 });
+    res.end(req.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
+    return;
+  }
+  res.writeHead(200, { ...headers, 'content-length': body.length });
+  res.end(req.method === 'HEAD' ? undefined : body);
 }
 
 createServer((req, res) => {
@@ -181,7 +209,18 @@ createServer((req, res) => {
     return;
   }
 
-  const file = toFile(url.pathname);
+  const found = toFile(url.pathname);
+  if (found && typeof found === 'object') {
+    try {
+      const body = readCityFile(context, found.cityFile);
+      sendBuffer(req, res, body, MIME[extname(found.cityFile)] ?? 'application/octet-stream');
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end(`404 ${url.pathname}\n`);
+    }
+    return;
+  }
+  const file = found;
   if (!file || !existsSync(file)) {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end(`404 ${url.pathname}\n`);
@@ -222,7 +261,8 @@ createServer((req, res) => {
 }).listen(port, host, () => {
   console.log(`serving on http://${host}:${port}`);
   for (const m of mounts) {
-    const src = m.file ?? m.dir;
-    console.log(`  ${m.url.padEnd(16)} ← ${src}${existsSync(resolve(root, src)) ? '' : '   ⚠ missing, run the build'}`);
+    const src = m.cityFile ? `city:${m.cityFile}` : m.file ?? m.dir;
+    const present = m.cityFile ? cityFileExists(context, m.cityFile) : existsSync(resolve(root, src));
+    console.log(`  ${m.url.padEnd(16)} ← ${src}${present ? '' : '   ⚠ missing, run the build'}`);
   }
 });

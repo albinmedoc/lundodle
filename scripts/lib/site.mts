@@ -1,7 +1,7 @@
 import { renderTemplate } from './template.mts';
 import type { CityContext } from './city.mts';
 
-export type Mount = { url: string, dir?: string, file?: string };
+export type Mount = { url: string, dir?: string, file?: string, cityFile?: string };
 
 export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/', dir: context.path('app') },
@@ -10,7 +10,7 @@ export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
   { url: '/bygg/', dir: context.path('bygg') },
   { url: '/bygg/data/all.json', file: context.buildPath('data/quiz-all.json') },
-  { url: '/bygg/data/longlist.json', file: context.path('places/longlist.json') },
+  { url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' },
 ];
 
 export const devMountsFor = (context: CityContext): Mount[] => [

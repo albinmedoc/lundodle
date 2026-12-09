@@ -12,9 +12,9 @@ import { MALMO } from './support/city.mjs';
 const { launch: LAUNCH } = MALMO.dates;
 
 test('core.json, pending.json and places.json are written back byte for byte', () => {
-  const core = readFileSync('learn/core.json', 'utf8');
-  const pending = readFileSync('learn/pending.json', 'utf8');
-  const places = readFileSync('places/places.json', 'utf8');
+  const core = readFileSync('cities/malmo/learn/core.json', 'utf8');
+  const pending = readFileSync('cities/malmo/learn/pending.json', 'utf8');
+  const places = readFileSync('cities/malmo/places/places.json', 'utf8');
   assert.equal(coreWritten(JSON.parse(core)), core);
   assert.equal(pendingWritten(JSON.parse(pending)), pending);
   assert.equal(placesWritten(JSON.parse(places)), places);

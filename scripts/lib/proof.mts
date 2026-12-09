@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sourceFor } from './strip.mts';
 import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
 import type { Quiz } from '../../types/data.ts';
 import type { GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
 import { assertQuizCity } from './quiz.mts';
+import { cityContext } from './city.mts';
+import type { CityContext } from './city.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
@@ -39,13 +41,16 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
   });
 }
 
-export const DATA = ['learn/', 'places/', 'landmarks/', 'config/'];
+export function dataPaths(context: CityContext): string[] {
+  return ['city.json', 'bbox.json', 'learn', 'places', 'landmarks'].map((file) => context.cityPath(file).slice(context.root.length + 1));
+}
 
 export async function proofOf(root: string, today: string, selected: RuntimeCityConfig): Promise<Proof> {
+  const context = cityContext(selected.id, root);
   const quizPath = `build/${selected.id}/data/quiz.json`;
   const allPath = `build/${selected.id}/data/quiz-all.json`;
-  const quizText = readFileSync(join(root, quizPath), 'utf8');
-  const allText = readFileSync(join(root, allPath), 'utf8');
+  const quizText = readFileSync(context.buildPath('data/quiz.json'), 'utf8');
+  const allText = readFileSync(context.buildPath('data/quiz-all.json'), 'utf8');
   const parsed = JSON.parse(quizText);
   const parsedAll = JSON.parse(allText);
   const quiz = { ...parsed, city: assertQuizCity(parsed, selected) };

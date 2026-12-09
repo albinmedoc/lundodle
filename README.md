@@ -42,6 +42,6 @@ hosting.
 ## Found a mistake?
 
 Use "Rapportera ett fel" in the game, or open an issue. The places and their
-descriptions are plain JSON in `learn/` and `places/`.
+descriptions are plain JSON in the selected city's `learn/` and `places/` profile directories.
 
 Map data © OpenMapTiles © OpenStreetMap contributors.

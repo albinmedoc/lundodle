@@ -1,25 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PIPELINE, PROSE, devAssetsTag, read, sources } from '../scripts/lib/dev-assets.mts';
+import { cityContext } from '../scripts/lib/city.mts';
 
 test('the map data release covers every step of the workflow that builds it', () => {
   const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
   const steps = workflow.slice(workflow.indexOf('Build the map data'), workflow.indexOf('Publish the map data'));
   const run = [...steps.matchAll(/scripts\/[\w-]+\.(?:mjs|sh)/g)].map(([path]) => path).filter((p) => p !== 'scripts/build-quiz.mjs');
   assert.deepEqual([...new Set(run)].sort(), [...PIPELINE].sort());
+  assert.match(steps, /scripts\/build-quiz\.mjs --city malmo --pmtiles data\/cache\/malmo\.pmtiles/);
 });
 
 test('the map data release is named after what the pipeline reads', () => {
-  const read = sources();
-  for (const file of [...PIPELINE, 'places/places.json', 'learn/bridges.json', 'config/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
+  const context = cityContext('malmo');
+  const read = sources(context);
+  for (const file of [...PIPELINE, 'cities/malmo/places/places.json', 'cities/malmo/learn/bridges.json', 'cities/malmo/landmarks/landmarks.json', 'cities/malmo/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
     assert.ok(read.includes(file), file);
   }
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
-  assert.match(devAssetsTag(), /^dev-assets-[0-9a-f]{12}$/);
+  assert.match(devAssetsTag(context), /^dev-assets-[0-9a-f]{12}$/);
 });
 
 test('a new description or link leaves the map data release as it is, and a new shape does not', () => {
@@ -36,18 +40,126 @@ test('a new description or link leaves the map data release as it is, and a new 
 });
 
 test('the fetch and the workflow use the same release name', () => {
-  assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(\);/);
-  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /m\.devAssetsTag\(\)/);
+  assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(context\);/);
+  assert.match(readFileSync('.github/workflows/map-data.yml', 'utf8'), /devAssetsTag\(c\.cityContext\('malmo'\)\)/);
 });
 
 test('an unquoted path in a pipeline script counts as an input', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-assets-'));
   mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
   mkdirSync(join(dir, 'config'));
+  mkdirSync(join(dir, 'cities/malmo/learn'), { recursive: true });
+  mkdirSync(join(dir, 'cities/malmo/places'), { recursive: true });
+  mkdirSync(join(dir, 'cities/malmo/landmarks'), { recursive: true });
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs']) writeFileSync(join(dir, file), '');
   writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
-  const script = `import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}').then((m) => console.log(JSON.stringify(m.sources())))`;
+  writeFileSync(join(dir, 'cities/malmo/learn/bridges.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/city.json'), readFileSync('cities/malmo/city.json'));
+  writeFileSync(join(dir, 'cities/malmo/bbox.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/places/places.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/landmarks/landmarks.json'), '{}');
+  const script = `Promise.all([import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}'), import('${join(process.cwd(), 'scripts/lib/city.mts')}')]).then(([d, c]) => console.log(JSON.stringify(d.sources(c.cityContext('malmo', ${JSON.stringify(dir)})))))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));
   assert.ok(found.includes('config/layers.yml'), found.join(', '));
+});
+
+test('the legacy tag hashes only the selected city inputs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dev-assets-cities-'));
+  try {
+    cpSync('scripts', join(root, 'scripts'), { recursive: true });
+    cpSync('app', join(root, 'app'), { recursive: true });
+    cpSync('types', join(root, 'types'), { recursive: true });
+    const base = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
+    for (const id of ['alpha', 'beta']) {
+      const city = join(root, 'cities', id);
+      mkdirSync(join(city, 'learn'), { recursive: true });
+      mkdirSync(join(city, 'places'), { recursive: true });
+      mkdirSync(join(city, 'landmarks'), { recursive: true });
+      writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}`, map: { ...base.map, file: `${id}.pmtiles` } }));
+      writeFileSync(join(city, 'bbox.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'places/places.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'landmarks/landmarks.json'), JSON.stringify({ sentinel: id }));
+    }
+    const alpha = cityContext('alpha', root);
+    const before = devAssetsTag(alpha);
+    writeFileSync(cityContext('beta', root).cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-beta' }));
+    assert.equal(devAssetsTag(alpha), before);
+    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-alpha' }));
+    assert.notEqual(devAssetsTag(alpha), before);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('fetch-dev-assets ignores matching assets and stamp in a hostile cwd for an external city root', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-external-'));
+  const hostile = mkdtempSync(join(tmpdir(), 'dev-assets-hostile-'));
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    const context = cityContext('malmo', external);
+    const tag = devAssetsTag(context);
+    for (const file of ['build/data/districts.geojson', 'data/cache/malmo.pmtiles', 'data/cache/streets.json', 'data/cache/shapes.json']) {
+      mkdirSync(join(hostile, file, '..'), { recursive: true });
+      writeFileSync(join(hostile, file), 'hostile');
+    }
+    writeFileSync(join(hostile, 'data/cache/dev-assets.tag'), `${tag}\n`);
+    mkdirSync(join(hostile, 'bin'));
+    const gh = join(hostile, 'bin/gh');
+    writeFileSync(gh, '#!/bin/sh\nexit 1\n');
+    chmodSync(gh, 0o755);
+    assert.throws(() => execFileSync(process.execPath, [join(process.cwd(), 'scripts/fetch-dev-assets.mjs'), '--city', 'malmo', '--city-root', external], {
+      cwd: hostile,
+      env: { ...process.env, CI: '1', GITHUB_REPOSITORY: 'owner/repo', PATH: `${join(hostile, 'bin')}:${process.env.PATH}` },
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }), (error) => {
+      assert.doesNotMatch(`${error.stdout ?? ''}${error.stderr ?? ''}`, /present, nothing to do/);
+      return true;
+    });
+    assert.equal(readFileSync(join(hostile, 'data/cache/dev-assets.tag'), 'utf8'), `${tag}\n`);
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+  }
+});
+
+test('fetch-dev-assets discovers an external root origin from a hostile non-repository cwd', () => {
+  const external = mkdtempSync(join(tmpdir(), 'dev-assets-origin-'));
+  const hostile = mkdtempSync(join(tmpdir(), 'dev-assets-hostile-'));
+  const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
+  try {
+    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: external });
+    execFileSync('git', ['remote', 'add', 'origin', 'git@github.com:owner/external.git'], { cwd: external });
+    for (const file of ['build/data/districts.geojson', 'data/cache/malmo.pmtiles', 'data/cache/streets.json', 'data/cache/shapes.json']) {
+      mkdirSync(join(payload, file, '..'), { recursive: true });
+      writeFileSync(join(payload, file), `payload:${file}`);
+    }
+    const archive = join(hostile, 'dev-assets.tar.gz');
+    execFileSync('tar', ['czf', archive, '-C', payload, 'build', 'data']);
+    const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
+    mkdirSync(join(hostile, 'bin'));
+    const log = join(hostile, 'gh.log');
+    const gh = join(hostile, 'bin/gh');
+    writeFileSync(gh, `#!/bin/sh\nprintf '%s|%s\\n' "$PWD" "$*" >> "$GH_LOG"\ncase "$*" in\n  *--silent*) exit 0 ;;\n  *dev-assets.tar.gz.sha256*) printf 'sha-id\\n' ;;\n  *dev-assets.tar.gz*) printf 'archive-id\\n' ;;\n  *releases/assets/sha-id*) printf '%s\\n' "$GH_SHA" ;;\n  *releases/assets/archive-id*) cat "$GH_ARCHIVE" ;;\n  *) exit 2 ;;\nesac\n`);
+    chmodSync(gh, 0o755);
+    execFileSync(process.execPath, [join(process.cwd(), 'scripts/fetch-dev-assets.mjs'), '--city', 'malmo', '--city-root', external], {
+      cwd: hostile,
+      env: { ...process.env, PATH: `${join(hostile, 'bin')}:${process.env.PATH}`, GH_LOG: log, GH_SHA: checksum, GH_ARCHIVE: archive, GITHUB_REPOSITORY: '' },
+      stdio: 'pipe',
+    });
+    assert.match(readFileSync(log, 'utf8'), /repos\/owner\/external/);
+    for (const file of ['build/data/districts.geojson', 'data/cache/malmo.pmtiles', 'data/cache/streets.json', 'data/cache/shapes.json']) {
+      assert.equal(readFileSync(join(external, file), 'utf8'), `payload:${file}`);
+      assert.equal(existsSync(join(hostile, file)), false);
+    }
+    assert.equal(existsSync(join(external, 'data/cache/dev-assets.tag')), true);
+    assert.equal(existsSync(join(hostile, 'data/cache/dev-assets.tag')), false);
+  } finally {
+    rmSync(external, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+    rmSync(payload, { recursive: true, force: true });
+  }
 });

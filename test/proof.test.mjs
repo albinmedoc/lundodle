@@ -1,13 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { differs, proofOf } from '../scripts/lib/proof.mts';
+import { dataPaths, differs, proofOf } from '../scripts/lib/proof.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 
 const skip = !existsSync('build/malmo/data/quiz.json') || !existsSync('build/malmo/data/quiz-all.json') ? 'build/malmo/data is missing' : false;
 const selected = runtimeCityConfig(cityContext('malmo').config);
+
+test('proof data detection is scoped to the selected city profile', () => {
+  const context = cityContext('malmo');
+  assert.deepEqual(dataPaths(context), [
+    'cities/malmo/city.json',
+    'cities/malmo/bbox.json',
+    'cities/malmo/learn',
+    'cities/malmo/places',
+    'cities/malmo/landmarks',
+  ]);
+  assert.equal(dataPaths(context).some((path) => path.includes('cities/lund/')), false);
+});
 
 test('a build is the same game as itself, and a month that differs is named', { skip }, async () => {
   const a = await proofOf('.', '2026-11-25', selected);
@@ -22,6 +35,8 @@ test('proof validates both quiz artifacts against every selected runtime city fi
   const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
   try {
     symlinkSync(resolve('app'), join(root, 'app'));
+    mkdirSync(join(root, 'cities'), { recursive: true });
+    cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
     mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
     for (const name of ['quiz.json', 'quiz-all.json']) cpSync(resolve(`build/malmo/data/${name}`), join(root, `build/malmo/data/${name}`));
     const originals = Object.fromEntries(['quiz.json', 'quiz-all.json'].map((name) => [name, readFileSync(join(root, `build/malmo/data/${name}`), 'utf8')]));
@@ -38,4 +53,17 @@ test('proof validates both quiz artifacts against every selected runtime city fi
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('proof fails closed for an invalid base revision before treating city paths as migration absences', () => {
+  const run = spawnSync(process.execPath, [resolve('scripts/proof.mjs'), '--city', 'malmo', '--base', 'not-a-real-revision'], { encoding: 'utf8' });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /commit|revision|fetch it first/i);
+  assert.doesNotMatch(run.stdout, /data differs/);
+});
+
+test('check-dates fails closed for an invalid base revision', () => {
+  const run = spawnSync(process.execPath, [resolve('scripts/check-dates.mjs'), '--city', 'malmo', '--base', 'not-a-real-revision'], { encoding: 'utf8' });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /not a commit|revision|fetch it first/i);
 });

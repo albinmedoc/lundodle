@@ -42,9 +42,10 @@ test('Malmö has a validated city profile and current path roots', () => {
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));
+  assert.equal(city.cityRoot, resolve('cities/malmo'));
   assert.equal(city.build, resolve('build/malmo'));
   assert.equal(city.cache, resolve('.cache/malmo'));
-  assert.equal(city.path('learn/core.json'), resolve('learn/core.json'));
+  assert.equal(city.cityPath('learn/core.json'), resolve('cities/malmo/learn/core.json'));
 });
 
 test('the game city config contains only validated frozen runtime daily identity and schedule', () => {
@@ -217,8 +218,8 @@ test('runtime city validation bounds deterministic schedule iteration', () => {
   assert.throws(() => validateScheduleDay(city, '2027-02-30'), /valid YYYY-MM-DD/);
 });
 
-test('Malmö keeps the current bounding box alongside its profile', () => {
-  assert.equal(readFileSync('cities/malmo/bbox.json', 'utf8'), readFileSync('config/bbox.json', 'utf8'));
+test('Malmö bounding box belongs to its profile', () => {
+  assert.match(readFileSync('cities/malmo/bbox.json', 'utf8'), /"bbox"/);
 });
 
 test('city ids reject unknown profiles and unsafe paths', () => {
@@ -228,12 +229,13 @@ test('city ids reject unknown profiles and unsafe paths', () => {
   assert.throws(() => cityContext('lund'), /unknown city: lund/);
 });
 
-test('city paths stay within the repository root', () => {
+test('city paths stay within their intended roots', () => {
   const city = cityContext('malmo');
   for (const relative of ['../secret', 'learn/../../secret', '/tmp/secret', 'C:\\secret']) {
     assert.throws(() => city.path(relative), /unsafe path/);
+    assert.throws(() => city.cityPath(relative), /unsafe path/);
   }
-  assert.equal(city.path('cities/malmo/bbox.json'), resolve('cities/malmo/bbox.json'));
+  assert.equal(city.cityPath('bbox.json'), resolve('cities/malmo/bbox.json'));
   assert.equal(city.buildPath('data/quiz.json'), resolve('build/malmo/data/quiz.json'));
   assert.equal(city.cachePath('map.pmtiles'), resolve('.cache/malmo/map.pmtiles'));
 });
@@ -245,6 +247,15 @@ test('city paths reject symlink escapes and allow new outputs', () => {
     const context = city.load();
     symlinkSync(outside, join(context.root, 'link'));
     assert.throws(() => context.path('link/secret'), /unsafe path/);
+    mkdirSync(join(context.cityRoot, 'learn'), { recursive: true });
+    mkdirSync(join(context.cityRoot, 'learn/deeper'), { recursive: true });
+    symlinkSync(outside, join(context.cityRoot, 'learn/outside'));
+    symlinkSync(context.root, join(context.cityRoot, 'learn/repo'));
+    symlinkSync(outside, join(context.cityRoot, 'learn/deeper/outside'));
+    assert.throws(() => context.cityPath('learn/outside/secret'), /unsafe path/);
+    assert.throws(() => context.cityPath('learn/repo/secret'), /unsafe path/);
+    assert.throws(() => context.cityPath('learn/deeper/outside/secret'), /unsafe path/);
+    assert.equal(context.cityPath('learn/new/deeper/file'), join(context.cityRoot, 'learn/new/deeper/file'));
     mkdirSync(join(context.root, 'build'), { recursive: true });
     symlinkSync(outside, join(context.root, 'build/test'));
     assert.throws(() => context.buildPath('secret'), /unsafe path/);
@@ -255,6 +266,31 @@ test('city paths reject symlink escapes and allow new outputs', () => {
   } finally {
     city.remove();
     rmSync(outside, { recursive: true });
+  }
+});
+
+test('city data paths reject city-root and intermediate symlinks even inside the repository', () => {
+  const root = mkdtempSync(join(tmpdir(), 'city-paths-'));
+  try {
+    mkdirSync(join(root, 'cities/alpha/learn'), { recursive: true });
+    mkdirSync(join(root, 'cities/beta/learn'), { recursive: true });
+    writeFileSync(join(root, 'cities/alpha/city.json'), JSON.stringify({ ...valid, id: 'alpha' }));
+    writeFileSync(join(root, 'cities/beta/city.json'), JSON.stringify({ ...valid, id: 'beta' }));
+    mkdirSync(join(root, 'cities/alpha/elsewhere'), { recursive: true });
+    writeFileSync(join(root, 'cities/alpha/elsewhere/final.json'), '{}');
+    symlinkSync(join(root, 'cities/alpha/elsewhere/final.json'), join(root, 'cities/alpha/learn/final.json'));
+    symlinkSync(join(root, 'cities/alpha/elsewhere'), join(root, 'cities/alpha/learn/local'));
+    symlinkSync(join(root, 'cities/beta/learn'), join(root, 'cities/alpha/learn/other'));
+    const alpha = cityContext('alpha', root);
+    assert.throws(() => alpha.cityPath('learn/final.json'), /symlink|unsafe path/);
+    assert.throws(() => alpha.cityPath('learn/local/final.json'), /symlink|unsafe path/);
+    assert.throws(() => alpha.cityPath('learn/other/file.json'), /unsafe path/);
+
+    rmSync(join(root, 'cities/alpha'), { recursive: true });
+    symlinkSync(join(root, 'cities/beta'), join(root, 'cities/alpha'));
+    assert.throws(() => cityContext('alpha', root), /unsafe path/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
