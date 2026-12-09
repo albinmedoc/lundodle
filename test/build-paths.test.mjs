@@ -30,33 +30,22 @@ function malmoBuildFixture({ site = false } = {}) {
   const city = cityContext('malmo', root);
   mkdirSync(city.cache, { recursive: true });
   mkdirSync(city.buildPath('data'), { recursive: true });
-  for (const file of ['map.pmtiles', 'streets.json', 'shapes.json']) {
-    cpSync(source.cachePath(file), city.cachePath(file));
-  }
+  for (const file of ['map.pmtiles', 'streets.json', 'shapes.json']) cpSync(source.cachePath(file), city.cachePath(file));
   cpSync(source.buildPath('data/districts.geojson'), city.buildPath('data/districts.geojson'));
   if (site) {
     for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
     cpSync(source.buildPath('style.json'), city.buildPath('style.json'));
-  } else {
-    cpSync(source.cachePath('osm-liberty.json'), city.cachePath('osm-liberty.json'));
-  }
+  } else cpSync(source.cachePath('osm-liberty.json'), city.cachePath('osm-liberty.json'));
   return { root, city };
 }
 
-function runControllerScript(root, script, ...args) {
-  return execFileSync(process.execPath, [resolve(script), ...args, '--city-root', root], { cwd: root, stdio: 'pipe' });
-}
-
+const runControllerScript = (root, script, ...args) => execFileSync(process.execPath, [resolve(script), ...args, '--city-root', root], { cwd: root, stdio: 'pipe' });
 function controllerBuildSnapshot() {
   const city = cityContext('malmo');
   const file = (path) => ({ hash: createHash('sha256').update(readFileSync(path)).digest('hex'), mtimeMs: statSync(path).mtimeMs });
-  return {
-    quiz: file(city.buildPath('data/quiz.json')),
-    style: file(city.buildPath('style.json')),
-    site: treeSnapshot(city.buildPath('site')),
-  };
+  const site = city.buildPath('site');
+  return { quiz: file(city.buildPath('data/quiz.json')), style: file(city.buildPath('style.json')), site: existsSync(site) ? treeSnapshot(site) : null };
 }
-
 test('city contexts isolate generated build and cache roots', () => {
   const malmo = cityContext('malmo');
   assert.equal(malmo.build, resolve('build/malmo'));
@@ -243,8 +232,7 @@ function dualCityRoot() {
   return { root, profiles };
 }
 
-function treeSnapshot(root) {
-  const out = {};
+function treeSnapshot(root, out = {}) {
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const file = join(dir, entry.name);
