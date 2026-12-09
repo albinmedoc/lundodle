@@ -23,6 +23,40 @@ function fixtureRoot() {
   return root;
 }
 
+function malmoBuildFixture({ site = false } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'malmo-build-paths-'));
+  const source = cityContext('malmo');
+  cpSync(source.cityRoot, join(root, 'cities/malmo'), { recursive: true });
+  const city = cityContext('malmo', root);
+  mkdirSync(city.cache, { recursive: true });
+  mkdirSync(city.buildPath('data'), { recursive: true });
+  for (const file of ['map.pmtiles', 'streets.json', 'shapes.json']) {
+    cpSync(source.cachePath(file), city.cachePath(file));
+  }
+  cpSync(source.buildPath('data/districts.geojson'), city.buildPath('data/districts.geojson'));
+  if (site) {
+    for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+    cpSync(source.buildPath('style.json'), city.buildPath('style.json'));
+  } else {
+    cpSync(source.cachePath('osm-liberty.json'), city.cachePath('osm-liberty.json'));
+  }
+  return { root, city };
+}
+
+function runControllerScript(root, script, ...args) {
+  return execFileSync(process.execPath, [resolve(script), ...args, '--city-root', root], { cwd: root, stdio: 'pipe' });
+}
+
+function controllerBuildSnapshot() {
+  const city = cityContext('malmo');
+  const file = (path) => ({ hash: createHash('sha256').update(readFileSync(path)).digest('hex'), mtimeMs: statSync(path).mtimeMs });
+  return {
+    quiz: file(city.buildPath('data/quiz.json')),
+    style: file(city.buildPath('style.json')),
+    site: treeSnapshot(city.buildPath('site')),
+  };
+}
+
 test('city contexts isolate generated build and cache roots', () => {
   const malmo = cityContext('malmo');
   assert.equal(malmo.build, resolve('build/malmo'));
@@ -72,46 +106,47 @@ test('production scripts contain no legacy global generated paths', () => {
 });
 
 test('quiz and style defaults write only inside the selected city namespace while explicit outputs remain exact', () => {
-  const city = cityContext('malmo');
-  mkdirSync(city.cache, { recursive: true });
-  assert.equal(existsSync(city.cachePath('map.pmtiles')), true);
-  rmSync(city.buildPath('data/quiz.json'), { force: true });
-  rmSync(city.buildPath('style.json'), { force: true });
-
-  execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--city', 'malmo'], { stdio: 'pipe' });
-  execFileSync(process.execPath, ['scripts/build-style.mjs', '--city', 'malmo'], { stdio: 'pipe' });
-  assert.equal(existsSync(city.buildPath('data/quiz.json')), true);
-  assert.equal(existsSync(city.buildPath('style.json')), true);
-
-  const explicitRoot = mkdtempSync(join(tmpdir(), 'build-overrides-'));
+  const before = controllerBuildSnapshot();
+  const { root, city } = malmoBuildFixture();
+  const explicitRoot = join(root, 'explicit');
   const quiz = join(explicitRoot, 'quiz.json');
   const style = join(explicitRoot, 'style');
-  const map = city.cachePath('map.pmtiles');
   try {
-    execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--city', 'malmo', '--out', quiz, '--pmtiles', map], { stdio: 'pipe' });
-    execFileSync(process.execPath, ['scripts/build-style.mjs', '--city', 'malmo', '--out', style], { stdio: 'pipe' });
+    runControllerScript(root, 'scripts/build-quiz.mjs', '--city', 'malmo');
+    runControllerScript(root, 'scripts/build-style.mjs', '--city', 'malmo');
+    assert.equal(existsSync(city.buildPath('data/quiz.json')), true);
+    assert.equal(existsSync(city.buildPath('style.json')), true);
+
+    runControllerScript(root, 'scripts/build-quiz.mjs', '--city', 'malmo', '--out', quiz, '--pmtiles', city.cachePath('map.pmtiles'));
+    runControllerScript(root, 'scripts/build-style.mjs', '--city', 'malmo', '--out', style);
     assert.deepEqual(JSON.parse(readFileSync(quiz, 'utf8')), JSON.parse(readFileSync(city.buildPath('data/quiz.json'), 'utf8')));
     assert.deepEqual(JSON.parse(readFileSync(join(style, 'style.json'), 'utf8')), JSON.parse(readFileSync(city.buildPath('style.json'), 'utf8')));
+    assert.deepEqual(controllerBuildSnapshot(), before);
   } finally {
-    rmSync(explicitRoot, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('site defaults use the selected city namespace without touching legacy global output', () => {
-  const city = cityContext('malmo');
+  const controllerBefore = controllerBuildSnapshot();
+  const { root, city } = malmoBuildFixture({ site: true });
   const legacy = city.path('build/site/city-isolation-sentinel');
   mkdirSync(dirname(legacy), { recursive: true });
   writeFileSync(legacy, 'legacy');
   const before = statSync(legacy);
-  rmSync(city.buildPath('site'), { recursive: true, force: true });
+  try {
+    runControllerScript(root, 'scripts/build-quiz.mjs', '--city', 'malmo');
+    runControllerScript(root, 'scripts/build-quiz.mjs', '--city', 'malmo', '--all');
+    runControllerScript(root, 'scripts/build-site.mjs', '--city', 'malmo');
 
-  execFileSync(process.execPath, ['scripts/build-quiz.mjs', '--city', 'malmo', '--all'], { stdio: 'pipe' });
-  execFileSync(process.execPath, ['scripts/build-site.mjs', '--city', 'malmo'], { stdio: 'pipe' });
-
-  assert.equal(readFileSync(legacy, 'utf8'), 'legacy');
-  assert.equal(statSync(legacy).mtimeMs, before.mtimeMs);
-  assert.equal(existsSync(city.buildPath('site/index.html')), true);
-  assert.equal(existsSync(city.buildPath('site/map.pmtiles')), true);
+    assert.equal(readFileSync(legacy, 'utf8'), 'legacy');
+    assert.equal(statSync(legacy).mtimeMs, before.mtimeMs);
+    assert.equal(existsSync(city.buildPath('site/index.html')), true);
+    assert.equal(existsSync(city.buildPath('site/map.pmtiles')), true);
+    assert.deepEqual(controllerBuildSnapshot(), controllerBefore);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 function commandSpy(root) {
