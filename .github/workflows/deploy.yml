@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-${{ inputs.city }}
+  cancel-in-progress: false
+
 jobs:
   select:
     if: github.ref == 'refs/heads/main'
@@ -36,6 +40,47 @@ jobs:
       - id: city
         name: Validate deployment selection
         run: node scripts/deploy-config.mjs --city "$CITY" --github-output "$GITHUB_OUTPUT"
+
+  shared:
+    name: Shared full suite (malmo)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CITY: malmo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs --city malmo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
+
+      - name: Test the shared Malmö behavior
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log
+          if grep '# SKIP' test.log; then
+            echo '::error::tests skipped before a deployment'
+            exit 1
+          fi
+        env:
+          HEADED: '1'
+          TEST_CITY: malmo
 
   map-data:
     needs: select
@@ -73,15 +118,15 @@ jobs:
       - name: Install the tools
         run: npm ci --no-fund --no-audit
 
-      - name: Install Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
 
-      - name: Test
+      - name: Test the selected city in every browser
         shell: bash
         run: |
-          xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log
-          if grep '# SKIP' test.log; then
-            echo '::error::tests skipped before a release'
+          xvfb-run -a node --test --test-reporter=tap test/browsers.test.mjs | tee browser.log
+          if grep '# SKIP' browser.log; then
+            echo '::error::browser tests skipped before a deployment'
             exit 1
           fi
         env:
@@ -106,14 +151,11 @@ jobs:
           retention-days: 1
 
   cloudflare:
-    needs: [select, build]
+    needs: [select, shared, build]
     runs-on: ubuntu-26.04
     permissions:
       contents: read
     environment: ${{ needs.select.outputs.environment }}
-    concurrency:
-      group: cloudflare-${{ needs.select.outputs.city }}
-      cancel-in-progress: false
     env:
       CITY: ${{ needs.select.outputs.city }}
       CONFIG: ${{ needs.select.outputs.config }}
@@ -139,16 +181,16 @@ jobs:
       - name: Validate, migrate and deploy selected city
         shell: bash
         run: |
-          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD"
+          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD" --require-build
           npx wrangler d1 migrations apply DB --remote --config "$CONFIG"
-          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD"
+          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD" --require-build
           npx wrangler deploy --config "$CONFIG"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   pages:
-    needs: [select, build]
+    needs: [select, shared, build]
     if: needs.select.outputs.city == 'malmo'
     runs-on: ubuntu-26.04
     permissions:

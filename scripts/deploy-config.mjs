@@ -1,7 +1,8 @@
-import { appendFileSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cityContext } from './lib/city.mts';
+import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { assertQuizCity } from './lib/quiz.mts';
 
 const REPOSITORY = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TOP = ['name', 'main', 'compatibility_date', 'assets', 'd1_databases', 'r2_buckets', 'vars', 'observability', 'triggers', 'routes'];
@@ -13,13 +14,20 @@ function fail(message) {
 
 function options(argv) {
   const out = {};
-  for (let index = 0; index < argv.length; index += 2) {
+  for (let index = 0; index < argv.length;) {
     const name = argv[index];
+    if (name === '--require-build') {
+      if (Object.hasOwn(out, name)) fail(`duplicate option: ${name}`);
+      out[name] = true;
+      index += 1;
+      continue;
+    }
     const value = argv[index + 1];
     if (!['--city', '--city-root', '--github-output', '--expect-config', '--expect-build'].includes(name)) fail(`unknown option: ${name}`);
     if (!value || value.startsWith('--')) fail(`${name} requires a value`);
     if (Object.hasOwn(out, name)) fail(`duplicate option: ${name}`);
     out[name] = value;
+    index += 2;
   }
   if (!out['--city']) fail('--city is required');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(out['--city'])) fail('--city requires a safe city id');
@@ -40,15 +48,101 @@ function nonempty(value, label) {
 
 function regularFile(path, label) {
   let stat;
-  try { stat = lstatSync(path); } catch { fail(`${label} does not exist: ${path}`); }
+  try { stat = lstatSync(path, { bigint: true }); } catch { fail(`${label} does not exist: ${path}`); }
   if (stat.isSymbolicLink() || !stat.isFile()) fail(`${label} must be a regular non-symlink file: ${path}`);
   return stat;
 }
 
+function sameIdentity(path, pinned, label) {
+  let current;
+  try { current = lstatSync(path, { bigint: true }); } catch { fail(`${label} identity was replaced`); }
+  if (current.dev !== pinned.dev || current.ino !== pinned.ino) fail(`${label} identity was replaced`);
+}
+
+function readRegular(path, label) {
+  const pinned = regularFile(path, label);
+  const bytes = readFileSync(path, 'utf8');
+  sameIdentity(path, pinned, label);
+  return bytes;
+}
+
+function testBarrier(point) {
+  const barrier = process.env.DEPLOY_CONFIG_TEST_BARRIER;
+  if (!process.env.NODE_TEST_CONTEXT || !barrier || process.env.DEPLOY_CONFIG_TEST_POINT !== point) return;
+  writeFileSync(`${barrier}.ready`, point);
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  while (!existsSync(`${barrier}.release`)) Atomics.wait(wait, 0, 0, 10);
+}
+
+function htmlIdentity(source, selected) {
+  const root = source.match(/<html\b([^>]*)>/i);
+  if (!root) fail('index.html must contain an html root element');
+  const attribute = (name) => {
+    const matches = [...root[1].matchAll(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)')`, 'gi'))];
+    if (matches.length !== 1) fail(`index.html must contain exactly one ${name}`);
+    return matches[0][1] ?? matches[0][2];
+  };
+  if (attribute('data-city-id') !== selected.id) fail(`index.html data-city-id must equal ${selected.id}`);
+  if (attribute('data-storage-namespace') !== selected.storageNamespace) fail(`index.html data-storage-namespace must equal ${selected.storageNamespace}`);
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function workerIdentity(source, city) {
+  const prefix = city === 'malmo' ? 'malmo' : `city:${city}`;
+  const separator = city === 'malmo' ? '-' : ':';
+  const escaped = escapeRegex(`${prefix}${separator}`);
+  const expected = {
+    CITY: city,
+    CODE: new RegExp(`^${escaped}code${separator}[0-9a-f]{12}$`),
+    MAP: new RegExp(`^${escaped}map${separator}[0-9a-f]{12}$`),
+    STEADY: `${prefix}${separator}steady`,
+  };
+  for (const [name, wanted] of Object.entries(expected)) {
+    const allDeclarations = [...source.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${name}\\b`, 'g'))];
+    const declarations = [...source.matchAll(new RegExp(`^const ${name} = '([^']*)';$`, 'gm'))];
+    if (allDeclarations.length !== 1 || declarations.length !== 1) fail(`invalid stamped worker ${name}`);
+    const actual = declarations[0][1];
+    if (wanted instanceof RegExp ? !wanted.test(actual) : actual !== wanted) fail(`invalid stamped worker ${name}`);
+  }
+}
+
+function noSiteSymlinks(site) {
+  for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
+    if (entry.isSymbolicLink()) fail(`symlink inside deployable site: ${join(entry.parentPath, entry.name)}`);
+  }
+}
+
+function validateBuild(root, context, rootStat) {
+  const site = context.buildPath('site');
+  let siteStat;
+  try { siteStat = lstatSync(site, { bigint: true }); } catch { fail(`deployable site does not exist: ${site}`); }
+  if (siteStat.isSymbolicLink() || !siteStat.isDirectory()) fail(`deployable site must be a regular non-symlink directory: ${site}`);
+  noSiteSymlinks(site);
+  const selected = runtimeCityConfig(context.config);
+  let quiz;
+  try { quiz = JSON.parse(readRegular(join(site, 'data/quiz.json'), 'data/quiz.json')); } catch (error) {
+    if (error.message.startsWith('deploy-config:')) throw error;
+    fail('data/quiz.json must be valid JSON');
+  }
+  assertQuizCity(quiz, selected);
+  htmlIdentity(readRegular(join(site, 'index.html'), 'index.html'), selected);
+  workerIdentity(readRegular(join(site, 'sw.js'), 'sw.js'), context.config.id);
+  testBarrier('site');
+  sameIdentity(site, siteStat, 'deployable site');
+  noSiteSymlinks(site);
+  testBarrier('root');
+  sameIdentity(root, rootStat, 'repository root');
+}
+
 function parseConfig(path) {
-  regularFile(path, 'Wrangler config');
   let value;
-  try { value = JSON.parse(readFileSync(path, 'utf8')); } catch { fail(`Wrangler config must be valid strict JSON: ${path}`); }
+  try { value = JSON.parse(readRegular(path, 'Wrangler config')); } catch (error) {
+    if (error.message.startsWith('deploy-config:')) throw error;
+    fail(`Wrangler config must be valid strict JSON: ${path}`);
+  }
   const config = exactObject(value, 'config', TOP);
   nonempty(config.name, 'name');
   nonempty(config.main, 'main');
@@ -100,7 +194,7 @@ function validateConfig(root, id, context, path, config) {
   context.path('worker/index.mts');
   context.path('worker/migrations');
   context.buildPath('site');
-  return { database: databases[0].database_id, bucket: buckets[0].bucket_name, route: routes[0].pattern };
+  return { worker: config.name, database: databases[0].database_id, bucket: buckets[0].bucket_name, route: routes[0].pattern };
 }
 
 function existingConfigs(root) {
@@ -116,7 +210,7 @@ function existingConfigs(root) {
 }
 
 function uniqueResources(resources) {
-  for (const [field, label] of [['database', 'D1 database_id'], ['bucket', 'R2 bucket_name'], ['route', 'route domain']]) {
+  for (const [field, label] of [['worker', 'Worker name'], ['database', 'D1 database_id'], ['bucket', 'R2 bucket_name'], ['route', 'route domain']]) {
     const seen = new Map();
     for (const resource of resources) {
       const previous = seen.get(resource[field]);
@@ -126,9 +220,9 @@ function uniqueResources(resources) {
   }
 }
 
-function deploymentPlan(city, requestedRoot) {
+function deploymentPlan(city, requestedRoot, requireBuild = false) {
   const originalRoot = resolve(requestedRoot ?? REPOSITORY);
-  const rootStat = lstatSync(originalRoot);
+  const rootStat = lstatSync(originalRoot, { bigint: true });
   if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) fail('repository root must be a stable non-symlink directory');
   const root = resolve(originalRoot);
   let released;
@@ -143,7 +237,8 @@ function deploymentPlan(city, requestedRoot) {
   }
   if (!resources.some((item) => item.id === city)) fail(`Wrangler config does not exist for selected city: ${city}`);
   uniqueResources(resources);
-  const current = lstatSync(root);
+  if (requireBuild) validateBuild(root, selected, rootStat);
+  const current = lstatSync(root, { bigint: true });
   if (current.dev !== rootStat.dev || current.ino !== rootStat.ino) fail('repository root identity was replaced');
   const plan = {
     city,
@@ -159,7 +254,7 @@ function deploymentPlan(city, requestedRoot) {
 
 try {
   const argv = options(process.argv.slice(2));
-  const plan = deploymentPlan(argv['--city'], argv['--city-root']);
+  const plan = deploymentPlan(argv['--city'], argv['--city-root'], argv['--require-build']);
   if (argv['--expect-config'] && argv['--expect-config'] !== plan.config) fail('selected config does not match validated config');
   if (argv['--expect-build'] && argv['--expect-build'] !== plan.build) fail('selected build does not match validated build');
   if (argv['--github-output']) appendFileSync(argv['--github-output'], `${Object.entries(plan).map(([key, value]) => `${key}=${value}`).join('\n')}\n`);

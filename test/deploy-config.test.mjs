@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -43,6 +43,52 @@ function fixture() {
 
 function run(root, city = 'beta', extra = []) {
   return spawnSync(process.execPath, [script, '--city', city, '--city-root', root, ...extra], { encoding: 'utf8' });
+}
+
+function artifact(root, id, overrides = {}) {
+  const city = profile(id, `${id}.test`);
+  const site = join(root, `build/${id}/site`);
+  mkdirSync(join(site, 'data'), { recursive: true });
+  writeFileSync(join(site, 'data/quiz.json'), JSON.stringify({ city: overrides.quizCity ?? {
+    id: city.id,
+    productName: city.productName,
+    seedNamespace: city.seedNamespace,
+    dates: city.dates,
+    domain: city.domain,
+    repository: city.repository,
+    storageNamespace: city.storageNamespace,
+  } }));
+  writeFileSync(join(site, 'index.html'), overrides.html ?? `<html data-city-id="${city.id}" data-storage-namespace="${city.storageNamespace}"></html>`);
+  const prefix = id === 'malmo' ? 'malmo' : `city:${id}`;
+  const separator = id === 'malmo' ? '-' : ':';
+  writeFileSync(join(site, 'sw.js'), overrides.worker ?? [
+    `const CITY = '${id}';`,
+    `const CODE = '${prefix}${separator}code${separator}111111111111';`,
+    `const MAP = '${prefix}${separator}map${separator}222222222222';`,
+    `const STEADY = '${prefix}${separator}steady';`,
+  ].join('\n'));
+  return site;
+}
+
+function barrierRun(root, point) {
+  const barrier = join(root, `barrier-${point}`);
+  const child = spawn(process.execPath, [script, '--city', 'beta', '--city-root', root, '--require-build'], {
+    env: { ...process.env, DEPLOY_CONFIG_TEST_BARRIER: barrier, DEPLOY_CONFIG_TEST_POINT: point },
+  });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (chunk) => { stdout += chunk; });
+  child.stderr.on('data', (chunk) => { stderr += chunk; });
+  const done = new Promise((resolveDone, reject) => {
+    child.on('error', reject);
+    child.on('close', (status) => resolveDone({ status, stdout, stderr }));
+  });
+  return { barrier, done };
+}
+
+async function waitFor(path) {
+  for (let attempt = 0; attempt < 200 && !existsSync(path); attempt += 1) await new Promise((resolveWait) => setTimeout(resolveWait, 5));
+  assert.equal(existsSync(path), true, `timed out waiting for ${path}`);
 }
 
 function update(root, city, change) {
@@ -90,9 +136,96 @@ test('deployment selection rejects cross-city assets, routes and resource identi
     ['route', (root) => update(root, 'beta', (value) => { value.routes[0].pattern = 'alpha.test'; }), /route.*beta\.test/],
     ['database', (root) => update(root, 'beta', (value) => { value.d1_databases[0].database_id = 'alpha-database'; }), /duplicate D1 database_id/],
     ['bucket', (root) => update(root, 'beta', (value) => { value.r2_buckets[0].bucket_name = 'alpha-bucket'; }), /duplicate R2 bucket_name/],
+    ['worker', (root) => update(root, 'beta', (value) => { value.name = 'alphadle'; }), /duplicate Worker name/],
   ]) {
     await test(name, () => rejected(change, pattern));
   }
+});
+
+test('required deploy artifacts are complete selected-city semantic builds without symlinks', async (t) => {
+  await t.test('config-only selection does not require a build', () => {
+    const root = fixture();
+    try { assert.equal(run(root).status, 0); } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  await t.test('missing and partial sites are rejected', () => {
+    const root = fixture();
+    try {
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /deployable site does not exist/);
+      artifact(root, 'beta');
+      rmSync(join(root, 'build/beta/site/sw.js'));
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /sw\.js does not exist/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  await t.test('a valid selected-city site passes', () => {
+    const root = fixture();
+    try {
+      artifact(root, 'beta');
+      const result = run(root, 'beta', ['--require-build']);
+      assert.equal(result.status, 0, result.stderr);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  await t.test('cross-city bytes and malformed worker identity are rejected', () => {
+    const root = fixture();
+    try {
+      artifact(root, 'alpha');
+      mkdirSync(join(root, 'build/beta'), { recursive: true });
+      cpSync(join(root, 'build/alpha/site'), join(root, 'build/beta/site'), { recursive: true });
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /quiz city id: expected beta, got alpha/);
+      rmSync(join(root, 'build/beta/site'), { recursive: true });
+      artifact(root, 'beta', { worker: "const CITY = 'beta';\nconst CODE = 'city:alpha:code:111111111111';\nconst MAP = 'city:beta:map:222222222222';\nconst STEADY = 'city:beta:steady';" });
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /invalid stamped worker CODE/);
+      rmSync(join(root, 'build/beta/site'), { recursive: true });
+      artifact(root, 'beta', { html: '<html data-city-id="alpha" data-storage-namespace="beta"></html>' });
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /data-city-id must equal beta/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  await t.test('site and recursive internal symlinks are rejected', () => {
+    const root = fixture();
+    try {
+      artifact(root, 'alpha');
+      mkdirSync(join(root, 'build/beta'), { recursive: true });
+      symlinkSync('../../alpha/site', join(root, 'build/beta/site'));
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /unsafe path: build\/beta\/site|deployable site must be a regular non-symlink directory/);
+      rmSync(join(root, 'build/beta/site'));
+      artifact(root, 'beta');
+      symlinkSync('../../../../cities/beta/city.json', join(root, 'build/beta/site/internal-link'));
+      assert.match(run(root, 'beta', ['--require-build']).stderr, /symlink inside deployable site/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+});
+
+test('artifact validation rejects deterministic site and repository replacement', async (t) => {
+  await t.test('site replacement', async () => {
+    const root = fixture();
+    try {
+      const site = artifact(root, 'beta');
+      const { barrier, done } = barrierRun(root, 'site');
+      await waitFor(`${barrier}.ready`);
+      renameSync(site, `${site}.old`);
+      artifact(root, 'beta');
+      writeFileSync(`${barrier}.release`, 'go');
+      const result = await done;
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /deployable site identity was replaced/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  await t.test('repository replacement', async () => {
+    const parent = mkdtempSync(join(tmpdir(), 'deploy-config-parent-'));
+    const root = join(parent, 'repo');
+    const source = fixture();
+    try {
+      renameSync(source, root);
+      artifact(root, 'beta');
+      const { barrier, done } = barrierRun(root, 'root');
+      await waitFor(`${barrier}.ready`);
+      renameSync(root, `${root}.old`);
+      cpSync(`${root}.old`, root, { recursive: true });
+      writeFileSync(`${barrier}.release`, 'go');
+      const result = await done;
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /repository root identity was replaced/);
+    } finally { rmSync(parent, { recursive: true, force: true }); }
+  });
 });
 
 test('deployment selection rejects malformed, incomplete and unsafe Wrangler files', () => {
@@ -116,6 +249,18 @@ test('deployment selection rejects malformed, incomplete and unsafe Wrangler fil
 test('a Lund-like dry-run plan contains no Malmö or other-city deployment target', () => {
   const root = fixture();
   try {
+    for (const [field, apply, pattern] of [
+      ['worker', (value) => { value.name = 'alphadle'; }, /duplicate Worker name/],
+      ['database', (value) => { value.d1_databases[0].database_id = 'alpha-database'; }, /duplicate D1 database_id/],
+      ['bucket', (value) => { value.r2_buckets[0].bucket_name = 'alpha-bucket'; }, /duplicate R2 bucket_name/],
+      ['route', (value) => { value.routes[0].pattern = 'alpha.test'; }, /route.*beta\.test/],
+    ]) {
+      const path = join(root, 'cities/beta/wrangler.jsonc');
+      const original = readFileSync(path, 'utf8');
+      update(root, 'beta', apply);
+      assert.match(run(root).stderr, pattern, field);
+      writeFileSync(path, original);
+    }
     update(root, 'beta', (value) => {
       value.name = 'lundodle';
       value.d1_databases[0].database_name = 'lundodle';
