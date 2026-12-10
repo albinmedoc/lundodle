@@ -55,6 +55,7 @@ jobs:
       contents: read
     env:
       SITE: ${{ matrix.site }}
+      CITY: ${{ matrix.city }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,12 +66,12 @@ jobs:
           node-version: '22'
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs --city "${{ matrix.city }}"
+        run: node scripts/prepare.mjs --city "$CITY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: The live site deals what main deals
-        run: node scripts/check-live.mjs --site "$SITE" --city "${{ matrix.city }}"
+        run: node scripts/check-live.mjs --site "$SITE" --city "$CITY"
 
   ahead:
     name: Days ahead (${{ matrix.city }})
@@ -84,6 +85,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      CITY: ${{ matrix.city }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -95,7 +98,7 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs --city "${{ matrix.city }}"
+        run: node scripts/prepare.mjs --city "$CITY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

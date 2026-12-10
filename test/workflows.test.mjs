@@ -8,99 +8,161 @@ const workflow = (name) => read(`${workflowDir}/${name}.yml`);
 const workflows = readdirSync(workflowDir).filter((file) => /\.ya?ml$/.test(file));
 const releasedCities = JSON.parse(read('cities/released.json'));
 
+function job(text, name) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line === `  ${name}:`);
+  assert.notEqual(start, -1, `missing ${name} job`);
+  const relativeEnd = lines.slice(start + 1).findIndex((line) => /^  [a-z0-9-]+:$/.test(line));
+  const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
+  return lines.slice(start, end).join('\n');
+}
+
+function runBodies(text) {
+  const lines = text.split('\n');
+  const bodies = [];
+  for (let index = 0; index < lines.length; index++) {
+    const match = lines[index].match(/^(\s*)run:\s*(.*)$/);
+    if (!match) continue;
+    const indent = match[1].length;
+    const body = [match[2]];
+    if (match[2] === '|') {
+      while (index + 1 < lines.length && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > indent)) body.push(lines[++index]);
+    }
+    bodies.push(body.join('\n'));
+  }
+  return bodies;
+}
+
 function matrixEntries(text) {
   return [...text.matchAll(/- city: ([a-z0-9-]+)\s*\n\s*site: (https:\/\/\S+)/g)]
     .map(([, city, site]) => ({ city, site }));
 }
 
-function job(text, name, next) {
-  const start = text.indexOf(`  ${name}:\n`);
-  assert.notEqual(start, -1, `missing ${name} job`);
-  const end = next ? text.indexOf(`  ${next}:\n`, start + 1) : text.length;
-  return text.slice(start, end);
-}
-
-function assertCityDiscovery(text) {
-  const discover = job(text, 'discover', text.includes('  map-data:\n') ? 'map-data' : 'test');
-  assert.match(discover, /cities\/released\.json/);
-  assert.match(discover, /cities=.*GITHUB_OUTPUT/);
+function assertDiscovery(text) {
+  const discover = job(text, 'discover');
+  assert.match(discover, /cities=\$\(node scripts\/released-cities\.mjs\)/);
+  assert.match(discover, /echo "cities=\$cities" >> "\$GITHUB_OUTPUT"/);
+  assert.doesNotMatch(discover, /cat cities\/released\.json/);
 }
 
 function assertCityCommand(text, script) {
-  const lines = text.split('\n').filter((line) => line.includes(script));
-  assert.ok(lines.length > 0, `missing ${script} command`);
-  for (const line of lines) assert.match(line, /--city (?:"?\$\{\{ matrix\.city \}\}"?|malmo)/, line.trim());
+  const commands = text.split('\n').filter((line) => line.includes(script));
+  assert.ok(commands.length > 0, `missing ${script} command`);
+  for (const command of commands) assert.match(command, /--city (?:"\$CITY"|malmo)/, command.trim());
+}
+
+function assertNoSkips(text, log) {
+  assert.match(text, new RegExp(`grep '# SKIP' ${log.replace('.', '\\.')}`));
 }
 
 test('released cities have one machine-readable source', () => {
-  const path = 'cities/released.json';
-  assert.equal(existsSync(path), true, `${path} must exist`);
-  const cities = JSON.parse(read(path));
-  assert.ok(Array.isArray(cities) && cities.length > 0);
-  assert.equal(new Set(cities).size, cities.length);
-  for (const city of cities) {
+  assert.equal(existsSync('cities/released.json'), true);
+  assert.ok(Array.isArray(releasedCities) && releasedCities.length > 0);
+  assert.equal(new Set(releasedCities).size, releasedCities.length);
+  for (const city of releasedCities) {
     assert.match(city, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.equal(existsSync(`cities/${city}/city.json`), true, `missing profile for ${city}`);
   }
 });
 
-test('PR checks run the complete integration gate once per released city', () => {
-  const text = workflow('check');
-  assertCityDiscovery(text);
-  const check = job(text, 'test');
-  assert.match(check, /needs: discover/);
-  assert.match(check, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
-  assert.match(check, /name: Test \(\$\{\{ matrix\.city \}\}\)/);
-  for (const script of ['prepare.mjs', 'check-dates.mjs', 'proof.mjs', 'build-site.mjs']) {
-    assertCityCommand(check, script);
-  }
-  assert.match(check, /playwright-core install --with-deps firefox webkit/);
-  assert.match(check, /grep '# SKIP' test\.log/);
-  assert.match(check, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
-  assert.match(check, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
+test('workflow discovery uses validated compact city JSON', () => {
+  for (const name of ['check', 'candidate']) assertDiscovery(workflow(name));
 });
 
-test('Candidate builds map data and a city-scoped artifact per released city', () => {
-  const text = workflow('candidate');
-  assertCityDiscovery(text);
-  const mapData = job(text, 'map-data', 'build');
-  const build = job(text, 'build');
-  assert.match(mapData, /needs: discover/);
-  assert.match(build, /needs: \[discover, map-data\]/);
-  for (const section of [mapData, build]) {
-    assert.match(section, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
+test('run scripts never interpolate a matrix city directly', () => {
+  for (const file of workflows) {
+    for (const body of runBodies(read(`${workflowDir}/${file}`))) {
+      assert.doesNotMatch(body, /\$\{\{\s*matrix\.city\s*\}\}/, `${file} directly interpolates matrix.city in a run script`);
+    }
   }
-  assert.match(mapData, /city: \$\{\{ matrix\.city \}\}/);
-  assert.match(build, /name: Build \(\$\{\{ matrix\.city \}\}\)/);
+});
+
+test('PR checks split the Malmö full suite from the selected-city gate', () => {
+  const text = workflow('check');
+  const shared = job(text, 'shared');
+  const city = job(text, 'city');
+  assertDiscovery(text);
+  assert.match(shared, /name: Shared full suite \(malmo\)/);
+  assert.match(shared, /CITY: malmo/);
+  assertCityCommand(shared, 'prepare.mjs');
+  assert.match(shared, /playwright-core install --with-deps chromium firefox webkit/);
+  assert.match(shared, /'test\/\*\.test\.mjs'/);
+  assert.match(shared, /TEST_CITY: malmo/);
+  assertNoSkips(shared, 'test.log');
+  assert.match(city, /needs: discover/);
+  assert.match(city, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
+  assert.match(city, /name: City gate \(\$\{\{ matrix\.city \}\}\)/);
+  assert.match(city, /CITY: \$\{\{ matrix\.city \}\}/);
+  for (const script of ['prepare.mjs', 'check-dates.mjs', 'proof.mjs', 'build-site.mjs']) assertCityCommand(city, script);
+  assert.match(city, /playwright-core install --with-deps chromium firefox webkit/);
+  assert.match(city, /node --test --test-reporter=tap test\/browsers\.test\.mjs/);
+  assert.doesNotMatch(city, /test\/\*\.test\.mjs/);
+  assert.match(city, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
+  assertNoSkips(city, 'browser.log');
+  assert.match(city, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
+});
+
+test('Candidate isolates map and build work inside each reusable city invocation', () => {
+  const caller = workflow('candidate');
+  const cityCall = job(caller, 'city');
+  const shared = job(caller, 'shared');
+  assertDiscovery(caller);
+  assert.match(cityCall, /needs: discover/);
+  assert.match(cityCall, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
+  assert.match(cityCall, /uses: \.\/\.github\/workflows\/candidate-city\.yml/);
+  assert.match(cityCall, /with:\s*\n\s*city: \$\{\{ matrix\.city \}\}/);
+  assert.doesNotMatch(cityCall, /needs:.*shared/);
+  assert.match(shared, /name: Shared full suite \(malmo\)/);
+  assert.match(shared, /CITY: malmo/);
+  assertCityCommand(shared, 'prepare.mjs');
+  assert.match(shared, /'test\/\*\.test\.mjs'/);
+  assert.match(shared, /TEST_CITY: malmo/);
+  assertNoSkips(shared, 'test.log');
+
+  const reusable = workflow('candidate-city');
+  assert.match(reusable, /workflow_call:\s*\n\s*inputs:\s*\n\s*city:\s*\n(?:\s+.*\n)*?\s*required: true/);
+  const mapData = job(reusable, 'map-data');
+  const build = job(reusable, 'build');
+  assert.match(mapData, /uses: \.\/\.github\/workflows\/map-data\.yml/);
+  assert.match(mapData, /city: \$\{\{ inputs\.city \}\}/);
+  assert.match(build, /needs: map-data/);
+  assert.doesNotMatch(build, /needs:.*discover|needs:.*map-data.*,/);
+  assert.match(build, /CITY: \$\{\{ inputs\.city \}\}/);
   assertCityCommand(build, 'prepare.mjs');
   assertCityCommand(build, 'build-site.mjs');
-  assert.match(build, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
-  assert.match(build, /name: site-\$\{\{ matrix\.city \}\}-\$\{\{ github\.sha \}\}/);
-  assert.match(build, /path: build\/\$\{\{ matrix\.city \}\}\/site/);
+  assert.match(build, /playwright-core install --with-deps chromium firefox webkit/);
+  assert.match(build, /node --test --test-reporter=tap test\/browsers\.test\.mjs/);
+  assert.doesNotMatch(build, /test\/\*\.test\.mjs/);
+  assert.match(build, /TEST_CITY: \$\{\{ inputs\.city \}\}/);
+  assertNoSkips(build, 'browser.log');
+  assert.match(build, /name: site-\$\{\{ inputs\.city \}\}-\$\{\{ github\.sha \}\}/);
+  assert.match(build, /path: build\/\$\{\{ inputs\.city \}\}\/site/);
 });
 
-test('Watch declares each released city and live URL explicitly', () => {
+test('Watch uses env-safe selected-city commands', () => {
   const text = workflow('watch');
   for (const name of ['live', 'released', 'ahead']) {
-    const section = job(text, name, name === 'live' ? 'released' : name === 'released' ? 'ahead' : undefined);
-    assert.match(section, /name: .+\(\$\{\{ matrix\.city \}\}\)/);
+    const section = job(text, name);
     const entries = matrixEntries(section);
     assert.deepEqual(entries.map(({ city }) => city).sort(), [...releasedCities].sort(), `${name} matrix must match released cities`);
-    for (const { site } of entries) assert.match(site, /^https:\/\//, `${name} site must be explicit HTTPS`);
+    for (const { site } of entries) assert.match(site, /^https:\/\//);
   }
-  assertCityCommand(job(text, 'released', 'ahead'), 'prepare.mjs');
-  assertCityCommand(job(text, 'released', 'ahead'), 'check-live.mjs');
-  assertCityCommand(job(text, 'ahead'), 'prepare.mjs');
-  assert.match(job(text, 'ahead'), /TEST_CITY: \$\{\{ matrix\.city \}\}/);
+  const released = job(text, 'released');
+  const ahead = job(text, 'ahead');
+  assert.match(released, /CITY: \$\{\{ matrix\.city \}\}/);
+  assert.match(ahead, /CITY: \$\{\{ matrix\.city \}\}/);
+  assertCityCommand(released, 'prepare.mjs');
+  assertCityCommand(released, 'check-live.mjs');
+  assertCityCommand(ahead, 'prepare.mjs');
+  assert.match(ahead, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
 });
 
-test('every reusable map-data caller passes a city', () => {
+test('every reusable map-data caller passes a city across yml and yaml', () => {
   const callers = workflows.filter((file) => read(`${workflowDir}/${file}`).includes('uses: ./.github/workflows/map-data.yml'));
-  assert.deepEqual(callers.sort(), ['candidate.yml', 'deploy.yml']);
+  assert.deepEqual(callers.sort(), ['candidate-city.yml', 'deploy.yml']);
   for (const file of callers) {
-    const text = read(`${workflowDir}/${file}`);
-    const calls = text.split('uses: ./.github/workflows/map-data.yml').slice(1);
-    for (const call of calls) assert.match(call.slice(0, 200), /with:\s*\n\s*city: (?:malmo|\$\{\{ matrix\.city \}\})/, file);
+    const calls = read(`${workflowDir}/${file}`).split('uses: ./.github/workflows/map-data.yml').slice(1);
+    for (const call of calls) assert.match(call.slice(0, 200), /with:\s*\n\s*city: (?:malmo|\$\{\{ inputs\.city \}\})/, file);
   }
 });
 
@@ -117,9 +179,6 @@ test('production site artifact consumers use the Malmö city-scoped build path',
   const deploy = workflow('deploy');
   assertCityCommand(deploy, 'prepare.mjs');
   assertCityCommand(deploy, 'build-site.mjs');
-  for (const line of deploy.split('\n').filter((line) => line.includes('build/malmo/site'))) {
-    assert.match(line, /build\/malmo\/site/);
-  }
   assert.equal((deploy.match(/build\/malmo\/site/g) ?? []).length, 5);
 });
 

@@ -1,0 +1,70 @@
+name: Candidate city
+
+on:
+  workflow_call:
+    inputs:
+      city:
+        description: Released city profile ID
+        required: true
+        type: string
+
+jobs:
+  map-data:
+    name: Map data (${{ inputs.city }})
+    permissions:
+      contents: write
+    uses: ./.github/workflows/map-data.yml
+    with:
+      city: ${{ inputs.city }}
+
+  build:
+    name: Build (${{ inputs.city }})
+    needs: map-data
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CITY: ${{ inputs.city }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs --city "$CITY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
+
+      - name: Test the selected city in every browser
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap test/browsers.test.mjs | tee browser.log
+          if grep '# SKIP' browser.log; then
+            echo '::error::browser tests skipped in a release candidate'
+            exit 1
+          fi
+        env:
+          HEADED: '1'
+          TEST_CITY: ${{ inputs.city }}
+
+      - name: Assemble the site
+        run: node scripts/build-site.mjs --city "$CITY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ inputs.city }}-${{ github.sha }}
+          path: build/${{ inputs.city }}/site
+          retention-days: 30
+          if-no-files-found: error
