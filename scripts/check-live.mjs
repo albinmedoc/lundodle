@@ -1,11 +1,11 @@
 import { dateKey, laterKey } from '../app/daily.mts';
 import { AHEAD, behind } from './lib/live.mts';
 import { SOONEST } from './lib/made.mts';
-import { arg, cityArg, readJson } from './lib/args.mts';
+import { arg, readJson, requiredCityArg } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 
-const context = cityContext(cityArg(), arg('--city-root', undefined));
+const context = cityContext(requiredCityArg(), arg('--city-root', undefined));
 const site = arg('--site', `https://${context.config.domain}`);
 const file = arg('--quiz', context.buildPath('data/quiz.json'));
 

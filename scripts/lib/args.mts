@@ -18,6 +18,14 @@ export function cityArg(argv = args, warn: (message: string) => void = console.w
   return id;
 }
 
+export function requiredCityArg(argv = args): string {
+  const at = argv.indexOf('--city');
+  const id = at < 0 ? undefined : argv[at + 1];
+  if (!id) throw new Error('--city is required');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('--city requires a safe city id');
+  return id;
+}
+
 function valueArg<T>(argv: string[], name: string, fallback: T): string | T {
   const at = argv.indexOf(name);
   if (at < 0) return fallback;

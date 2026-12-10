@@ -6,8 +6,8 @@ Reviewed commit: `ef62711083b5945eb3b139156b7de6a9d9870ca0` on `refactor/city-co
 
 - The repository is configured for one city, Malmö. Curated quiz inputs live under the selected `cities/<city>/` profile; generated quiz and map artifacts retain Malmö-specific legacy names such as `data/cache/malmo.pmtiles` until the artifact migration.
 - `scripts/prepare.mjs` fetches browser assets, builds icons and `build/style.json`, fetches the versioned map-data release, and writes `build/data/quiz.json` plus `build/data/quiz-all.json`.
-- The browser application is the unbundled module tree in `app/`. `scripts/build-site.mjs` copies it to `build/site`, strips TypeScript syntax, and mounts the generated style, quiz data, `malmo.pmtiles`, and the `bygg/` day builder.
-- `worker/index.mts` serves `/api/*` beside the static site. `wrangler.jsonc` binds the site to `build/site`, results to D1, and live aggregate data to R2.
+- The browser application is the unbundled module tree in `app/`. `scripts/build-site.mjs --city malmo` copies it to `build/malmo/site`, strips TypeScript syntax, and mounts the generated style, quiz data, `malmo.pmtiles`, and the `bygg/` day builder.
+- `worker/index.mts` serves `/api/*` beside the static site. `cities/malmo/wrangler.jsonc` binds the site to `build/malmo/site`, results to D1, and live aggregate data to R2.
 
 ## Filesystem safety boundary
 
@@ -80,15 +80,15 @@ It did not start the test runner: `xvfb-run` exited 3 because the host has no `x
 ### Site build
 
 ```sh
-node scripts/build-site.mjs
+node scripts/build-site.mjs --city malmo
 ```
 
-Succeeded: `build/site` contains 75 files, reported as 13.6 MB, with code hash `5dffe49dbd02` and map hash `86ebb458c413`. The directory is the deployable static artifact; it requires HTTPS and HTTP Range support for `.pmtiles`.
+Succeeded: the city-qualified `build/malmo/site` directory is the deployable static artifact; it requires HTTPS and HTTP Range support for `.pmtiles`.
 
 ## Build directories
 
 - `build/style.json`: generated map style.
 - `build/data/`: generated game and day-builder quiz data.
-- `build/site/`: final static deployment artifact.
+- `build/malmo/site/`: final Malmö static deployment artifact.
 - `data/cache/`: fetched map tile and derived map data.
 - `app/vendor/`, `app/glyphs/`, `app/sprite/`: fetched browser assets.

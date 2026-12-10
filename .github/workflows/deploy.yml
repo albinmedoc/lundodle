@@ -2,29 +2,54 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      city:
+        description: Released city id
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy
+  group: deploy-${{ inputs.city }}
   cancel-in-progress: false
 
 jobs:
-  map-data:
+  select:
     if: github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-    uses: ./.github/workflows/map-data.yml
-    with:
-      city: malmo
-
-  build:
-    needs: map-data
     runs-on: ubuntu-26.04
+    outputs:
+      city: ${{ steps.city.outputs.city }}
+      site: ${{ steps.city.outputs.site }}
+      config: ${{ steps.city.outputs.config }}
+      build: ${{ steps.city.outputs.build }}
+      artifact: ${{ steps.city.outputs.artifact }}
+      environment: ${{ steps.city.outputs.environment }}
+    env:
+      CITY: ${{ inputs.city }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - id: city
+        name: Validate deployment selection
+        run: node scripts/deploy-config.mjs --city "$CITY" --github-output "$GITHUB_OUTPUT"
+
+  shared:
+    name: Shared full suite (malmo)
+    needs: select
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
-      pages: read
+    env:
+      CITY: malmo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,43 +68,99 @@ jobs:
       - name: Install the tools
         run: npm ci --no-fund --no-audit
 
-      - name: Install Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
 
-      - name: Test
+      - name: Test the shared Malmö behavior
         shell: bash
         run: |
           xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log
           if grep '# SKIP' test.log; then
-            echo '::error::tests skipped before a release'
+            echo '::error::tests skipped before a deployment'
             exit 1
           fi
         env:
           HEADED: '1'
+          TEST_CITY: malmo
+
+  map-data:
+    needs: select
+    permissions:
+      contents: write
+    uses: ./.github/workflows/map-data.yml
+    with:
+      city: ${{ needs.select.outputs.city }}
+
+  build:
+    needs: [select, map-data]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pages: read
+    env:
+      CITY: ${{ needs.select.outputs.city }}
+      BUILD: ${{ needs.select.outputs.build }}
+      ARTIFACT: ${{ needs.select.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs --city "$CITY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
+
+      - name: Test the selected city in every browser
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap test/browsers.test.mjs | tee browser.log
+          if grep '# SKIP' browser.log; then
+            echo '::error::browser tests skipped before a deployment'
+            exit 1
+          fi
+        env:
+          HEADED: '1'
+          TEST_CITY: ${{ needs.select.outputs.city }}
 
       - name: Assemble the site
-        run: node scripts/build-site.mjs --city malmo
+        run: node scripts/build-site.mjs --city "$CITY"
 
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: needs.select.outputs.city == 'malmo'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - if: needs.select.outputs.city == 'malmo'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: build/malmo/site
+          path: ${{ needs.select.outputs.build }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: site
-          path: build/malmo/site
+          name: ${{ needs.select.outputs.artifact }}
+          path: ${{ needs.select.outputs.build }}
           retention-days: 1
 
   cloudflare:
-    needs: build
+    needs: [select, shared, build]
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-    concurrency:
-      group: cloudflare
-      cancel-in-progress: false
+    environment: ${{ needs.select.outputs.environment }}
+    env:
+      CITY: ${{ needs.select.outputs.city }}
+      CONFIG: ${{ needs.select.outputs.config }}
+      BUILD: ${{ needs.select.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,66 +173,26 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: site
-          path: build/malmo/site
+          name: ${{ needs.select.outputs.artifact }}
+          path: ${{ needs.select.outputs.build }}
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
 
-      - name: Migrate the database
-        run: npx wrangler d1 migrations apply malmodle --remote
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Deploy
-        run: npx wrangler deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-  live:
-    needs: [cloudflare, pages]
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-          cache: npm
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site
-          path: build/malmo/site
-
-      - name: Install the tools
-        run: npm ci --no-fund --no-audit
-
-      - name: Install Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
-
-      - name: Check the live sites
+      - name: Validate, migrate and deploy selected city
         shell: bash
         run: |
-          xvfb-run -a node --test --test-reporter=tap 'test/live/*.test.mjs' | tee live.log
-          if grep '# SKIP' live.log | grep -v '# SKIP no API here'; then
-            echo '::error::live checks skipped'
-            exit 1
-          fi
+          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD" --require-build
+          npx wrangler d1 migrations apply DB --remote --config "$CONFIG"
+          node scripts/deploy-config.mjs --city "$CITY" --expect-config "$CONFIG" --expect-build "$BUILD" --require-build
+          npx wrangler deploy --config "$CONFIG"
         env:
-          SITES: https://malmodle.se https://malmoe.damk.eu
-          HEADED: '1'
-          BUILD: build/malmo/site
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   pages:
-    needs: build
+    needs: [select, shared, build]
+    if: needs.select.outputs.city == 'malmo'
     runs-on: ubuntu-26.04
     permissions:
       actions: read
@@ -163,3 +204,48 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  live:
+    needs: [select, build, cloudflare, pages]
+    if: always() && needs.cloudflare.result == 'success' && (needs.pages.result == 'success' || needs.pages.result == 'skipped')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CITY: ${{ needs.select.outputs.city }}
+      SITE: ${{ needs.select.outputs.site }}
+      API_SITE: ${{ needs.select.outputs.site }}
+      BUILD: ${{ needs.select.outputs.build }}
+      TEST_CITY: ${{ needs.select.outputs.city }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.select.outputs.artifact }}
+          path: ${{ needs.select.outputs.build }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install Firefox and WebKit
+        run: npx playwright-core install --with-deps firefox webkit
+
+      - name: Check the selected live site
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap 'test/live/*.test.mjs' | tee live.log
+          if grep '# SKIP' live.log; then
+            echo '::error::live checks skipped'
+            exit 1
+          fi
+        env:
+          HEADED: '1'

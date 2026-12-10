@@ -6,8 +6,19 @@ import { PALETTE } from '../../app/palette.mts';
 import { MOVED } from '../../scripts/lib/site.mts';
 import { ENGINES, chromium, launch, underway } from '../browser.mjs';
 
-const SITES = (process.env.SITES ?? 'https://malmodle.se').split(/\s+/).filter(Boolean);
-const BUILD = process.env.BUILD;
+function requiredEnv(name) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required`);
+  return value;
+}
+
+const CITY = requiredEnv('TEST_CITY');
+const SITE = requiredEnv('SITE');
+const API_SITE = requiredEnv('API_SITE');
+const BUILD = requiredEnv('BUILD');
+const builderItems = JSON.parse(readFileSync(join(BUILD, 'bygg/data/all.json'), 'utf8')).items;
+const builderName = builderItems.find((item) => typeof item?.name === 'string' && item.name)?.name;
+if (!builderName) throw new Error(`${BUILD}/bygg/data/all.json has no named item`);
 const WAIT = 10 * 60 * 1000;
 const skip = chromium ? false : 'playwright is not installed';
 
@@ -52,8 +63,8 @@ async function open(site, viewport, path = '/', { workers = 'block' } = {}) {
   return { page, context, errors };
 }
 
-for (const site of SITES) {
-  test(`${site} serves this build`, { skip: skip || (!BUILD && 'BUILD is not set') }, async () => {
+for (const site of [SITE]) {
+  test(`${site} serves this build`, { skip }, async () => {
     const want = readFileSync(join(BUILD, 'sw.js'), 'utf8');
     const deadline = Date.now() + WAIT;
     let got = '';
@@ -63,7 +74,8 @@ for (const site of SITES) {
       if (got === want) return;
       await new Promise((r) => setTimeout(r, 15000));
     }
-    const stamp = (text) => text.match(/malmo-code-\w+/)?.[0] ?? 'nothing';
+    const stampPattern = CITY === 'malmo' ? /malmo-code-[0-9a-f]+/ : new RegExp(`city:${CITY}:code:[0-9a-f]+`);
+    const stamp = (text) => text.match(stampPattern)?.[0] ?? 'nothing';
     assert.fail(`${site} still serves ${stamp(got)}, the build is ${stamp(want)}`);
   });
 
@@ -146,26 +158,26 @@ for (const site of SITES) {
     page.on('response', (r) => { if (own(site, r.url()) && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
     await page.goto(new URL('/bygg/', site).href);
     await page.waitForFunction(() => window.map?.loaded() && document.querySelector('#filters button'), null, { timeout: 60000 });
-    await page.fill('#search', 'Möllevången');
+    await page.fill('#search', builderName);
     await page.keyboard.press('Enter');
-    assert.deepEqual(await page.locator('#questions .title').allTextContents(), ['Möllevången']);
+    assert.deepEqual(await page.locator('#questions .title').allTextContents(), [builderName]);
     assert.deepEqual(errors, []);
     await context.close();
   }));
 
-  test(`the day builder's API on ${site} turns away a broken day`, { skip: new URL(site).hostname !== 'malmodle.se' && 'no API here' }, again(async () => {
-    const res = await fetch(`${site}/api/handmade`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  test(`the selected API turns away a broken day`, again(async () => {
+    const res = await fetch(`${API_SITE}/api/handmade`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(res.status, 400);
     assert.match(await res.text(), /"invalid"/);
   }));
 
-  test(`the results API on ${site} turns away a broken result`, { skip: new URL(site).hostname !== 'malmodle.se' && 'no API here' }, again(async () => {
-    const res = await fetch(`${site}/api/result`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  test(`the selected results API turns away a broken result`, again(async () => {
+    const res = await fetch(`${API_SITE}/api/result`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(res.status, 400);
     assert.match(await res.text(), /"invalid"/);
   }));
 }
 
-test('the build to compare with is there', { skip: !BUILD && 'BUILD is not set' }, () => {
+test('the selected build to compare with is there', () => {
   assert.ok(existsSync(join(BUILD, 'sw.js')), `${BUILD}/sw.js`);
 });
