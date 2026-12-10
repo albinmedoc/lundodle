@@ -5,15 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
 import { metersBetween } from '../app/geo.mjs';
-import { localD1 } from './lib/d1.mts';
 import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { buildQuiz, untouched } from './lib/rebuild.mts';
 import { cityArg, takeArg } from './lib/args.mts';
 import { cityContext, readCityJson, writeCityFiles, writeCityText } from './lib/city.mts';
-
-register('./lib/resolve.mts', import.meta.url);
-const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
 
 const PAGE = 'http://127.0.0.1:8080/dev/review.html';
 const SAME_PLACE = 50;
@@ -24,6 +20,13 @@ const selectedCity = cityArg(args);
 const cityRoot = takeArg(args, '--city-root', undefined);
 takeArg(args, '--city', undefined);
 const context = cityContext(selectedCity, cityRoot);
+if (!context.config.features.handmadeDays) {
+  console.error(`handmade: city ${context.config.id} is not supported; features.handmadeDays is disabled`);
+  process.exit(1);
+}
+const { localD1 } = await import('./lib/d1.mts');
+register('./lib/resolve.mts', import.meta.url);
+const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
 const DAYS = 'learn/days.json';
 const DECLINED = 'learn/declined.json';
 const QUIZ = 'data/quiz.json';

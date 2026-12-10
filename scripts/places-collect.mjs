@@ -4,6 +4,10 @@ import { arg, args, cityArg } from './lib/args.mts';
 import { cityContext, readCityJson, writeCityFiles } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
+if (context.config.id !== 'malmo') {
+  console.error(`places-collect: city ${context.config.id} is not supported; external sources and caches are Malmö-specific`);
+  process.exit(1);
+}
 const refresh = args.includes('--refresh');
 const CACHE = context.path('data/cache/places');
 const OUT = 'places/longlist.json';
