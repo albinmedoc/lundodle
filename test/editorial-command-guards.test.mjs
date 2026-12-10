@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const scripts = resolve('scripts');
 
-function fixture(city = 'lund') {
-  const root = mkdtempSync(join(tmpdir(), 'editorial-command-guards-'));
+function fixture(city = 'lund', pathWithSpaces = false) {
+  const root = mkdtempSync(join(tmpdir(), pathWithSpaces ? 'editorial command guards ' : 'editorial-command-guards-'));
   mkdirSync(join(root, 'cities'), { recursive: true });
   cpSync(resolve(`cities/${city}`), join(root, `cities/${city}`), { recursive: true });
   const signals = join(root, 'signals');
@@ -16,16 +17,28 @@ function fixture(city = 'lund') {
   const preload = join(root, 'preload.mjs');
   writeFileSync(preload, `
     import { appendFileSync } from 'node:fs';
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
     globalThis.fetch = () => {
       appendFileSync(${JSON.stringify(join(signals, 'network'))}, 'fetch\\n');
       process.exit(86);
     };
+    const rejectChild = () => {
+      appendFileSync(${JSON.stringify(join(signals, 'child'))}, 'child_process\\n');
+      throw new Error('CHILD_PROCESS_SENTINEL');
+    };
+    childProcess.execFileSync = rejectChild;
+    childProcess.spawnSync = rejectChild;
+    syncBuiltinESMExports();
   `);
   const loader = join(root, 'loader.mjs');
   writeFileSync(loader, `
     const blocked = new Set(['../app/daily.mts', '../app/geo.mjs', '../bygg/handmade.mts', './lib/d1.mts', './lib/made.mts', './lib/played.mts', './lib/rebuild.mts']);
     export function resolve(specifier, context, nextResolve) {
-      if (blocked.has(specifier)) throw new Error('IMPORT_SENTINEL');
+      const parent = context.parentURL ?? '';
+      const collectorImport = parent.endsWith('/scripts/places-collect.mjs') && specifier === './lib/geo.mjs'
+        || parent.endsWith('/scripts/facts-collect.mjs') && specifier === 'node:crypto';
+      if (blocked.has(specifier) || collectorImport) throw new Error('IMPORT_SENTINEL');
       return nextResolve(specifier, context);
     }
   `);
@@ -37,29 +50,35 @@ function fixture(city = 'lund') {
   return { root, signals, preload, loader, bin };
 }
 
-function filesBelow(path) {
+function treeBelow(path, base = path) {
   if (!existsSync(path)) return [];
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
     const child = join(path, entry.name);
-    return entry.isDirectory() ? filesBelow(child) : [child];
+    const relative = child.slice(base.length + 1);
+    const stat = statSync(child, { bigint: true });
+    const item = [relative, entry.isDirectory()
+      ? { exists: true, type: 'directory' }
+      : { exists: true, type: 'file', bytes: readFileSync(child), mtimeNs: stat.mtimeNs }];
+    return entry.isDirectory() ? [item, ...treeBelow(child, base)] : [item];
   });
 }
 
 function citySnapshot(root, id = 'lund') {
   const city = join(root, `cities/${id}`);
-  return Object.fromEntries(filesBelow(city).map((file) => [file.slice(city.length + 1), readFileSync(file)]));
+  return Object.fromEntries(treeBelow(city));
 }
 
-function run(command, argv, city = 'lund', rejectOperationalImports = false) {
-  const setup = fixture(city);
+function run(command, argv, city = 'lund', rejectOperationalImports = false, pathWithSpaces = false) {
+  const setup = fixture(city, pathWithSpaces);
   const before = citySnapshot(setup.root, city);
-  const nodeOptions = [process.env.NODE_OPTIONS, `--import=${setup.preload}`, rejectOperationalImports && '--no-warnings', rejectOperationalImports && `--experimental-loader=${setup.loader}`].filter(Boolean).join(' ');
-  const result = spawnSync(process.execPath, [join(scripts, command), ...argv, '--city', city, '--city-root', setup.root], {
+  const nodeArgs = ['--import', pathToFileURL(setup.preload).href];
+  if (rejectOperationalImports) nodeArgs.push('--no-warnings', '--experimental-loader', pathToFileURL(setup.loader).href);
+  nodeArgs.push(join(scripts, command), ...argv, '--city', city, '--city-root', setup.root);
+  const result = spawnSync(process.execPath, nodeArgs, {
     cwd: setup.root,
     encoding: 'utf8',
     env: {
       ...process.env,
-      NODE_OPTIONS: nodeOptions,
       PATH: `${setup.bin}:${process.env.PATH}`,
     },
   });
@@ -78,6 +97,84 @@ function assertNoSideEffects(run) {
 function clean(run) {
   rmSync(run.root, { recursive: true, force: true });
 }
+
+test('city snapshot detects an added empty directory', () => {
+  const setup = fixture();
+  try {
+    const before = citySnapshot(setup.root);
+    mkdirSync(join(setup.root, 'cities/lund/empty'));
+    assert.notDeepEqual(citySnapshot(setup.root), before);
+  } finally {
+    clean(setup);
+  }
+});
+
+test('city snapshot detects a same-byte rewrite with a changed mtime', () => {
+  const setup = fixture();
+  try {
+    const file = join(setup.root, 'cities/lund/city.json');
+    const before = citySnapshot(setup.root);
+    const contents = readFileSync(file);
+    const previous = statSync(file, { bigint: true }).mtimeNs;
+    writeFileSync(file, contents);
+    utimesSync(file, new Date(), new Date(Number(previous / 1_000_000n) + 5000));
+    assert.notDeepEqual(citySnapshot(setup.root), before);
+  } finally {
+    clean(setup);
+  }
+});
+
+test('preload records nested child-process attempts through named imports', () => {
+  const setup = fixture();
+  try {
+    const result = spawnSync(process.execPath, [
+      '--import', pathToFileURL(setup.preload).href,
+      '--input-type=module',
+      '--eval',
+      "import { execFileSync } from 'node:child_process'; execFileSync(process.execPath, ['--eval', 'process.exit(0)']);",
+    ], { encoding: 'utf8' });
+    assert.equal(existsSync(join(setup.signals, 'child')), true);
+    assert.notEqual(result.status, 0);
+  } finally {
+    clean(setup);
+  }
+});
+
+test('places collector rejects a non-Malmö city before resolving operational imports', () => {
+  const attempt = run('places-collect.mjs', [], 'lund', true);
+  try {
+    assertNoSideEffects(attempt);
+    assert.equal(attempt.result.status, 1);
+    assert.equal(attempt.result.stdout, '');
+    assert.equal(attempt.result.stderr.trim(), 'places-collect: city lund is not supported; external sources and caches are Malmö-specific');
+  } finally {
+    clean(attempt);
+  }
+});
+
+test('facts collector rejects a non-Malmö city before resolving operational imports', () => {
+  const attempt = run('facts-collect.mjs', [], 'lund', true);
+  try {
+    assertNoSideEffects(attempt);
+    assert.equal(attempt.result.status, 1);
+    assert.equal(attempt.result.stdout, '');
+    assert.equal(attempt.result.stderr.trim(), 'facts-collect: city lund is not supported; external sources and caches are Malmö-specific');
+  } finally {
+    clean(attempt);
+  }
+});
+
+test('collector guards work when the fixture root contains spaces', () => {
+  const attempt = run('facts-collect.mjs', [], 'lund', false, true);
+  try {
+    assertNoSideEffects(attempt);
+    assert.equal(attempt.result.status, 1);
+    assert.equal(attempt.result.stdout, '');
+    assert.equal(attempt.result.stderr.trim(), 'facts-collect: city lund is not supported; external sources and caches are Malmö-specific');
+  } finally {
+    clean(attempt);
+  }
+});
 
 test('places collector rejects a non-Malmö city before cache, network or output work', () => {
   const attempt = run('places-collect.mjs', []);

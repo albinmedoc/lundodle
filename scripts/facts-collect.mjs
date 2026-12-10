@@ -1,5 +1,3 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
 import { arg, cityArg, readJson } from './lib/args.mts';
 import { cityContext, readCityDir, readCityJson, writeCityText } from './lib/city.mts';
 
@@ -8,6 +6,10 @@ if (context.config.id !== 'malmo') {
   console.error(`facts-collect: city ${context.config.id} is not supported; external sources and caches are Malmö-specific`);
   process.exit(1);
 }
+const [{ readFile, writeFile, mkdir }, { createHash }] = await Promise.all([
+  import('node:fs/promises'),
+  import('node:crypto'),
+]);
 const USER_AGENT = `lundodle-build/1.0 (${context.config.productName}, a daily map quiz; https://github.com/${context.config.repository})`;
 const CITY = context.config.cityName;
 const CITY_PATTERN = new RegExp(CITY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
