@@ -1,0 +1,12 @@
+{
+  "name": "lund",
+  "description": "Lund med marginal; preliminär avgränsning för framtida innehåll, inte fastställd produktionsyta.",
+  "bbox": {
+    "west": 13.12,
+    "south": 55.665,
+    "east": 13.28,
+    "north": 55.755
+  },
+  "minzoom": 6,
+  "maxzoom": 16
+}

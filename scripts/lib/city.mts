@@ -259,6 +259,19 @@ export function readCityJson(context: CityContext, relative: string): any {
   return JSON.parse(readCityText(context, relative));
 }
 
+export function assertCityCoreContent(context: CityContext): void {
+  const document = readCityJson(context, 'learn/core.json');
+  if (!document?.core || typeof document.core !== 'object' || Array.isArray(document.core)) {
+    throw new Error(`prepare: city ${context.config.id} learn/core.json core must be an object`);
+  }
+  let count = 0;
+  for (const field of ['areas', 'streets', 'bridges', 'landmarks']) {
+    if (!Array.isArray(document.core[field])) throw new Error(`prepare: city ${context.config.id} core.${field} must be an array`);
+    count += document.core[field].length;
+  }
+  if (count === 0) throw new Error(`prepare: city ${context.config.id} has no core content; add editorial data before building`);
+}
+
 export function cityFileExists(context: CityContext, relative: string): boolean {
   return existsSync(checkedCityPath(context, relative));
 }

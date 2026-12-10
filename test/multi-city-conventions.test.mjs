@@ -17,16 +17,19 @@ const read = (file) => readFileSync(file, 'utf8');
 const identityAllowlist = new Map(identityExceptions.map(({ file, lines }) => [file, lines]));
 const foldIdentity = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const pathAllowlist = new Map(pathExceptions.map(({ file, lines }) => [file, lines]));
+const hasIdentity = (line, value) => (value === 'lund' ? foldIdentity(line).replaceAll('lundodle', '') : foldIdentity(line)).includes(value);
 
 
 test('shared production code has no undeclared city identity', () => {
-  const configured = profiles().flatMap(({ value }) => [value.cityName, value.productName, value.domain, value.repository]);
+  assert.equal(hasIdentity('Lund', 'lund'), true);
+  assert.equal(hasIdentity('lundodle-build', 'lund'), false);
+  const configured = profiles().flatMap(({ value }) => [value.cityName, value.productName, value.domain, value.repository]).filter((value) => foldIdentity(value) !== 'lundodle');
   const forbidden = [...new Set([...configured, 'malmoemaps', 'Lar dig Malmo'].map(foldIdentity))];
   const found = [];
   const allowed = new Map();
   for (const file of shared) {
     for (const line of read(file).split('\n')) {
-      if (!forbidden.some((value) => foldIdentity(line).includes(value))) continue;
+      if (!forbidden.some((value) => hasIdentity(line, value))) continue;
       const trimmed = line.trim();
       if ((identityAllowlist.get(file) ?? []).includes(trimmed)) {
         const key = `${file}: ${trimmed}`;

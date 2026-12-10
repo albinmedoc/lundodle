@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "canvas": {
+    "size": 24,
+    "cornerRadius": 5
+  },
+  "colors": {
+    "background": "#6f1d2c",
+    "light": "#ffffff",
+    "shade": "#e8c7ce"
+  },
+  "tower": {
+    "floors": 5,
+    "top": 4,
+    "bottom": 20,
+    "gap": 0.65,
+    "centerX": 10.8,
+    "twist": 0.18,
+    "twistOffset": 0.08,
+    "halfWidth": 2.4,
+    "taper": 0.7,
+    "mastOffset": 3,
+    "mastTopOffset": 0.5,
+    "strokeWidth": 0.5
+  },
+  "render": {
+    "maskableScale": 0.78,
+    "ogScale": 0.82
+  }
+}
