@@ -13,10 +13,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Test
+  discover:
+    name: Discover released cities
+    runs-on: ubuntu-26.04
+    outputs:
+      cities: ${{ steps.released.outputs.cities }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: released
+        run: |
+          cities=$(node scripts/released-cities.mjs)
+          echo "cities=$cities" >> "$GITHUB_OUTPUT"
+
+  shared:
+    name: Shared full suite (malmo)
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    env:
+      CITY: malmo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,26 +45,15 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Check new dates against main
-        run: |
-          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-          node scripts/check-dates.mjs --base origin/main
-
-      - name: The game is the one main builds
-        if: "!contains(github.event.pull_request.labels.*.name, 'changes the game')"
-        run: node scripts/proof.mjs --base origin/main
+        run: node scripts/prepare.mjs --city "$CITY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
 
-      - name: Install Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
 
       - name: Test
         shell: bash
@@ -60,6 +65,63 @@ jobs:
           fi
         env:
           HEADED: '1'
+          TEST_CITY: malmo
+
+  city:
+    name: City gate (${{ matrix.city }})
+    needs: discover
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(needs.discover.outputs.cities) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      CITY: ${{ matrix.city }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build what the tests need
+        run: node scripts/prepare.mjs --city "$CITY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check new dates against main
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          node scripts/check-dates.mjs --base origin/main --city "$CITY"
+
+      - name: The game is the one main builds
+        if: "!contains(github.event.pull_request.labels.*.name, 'changes the game')"
+        run: node scripts/proof.mjs --base origin/main --city "$CITY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install the tools
+        run: npm ci --no-fund --no-audit
+
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
+
+      - name: Test the selected city in every browser
+        shell: bash
+        run: |
+          xvfb-run -a node --test --test-reporter=tap test/browsers.test.mjs | tee browser.log
+          if grep '# SKIP' browser.log; then
+            echo '::error::browser tests skipped'
+            exit 1
+          fi
+        env:
+          HEADED: '1'
+          TEST_CITY: ${{ matrix.city }}
 
       - name: Assemble the site
-        run: node scripts/build-site.mjs
+        run: node scripts/build-site.mjs --city "$CITY"

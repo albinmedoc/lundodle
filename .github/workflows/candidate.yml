@@ -12,19 +12,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  map-data:
-    permissions:
-      contents: write
-    uses: ./.github/workflows/map-data.yml
-
-  build:
-    needs: map-data
+  discover:
+    name: Discover released cities
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    outputs:
+      cities: ${{ steps.released.outputs.cities }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - id: released
+        run: |
+          cities=$(node scripts/released-cities.mjs)
+          echo "cities=$cities" >> "$GITHUB_OUTPUT"
+
+  shared:
+    name: Shared full suite (malmo)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      CITY: malmo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -32,15 +44,15 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs
+        run: node scripts/prepare.mjs --city "$CITY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
 
-      - name: Install Firefox and WebKit
-        run: npx playwright-core install --with-deps firefox webkit
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium firefox webkit
 
       - name: Test
         shell: bash
@@ -52,13 +64,17 @@ jobs:
           fi
         env:
           HEADED: '1'
+          TEST_CITY: malmo
 
-      - name: Assemble the site
-        run: node scripts/build-site.mjs
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: site-${{ github.sha }}
-          path: build/site
-          retention-days: 30
-          if-no-files-found: error
+  city:
+    name: Candidate city (${{ matrix.city }})
+    needs: discover
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(needs.discover.outputs.cities) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/candidate-city.yml
+    with:
+      city: ${{ matrix.city }}

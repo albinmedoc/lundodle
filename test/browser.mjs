@@ -4,8 +4,12 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { storageKeys } from '../app/storage.mts';
 import { shiftClock, shiftTo } from '../scripts/lib/clock.mts';
+import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 
 const loaded = await import('playwright-core').catch(() => null);
+export const TEST_CITY = process.env.TEST_CITY ?? 'malmo';
+export const TEST_CONTEXT = cityContext(TEST_CITY);
+const TEST_IDENTITY = runtimeCityConfig(TEST_CONTEXT.config);
 
 export const chromium = loaded?.chromium ?? null;
 
@@ -25,7 +29,7 @@ export function clockOn(day = DAY) {
 }
 
 export async function serve(port, { shift = 0 } = {}, ...args) {
-  const child = spawn(process.execPath, ['scripts/serve.mjs', '--city', 'malmo', '--port', String(port), '--shift', String(shift), ...args], { stdio: 'ignore' });
+  const child = spawn(process.execPath, ['scripts/serve.mjs', '--city', TEST_CITY, '--port', String(port), '--shift', String(shift), ...args], { stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break; } catch {}
     await new Promise((r) => setTimeout(r, 100));
@@ -69,7 +73,17 @@ export async function underway(page, options) {
   await page.waitForSelector('#question:not([hidden])', options);
 }
 
-const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', 'build/malmo/data/quiz-all.json', 'build/malmo/app/icons', 'build/malmo/app/manifest.webmanifest', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
+const NEEDED = [
+  TEST_CONTEXT.buildPath('style.json'),
+  TEST_CONTEXT.buildPath('data/quiz.json'),
+  TEST_CONTEXT.buildPath('data/quiz-all.json'),
+  TEST_CONTEXT.buildPath('app/icons'),
+  TEST_CONTEXT.buildPath('app/manifest.webmanifest'),
+  TEST_CONTEXT.cachePath('map.pmtiles'),
+  TEST_CONTEXT.path('app/vendor/maplibre-gl.mjs'),
+  TEST_CONTEXT.path('app/glyphs'),
+  TEST_CONTEXT.path('app/sprite'),
+];
 
 export function site() {
   process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
@@ -94,7 +108,7 @@ export function site() {
   async function open(viewport, path = '/', saved, device = {}) {
     const context = await at.browser.newContext({ viewport, ...device, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await at.clock.pin(context);
-    if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [storageKeys({ id: 'malmo', storageNamespace: 'malmodle' }).save, saved]);
+    if (saved !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [storageKeys(TEST_IDENTITY).save, saved]);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
