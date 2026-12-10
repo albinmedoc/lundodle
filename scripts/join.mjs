@@ -26,7 +26,7 @@ const named = takeArg(args, '--names', null);
 const dry = args.includes('--dry');
 const sections = args.filter((a) => a !== '--dry');
 
-const dir = mkdtempSync(join(tmpdir(), 'malmodle-join-'));
+const dir = mkdtempSync(join(tmpdir(), 'lundodle-join-'));
 
 const build = (name, ...extra) => buildQuiz(context, join(dir, name), ...extra);
 

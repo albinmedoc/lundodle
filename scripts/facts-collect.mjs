@@ -4,7 +4,9 @@ import { arg, cityArg, readJson } from './lib/args.mts';
 import { cityContext, readCityDir, readCityJson, writeCityText } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
-const USER_AGENT = 'malmoemaps-build/1.0 (Lar dig Malmo, a daily map quiz; https://github.com/OskarDamkjaer)';
+const USER_AGENT = `lundodle-build/1.0 (${context.config.productName}, a daily map quiz; https://github.com/${context.config.repository})`;
+const CITY = context.config.cityName;
+const CITY_PATTERN = new RegExp(CITY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const CACHE = context.path('data/cache/facts');
 const OUT = 'places/facts';
 const CAP = 3000;
@@ -77,16 +79,16 @@ async function intro({ lang, title }, cached) {
 
 async function guessIntro(name) {
   const stem = name.toLowerCase().replace(/et$/, '');
-  for (const title of [name, `${name}, Malmö`, `${name} (Malmö)`, `${name}, Malmö kommun`, `Malmö ${stem}`]) {
+  for (const title of [name, `${name}, ${CITY}`, `${name} (${CITY})`, `${name}, ${CITY} kommun`, `${CITY} ${stem}`]) {
     const got = await intro({ lang: 'sv', title }, {});
-    if (got && /Malmö/.test(got.text) && !/kan syfta på|kan avse/.test(got.text)) return got;
+    if (got && CITY_PATTERN.test(got.text) && !/kan syfta på|kan avse/.test(got.text)) return got;
   }
   const stems = name.split(/[\s,&]+/).filter((w) => w.length > 3).map((w) => fold(w).replace(/(et|en|s)$/, ''));
-  const api = `https://sv.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', list: 'search', srsearch: `${name} Malmö`, srlimit: '5' })}`;
+  const api = `https://sv.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', list: 'search', srsearch: `${name} ${CITY}`, srlimit: '5' })}`;
   for (const hit of (await fetchCached(api))?.query?.search ?? []) {
     if (!stems.length || !stems.every((s) => fold(hit.title).includes(s))) continue;
     const got = await intro({ lang: 'sv', title: hit.title }, {});
-    if (got && /Malmö|Limhamn/.test(got.text) && !/kan syfta på|kan avse/.test(got.text)) return got;
+    if (got && (CITY_PATTERN.test(got.text) || /Limhamn/.test(got.text)) && !/kan syfta på|kan avse/.test(got.text)) return got;
   }
   return null;
 }
@@ -240,8 +242,8 @@ async function main() {
       }
     }
 
-    add('wikivoyage-sv', 'https://sv.wikivoyage.org/wiki/Malmö', voyageListings(voyageSv.parse.wikitext, name));
-    add('wikivoyage-en', 'https://en.wikivoyage.org/wiki/Malmö', voyageListings(voyageEn.parse.wikitext, name));
+    add('wikivoyage-sv', `https://sv.wikivoyage.org/wiki/${CITY}`, voyageListings(voyageSv.parse.wikitext, name));
+    add('wikivoyage-en', `https://en.wikivoyage.org/wiki/${CITY}`, voyageListings(voyageEn.parse.wikitext, name));
     if (entity) add('wikidata', `https://www.wikidata.org/wiki/${qid}`, await wikidataFacts(entity));
     const osmLines = OSM_KEYS.filter((k) => tags[k]).map((k) => `${k}: ${tags[k]}`);
     if (refs.length) add('osm', `https://www.openstreetmap.org/${refs[0]}`, osmLines.join('\n'));

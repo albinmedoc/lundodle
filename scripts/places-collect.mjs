@@ -9,7 +9,7 @@ const CACHE = context.path('data/cache/places');
 const OUT = 'places/longlist.json';
 const OUT_MD = 'places/longlist.md';
 
-const USER_AGENT = 'malmoemaps-build/1.0 (Malmödle, a daily map quiz; contact via repo)';
+const USER_AGENT = `lundodle-build/1.0 (${context.config.productName}, a daily map quiz; https://github.com/${context.config.repository})`;
 const BROWSER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 
 const { bbox } = readCityJson(context, 'bbox.json');

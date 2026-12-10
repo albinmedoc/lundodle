@@ -10,6 +10,19 @@ import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 const skip = !existsSync('build/malmo/data/quiz.json') || !existsSync('build/malmo/data/quiz-all.json') ? 'build/malmo/data is missing' : false;
 const selected = runtimeCityConfig(cityContext('malmo').config);
 
+function fixtureRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
+  symlinkSync(resolve('app'), join(root, 'app'));
+  mkdirSync(join(root, 'cities'), { recursive: true });
+  cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
+  mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
+  for (const name of ['quiz.json', 'quiz-all.json']) {
+    const quiz = JSON.parse(readFileSync(resolve(`build/malmo/data/${name}`), 'utf8'));
+    writeFileSync(join(root, `build/malmo/data/${name}`), JSON.stringify({ ...quiz, city: selected }));
+  }
+  return root;
+}
+
 test('proof data detection is scoped to the selected city profile', () => {
   const context = cityContext('malmo');
   assert.deepEqual(dataPaths(context), [
@@ -23,22 +36,22 @@ test('proof data detection is scoped to the selected city profile', () => {
 });
 
 test('a build is the same game as itself, and a month that differs is named', { skip }, async () => {
-  const a = await proofOf('.', '2026-11-25', selected);
-  const b = await proofOf('.', '2026-11-25', selected);
-  assert.deepEqual(differs(a, b), []);
-  assert.ok(Object.keys(a.days).includes('2027-11'));
-  const other = { ...b, quiz: 'x', days: { ...b.days, '2027-01': 'x' } };
-  assert.deepEqual(differs(a, other), ['build/malmo/data/quiz.json', 'what is asked, shown or scored in 2027-01']);
+  const root = fixtureRoot();
+  try {
+    const a = await proofOf(root, '2026-11-25', selected);
+    const b = await proofOf(root, '2026-11-25', selected);
+    assert.deepEqual(differs(a, b), []);
+    assert.ok(Object.keys(a.days).includes('2027-11'));
+    const other = { ...b, quiz: 'x', days: { ...b.days, '2027-01': 'x' } };
+    assert.deepEqual(differs(a, other), ['build/malmo/data/quiz.json', 'what is asked, shown or scored in 2027-01']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('proof validates both quiz artifacts against every selected runtime city field before hashing', { skip }, async () => {
-  const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
+  const root = fixtureRoot();
   try {
-    symlinkSync(resolve('app'), join(root, 'app'));
-    mkdirSync(join(root, 'cities'), { recursive: true });
-    cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
-    mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
-    for (const name of ['quiz.json', 'quiz-all.json']) cpSync(resolve(`build/malmo/data/${name}`), join(root, `build/malmo/data/${name}`));
     const originals = Object.fromEntries(['quiz.json', 'quiz-all.json'].map((name) => [name, readFileSync(join(root, `build/malmo/data/${name}`), 'utf8')]));
     for (const name of ['quiz.json', 'quiz-all.json']) {
       const file = join(root, `build/malmo/data/${name}`);

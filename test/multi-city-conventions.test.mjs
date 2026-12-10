@@ -6,43 +6,37 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cityContext, readCityText } from '../scripts/lib/city.mts';
 import { siteModel } from '../scripts/lib/template.mts';
+import { pathBoundaryViolations, uiLiteralViolations } from './support/architecture.mjs';
+import { identityExceptions, pathExceptions } from './support/architecture-exceptions.mjs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).trim().split('\n');
 const shared = tracked.filter((file) => /^(app|worker|bygg|scripts|types)\//.test(file) && /\.(?:html|js|mjs|ts|mts)$/.test(file));
 const read = (file) => readFileSync(file, 'utf8');
 
-const identityAllowlist = new Map([
-  ['scripts/facts-collect.mjs', [
-    'for (const title of [name, `${name}, Malmö`, `${name} (Malmö)`, `${name}, Malmö kommun`, `Malmö ${stem}`]) {',
-    'if (got && /Malmö/.test(got.text) && !/kan syfta på|kan avse/.test(got.text)) return got;',
-    "const api = `https://sv.wikipedia.org/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', list: 'search', srsearch: `${name} Malmö`, srlimit: '5' })}`;",
-    'if (got && /Malmö|Limhamn/.test(got.text) && !/kan syfta på|kan avse/.test(got.text)) return got;',
-    "add('wikivoyage-sv', 'https://sv.wikivoyage.org/wiki/Malmö', voyageListings(voyageSv.parse.wikitext, name));",
-    "add('wikivoyage-en', 'https://en.wikivoyage.org/wiki/Malmö', voyageListings(voyageEn.parse.wikitext, name));",
-  ]],
-  ['scripts/places-collect.mjs', [
-    "const USER_AGENT = 'malmoemaps-build/1.0 (Malmödle, a daily map quiz; contact via repo)';",
-  ]],
-  ['scripts/lib/nominatim.mjs', [
-    "const USER_AGENT = 'malmoemaps-build/1.0 (Malmödle, a daily map quiz; contact via repo)';",
-  ]],
-]);
+
+const identityAllowlist = new Map(identityExceptions.map(({ file, lines }) => [file, lines]));
+const foldIdentity = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const pathAllowlist = new Map(pathExceptions.map(({ file, lines }) => [file, lines]));
+
 
 test('shared production code has no undeclared city identity', () => {
   const configured = profiles().flatMap(({ value }) => [value.cityName, value.productName, value.domain, value.repository]);
-  const forbidden = [...new Set([...configured, 'Malmö', 'Malmödle', 'malmodle.se', 'Lund', 'Lundödle'])];
+  const forbidden = [...new Set([...configured, 'malmoemaps', 'Lar dig Malmo'].map(foldIdentity))];
   const found = [];
-  const allowed = new Set();
+  const allowed = new Map();
   for (const file of shared) {
     for (const line of read(file).split('\n')) {
-      if (!forbidden.some((value) => line.includes(value))) continue;
+      if (!forbidden.some((value) => foldIdentity(line).includes(value))) continue;
       const trimmed = line.trim();
-      if ((identityAllowlist.get(file) ?? []).includes(trimmed)) allowed.add(`${file}: ${trimmed}`);
-      else found.push(`${file}: ${trimmed}`);
+      if ((identityAllowlist.get(file) ?? []).includes(trimmed)) {
+        const key = `${file}: ${trimmed}`;
+        allowed.set(key, (allowed.get(key) ?? 0) + 1);
+      } else found.push(`${file}: ${trimmed}`);
     }
   }
   assert.deepEqual(found, []);
-  for (const [file, lines] of identityAllowlist) for (const line of lines) assert.ok(allowed.has(`${file}: ${line}`), `stale identity allowlist: ${file}: ${line}`);
+  for (const exception of identityExceptions) assert.ok(exception.reason.length > 20, `identity exception reason: ${exception.file}`);
+  for (const [file, lines] of identityAllowlist) for (const line of lines) assert.equal(allowed.get(`${file}: ${line}`) ?? 0, 1, `identity allowlist count: ${file}: ${line}`);
 });
 
 const cityDirectories = () => readdirSync('cities', { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
@@ -75,11 +69,26 @@ function fixtureRoot() {
   return root;
 }
 
-test('all city profiles follow one schema', () => {
+test('all city profiles follow one schema and pass the authoritative validator', () => {
   const found = profiles();
   assert.ok(found.length > 0);
   const expected = schema(found[0].value);
-  for (const city of found) assert.deepEqual(schema(city.value), expected, city.id);
+  for (const city of found) {
+    assert.deepEqual(schema(city.value), expected, city.id);
+    assert.deepEqual(cityContext(city.id).config, city.value, city.id);
+  }
+});
+
+test('same-shape malformed city profiles fail authoritative validation', () => {
+  const root = fixtureRoot();
+  try {
+    const path = join(root, 'cities/alpha/city.json');
+    const city = JSON.parse(read(path));
+    writeFileSync(path, JSON.stringify({ ...city, domain: 'https://alpha.example/path' }));
+    assert.throws(() => cityContext('alpha', root), /domain/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('city ids are unique safe path segments matching their directories', () => {
@@ -148,11 +157,30 @@ test('shared template UI copy is supplied by the Swedish text catalog', () => {
   for (const key of new Set([...template.matchAll(/{{([A-Za-z][A-Za-z0-9]*)}}/g)].map((match) => match[1]))) {
     if (!identity.has(key)) assert.match(source, new RegExp(`${key}: sv\\.site\\.`), key);
   }
-  const directCopy = [];
-  for (const file of shared.filter((name) => name.startsWith('app/') && name !== 'app/text/sv.mts')) {
-    for (const [index, line] of read(file).split('\n').entries()) {
-      if (/\.(?:textContent|innerText|ariaLabel)\s*=\s*['"`]\s*[A-Za-zÅÄÖåäö]|setAttribute\(\s*['"](?:aria-label|title)['"]\s*,\s*['"`]\s*[A-Za-zÅÄÖåäö]/.test(line)) directCopy.push(`${file}:${index + 1}`);
+  const directCopy = shared
+    .filter((name) => name.startsWith('app/') && /\.(?:js|mjs|ts|mts)$/.test(name) && name !== 'app/text/sv.mts')
+    .flatMap((file) => uiLiteralViolations(file, read(file)));
+  assert.deepEqual(directCopy, []);
+});
+
+test('tracked shared production code uses city-scoped generated paths and central city I/O', () => {
+  const files = new Map(shared.filter((file) => /\.(?:js|mjs|ts|mts)$/.test(file)).map((file) => [file, read(file)]));
+  const allowed = new Map();
+  const found = [];
+  for (const [file, source] of files) {
+    const lines = source.split('\n');
+    for (const violation of pathBoundaryViolations(file, source)) {
+      const lineNumber = Number(violation.match(/^[^:]+:(\d+):/)?.[1]);
+      const line = lines[lineNumber - 1]?.trim();
+      if ((pathAllowlist.get(file) ?? []).includes(line)) {
+        const key = `${file}: ${line}`;
+        allowed.set(key, (allowed.get(key) ?? 0) + 1);
+      } else found.push(violation);
     }
   }
-  assert.deepEqual(directCopy, []);
+  assert.deepEqual(found, []);
+  for (const exception of pathExceptions) {
+    assert.ok(exception.reason.length > 20, `path exception reason: ${exception.file}`);
+    for (const line of exception.lines) assert.equal(allowed.get(`${exception.file}: ${line}`) ?? 0, exception.count ?? 1, `path allowlist count: ${exception.file}: ${line}`);
+  }
 });

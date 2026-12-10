@@ -179,7 +179,7 @@ async function take() {
   const rows = new Map((await sentIn(`WHERE id IN (${picks.map((p) => p.id)})`)).map((row) => [row.id, row]));
   for (const { id } of picks) if (!rows.has(id)) throw new Error(`no day #${id} has been sent in`);
 
-  const dir = mkdtempSync(join(tmpdir(), 'malmodle-take-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lundodle-take-'));
   try {
     const before = buildQuiz(context, join(dir, 'before.json'));
     const blocked = picks.flatMap(({ id }) => blockers(before, rows.get(id)).map((b) => `#${id}: ${b}`));

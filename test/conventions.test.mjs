@@ -9,7 +9,7 @@ const read = (file) => readFileSync(file, 'utf8');
 
 const FILE_MOST = 600;
 const LARGE = {
-  'test/multi-city-conventions.test.mjs': 180,
+  'test/multi-city-conventions.test.mjs': 190,
 };
 const FUNCTION_MOST = 100;
 const LONG = {

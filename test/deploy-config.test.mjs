@@ -52,6 +52,7 @@ function artifact(root, id, overrides = {}) {
   writeFileSync(join(site, 'data/quiz.json'), JSON.stringify({ city: overrides.quizCity ?? {
     id: city.id,
     productName: city.productName,
+    cityName: city.cityName,
     seedNamespace: city.seedNamespace,
     dates: city.dates,
     domain: city.domain,

@@ -4,7 +4,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cityContext } from '../scripts/lib/city.mts';
+import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { renderTemplate, siteModel } from '../scripts/lib/template.mts';
 import { movedPage } from '../scripts/lib/site.mts';
 
@@ -18,7 +18,10 @@ function siteFixture() {
   mkdirSync(city.buildPath('data'), { recursive: true });
   mkdirSync(city.buildPath('app/icons'), { recursive: true });
   cpSync(source.cachePath('map.pmtiles'), city.cachePath('map.pmtiles'));
-  for (const file of ['quiz.json', 'quiz-all.json']) cpSync(source.buildPath(`data/${file}`), city.buildPath(`data/${file}`));
+  for (const file of ['quiz.json', 'quiz-all.json']) {
+    const quiz = JSON.parse(readFileSync(source.buildPath(`data/${file}`), 'utf8'));
+    writeFileSync(city.buildPath(`data/${file}`), JSON.stringify({ ...quiz, city: runtimeCityConfig(city.config) }));
+  }
   cpSync(source.buildPath('style.json'), city.buildPath('style.json'));
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+XynOAAAAAElFTkSuQmCC', 'base64'); writeFileSync(city.buildPath('app/icons/icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
   for (const file of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png']) writeFileSync(city.buildPath(`app/icons/${file}`), png); writeFileSync(city.buildPath('app/manifest.webmanifest'), JSON.stringify({ name: city.config.productName }));
