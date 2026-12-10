@@ -12,6 +12,7 @@ export type GameCityConfig = {
 export type StorageIdentity = Pick<RuntimeCityConfig, 'id' | 'storageNamespace'>;
 
 export type RuntimeCityConfig = GameCityConfig & {
+  cityName: string;
   domain: string;
   repository: string;
   storageNamespace: string;

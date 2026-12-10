@@ -16,7 +16,7 @@ const valid = {
   features: { handmadeDays: true },
 };
 const game = ({ id = 'test', productName = 'Testdle', seedNamespace = 'test', dates = valid.dates } = {}) => ({ id, productName, seedNamespace, dates });
-const runtime = ({ domain = valid.domain, repository = valid.repository, storageNamespace = valid.storageNamespace, ...overrides } = {}) => ({ ...game(overrides), domain, repository, storageNamespace });
+const runtime = ({ cityName = valid.cityName, domain = valid.domain, repository = valid.repository, storageNamespace = valid.storageNamespace, ...overrides } = {}) => ({ ...game(overrides), cityName, domain, repository, storageNamespace });
 
 function configured(config) {
   const root = mkdtempSync(join(tmpdir(), 'city-config-'));
@@ -82,7 +82,7 @@ test('runtime city validation accepts only the exact game city shape', () => {
 });
 
 test('quiz runtime city validation includes frozen browser identity', () => {
-  const source = runtime({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
+  const source = runtime({ id: 'lund', productName: 'Lundödle', cityName: 'Lund', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
   const city = validateRuntimeCity(source);
   assert.deepEqual(city, source);
   assert.ok(Object.isFrozen(city));
@@ -122,7 +122,7 @@ test('quiz city validation accepts valid metadata and clearly rejects spoofed di
 });
 
 test('selected quiz city comparison is exact and reports the mismatched field', () => {
-  const expected = runtime({ id: 'lund', productName: 'Lundödle', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
+  const expected = runtime({ id: 'lund', productName: 'Lundödle', cityName: 'Lund', seedNamespace: 'lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle' });
   assert.deepEqual(assertQuizCity({ city: structuredClone(expected) }, expected), expected);
   assert.throws(() => assertQuizCity({ city: { ...expected, id: 'malmo' } }, expected), /quiz city id: expected lund, got malmo/);
   assert.throws(() => assertQuizCity({ city: { ...expected, domain: 'wrong.example' } }, expected), /quiz city domain: expected lundodle.se, got wrong.example/);

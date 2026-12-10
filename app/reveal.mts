@@ -27,7 +27,7 @@ export function showInfo(item: Item & { photos?: { src: string, source: string, 
     pill.dataset.band = band(played.result.score);
     el('infooutcome').textContent = outcome(played);
   }
-  const more = readMore(item);
+  const more = readMore(item, round.city!.cityName);
   el('infosource').hidden = !more;
   if (more) {
     el('infosource').textContent = more.text;
@@ -69,7 +69,7 @@ export function revealPoint(q: Question, result: Result): void {
   el('explain').textContent = result.hit
     ? sv.mapReveal.hitExplanation(result.hit.name)
     : several(q.target)
-      ? sv.mapReveal.branchSummary(q.target.name, answerOf(q).coordinates.length, q.region?.name ?? 'Malmö', result.outside ? q.region!.name : undefined)
+      ? sv.mapReveal.branchSummary(q.target.name, answerOf(q).coordinates.length, q.region?.name ?? round.city!.cityName, result.outside ? q.region!.name : undefined)
       : '';
   const shown: Geometry[] = q.region ? [q.region.geometry] : several(q.target) ? [] : [q.target.geometry];
   requestAnimationFrame(() => frameReveal(shown, several(q.target) ? [result.tap!, result.near!] : [result.tap!]));

@@ -16,6 +16,7 @@ export function assertQuizCity(quiz: Pick<Quiz, 'city'>, selected: RuntimeCityCo
   const fields: [string, unknown, unknown][] = [
     ['id', expected.id, actual.id],
     ['productName', expected.productName, actual.productName],
+    ['cityName', expected.cityName, actual.cityName],
     ['seedNamespace', expected.seedNamespace, actual.seedNamespace],
     ['dates.epoch', expected.dates.epoch, actual.dates.epoch],
     ['dates.launch', expected.dates.launch, actual.dates.launch],

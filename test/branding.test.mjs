@@ -31,7 +31,7 @@ const pngSize = (body) => ({ width: body.readUInt32BE(16), height: body.readUInt
 function prepareSiteFixture(root, cityId = 'malmo') {
   for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const city = JSON.parse(readFileSync(join(root, `cities/${cityId}/city.json`), 'utf8'));
-  const runtime = Object.fromEntries(['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
+  const runtime = Object.fromEntries(['id', 'productName', 'cityName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
   mkdirSync(join(root, `build/${cityId}/data`), { recursive: true });
   mkdirSync(join(root, `.cache/${cityId}`), { recursive: true });
   for (const file of ['quiz.json', 'quiz-all.json']) writeFileSync(join(root, `build/${cityId}/data`, file), JSON.stringify({ city: runtime, items: [] }));
@@ -98,7 +98,7 @@ test('Malmö branding is generated in its city build with preserved bytes and ma
 
     for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
     const city = JSON.parse(readFileSync(join(root, 'cities/malmo/city.json'), 'utf8'));
-    const runtime = Object.fromEntries(['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
+    const runtime = Object.fromEntries(['id', 'productName', 'cityName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
     mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
     mkdirSync(join(root, '.cache/malmo'), { recursive: true });
     for (const file of ['quiz.json', 'quiz-all.json']) writeFileSync(join(root, 'build/malmo/data', file), JSON.stringify({ city: runtime, items: [] }));
@@ -373,7 +373,7 @@ test('development serving rejects missing generated branding before listening', 
   const root = fixtureRoot();
   try {
     const city = JSON.parse(readFileSync(join(root, 'cities/malmo/city.json'), 'utf8'));
-    const runtime = Object.fromEntries(['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
+    const runtime = Object.fromEntries(['id', 'productName', 'cityName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
     mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
     mkdirSync(join(root, '.cache/malmo'), { recursive: true });
     for (const file of ['quiz.json', 'quiz-all.json']) writeFileSync(join(root, 'build/malmo/data', file), JSON.stringify({ city: runtime, items: [] }));

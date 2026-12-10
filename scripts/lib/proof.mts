@@ -11,9 +11,11 @@ import type { CityContext } from './city.mts';
 
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
+type ProofOptions = { allowLegacyMissingCityName?: boolean };
 
 const AHEAD = 365;
 const TAPS: Position[] = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
+const LEGACY_RUNTIME_CITY_FIELDS = ['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'];
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
@@ -44,7 +46,18 @@ export function dataPaths(context: CityContext): string[] {
   return ['city.json', 'bbox.json', 'learn', 'places', 'landmarks'].map((file) => context.cityPath(file).slice(context.root.length + 1));
 }
 
-export async function proofOf(root: string, today: string, selected: RuntimeCityConfig): Promise<Proof> {
+function normalizedQuiz(parsed: any, selected: RuntimeCityConfig, { allowLegacyMissingCityName = false }: ProofOptions): Quiz {
+  const city = parsed?.city;
+  const legacy = allowLegacyMissingCityName
+    && city && typeof city === 'object' && !Array.isArray(city)
+    && !Object.hasOwn(city, 'cityName')
+    && Object.keys(city).length === LEGACY_RUNTIME_CITY_FIELDS.length
+    && LEGACY_RUNTIME_CITY_FIELDS.every((field) => Object.hasOwn(city, field));
+  const candidate = legacy ? { ...parsed, city: { ...city, cityName: selected.cityName } } : parsed;
+  return { ...candidate, city: assertQuizCity(candidate, selected) };
+}
+
+export async function proofOf(root: string, today: string, selected: RuntimeCityConfig, options: ProofOptions = {}): Promise<Proof> {
   const context = cityContext(selected.id, root);
   const quizPath = `build/${selected.id}/data/quiz.json`;
   const allPath = `build/${selected.id}/data/quiz-all.json`;
@@ -52,8 +65,8 @@ export async function proofOf(root: string, today: string, selected: RuntimeCity
   const allText = readGeneratedText(context, allPath);
   const parsed = JSON.parse(quizText);
   const parsedAll = JSON.parse(allText);
-  const quiz = { ...parsed, city: assertQuizCity(parsed, selected) };
-  assertQuizCity(parsedAll, selected);
+  const quiz = normalizedQuiz(parsed, selected, options);
+  const all = normalizedQuiz(parsedAll, selected, options);
   const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
   const { dailySet, laterKey } = await load('app/daily.mjs');
   const { TYPES } = await load('app/questions.mjs');
@@ -64,8 +77,8 @@ export async function proofOf(root: string, today: string, selected: RuntimeCity
     months[month].update(JSON.stringify(day({ dailySet, TYPES }, quiz, key)));
   }
   return {
-    quiz: sha(quizText),
-    all: sha(allText),
+    quiz: sha(JSON.stringify(quiz)),
+    all: sha(JSON.stringify(all)),
     quizPath,
     allPath,
     days: Object.fromEntries(Object.entries(months).map(([m, h]) => [m, h.digest('hex').slice(0, 16)])),

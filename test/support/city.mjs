@@ -1,6 +1,7 @@
 export const MALMO = Object.freeze({
   id: 'malmo',
   productName: 'Malmödle',
+  cityName: 'Malmö',
   domain: 'malmodle.se',
   repository: 'OskarDamkjaer/malmodle',
   storageNamespace: 'malmodle',

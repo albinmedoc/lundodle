@@ -16,6 +16,7 @@ const [quiz, all, longlist, style]: [Quiz, Quiz | null, Longlist | null, any] = 
 ]);
 
 export { all, style };
+export const city = quiz.city;
 
 const inCore = new Set(quiz.items.map((it) => it.name));
 const listed = settled([...quiz.items, ...(all?.items ?? []).filter((it) => !inCore.has(it.name))]);

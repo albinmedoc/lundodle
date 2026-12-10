@@ -8,7 +8,9 @@ const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith
 const read = (file) => readFileSync(file, 'utf8');
 
 const FILE_MOST = 600;
-const LARGE = {};
+const LARGE = {
+  'test/multi-city-conventions.test.mjs': 190,
+};
 const FUNCTION_MOST = 100;
 const LONG = {
   'dev/week.js build': 105,

@@ -4,11 +4,12 @@ import { existsSync } from 'node:fs';
 import { dailySet, laterKey } from '../app/daily.mts';
 import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mts';
 import { readJson } from '../scripts/lib/args.mts';
+import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { MALMO } from './support/city.mjs';
 
 const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;
-const quiz = skip ? { items: [], decoys: [] } : readJson(QUIZ);
+const quiz = skip ? { items: [], decoys: [] } : { ...readJson(QUIZ), city: runtimeCityConfig(cityContext('malmo').config) };
 const FROM = '2027-06-01';
 
 const entryFrom = (day) => ({ by: null, slots: dailySet(MALMO, quiz.items, day, quiz.decoys, quiz.made).map((q) => ({ target: q.target.name, type: q.type, seed: 1 })) });

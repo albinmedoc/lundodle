@@ -1,7 +1,7 @@
 import type { GameCityConfig, RuntimeCityConfig, StorageIdentity } from '../types/city.ts';
 
 const GAME_FIELDS = ['id', 'productName', 'seedNamespace', 'dates'];
-const RUNTIME_FIELDS = [...GAME_FIELDS, 'domain', 'repository', 'storageNamespace'];
+const RUNTIME_FIELDS = [...GAME_FIELDS, 'cityName', 'domain', 'repository', 'storageNamespace'];
 const DATE_FIELDS = ['epoch', 'launch', 'spaced'];
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DAY = 86400000;
@@ -81,10 +81,11 @@ export function validateGameCity(value: unknown): Readonly<GameCityConfig> {
 export function validateRuntimeCity(value: unknown): Readonly<RuntimeCityConfig> {
   const city = exact(value, 'city', RUNTIME_FIELDS);
   const game = validateGameCity({ id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates });
+  const cityName = validateDisplayString(city.cityName, 'cityName');
   const domain = validateDomain(city.domain);
   const repository = validateRepository(city.repository);
   const storageNamespace = validateSafeIdentifier(city.storageNamespace, 'storageNamespace');
-  return Object.freeze({ ...game, domain, repository, storageNamespace });
+  return Object.freeze({ ...game, cityName, domain, repository, storageNamespace });
 }
 
 type AttributeRoot = { getAttribute(name: string): string | null };
