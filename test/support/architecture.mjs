@@ -6,13 +6,13 @@ function parse(file, source) {
   return parsed.program;
 }
 
-function walk(node, visit) {
+function walk(node, visit, ancestors = []) {
   if (!node || typeof node !== 'object') return;
-  if (typeof node.type === 'string') visit(node);
+  if (typeof node.type === 'string') visit(node, ancestors);
   for (const [key, value] of Object.entries(node)) {
     if (['type', 'start', 'end', 'range'].includes(key)) continue;
-    if (Array.isArray(value)) for (const child of value) walk(child, visit);
-    else walk(value, visit);
+    if (Array.isArray(value)) for (const child of value) walk(child, visit, [...ancestors, node]);
+    else walk(value, visit, [...ancestors, node]);
   }
 }
 
@@ -30,14 +30,28 @@ function humanText(value) {
 
 function declarations(program) {
   const found = new Map();
-  const duplicate = new Set();
-  walk(program, (node) => {
+  const ancestorsByNode = new WeakMap();
+  walk(program, (node, ancestors) => {
+    ancestorsByNode.set(node, ancestors);
     if (node.type !== 'VariableDeclarator' || node.id?.type !== 'Identifier' || !node.init) return;
-    if (found.has(node.id.name)) duplicate.add(node.id.name);
-    else found.set(node.id.name, node.init);
+    const scope = ancestors.findLast((ancestor) => ancestor.type === 'BlockStatement' || ancestor.type === 'Program');
+    if (!scope) return;
+    const scoped = found.get(scope) ?? new Map();
+    const named = scoped.get(node.id.name) ?? [];
+    named.push(node);
+    scoped.set(node.id.name, named);
+    found.set(scope, scoped);
   });
-  for (const name of duplicate) found.delete(name);
-  return found;
+  return { found, ancestorsByNode };
+}
+
+function declarationFor(node, declared) {
+  const ancestors = declared.ancestorsByNode.get(node) ?? [];
+  for (const scope of [...ancestors].reverse()) {
+    if (scope.type !== 'BlockStatement' && scope.type !== 'Program') continue;
+    const candidates = declared.found.get(scope)?.get(node.name)?.filter((entry) => entry.start < node.start) ?? [];
+    if (candidates.length) return candidates.at(-1);
+  }
 }
 
 function literalValues(node, declared, seen = new Set()) {
@@ -46,8 +60,9 @@ function literalValues(node, declared, seen = new Set()) {
   if (node.type === 'TemplateLiteral') return node.quasis.map((part) => part.value?.cooked ?? part.value?.raw ?? '');
   if (node.type === 'ConditionalExpression') return [...literalValues(node.consequent, declared, seen), ...literalValues(node.alternate, declared, seen)];
   if (node.type === 'LogicalExpression' || node.type === 'BinaryExpression') return [...literalValues(node.left, declared, seen), ...literalValues(node.right, declared, seen)];
-  if (node.type === 'Identifier' && declared.has(node.name) && !seen.has(node.name)) {
-    return literalValues(declared.get(node.name), declared, new Set([...seen, node.name]));
+  if (node.type === 'Identifier') {
+    const declaration = declarationFor(node, declared);
+    if (declaration && !seen.has(declaration)) return literalValues(declaration.init, declared, new Set([...seen, declaration]));
   }
   if (['ParenthesizedExpression', 'TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSInstantiationExpression'].includes(node.type)) {
     return literalValues(node.expression, declared, seen);
@@ -75,6 +90,23 @@ function pathPattern(node) {
     const right = pathPattern(node.right);
     if (left !== undefined && right !== undefined) return left + right;
   }
+  if (node?.type === 'CallExpression' && pathCall(node)) {
+    const parts = node.arguments.map(pathPattern);
+    if (parts.every((part) => part !== undefined)) return parts.join('/');
+  }
+}
+
+function pathCall(node) {
+  if (node?.type !== 'CallExpression') return false;
+  if (node.callee?.type === 'Identifier') return ['join', 'resolve'].includes(node.callee.name);
+  return node.callee?.object?.type === 'Identifier' && node.callee.object.name === 'path' && ['join', 'resolve'].includes(memberName(node.callee));
+}
+
+function nestedPathExpression(node, ancestors) {
+  const parent = ancestors.at(-1);
+  if (parent?.type === 'BinaryExpression' && parent.operator === '+') return true;
+  if (pathCall(parent) && parent.arguments.includes(node) && pathPattern(parent) !== undefined) return true;
+  return false;
 }
 
 function pathKind(pattern) {
@@ -90,8 +122,9 @@ function pathKind(pattern) {
 
 export function pathBoundaryViolations(file, source) {
   const found = [];
-  walk(parse(file, source), (node) => {
-    if (!['Literal', 'TemplateLiteral'].includes(node.type)) return;
+  walk(parse(file, source), (node, ancestors) => {
+    if (!['Literal', 'TemplateLiteral', 'BinaryExpression', 'CallExpression'].includes(node.type)) return;
+    if (nestedPathExpression(node, ancestors)) return;
     const pattern = pathPattern(node);
     const kind = pattern === undefined ? undefined : pathKind(pattern);
     if (!kind) return;
