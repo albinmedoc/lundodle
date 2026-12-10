@@ -342,7 +342,7 @@ test('the API refuses what it cannot read', async () => {
 test('the Worker bundles, as a release would bundle it', { skip: !existsSync('node_modules/.bin/wrangler') && 'npm install has not been run' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'bundle-'));
   writeFileSync(join(dir, 'index.html'), '');
-  const run = spawnSync('node_modules/.bin/wrangler', ['deploy', '--dry-run', '--assets', dir, '--outdir', join(dir, 'out')], { encoding: 'utf8', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  const run = spawnSync('node_modules/.bin/wrangler', ['deploy', '--dry-run', '--config', 'cities/malmo/wrangler.jsonc', '--assets', dir, '--outdir', join(dir, 'out')], { encoding: 'utf8', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.ok(readFileSync(join(dir, 'out', 'index.js'), 'utf8').includes('/api/'));
   rmSync(dir, { recursive: true, force: true });
