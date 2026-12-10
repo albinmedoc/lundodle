@@ -1,9 +1,15 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { distance } from './lib/geo.mjs';
 import { arg, args, cityArg } from './lib/args.mts';
 import { cityContext, readCityJson, writeCityFiles } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
+if (context.config.id !== 'malmo') {
+  console.error(`places-collect: city ${context.config.id} is not supported; external sources and caches are Malmö-specific`);
+  process.exit(1);
+}
+const [{ readFile, writeFile, mkdir }, { distance }] = await Promise.all([
+  import('node:fs/promises'),
+  import('./lib/geo.mjs'),
+]);
 const refresh = args.includes('--refresh');
 const CACHE = context.path('data/cache/places');
 const OUT = 'places/longlist.json';

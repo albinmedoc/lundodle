@@ -19,6 +19,8 @@ export const identityExceptions = [
     "const separator = city === 'malmo' ? '-' : ':';",
   ] },
   { file: 'scripts/facts-collect.mjs', reason: 'These inputs are legacy Malmö editorial sources and are not a generic city-data fallback.', lines: [
+    "if (context.config.id !== 'malmo') {",
+    'console.error(`facts-collect: city ${context.config.id} is not supported; external sources and caches are Malmö-specific`);',
     "readJson(context.path('data/cache/places/malmo-konst.geojson')), readJson(context.path('data/cache/places/whiteguide.json')),",
     "if (art) add('konst', 'https://malmo.se/konst', [`title: ${art.title}`, art.creator && `artist: ${art.creator}`, art.created && `year: ${art.created}`].filter(Boolean).join('\\n'));",
   ] },
@@ -41,6 +43,8 @@ export const identityExceptions = [
     "STEADY: `const STEADY = '${prefix}${city === 'malmo' ? '-' : ':'}steady';`,",
   ] },
   { file: 'scripts/places-collect.mjs', reason: 'The collector still consumes explicit Malmö-only external editorial sources.', lines: [
+    "if (context.config.id !== 'malmo') {",
+    'console.error(`places-collect: city ${context.config.id} is not supported; external sources and caches are Malmö-specific`);',
     "const STOP = new Set(['restaurang', 'restaurant', 'bar', 'cafe', 'kafe', 'café', 'the', 'och', 'and', 'malmo', 'krog', 'pub', 'och', 'i', 'pa', 'vid', 'kyrka', 'kyrkan']);",
     "html = await cached(`michelin-${i + 1}.html`, `https://guide.michelin.com/se/en/skane/malmo/restaurants${path}`, { agent: BROWSER_AGENT });",
     'async function visitMalmo() {',
