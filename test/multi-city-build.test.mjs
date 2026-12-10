@@ -269,9 +269,12 @@ test('missing development asset reaches the gh network rejection shim', () => {
   const root = isolatedRoot();
   try {
     rmSync(join(root, '.cache/fixture/map.pmtiles'));
+    const env = offlineEnv(root);
+    delete env.CI;
+    env.GITHUB_REPOSITORY = 'owner/repository';
     const result = spawnSync(process.execPath, [join(root, 'scripts/fetch-dev-assets.mjs'), '--city', 'fixture', '--city-root', root], {
       cwd: root,
-      env: { ...offlineEnv(root), GITHUB_REPOSITORY: 'owner/repository' },
+      env,
       encoding: 'utf8',
     });
     assert.notEqual(result.status, 0);
