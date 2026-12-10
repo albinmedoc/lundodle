@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -16,6 +16,7 @@ const expectedHashes = {
   'icon-maskable-512.png': '8bb475ba2d24d9db6e7bd43a95d5d5664ac256232ca07ba526d85cb00a67b6c3',
   'og.png': 'b50353d55fe40dacb8b63160d10223491f7b44dda1b20cac794b8182f93dd648',
 };
+const requiredBranding = [...Object.keys(expectedHashes).map((file) => `icons/${file}`), 'manifest.webmanifest'];
 
 function fixtureRoot() {
   const root = mkdtempSync(join(tmpdir(), 'branding-'));
@@ -26,6 +27,34 @@ function fixtureRoot() {
 
 const hash = (body) => createHash('sha256').update(body).digest('hex');
 const pngSize = (body) => ({ width: body.readUInt32BE(16), height: body.readUInt32BE(20) });
+
+function prepareSiteFixture(root, cityId = 'malmo') {
+  for (const dir of ['app', 'bygg', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  const city = JSON.parse(readFileSync(join(root, `cities/${cityId}/city.json`), 'utf8'));
+  const runtime = Object.fromEntries(['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
+  mkdirSync(join(root, `build/${cityId}/data`), { recursive: true });
+  mkdirSync(join(root, `.cache/${cityId}`), { recursive: true });
+  for (const file of ['quiz.json', 'quiz-all.json']) writeFileSync(join(root, `build/${cityId}/data`, file), JSON.stringify({ city: runtime, items: [] }));
+  writeFileSync(join(root, `build/${cityId}/style.json`), '{}');
+  writeFileSync(join(root, `.cache/${cityId}/map.pmtiles`), 'map');
+}
+
+function generatedSnapshot(root) {
+  return Object.fromEntries(requiredBranding.map((relative) => [relative, readFileSync(join(root, 'build/malmo/app', relative))]));
+}
+
+async function waitForExitOrListen(child, port) {
+  let exited = false;
+  child.once('exit', () => { exited = true; });
+  for (let attempt = 0; attempt < 60 && !exited; attempt += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/`);
+      if (response.ok) return 'listening';
+    } catch {}
+    await new Promise((done) => setTimeout(done, 25));
+  }
+  return exited ? 'exited' : 'timeout';
+}
 
 test('Malmö branding is generated in its city build with preserved bytes and manifest identity', () => {
   const root = fixtureRoot();
@@ -83,6 +112,134 @@ test('malformed declarative branding is rejected before generated output exists'
   }
 });
 
+test('brand input validation rejects a strict negative matrix without changing a complete generation', () => {
+  const root = fixtureRoot();
+  const file = join(root, 'cities/malmo/assets/brand.json');
+  try {
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const original = readFileSync(file, 'utf8');
+    const valid = JSON.parse(original);
+    const cases = [
+      ['unknown top-level field', { ...valid, surprise: true }, /unknown brand field: brand\.surprise/],
+      ['unknown nested field', { ...valid, canvas: { ...valid.canvas, surprise: true } }, /unknown brand field: canvas\.surprise/],
+      ['missing top-level field', (({ render, ...rest }) => rest)(valid), /missing brand field: brand\.render/],
+      ['missing nested field', { ...valid, colors: (({ shade, ...rest }) => rest)(valid.colors) }, /missing brand field: colors\.shade/],
+      ['wrong top-level object type', [], /brand must be an object/],
+      ['wrong nested object type', { ...valid, canvas: [] }, /canvas must be an object/],
+      ['wrong scalar type', { ...valid, tower: { ...valid.tower, floors: '7' } }, /tower\.floors must be an integer/],
+      ['number below range', { ...valid, canvas: { ...valid.canvas, size: 7 } }, /canvas\.size must be a number from 8 to 256/],
+      ['number above range', { ...valid, render: { ...valid.render, maskableScale: 1.01 } }, /render\.maskableScale must be a number from 0.1 to 1/],
+      ['invalid floor geometry', { ...valid, tower: { ...valid.tower, top: 20, bottom: 21, gap: 1 } }, /tower vertical dimensions must leave positive floor height/],
+    ];
+    const before = generatedSnapshot(root);
+    for (const [name, input, message] of cases) {
+      writeFileSync(file, JSON.stringify(input));
+      const run = spawnSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, encoding: 'utf8' });
+      assert.notEqual(run.status, 0, name);
+      assert.match(run.stderr, message, name);
+      assert.deepEqual(generatedSnapshot(root), before, name);
+    }
+    for (const [name, source, message] of [
+      ['duplicate top-level key', original.replace('"version": 1,', '"version": 1,\n  "version": 1,'), /duplicate brand field: version/],
+      ['duplicate nested key', original.replace('"size": 24,', '"size": 24,\n    "size": 24,'), /duplicate brand field: canvas\.size/],
+    ]) {
+      writeFileSync(file, source);
+      const run = spawnSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, encoding: 'utf8' });
+      assert.notEqual(run.status, 0, name);
+      assert.match(run.stderr, message, name);
+      assert.deepEqual(generatedSnapshot(root), before, name);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('build rejects every partial branding generation before mutation despite hostile shared fallbacks', () => {
+  const root = fixtureRoot();
+  try {
+    prepareSiteFixture(root);
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const out = join(root, 'build/malmo/site');
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'sentinel'), 'unchanged');
+    for (const relative of requiredBranding) {
+      const generated = join(root, 'build/malmo/app', relative);
+      const body = readFileSync(generated);
+      rmSync(generated);
+      const hostile = join(root, 'app', relative);
+      mkdirSync(resolve(hostile, '..'), { recursive: true });
+      writeFileSync(hostile, `hostile shared fallback for ${relative}`);
+      const run = spawnSync(process.execPath, [buildSite, '--city', 'malmo', '--city-root', root], { cwd: root, encoding: 'utf8' });
+      assert.notEqual(run.status, 0, relative);
+      assert.match(run.stderr, /missing selected city branding artifacts/, relative);
+      assert.equal(readFileSync(join(out, 'sentinel'), 'utf8'), 'unchanged', relative);
+      assert.equal(existsSync(join(out, relative)), false, relative);
+      writeFileSync(generated, body);
+      rmSync(hostile);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('serve rejects every partial branding generation before listening despite hostile shared fallbacks', { timeout: 60000 }, async () => {
+  const root = fixtureRoot();
+  try {
+    prepareSiteFixture(root);
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    let index = 0;
+    for (const relative of requiredBranding) {
+      const generated = join(root, 'build/malmo/app', relative);
+      const body = readFileSync(generated);
+      rmSync(generated);
+      const hostile = join(root, 'app', relative);
+      mkdirSync(resolve(hostile, '..'), { recursive: true });
+      writeFileSync(hostile, `hostile shared fallback for ${relative}`);
+      const port = 21000 + (process.pid % 1000) + index++;
+      const child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' });
+      let stderr = '';
+      child.stderr.on('data', (chunk) => { stderr += chunk; });
+      try {
+        assert.equal(await waitForExitOrListen(child, port), 'exited', relative);
+        assert.match(stderr, /missing selected city branding artifacts/, relative);
+      } finally {
+        child.kill('SIGKILL');
+      }
+      writeFileSync(generated, body);
+      rmSync(hostile);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('serve revalidates generated branding mounts at request time and never serves another city', { timeout: 60000 }, async () => {
+  const root = fixtureRoot();
+  const port = 23000 + process.pid % 1000;
+  let child;
+  try {
+    prepareSiteFixture(root);
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const icons = join(root, 'build/malmo/app/icons');
+    const betaIcons = join(root, 'build/beta/app/icons');
+    mkdirSync(betaIcons, { recursive: true });
+    writeFileSync(join(betaIcons, 'icon-192.png'), 'BETA BRAND BYTES');
+    child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' });
+    assert.equal(await waitForExitOrListen(child, port), 'listening');
+    const before = await fetch(`http://127.0.0.1:${port}/icons/icon-192.png`);
+    assert.equal(before.status, 200);
+    assert.notEqual(await before.text(), 'BETA BRAND BYTES');
+    renameSync(icons, `${icons}.old`);
+    symlinkSync(betaIcons, icons);
+    const after = await fetch(`http://127.0.0.1:${port}/icons/icon-192.png`);
+    assert.notEqual(after.status, 200);
+    assert.doesNotMatch(await after.text(), /BETA BRAND BYTES/);
+  } finally {
+    child?.kill('SIGKILL');
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('development serving rejects missing generated branding before listening', () => {
   const root = fixtureRoot();
   try {
@@ -95,7 +252,7 @@ test('development serving rejects missing generated branding before listening', 
     writeFileSync(join(root, '.cache/malmo/map.pmtiles'), 'map');
     const run = spawnSync(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', '1'], { cwd: root, encoding: 'utf8' });
     assert.notEqual(run.status, 0);
-    assert.match(run.stderr, /missing selected city artifacts: .*build[/\\]malmo[/\\]app[/\\]icons.*manifest\.webmanifest/);
+    assert.match(run.stderr, /missing selected city branding artifacts: .*icon\.svg.*manifest\.webmanifest/);
     assert.doesNotMatch(run.stdout, /serving on/);
   } finally {
     rmSync(root, { recursive: true, force: true });

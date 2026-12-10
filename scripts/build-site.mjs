@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, rmSync, statSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { basename, dirname, resolve, join } from 'node:path';
-import { mountsFor, MOVED, movedPage } from './lib/site.mts';
+import { assertBrandingArtifacts, mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { codeHash, mapHash, stampWorker } from './lib/stamp.mts';
 import { built, builtName, declares, isTyped } from './lib/strip.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
@@ -16,8 +16,10 @@ const mounts = mountsFor(context);
 const selected = runtimeCityConfig(city);
 assertQuizCity(readJson(context.buildPath('data/quiz.json')), selected);
 assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
+assertBrandingArtifacts(context);
 
-const missing = mounts.filter((m) => m.cityFile ? !cityFileExists(context, m.cityFile) : !existsSync(m.file ?? m.dir)).map((m) => m.cityFile ?? m.file ?? m.dir);
+const mountPath = (mount) => mount.generatedFile ? context.buildPath(mount.generatedFile) : mount.generatedDir ? context.buildPath(mount.generatedDir) : mount.file ?? mount.dir;
+const missing = mounts.filter((m) => m.cityFile ? !cityFileExists(context, m.cityFile) : !existsSync(mountPath(m))).map((m) => m.cityFile ?? mountPath(m));
 if (missing.length) {
   console.error('FATAL: nothing to copy from:');
   for (const p of missing) console.error(`  ${p}`);
@@ -41,6 +43,12 @@ try {
     if (m.cityFile) {
       mkdirSync(resolve(dest, '..'), { recursive: true });
       writeFileSync(dest, readCityFile(context, m.cityFile));
+    } else if (m.generatedFile) {
+      mkdirSync(resolve(dest, '..'), { recursive: true });
+      cpSync(context.buildPath(m.generatedFile), dest);
+    } else if (m.generatedDir) {
+      rmSync(dest, { recursive: true, force: true });
+      cpSync(context.buildPath(m.generatedDir), dest, { recursive: true });
     } else if (m.file) {
       mkdirSync(resolve(dest, '..'), { recursive: true });
       cpSync(m.file, dest);

@@ -1,12 +1,30 @@
 import { renderTemplate } from './template.mts';
 import type { CityContext } from './city.mts';
+import { statSync } from 'node:fs';
 
-export type Mount = { url: string, dir?: string, file?: string, cityFile?: string };
+export type Mount = { url: string, dir?: string, file?: string, cityFile?: string, generatedDir?: string, generatedFile?: string };
+
+const REQUIRED_BRANDING_ARTIFACTS = [
+  'app/icons/icon.svg',
+  'app/icons/icon-180.png',
+  'app/icons/icon-192.png',
+  'app/icons/icon-512.png',
+  'app/icons/icon-maskable-512.png',
+  'app/icons/og.png',
+  'app/manifest.webmanifest',
+];
+
+export function assertBrandingArtifacts(context: CityContext): void {
+  const missing = REQUIRED_BRANDING_ARTIFACTS.filter((relative) => {
+    try { return !statSync(context.buildPath(relative)).isFile(); } catch { return true; }
+  });
+  if (missing.length) throw new Error(`missing selected city branding artifacts: ${missing.map((relative) => context.buildPath(relative)).join(', ')}`);
+}
 
 export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/', dir: context.path('app') },
-  { url: '/icons/', dir: context.buildPath('app/icons') },
-  { url: '/manifest.webmanifest', file: context.buildPath('app/manifest.webmanifest') },
+  { url: '/icons/', generatedDir: 'app/icons' },
+  { url: '/manifest.webmanifest', generatedFile: 'app/manifest.webmanifest' },
   { url: '/style.json', file: context.buildPath('style.json') },
   { url: '/data/quiz.json', file: context.buildPath('data/quiz.json') },
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },

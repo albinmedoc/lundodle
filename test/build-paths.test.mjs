@@ -67,13 +67,13 @@ test('city contexts isolate generated build and cache roots', () => {
 test('site and development mounts derive generated artifacts from one city context', () => {
   const city = cityContext('malmo');
   assert.deepEqual(mountsFor(city).filter((mount) => mount.file), [
-    { url: '/manifest.webmanifest', file: city.buildPath('app/manifest.webmanifest') },
     { url: '/style.json', file: city.buildPath('style.json') },
     { url: '/data/quiz.json', file: city.buildPath('data/quiz.json') },
     { url: '/map.pmtiles', file: city.cachePath('map.pmtiles') },
     { url: '/bygg/data/all.json', file: city.buildPath('data/quiz-all.json') },
-  ]); assert.deepEqual(mountsFor(city).filter((mount) => mount.url === '/icons/'), [{ url: '/icons/', dir: city.buildPath('app/icons') }]); assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]);
-  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
+  ]);
+  assert.deepEqual(mountsFor(city).filter((mount) => mount.generatedFile), [{ url: '/manifest.webmanifest', generatedFile: 'app/manifest.webmanifest' }]); assert.deepEqual(mountsFor(city).filter((mount) => mount.generatedDir), [{ url: '/icons/', generatedDir: 'app/icons' }]);
+  assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]); assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
 });
 
 test('production scripts contain no legacy global generated paths', () => {

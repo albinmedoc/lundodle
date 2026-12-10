@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import { createHash } from 'node:crypto';
 import { createReadStream, statSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, normalize, extname, join } from 'node:path';
-import { devMountsFor, MIME, mountsFor, MOVED, movedPage } from './lib/site.mts';
+import { assertBrandingArtifacts, devMountsFor, MIME, mountsFor, MOVED, movedPage } from './lib/site.mts';
 import { stampWorker } from './lib/stamp.mts';
 import { shiftClock } from './lib/clock.mts';
 import { built, sourceFor } from './lib/strip.mts';
@@ -13,7 +13,7 @@ import { dailySet, dateKey, random, setId } from '../app/daily.mts';
 import worker from '../worker/index.mts';
 import { catchUp } from '../worker/live.mts';
 import { arg, cityArg, numberArg, readJson } from './lib/args.mts';
-import { cityContext, cityFileExists, readCityFile, runtimeCityConfig } from './lib/city.mts';
+import { cityContext, cityFileExists, readCityFile, readGeneratedFile, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 import { renderTemplate, siteModel } from './lib/template.mts';
 
@@ -36,7 +36,8 @@ const siteMounts = mountsFor(context);
 const quiz = readJson(context.buildPath('data/quiz.json'));
 const selected = runtimeCityConfig(city);
 const quizRuntime = assertQuizCity(quiz, selected);
-const required = siteMounts.filter((mount) => ['/icons/', '/manifest.webmanifest', '/style.json', '/data/quiz.json', '/bygg/data/all.json', '/map.pmtiles'].includes(mount.url));
+assertBrandingArtifacts(context);
+const required = siteMounts.filter((mount) => ['/style.json', '/data/quiz.json', '/bygg/data/all.json', '/map.pmtiles'].includes(mount.url));
 const missing = required.map((mount) => mount.file ?? mount.dir).filter((path) => !existsSync(path));
 if (missing.length) throw new Error(`missing selected city artifacts: ${missing.join(', ')}`);
 assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
@@ -45,10 +46,11 @@ const db = localD1(dbPath);
 if (shift) shiftClock(shift);
 const assets = {
   fetch: async (request) => {
-    const mount = siteMounts.find((m) => (m.file || m.cityFile) && m.url === new URL(request.url).pathname);
+    const mount = siteMounts.find((m) => (m.file || m.cityFile || m.generatedFile) && m.url === new URL(request.url).pathname);
     if (!mount) return new Response('Not found', { status: 404 });
     try {
       if (mount.cityFile) return new Response(readCityFile(context, mount.cityFile));
+      if (mount.generatedFile) return new Response(readGeneratedFile(context, `build/${city.id}/${mount.generatedFile}`));
       return existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
     } catch {
       return new Response('Not found', { status: 404 });
@@ -103,7 +105,20 @@ function toFile(urlPath) {
   if (clean === '/index.template.html') return null;
   for (const m of mounts) {
     if (m.cityFile && clean === m.base) return { cityFile: m.cityFile };
+    if (m.generatedFile && clean === m.base) return { generatedFile: m.generatedFile };
     if (m.file && clean === m.base) return resolve(root, m.file);
+    if (m.generatedDir && (clean === m.base || clean.startsWith(`${m.base}/`))) {
+      const rel = clean.slice(m.base.length + 1);
+      if (!rel) return null;
+      try {
+        const generatedFile = join(m.generatedDir, rel);
+        const file = context.buildPath(generatedFile);
+        if (existsSync(file) && statSync(file).isDirectory()) return null;
+        return existsSync(file) ? { generatedFile } : null;
+      } catch {
+        return null;
+      }
+    }
     if (m.dir && (clean === m.base || clean.startsWith(`${m.base}/`))) {
       const rel = clean.slice(m.base.length + 1);
       const file = resolve(root, m.dir, rel || 'index.html');
@@ -117,6 +132,8 @@ function toFile(urlPath) {
 
 function served(m) {
   if (m.cityFile) return cityFileExists(context, m.cityFile) ? [context.cityPath(m.cityFile)] : [];
+  if (m.generatedFile) { const file = context.buildPath(m.generatedFile); return existsSync(file) ? [file] : []; }
+  if (m.generatedDir) { const dir = context.buildPath(m.generatedDir); return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)); }
   if (m.file) return existsSync(m.file) ? [m.file] : [];
   return readdirSync(m.dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
 }
@@ -212,8 +229,9 @@ createServer((req, res) => {
   const found = toFile(url.pathname);
   if (found && typeof found === 'object') {
     try {
-      const body = readCityFile(context, found.cityFile);
-      sendBuffer(req, res, body, MIME[extname(found.cityFile)] ?? 'application/octet-stream');
+      const relative = found.cityFile ?? found.generatedFile;
+      const body = found.cityFile ? readCityFile(context, found.cityFile) : readGeneratedFile(context, `build/${city.id}/${found.generatedFile}`);
+      sendBuffer(req, res, body, MIME[extname(relative)] ?? 'application/octet-stream');
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain' });
       res.end(`404 ${url.pathname}\n`);
@@ -261,8 +279,8 @@ createServer((req, res) => {
 }).listen(port, host, () => {
   console.log(`serving on http://${host}:${port}`);
   for (const m of mounts) {
-    const src = m.cityFile ? `city:${m.cityFile}` : m.file ?? m.dir;
-    const present = m.cityFile ? cityFileExists(context, m.cityFile) : existsSync(resolve(root, src));
+    const src = m.cityFile ? `city:${m.cityFile}` : m.generatedFile ? `generated:${m.generatedFile}` : m.generatedDir ? `generated:${m.generatedDir}` : m.file ?? m.dir;
+    const present = m.cityFile ? cityFileExists(context, m.cityFile) : m.generatedFile ? existsSync(context.buildPath(m.generatedFile)) : m.generatedDir ? existsSync(context.buildPath(m.generatedDir)) : existsSync(resolve(root, src));
     console.log(`  ${m.url.padEnd(16)} ← ${src}${present ? '' : '   ⚠ missing, run the build'}`);
   }
 });
