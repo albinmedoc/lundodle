@@ -68,6 +68,42 @@ test('proof validates both quiz artifacts against every selected runtime city fi
   }
 });
 
+test('proof adapts only the exact legacy runtime city shape and hashes its normalized artifacts', { skip }, async () => {
+  const root = fixtureRoot();
+  try {
+    const current = await proofOf(root, '2026-11-25', selected);
+    for (const name of ['quiz.json', 'quiz-all.json']) {
+      const file = join(root, `build/malmo/data/${name}`);
+      const parsed = JSON.parse(readFileSync(file, 'utf8'));
+      const { cityName, ...legacyCity } = parsed.city;
+      writeFileSync(file, JSON.stringify({ ...parsed, city: legacyCity }));
+    }
+
+    await assert.rejects(proofOf(root, '2026-11-25', selected), /invalid quiz city: missing field: cityName/);
+    const legacy = await proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true });
+    assert.deepEqual(differs(legacy, current), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('legacy proof mode still rejects malformed and mismatched runtime city metadata', { skip }, async () => {
+  const root = fixtureRoot();
+  try {
+    const file = join(root, 'build/malmo/data/quiz.json');
+    const original = JSON.parse(readFileSync(file, 'utf8'));
+    const { cityName, ...legacyCity } = original.city;
+
+    writeFileSync(file, JSON.stringify({ ...original, city: { ...legacyCity, unexpected: true } }));
+    await assert.rejects(proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true }), /invalid quiz city: unknown field: unexpected/);
+
+    writeFileSync(file, JSON.stringify({ ...original, city: { ...legacyCity, domain: 'wrong.example' } }));
+    await assert.rejects(proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true }), /quiz city domain: expected malmodle\.se, got wrong\.example/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('proof fails closed for an invalid base revision before treating city paths as migration absences', () => {
   const run = spawnSync(process.execPath, [resolve('scripts/proof.mjs'), '--city', 'malmo', '--base', 'not-a-real-revision'], { encoding: 'utf8' });
   assert.notEqual(run.status, 0);

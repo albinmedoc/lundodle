@@ -41,7 +41,7 @@ try {
   const map = resolve(there, `.cache/${city}/map.pmtiles`);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', map);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', map);
-  before = await proofOf(there, today, selected);
+  before = await proofOf(there, today, selected, { allowLegacyMissingCityName: true });
 } finally {
   git('worktree', 'remove', '--force', there);
 }
