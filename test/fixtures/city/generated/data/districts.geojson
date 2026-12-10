@@ -1,0 +1,203 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.0,
+              55.0
+            ],
+            [
+              13.02,
+              55.0
+            ],
+            [
+              13.02,
+              55.03
+            ],
+            [
+              13.0,
+              55.03
+            ],
+            [
+              13.0,
+              55.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.02,
+              55.0
+            ],
+            [
+              13.04,
+              55.0
+            ],
+            [
+              13.04,
+              55.03
+            ],
+            [
+              13.02,
+              55.03
+            ],
+            [
+              13.02,
+              55.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.04,
+              55.0
+            ],
+            [
+              13.059999999999999,
+              55.0
+            ],
+            [
+              13.059999999999999,
+              55.03
+            ],
+            [
+              13.04,
+              55.03
+            ],
+            [
+              13.04,
+              55.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.0,
+              55.03
+            ],
+            [
+              13.02,
+              55.03
+            ],
+            [
+              13.02,
+              55.06
+            ],
+            [
+              13.0,
+              55.06
+            ],
+            [
+              13.0,
+              55.03
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.02,
+              55.03
+            ],
+            [
+              13.04,
+              55.03
+            ],
+            [
+              13.04,
+              55.06
+            ],
+            [
+              13.02,
+              55.06
+            ],
+            [
+              13.02,
+              55.03
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fixture District 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.04,
+              55.03
+            ],
+            [
+              13.059999999999999,
+              55.03
+            ],
+            [
+              13.059999999999999,
+              55.06
+            ],
+            [
+              13.04,
+              55.06
+            ],
+            [
+              13.04,
+              55.03
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

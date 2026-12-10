@@ -1,0 +1,213 @@
+{
+  "version": 8,
+  "name": "Fixture upstream style",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "pmtiles://unused.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "natural_earth",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "building-3d",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_one_way_arrow",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_one_way_arrow_opposite",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "poi_z14",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "poi_z15",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "poi_z16",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "poi_transit",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "place_other",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "aeroway_fill",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "aeroway_runway",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "aeroway_taxiway",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "landcover_ice",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "boundary_3",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "boundary_2_z0-4",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "state",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "continent",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "country_1",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "country_2",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "country_3",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "water_name_point",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "water_name_line",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "place_city",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "place_town",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "place_village",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "boundary_2_z5-",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_trunk_primary",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_trunk_primary_casing",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_major_rail",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_major_rail_hatching",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_shield",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_secondary_tertiary",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_secondary_tertiary_casing",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_label",
+      "type": "line",
+      "source": "openmaptiles",
+      "layout": {}
+    },
+    {
+      "id": "road_minor",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_minor_casing",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "building",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_service_track",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_service_track_casing",
+      "type": "line",
+      "source": "openmaptiles"
+    },
+    {
+      "id": "road_area_pattern",
+      "type": "line",
+      "source": "openmaptiles"
+    }
+  ]
+}
