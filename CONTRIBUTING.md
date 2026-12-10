@@ -126,7 +126,7 @@ Three checks hold this together:
   under `learn/`, `places/`, `landmarks/` or `config/` has to build the game
   `main` builds. One that means to change the game without touching the data
   carries the label `changes the game`.
-- `node scripts/check-live.mjs`, in the Watch: the live site has to deal the
+- `node scripts/check-live.mjs --city <city>`, in the Watch: the live site has to deal the
   sets `main` deals for the days closest ahead, so a release that was
   forgotten is noticed.
 
@@ -178,21 +178,22 @@ The browser tests play one day, `DAY` in `test/browser.mjs`, whatever day it
 is, on a clock shifted to noon that day (`scripts/lib/clock.mts`). The days
 to come are played by `test/ahead`, which the Watch runs.
 
-`test/live` checks a deployed site and never finishes a day, so it never
-posts a result or counts as a player. `SITES` picks the sites (malmodle.se by
-default) and `BUILD` the built site to compare with.
+`test/live` checks one explicitly selected deployed city and never finishes a
+day, so it never posts a result or counts as a player. `TEST_CITY`, `SITE`,
+`API_SITE` and `BUILD` select its city, canonical site, API site and built site.
 
 ## Hosting
 
-The site and its API run as one Cloudflare Worker (`wrangler.jsonc`): the
+The site and its API run as one Cloudflare Worker (`cities/<city>/wrangler.jsonc`): the
 built site as static assets, `worker/` for `/api/`, a D1 database for the
 results, and an R2 bucket at data.malmodle.se for the day's numbers the end
 screen polls. Setting up the bucket is in `plans/live.md`.
 
-A release is started by hand: the Deploy workflow
-(`.github/workflows/deploy.yml`), run on `main`, builds and tests the site
-once, migrates the database, deploys the Worker, publishes the same build to
-GitHub Pages at malmoe.damk.eu, and then runs `test/live` against both.
+A release is started by hand with an explicit released city: the Deploy workflow
+(`.github/workflows/deploy.yml`), run on `main`, validates, builds and tests the site
+once, migrates the database, deploys the Worker, and runs `test/live` against
+its canonical domain. Malmö also publishes the same build to the legacy GitHub
+Pages site at malmoe.damk.eu; other cities never publish there.
 Nothing is released by a push. A failure after the release means fixing
 forward; nothing is rolled back.
 
@@ -201,7 +202,8 @@ Every push to `main` builds a release candidate
 kept for 30 days as an artifact named `site-` and the commit it was built
 from.
 
-`node scripts/build-site.mjs` builds the same folder locally in `build/site`.
+`node scripts/build-site.mjs --city malmo` builds the same folder locally in
+`build/malmo/site`.
 Addresses the site no longer has, `MOVED` in `scripts/lib/site.mts`, get a
 page that sends the visitor to the start page. On GitHub Pages there is no
 API: the post is refused, and the end screen leaves the comparison out.
@@ -218,10 +220,11 @@ site deals what `main` deals, and that the coming week can be played from
 Set up once:
 
 ```
-npx wrangler d1 create malmodle      # put the id in wrangler.jsonc
+npx wrangler d1 create malmodle      # put the id in cities/malmo/wrangler.jsonc
 ```
 
-and give the repository the secrets `CLOUDFLARE_API_TOKEN` (Workers, D1, R2 and
-the malmodle.se zone, edit) and `CLOUDFLARE_ACCOUNT_ID`. The domain is
+and give the `production-malmo` GitHub Environment the secrets
+`CLOUDFLARE_API_TOKEN` (Workers, D1, R2 and the malmodle.se zone, edit) and
+`CLOUDFLARE_ACCOUNT_ID`. The domain is
 attached by the deploy, so the malmodle.se zone has to be on the same
 Cloudflare account.

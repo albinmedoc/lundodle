@@ -162,24 +162,52 @@ test('every reusable map-data caller passes a city across yml and yaml', () => {
   assert.deepEqual(callers.sort(), ['candidate-city.yml', 'deploy.yml']);
   for (const file of callers) {
     const calls = read(`${workflowDir}/${file}`).split('uses: ./.github/workflows/map-data.yml').slice(1);
-    for (const call of calls) assert.match(call.slice(0, 200), /with:\s*\n\s*city: (?:malmo|\$\{\{ inputs\.city \}\})/, file);
+    for (const call of calls) assert.match(call.slice(0, 200), /with:\s*\n\s*city: (?:\$\{\{ needs\.select\.outputs\.city \}\}|\$\{\{ inputs\.city \}\})/, file);
   }
 });
 
-test('production site artifact consumers use the Malmö city-scoped build path', () => {
-  const consumers = [...workflows.map((file) => `${workflowDir}/${file}`), 'wrangler.jsonc'];
-  const legacy = [];
-  for (const file of consumers) {
-    read(file).split('\n').forEach((line, index) => {
-      if (/build\/site(?:\s|["']|$)/.test(line)) legacy.push(`${file}:${index + 1}: ${line.trim()}`);
-    });
-  }
-  assert.deepEqual(legacy, []);
-  assert.match(read('wrangler.jsonc'), /"directory": "build\/malmo\/site"/);
-  const deploy = workflow('deploy');
-  assertCityCommand(deploy, 'prepare.mjs');
-  assertCityCommand(deploy, 'build-site.mjs');
-  assert.equal((deploy.match(/build\/malmo\/site/g) ?? []).length, 5);
+test('production Wrangler config moved into the Malmö profile with repository-relative targets', () => {
+  assert.equal(existsSync('wrangler.jsonc'), false);
+  const config = JSON.parse(read('cities/malmo/wrangler.jsonc'));
+  assert.equal(config.main, '../../worker/index.mts');
+  assert.equal(config.assets.directory, '../../build/malmo/site');
+  assert.equal(config.d1_databases[0].migrations_dir, '../../worker/migrations');
+});
+
+test('Deploy requires validated city selection and isolates every mutable target', () => {
+  const text = workflow('deploy');
+  assert.match(text, /workflow_dispatch:\s*\n\s*inputs:\s*\n\s*city:\s*\n(?:\s+.*\n)*?\s*required: true/);
+  for (const body of runBodies(text)) assert.doesNotMatch(body, /\$\{\{\s*inputs\.city\s*\}\}/);
+  const select = job(text, 'select');
+  assert.match(select, /node scripts\/deploy-config\.mjs --city "\$CITY" --github-output "\$GITHUB_OUTPUT"/);
+  assert.match(select, /CITY: \$\{\{ inputs\.city \}\}/);
+  const mapData = job(text, 'map-data');
+  assert.match(mapData, /needs: select/);
+  assert.match(mapData, /city: \$\{\{ needs\.select\.outputs\.city \}\}/);
+  const build = job(text, 'build');
+  assert.match(build, /CITY: \$\{\{ needs\.select\.outputs\.city \}\}/);
+  assert.match(build, /BUILD: \$\{\{ needs\.select\.outputs\.build \}\}/);
+  assert.match(build, /ARTIFACT: \$\{\{ needs\.select\.outputs\.artifact \}\}/);
+  assertCityCommand(build, 'prepare.mjs');
+  assertCityCommand(build, 'build-site.mjs');
+  assert.match(build, /name: \$\{\{ needs\.select\.outputs\.artifact \}\}/);
+  assert.match(build, /path: \$\{\{ needs\.select\.outputs\.build \}\}/);
+  const cloudflare = job(text, 'cloudflare');
+  assert.match(cloudflare, /environment:\s*\$\{\{ needs\.select\.outputs\.environment \}\}/);
+  assert.match(cloudflare, /group: cloudflare-\$\{\{ needs\.select\.outputs\.city \}\}/);
+  assert.match(cloudflare, /node scripts\/deploy-config\.mjs --city "\$CITY" --expect-config "\$CONFIG" --expect-build "\$BUILD"/);
+  assert.match(cloudflare, /wrangler d1 migrations apply DB --remote --config "\$CONFIG"/);
+  assert.match(cloudflare, /wrangler deploy --config "\$CONFIG"/);
+  assert.match(cloudflare, /name: \$\{\{ needs\.select\.outputs\.artifact \}\}/);
+  const pages = job(text, 'pages');
+  assert.match(pages, /if: needs\.select\.outputs\.city == 'malmo'/);
+  const live = job(text, 'live');
+  assert.match(live, /if: always\(\).*needs\.cloudflare\.result == 'success'.*needs\.pages\.result == 'success'.*needs\.pages\.result == 'skipped'/);
+  assert.match(live, /SITE: \$\{\{ needs\.select\.outputs\.site \}\}/);
+  assert.match(live, /API_SITE: \$\{\{ needs\.select\.outputs\.site \}\}/);
+  assert.match(live, /BUILD: \$\{\{ needs\.select\.outputs\.build \}\}/);
+  assert.match(live, /TEST_CITY: \$\{\{ needs\.select\.outputs\.city \}\}/);
+  assert.doesNotMatch(live, /malmoe\.damk\.eu/);
 });
 
 test('browser integration helpers select the matrix city', () => {
