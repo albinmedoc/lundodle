@@ -9,7 +9,7 @@ const cityRoot = root ? ['--city-root', root] : [];
 const selected = ['--city', city, ...cityRoot];
 const steps = [
   ['scripts/fetch-app-assets.mjs'],
-  ['scripts/build-icons.mjs'],
+  ['scripts/build-icons.mjs', ...selected],
   ['scripts/build-style.mjs', ...selected],
   ['scripts/fetch-dev-assets.mjs', ...selected],
   ['scripts/build-quiz.mjs', ...selected],

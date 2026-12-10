@@ -304,13 +304,21 @@ export function generatedFileExists(context: CityContext, relative: string): boo
   return existsSync(context.generatedPath(relative));
 }
 
-export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[]): void {
+export function withGeneratedPublicationLock<T>(context: CityContext, action: () => T): T {
   const lock = context.cachePath('.generated-publication.lock');
   mkdirSync(context.cache, { recursive: true });
   const timeout = Number(process.env.LUNDODLE_GENERATED_LOCK_TIMEOUT_MS ?? 30000);
   const held = acquireBuildLock(lock, { timeout });
   try {
     context.cachePath('.generated-publication.lock');
+    return action();
+  } finally {
+    held.release();
+  }
+}
+
+export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[]): void {
+  withGeneratedPublicationLock(context, () => {
     for (const { relative } of writes) context.generatedPath(relative);
     writeScopedFiles(writes, {
       path: (relative) => context.generatedPath(relative),
@@ -318,9 +326,7 @@ export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[])
       failAfter: 'GENERATED_IO_FAIL_AFTER_PUBLICATIONS',
       failRestore: 'GENERATED_IO_FAIL_RESTORE',
     });
-  } finally {
-    held.release();
-  }
+  });
 }
 
 export function gameCityConfig(city: CityConfig): GameCityConfig {

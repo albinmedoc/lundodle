@@ -9,8 +9,6 @@
 /app/glyphs/
 /app/sprite/
 
-/app/icons/*.png
-
 node_modules/
 
 .DS_Store

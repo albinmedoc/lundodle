@@ -8,7 +8,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { devMountsFor, mountsFor } from '../scripts/lib/site.mts';
-
 const fixture = {
   id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', locale: 'sv-SE', seedNamespace: 'lund', ogImageAlt: 'Lund från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
@@ -22,7 +21,7 @@ function fixtureRoot() {
   writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(fixture));
   return root;
 }
-
+function seedBrandingFixture(city) { mkdirSync(city.buildPath('app/icons'), { recursive: true }); writeFileSync(city.buildPath('app/icons/icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n'); const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+XynOAAAAAElFTkSuQmCC', 'base64'); for (const file of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png']) writeFileSync(city.buildPath(`app/icons/${file}`), png); writeFileSync(city.buildPath('app/manifest.webmanifest'), JSON.stringify({ name: city.config.productName })); }
 function malmoBuildFixture({ site = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'malmo-build-paths-'));
   const source = cityContext('malmo');
@@ -34,7 +33,7 @@ function malmoBuildFixture({ site = false } = {}) {
   cpSync(source.buildPath('data/districts.geojson'), city.buildPath('data/districts.geojson'));
   if (site) {
     for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
-    cpSync(source.buildPath('style.json'), city.buildPath('style.json'));
+    cpSync(source.buildPath('style.json'), city.buildPath('style.json')); seedBrandingFixture(city);
   } else cpSync(source.cachePath('osm-liberty.json'), city.cachePath('osm-liberty.json'));
   return { root, city };
 }
@@ -72,8 +71,9 @@ test('site and development mounts derive generated artifacts from one city conte
     { url: '/data/quiz.json', file: city.buildPath('data/quiz.json') },
     { url: '/map.pmtiles', file: city.cachePath('map.pmtiles') },
     { url: '/bygg/data/all.json', file: city.buildPath('data/quiz-all.json') },
-  ]); assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]);
-  assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
+  ]);
+  assert.deepEqual(mountsFor(city).filter((mount) => mount.generatedFile), [{ url: '/manifest.webmanifest', generatedFile: 'app/manifest.webmanifest' }]); assert.deepEqual(mountsFor(city).filter((mount) => mount.generatedDir), [{ url: '/icons/', generatedDir: 'app/icons' }]);
+  assert.deepEqual(mountsFor(city).filter((mount) => mount.cityFile), [{ url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' }]); assert.deepEqual(devMountsFor(city).filter((mount) => mount.file), [{ url: '/dev/data/review.json', file: city.buildPath('review.json') }]);
 });
 
 test('production scripts contain no legacy global generated paths', () => {
@@ -155,7 +155,7 @@ test('prepare and build forward one explicit city to every city-dependent child 
     assert.equal(prepared.status, 0, prepared.stderr);
     assert.deepEqual(spy.read(), [
       [resolve('scripts/fetch-app-assets.mjs')],
-      [resolve('scripts/build-icons.mjs')],
+      [resolve('scripts/build-icons.mjs'), '--city', 'malmo'],
       [resolve('scripts/build-style.mjs'), '--city', 'malmo'],
       [resolve('scripts/fetch-dev-assets.mjs'), '--city', 'malmo'],
 
@@ -210,7 +210,7 @@ function dualCityRoot() {
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
-    for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
+    for (const dir of ['learn', 'places', 'landmarks', 'assets']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
     cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
     for (const file of ['bbox.json', 'learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
       const selected = join(root, 'cities', id, file);
@@ -218,7 +218,7 @@ function dualCityRoot() {
     }
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
-    mkdirSync(context.buildPath('data'), { recursive: true });
+    mkdirSync(context.buildPath('data'), { recursive: true }); seedBrandingFixture(context);
     cpSync(cityContext('malmo').cachePath('map.pmtiles'), context.cachePath('map.pmtiles'));
     for (const file of ['streets.json', 'shapes.json']) cpSync(cityContext('malmo').cachePath(file), context.cachePath(file));
     cpSync(cityContext('malmo').buildPath('data/districts.geojson'), context.buildPath('data/districts.geojson'));
@@ -465,7 +465,7 @@ test('prepare runs every child in the external repository root instead of a host
     assert.equal(run.status, 0, run.stderr);
     const children = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
     assert.equal(children.length, 6);
-    assert.deepEqual([...new Set(children.map(({ cwd }) => cwd))], [root]);
+    assert.deepEqual([...new Set(children.map(({ cwd }) => cwd))], [root]); assert.deepEqual(children.find(({ argv }) => argv[0] === resolve('scripts/build-icons.mjs')).argv, [resolve('scripts/build-icons.mjs'), '--city', 'alpha', '--city-root', root]);
     assert.deepEqual(readdirSync(hostile).sort(), ['prepare-children.jsonl', 'runner.mjs']);
   } finally {
     rmSync(root, { recursive: true, force: true });

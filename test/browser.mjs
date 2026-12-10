@@ -69,7 +69,7 @@ export async function underway(page, options) {
   await page.waitForSelector('#question:not([hidden])', options);
 }
 
-const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', 'build/malmo/data/quiz-all.json', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
+const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', 'build/malmo/data/quiz-all.json', 'build/malmo/app/icons', 'build/malmo/app/manifest.webmanifest', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs', 'app/glyphs', 'app/sprite'];
 
 export function site() {
   process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';

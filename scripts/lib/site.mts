@@ -1,10 +1,49 @@
 import { renderTemplate } from './template.mts';
 import type { CityContext } from './city.mts';
+import { lstatSync, statSync } from 'node:fs';
 
-export type Mount = { url: string, dir?: string, file?: string, cityFile?: string };
+export type Mount = { url: string, dir?: string, file?: string, cityFile?: string, generatedDir?: string, generatedFile?: string };
+export type BrandingGuard = { assertDirectories: () => void };
+
+const REQUIRED_BRANDING_ARTIFACTS = [
+  'app/icons/icon.svg',
+  'app/icons/icon-180.png',
+  'app/icons/icon-192.png',
+  'app/icons/icon-512.png',
+  'app/icons/icon-maskable-512.png',
+  'app/icons/og.png',
+  'app/manifest.webmanifest',
+];
+
+export function assertBrandingArtifacts(context: CityContext): BrandingGuard {
+  const missing = REQUIRED_BRANDING_ARTIFACTS.filter((relative) => {
+    try { return !statSync(context.buildPath(relative)).isFile(); } catch { return true; }
+  });
+  if (missing.length) throw new Error(`missing selected city branding artifacts: ${missing.map((relative) => context.buildPath(relative)).join(', ')}`);
+
+  const directories = ['app', 'app/icons'].map((relative) => {
+    const path = context.buildPath(relative);
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error(`unsafe selected city branding directory: ${path}`);
+    return { relative, dev: stat.dev, ino: stat.ino };
+  });
+  return {
+    assertDirectories: () => {
+      for (const expected of directories) {
+        const path = context.buildPath(expected.relative);
+        const stat = lstatSync(path);
+        if (stat.isSymbolicLink() || !stat.isDirectory() || stat.dev !== expected.dev || stat.ino !== expected.ino) {
+          throw new Error(`selected city branding directory was replaced or removed: ${path}`);
+        }
+      }
+    },
+  };
+}
 
 export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/', dir: context.path('app') },
+  { url: '/icons/', generatedDir: 'app/icons' },
+  { url: '/manifest.webmanifest', generatedFile: 'app/manifest.webmanifest' },
   { url: '/style.json', file: context.buildPath('style.json') },
   { url: '/data/quiz.json', file: context.buildPath('data/quiz.json') },
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
