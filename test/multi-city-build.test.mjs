@@ -2,12 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { delimiter, dirname, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { dailySet, setId } from '../app/daily.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { devAssetsTag } from '../scripts/lib/dev-assets.mts';
+import { validateDevAsset } from '../scripts/lib/map-asset-validation.mts';
 
 const FIXTURE = resolve('test/fixtures/city');
 const NETWORK_DISABLED = resolve('test/fixtures/network-disabled.mjs');
@@ -20,7 +22,7 @@ const APP_ASSETS = [
 ];
 const SHARED_EXCLUSIONS = ['sw.js', 'index.html'];
 const LEAKAGE_EXCLUSIONS = ['byte-identical shared app and builder assets', 'service-worker compatibility matchers'];
-const MALMO_LEAK = /Malmö|Malmödle|Malmo|\bmalmo\b|malmodle|OskarDamkjaer\/malmodle|malmo-code-|malmo-map-|malmo-steady/;
+const MALMO_LEAK = /(?<![\p{L}\p{N}_])(?:Malmö|Malmödle|Malmo|malmodle)(?![\p{L}\p{N}_])|OskarDamkjaer\/malmodle|malmo-code-|malmo-map-|malmo-steady/iu;
 
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const hash = (body) => createHash('sha256').update(body).digest('hex');
@@ -80,16 +82,24 @@ function copyFixtureProfile(root, id) {
   rmSync(join(root, 'cities', id, 'generated'), { recursive: true });
 }
 
-function seedGenerated(root, id) {
+function controlMap(body) {
+  const selected = Buffer.from(body);
+  selected.writeInt32LE(selected.readInt32LE(102) + 1, 102);
+  return selected;
+}
+
+function seedGenerated(root, id, overrides = new Map()) {
   const city = cityContext(id, root);
   for (const source of GENERATED) {
     const relativePath = source.replace(/^data\//, `build/${id}/data/`).replace(/^cache\//, `.cache/${id}/`);
     const target = join(root, relativePath);
-    mkdirSync(dirname(target), { recursive: true });
     const body = readFileSync(join(FIXTURE, 'generated', source));
-    const selected = id === 'malmo' && source === 'cache/map.pmtiles'
-      ? Buffer.concat([body, Buffer.from('malmo')])
+    const transformed = id === 'malmo' && source === 'cache/map.pmtiles'
+      ? controlMap(body)
       : id === 'malmo' ? Buffer.from(controlText(body.toString('utf8'))) : body;
+    const selected = overrides.get(source) ?? transformed;
+    validateDevAsset(relativePath, selected);
+    mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, selected);
   }
   mkdirSync(city.cache, { recursive: true });
@@ -106,8 +116,22 @@ function installAppAssets(root) {
   }
 }
 
+function offlineBin(root) {
+  return join(root, '.test-bin');
+}
+
+function installNetworkShims(root) {
+  const bin = offlineBin(root);
+  mkdirSync(bin, { recursive: true });
+  const gh = join(bin, 'gh');
+  writeFileSync(gh, "#!/bin/sh\nprintf '%s\\n' 'network-disabled: gh' >&2\nexit 1\n");
+  chmodSync(gh, 0o755);
+  writeFileSync(join(bin, 'gh.cmd'), '@echo off\r\necho network-disabled: gh 1>&2\r\nexit /b 1\r\n');
+}
+
 function isolatedRoot() {
   const root = mkdtempSync(join(tmpdir(), 'multi-city-build-'));
+  installNetworkShims(root);
   copyTrackedEngine(root);
   installAppAssets(root);
   copyFixtureProfile(root, 'fixture');
@@ -119,14 +143,16 @@ function isolatedRoot() {
   return root;
 }
 
-function offlineEnv() {
+function offlineEnv(root, networkDisabled = NETWORK_DISABLED) {
   const existing = process.env.NODE_OPTIONS?.trim();
-  return { ...process.env, NODE_OPTIONS: [existing, `--import=${NETWORK_DISABLED}`].filter(Boolean).join(' ') };
+  const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+  const path = [offlineBin(root), process.env[pathKey]].filter(Boolean).join(delimiter);
+  return { ...process.env, [pathKey]: path, NODE_OPTIONS: [existing, `--import=${pathToFileURL(networkDisabled).href}`].filter(Boolean).join(' ') };
 }
 
 function runBuild(root, id) {
   const command = [process.execPath, resolve('scripts/build.mjs'), '--city', id, '--city-root', root];
-  execFileSync(command[0], command.slice(1), { cwd: root, env: offlineEnv(), stdio: 'pipe' });
+  execFileSync(command[0], command.slice(1), { cwd: root, env: offlineEnv(root), stdio: 'pipe' });
   return command;
 }
 
@@ -196,11 +222,75 @@ function assertSentinelItems(items, sentinel) {
   assert.deepEqual(items.map((item) => item.name).sort(), expectedNames(sentinel));
 }
 
+function assertBrandingIsolation(malmoSvg, malmoOg, fixtureSvg, fixtureOg) {
+  assert.notEqual(malmoSvg, fixtureSvg);
+  assert.notDeepEqual(malmoOg, fixtureOg);
+  assert.match(fixtureSvg, /#7048a8/);
+  assert.doesNotMatch(malmoSvg, /#7048a8/);
+}
+
 test('tracked fixture owns every offline app prerequisite', () => {
   const missing = APP_ASSETS.filter((name) => !existsSync(join(FIXTURE, 'generated/app', name)));
   assert.deepEqual(missing, []);
   const expected = [...APP_ASSETS.map((name) => `test/fixtures/city/generated/app/${name}`), 'test/fixtures/network-disabled.mjs'].sort();
   assert.deepEqual(trackedFiles('test/fixtures/city/generated/app', 'test/fixtures/network-disabled.mjs').sort(), expected);
+});
+
+test('network preload imports from a path containing spaces', () => {
+  const root = mkdtempSync(join(tmpdir(), 'multi city preload '));
+  try {
+    const preload = join(root, 'network disabled.mjs');
+    cpSync(NETWORK_DISABLED, preload);
+    const env = offlineEnv(root, preload);
+    assert.ok(env.NODE_OPTIONS.includes(pathToFileURL(preload).href));
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', "await fetch('https://example.invalid')"], { env, encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(`${result.stdout}${result.stderr}`, /network-disabled: fetch https:\/\/example\.invalid/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('seeded development assets use production semantic validation', () => {
+  const root = isolatedRoot();
+  try {
+    for (const [source, body, expected] of [
+      ['cache/map.pmtiles', Buffer.from('not pmtiles'), /invalid PMTiles v3 header/],
+      ['cache/streets.json', Buffer.from('{'), /invalid streets: expected JSON/],
+    ]) {
+      assert.throws(() => seedGenerated(root, 'fixture', new Map([[source, body]])), expected);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('missing development asset reaches the gh network rejection shim', () => {
+  const root = isolatedRoot();
+  try {
+    rmSync(join(root, '.cache/fixture/map.pmtiles'));
+    const result = spawnSync(process.execPath, [join(root, 'scripts/fetch-dev-assets.mjs'), '--city', 'fixture', '--city-root', root], {
+      cwd: root,
+      env: { ...offlineEnv(root), GITHUB_REPOSITORY: 'owner/repository' },
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(`${result.stdout}${result.stderr}`, /network-disabled: gh/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Malmö leakage matching is case-insensitive without widening word boundaries', () => {
+  assert.match('MALMO', MALMO_LEAK);
+  assert.match('MALMODLE', MALMO_LEAK);
+  assert.doesNotMatch('malmographic', MALMO_LEAK);
+});
+
+test('branding isolation rejects fixture branding under the control city', () => {
+  const fixtureSvg = '<svg fill="#7048a8"/>';
+  const fixtureOg = Buffer.from('fixture-og');
+  assert.throws(() => assertBrandingIsolation(fixtureSvg, fixtureOg, fixtureSvg, fixtureOg));
 });
 
 test('temporary control city has distinct editorial and generated sentinels', () => {
@@ -220,7 +310,7 @@ test('missing app prerequisite attempts fetch under the network-disabled preload
   try {
     rmSync(join(root, 'app/vendor/maplibre-gl.mjs'));
     const result = spawnSync(process.execPath, [join(root, 'scripts/fetch-app-assets.mjs')], {
-      cwd: root, env: offlineEnv(), encoding: 'utf8',
+      cwd: root, env: offlineEnv(root), encoding: 'utf8',
     });
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /network-disabled: fetch https:\/\/registry\.npmjs\.org\/maplibre-gl/);
@@ -267,6 +357,12 @@ test('Malmö and a tracked synthetic city build independently through the shared
     assert.notEqual(malmo.config.cityName, fixture.config.cityName);
     assert.notDeepEqual(malmoArtifacts.quiz.city, fixtureArtifacts.quiz.city);
     assert.notEqual(hash(readFileSync(malmo.cachePath('map.pmtiles'))), hash(readFileSync(fixture.cachePath('map.pmtiles'))));
+    assertBrandingIsolation(
+      readFileSync(malmo.buildPath('app/icons/icon.svg'), 'utf8'),
+      readFileSync(malmo.buildPath('app/icons/og.png')),
+      readFileSync(fixture.buildPath('app/icons/icon.svg'), 'utf8'),
+      readFileSync(fixture.buildPath('app/icons/og.png')),
+    );
 
     const day = '2026-10-25';
     const malmoSet = setId(dailySet(malmoArtifacts.quiz.city, fixtureArtifacts.quiz.items, day, fixtureArtifacts.quiz.decoys));
