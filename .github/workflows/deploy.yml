@@ -16,6 +16,8 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/map-data.yml
+    with:
+      city: malmo
 
   build:
     needs: map-data
@@ -34,7 +36,7 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs
+        run: node scripts/prepare.mjs --city malmo
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -56,18 +58,18 @@ jobs:
           HEADED: '1'
 
       - name: Assemble the site
-        run: node scripts/build-site.mjs
+        run: node scripts/build-site.mjs --city malmo
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: build/site
+          path: build/malmo/site
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
-          path: build/site
+          path: build/malmo/site
           retention-days: 1
 
   cloudflare:
@@ -91,7 +93,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
-          path: build/site
+          path: build/malmo/site
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
@@ -127,7 +129,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
-          path: build/site
+          path: build/malmo/site
 
       - name: Install the tools
         run: npm ci --no-fund --no-audit
@@ -146,7 +148,7 @@ jobs:
         env:
           SITES: https://malmodle.se https://malmoe.damk.eu
           HEADED: '1'
-          BUILD: build/site
+          BUILD: build/malmo/site
 
   pages:
     needs: build

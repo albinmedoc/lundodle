@@ -13,8 +13,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  discover:
+    name: Discover released cities
+    runs-on: ubuntu-26.04
+    outputs:
+      cities: ${{ steps.released.outputs.cities }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: released
+        run: echo "cities=$(cat cities/released.json)" >> "$GITHUB_OUTPUT"
+
   test:
-    name: Test
+    name: Test (${{ matrix.city }})
+    needs: discover
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(needs.discover.outputs.cities) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -29,18 +46,18 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs
+        run: node scripts/prepare.mjs --city "${{ matrix.city }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check new dates against main
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-          node scripts/check-dates.mjs --base origin/main
+          node scripts/check-dates.mjs --base origin/main --city "${{ matrix.city }}"
 
       - name: The game is the one main builds
         if: "!contains(github.event.pull_request.labels.*.name, 'changes the game')"
-        run: node scripts/proof.mjs --base origin/main
+        run: node scripts/proof.mjs --base origin/main --city "${{ matrix.city }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -62,4 +79,4 @@ jobs:
           HEADED: '1'
 
       - name: Assemble the site
-        run: node scripts/build-site.mjs
+        run: node scripts/build-site.mjs --city "${{ matrix.city }}"

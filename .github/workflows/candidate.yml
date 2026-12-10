@@ -12,13 +12,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  discover:
+    name: Discover released cities
+    runs-on: ubuntu-26.04
+    outputs:
+      cities: ${{ steps.released.outputs.cities }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: released
+        run: echo "cities=$(cat cities/released.json)" >> "$GITHUB_OUTPUT"
+
   map-data:
+    name: Map data (${{ matrix.city }})
+    needs: discover
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(needs.discover.outputs.cities) }}
     permissions:
       contents: write
     uses: ./.github/workflows/map-data.yml
+    with:
+      city: ${{ matrix.city }}
 
   build:
-    needs: map-data
+    name: Build (${{ matrix.city }})
+    needs: [discover, map-data]
+    strategy:
+      fail-fast: false
+      matrix:
+        city: ${{ fromJSON(needs.discover.outputs.cities) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -32,7 +57,7 @@ jobs:
           cache: npm
 
       - name: Build what the tests need
-        run: node scripts/prepare.mjs
+        run: node scripts/prepare.mjs --city "${{ matrix.city }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -54,11 +79,11 @@ jobs:
           HEADED: '1'
 
       - name: Assemble the site
-        run: node scripts/build-site.mjs
+        run: node scripts/build-site.mjs --city "${{ matrix.city }}"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: site-${{ github.sha }}
-          path: build/site
+          name: site-${{ matrix.city }}-${{ github.sha }}
+          path: build/${{ matrix.city }}/site
           retention-days: 30
           if-no-files-found: error
