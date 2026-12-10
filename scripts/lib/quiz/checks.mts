@@ -1,5 +1,4 @@
-import { SET_SIZE } from '../../../app/daily.mts';
-import { TYPES } from '../../../app/questions.mts';
+import { SET_SIZE, isQuestionType } from '../../../app/game-contract.mts';
 import { DATE, curatedOf } from './places.mts';
 import type { Item, Kind, Made, Slot } from '../../../types/game.ts';
 import type { Core, Days, Pending, PlaceEntry, Places } from '../../../types/data.ts';
@@ -32,11 +31,14 @@ export function coreNames(coreDoc: Core, byName: ByName, fail: Fail): Set<string
 
 export function checkPending(pendingDoc: Pending, placesDoc: Places, byName: ByName, core: Set<string>, fail: Fail): void {
   const curated = curatedOf(placesDoc);
+  const pending = new Set<string>();
   for (const [section, entries] of Object.entries(pendingDoc) as [string, (string | PlaceEntry)[]][]) {
     const kind = CORE_KIND[section];
     if (!kind) { fail(`pending.json: unknown section ${section}`); continue; }
     for (const entry of entries) {
       const name = (section === 'landmarks' ? (entry as PlaceEntry).name : entry) as string;
+      if (pending.has(name)) fail(`pending.json: ${name} is listed twice`);
+      pending.add(name);
       if (section === 'landmarks' && curated.has(name)) fail(`pending.json: ${name} is already in places.json`);
       const it = byName.get(name);
       if (!it) { fail(`pending.json: ${name} is not in the data`); continue; }
@@ -72,7 +74,7 @@ function checkSlots(where: string, day: string, slots: Slot[], byName: ByName, c
     else if (it!.since && it!.since > day) fail(`${where}: ${target} joins only on ${it!.since}`);
     if (seen.has(target)) fail(`${where}: ${target} is asked twice`);
     seen.add(target);
-    if (!Object.hasOwn(TYPES, type)) fail(`${where}: ${type} is not a question type`);
+    if (!isQuestionType(type)) fail(`${where}: ${type} is not a question type`);
     if (!Number.isSafeInteger(seed)) fail(`${where}: ${target} has no seed`);
   }
 }

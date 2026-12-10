@@ -1,7 +1,12 @@
-import { SET_SIZE } from '../../app/daily.mts';
+import { SET_SIZE, isQuestionType } from '../../app/game-contract.mts';
 import { PLACE_LABEL } from './place-categories.mts';
+import { isOsmId } from './osm-id.mts';
 
 type SourceContext = { id: string, read: (relative: string) => unknown };
+const DAY_FIELDS = new Set(['by', 'title', 'sent', 'slots']);
+const BY_MOST = 80;
+const TITLE_MOST = 60;
+const UNSEEN = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
 
 function sourceError(context: SourceContext, relative: string, problem: string): never {
   throw new Error(`prepare: city ${context.id} ${relative} ${problem}`);
@@ -80,6 +85,39 @@ function sourceCategories(context: SourceContext, relative: string, field: strin
   }
 }
 
+function sourceCoordinates(context: SourceContext, relative: string, field: string, entry: Record<string, unknown>): void {
+  if ((Object.hasOwn(entry, 'lat') || Object.hasOwn(entry, 'lon')) && (!Number.isFinite(entry.lat) || !Number.isFinite(entry.lon))) {
+    sourceError(context, relative, `${field} must have finite lat and lon together`);
+  }
+  if (entry.branches === undefined) return;
+  if (!Array.isArray(entry.branches)) sourceError(context, relative, `${field}.branches must be an array`);
+  if (entry.branches.length < 2) sourceError(context, relative, `${field}.branches must contain at least 2 entries`);
+  for (let index = 0; index < entry.branches.length; index++) {
+    const branch = entry.branches[index];
+    if (!branch || typeof branch !== 'object' || Array.isArray(branch)
+      || !Number.isFinite((branch as Record<string, unknown>).lat) || !Number.isFinite((branch as Record<string, unknown>).lon)) {
+      sourceError(context, relative, `${field}.branches[${index}] must have finite lat and lon`);
+    }
+  }
+}
+
+function sourceOsm(context: SourceContext, relative: string, field: string, entry: Record<string, unknown>, required: boolean): void {
+  if (entry.osm === undefined && !required) return;
+  if (!Array.isArray(entry.osm)) sourceError(context, relative, `${field}.osm must be an array`);
+  for (let index = 0; index < entry.osm.length; index++) {
+    if (!isOsmId(entry.osm[index])) sourceError(context, relative, `${field}.osm[${index}] must be an OpenStreetMap id`);
+  }
+}
+
+function sourcePlaces(context: SourceContext, relative: string, field: string, entries: Record<string, unknown>[], osmRequired: boolean): void {
+  sourceCategories(context, relative, field, entries);
+  for (let index = 0; index < entries.length; index++) {
+    const path = `${field}[${index}]`;
+    sourceCoordinates(context, relative, path, entries[index]);
+    sourceOsm(context, relative, path, entries[index], osmRequired);
+  }
+}
+
 function sourceObjectValues(context: SourceContext, relative: string, field: string, values: Record<string, unknown>): void {
   for (const [name, value] of Object.entries(values)) {
     if (!name.trim()) sourceError(context, relative, `${field} has a blank name`);
@@ -111,20 +149,51 @@ function sourceRegions(context: SourceContext, values: Record<string, unknown>):
   }
 }
 
-function sourceDays(context: SourceContext, values: Record<string, unknown>): void {
+function sourceDays(context: SourceContext, values: Record<string, unknown>, core: Set<string>, sinceByName: Map<string, string>): void {
   sourceObjectValues(context, 'learn/days.json', 'days', values);
+  const sentOn = new Map<number, string>();
+  const askedOn = new Map<string, string>();
   for (const [day, value] of Object.entries(values)) {
     if (!validSourceDate(day)) sourceError(context, 'learn/days.json', `days.${day} must be a valid YYYY-MM-DD date`);
-    const slots = (value as Record<string, unknown>).slots;
+    const entry = value as Record<string, unknown>;
+    for (const field of Object.keys(entry)) if (!DAY_FIELDS.has(field)) sourceError(context, 'learn/days.json', `days.${day} has an unknown field ${field}`);
+    const by = entry.by ?? null;
+    const title = entry.title ?? null;
+    const sent = entry.sent ?? null;
+    if (by !== null && (typeof by !== 'string' || !by.trim() || by.length > BY_MOST || UNSEEN.test(by))) {
+      sourceError(context, 'learn/days.json', `days.${day} has no usable name to credit`);
+    }
+    if (title !== null && (typeof title !== 'string' || !title.trim() || title.length > TITLE_MOST || UNSEEN.test(title))) {
+      sourceError(context, 'learn/days.json', `days.${day} has no usable title`);
+    }
+    if (sent !== null && (!Number.isSafeInteger(sent) || (sent as number) <= 0)) {
+      sourceError(context, 'learn/days.json', `days.${day} has no usable number for the day sent in`);
+    }
+    if (sent !== null && sentOn.has(sent as number)) {
+      sourceError(context, 'learn/days.json', `days.${day} is day ${sent} sent in, which is also played on ${sentOn.get(sent as number)}`);
+    }
+    if (sent !== null) sentOn.set(sent as number, day);
+    const slots = entry.slots;
     if (!Array.isArray(slots)) sourceError(context, 'learn/days.json', `days.${day}.slots must be an array`);
     if (slots.length !== SET_SIZE) sourceError(context, 'learn/days.json', `days.${day}.slots must contain ${SET_SIZE} entries`);
+    const targets = new Set<string>();
     for (let index = 0; index < slots.length; index++) {
       const slot = slots[index];
       if (!slot || typeof slot !== 'object' || Array.isArray(slot)) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}] must be an object`);
-      const entry = slot as Record<string, unknown>;
-      for (const field of ['target', 'type']) if (!usableSourceString(entry[field])) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].${field} must be a non-empty string`);
-      if (!Number.isSafeInteger(entry.seed)) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].seed must be a safe integer`);
+      const item = slot as Record<string, unknown>;
+      for (const field of ['target', 'type']) if (!usableSourceString(item[field])) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].${field} must be a non-empty string`);
+      const target = item.target as string;
+      if (!core.has(target)) sourceError(context, 'learn/days.json', `days.${day} target ${target} is not in core.json`);
+      const since = sinceByName.get(target);
+      if (since && since > day) sourceError(context, 'learn/days.json', `days.${day} target ${target} joins only on ${since}`);
+      if (targets.has(target)) sourceError(context, 'learn/days.json', `days.${day} target ${target} is asked twice`);
+      targets.add(target);
+      if (!isQuestionType(item.type)) sourceError(context, 'learn/days.json', `days.${day} type ${item.type} is not a question type`);
+      if (!Number.isSafeInteger(item.seed)) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].seed must be a safe integer`);
     }
+    const asked = [...targets].sort().join('\n');
+    if (askedOn.has(asked)) sourceError(context, 'learn/days.json', `days.${day} asks what ${askedOn.get(asked)} asks`);
+    askedOn.set(asked, day);
   }
 }
 
@@ -155,6 +224,7 @@ export function assertCitySourceContent(context: SourceContext): void {
   const coreSections = sourceMap(context, 'learn/core.json', core, 'core');
   const coreNames: Record<string, string[]> = {};
   const allCore = new Set<string>();
+  const sinceByName = new Map<string, string>();
   for (const field of ['areas', 'streets', 'bridges', 'landmarks']) {
     coreNames[field] = sourceStrings(context, 'learn/core.json', `core.${field}`, sourceArray(context, 'learn/core.json', coreSections, field));
     for (const name of coreNames[field]) {
@@ -172,6 +242,7 @@ export function assertCitySourceContent(context: SourceContext): void {
         if (!allCore.has(name)) sourceError(context, 'learn/core.json', `since.${day} references ${name}, which is not in core`);
         if (dated.has(name)) sourceError(context, 'learn/core.json', `since lists ${name} more than once`);
         dated.add(name);
+        sinceByName.set(name, day);
       }
     }
   }
@@ -182,9 +253,12 @@ export function assertCitySourceContent(context: SourceContext): void {
   }
   const pendingLandmarks = sourceNamed(context, 'learn/pending.json', 'landmarks', sourceArray(context, 'learn/pending.json', pending, 'landmarks'));
   pendingNames.landmarks = pendingLandmarks.map((entry) => entry.name as string);
-  sourceCategories(context, 'learn/pending.json', 'landmarks', pendingLandmarks);
+  sourcePlaces(context, 'learn/pending.json', 'landmarks', pendingLandmarks, false);
+  const allPending = new Set<string>();
   for (const section of ['areas', 'streets', 'bridges', 'landmarks']) {
     for (const name of pendingNames[section]) {
+      if (allPending.has(name)) sourceError(context, 'learn/pending.json', `pending has duplicate name ${name} across sections`);
+      allPending.add(name);
       if (allCore.has(name)) sourceError(context, 'learn/pending.json', `${section} includes ${name}, which is already in core`);
     }
   }
@@ -202,12 +276,12 @@ export function assertCitySourceContent(context: SourceContext): void {
   const sources = sourceObject(context, 'learn/sources.json');
   sourceStringValues(context, 'learn/sources.json', 'sources', sourceMap(context, 'learn/sources.json', sources, 'sources'));
   sourceStrings(context, 'learn/sources.json', 'unlinked', sourceArray(context, 'learn/sources.json', sources, 'unlinked'));
-  sourceDays(context, sourceMap(context, 'learn/days.json', sourceObject(context, 'learn/days.json'), 'days'));
+  sourceDays(context, sourceMap(context, 'learn/days.json', sourceObject(context, 'learn/days.json'), 'days'), allCore, sinceByName);
   sourcePlayed(context, sourceMap(context, 'learn/played.json', sourceObject(context, 'learn/played.json'), 'days'));
   const declined = sourceArray(context, 'learn/declined.json', sourceObject(context, 'learn/declined.json'), 'declined');
   for (let index = 0; index < declined.length; index++) if (!Number.isSafeInteger(declined[index]) || (declined[index] as number) <= 0) sourceError(context, 'learn/declined.json', `declined[${index}] must be a positive safe integer`);
   const places = sourceNamed(context, 'places/places.json', 'places', sourceArray(context, 'places/places.json', sourceObject(context, 'places/places.json'), 'places'));
-  sourceCategories(context, 'places/places.json', 'places', places);
+  sourcePlaces(context, 'places/places.json', 'places', places, true);
   sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
   sourceNamed(context, 'landmarks/landmarks.json', 'landmarks', sourceArray(context, 'landmarks/landmarks.json', sourceObject(context, 'landmarks/landmarks.json'), 'landmarks'));
   const references: Record<string, Set<string>> = {

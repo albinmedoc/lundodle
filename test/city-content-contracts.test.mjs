@@ -161,7 +161,7 @@ test('source contract preserves cross-collection source-name precedence outside 
   try {
     const document = cityModule.readCityJson(context, 'places/places.json');
     writeJson(context, 'places/places.json', {
-      places: [...document.places, { name: 'Adelgatan', category: 'park' }],
+      places: [...document.places, { name: 'Adelgatan', category: 'park', osm: [] }],
     });
     assert.doesNotThrow(() => cityModule.assertCitySourceContent(context));
   } finally {
@@ -182,6 +182,25 @@ test('source contract rejects one runtime name in two core sections', () => {
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects one runtime name in two pending sections', () => {
+  const cases = [
+    { areas: ['Delad identitet'], streets: ['Delad identitet'], bridges: [], landmarks: [] },
+    { areas: ['Delad identitet'], streets: [], bridges: [], landmarks: [{ name: 'Delad identitet', category: 'park' }] },
+  ];
+  for (const pending of cases) {
+    const { root, context } = fixture();
+    try {
+      writeJson(context, 'learn/pending.json', pending);
+      assert.throws(
+        () => cityModule.assertCitySourceContent(context),
+        /prepare: city malmo learn\/pending\.json pending has duplicate name Delad identitet across sections/,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   }
 });
 
@@ -233,6 +252,7 @@ test('source contract rejects core names without corresponding source records', 
     const { root, context } = fixture();
     try {
       writeJson(context, 'learn/core.json', { core: { areas: [], streets: [], bridges: [], landmarks: [], [section]: [name] } });
+      writeJson(context, 'learn/days.json', { days: {} });
       assert.throws(
         () => cityModule.assertCitySourceContent(context),
         new RegExp(`prepare: city malmo learn/core\\.json core\\.${section} references ${name}, which is not in the corresponding source collection`),
@@ -270,6 +290,7 @@ test('source contract rejects pending landmarks already present in canonical pla
   try {
     writeJson(context, 'learn/core.json', { core: { areas: [], streets: [], bridges: [], landmarks: [] } });
     writeJson(context, 'learn/pending.json', { areas: [], streets: [], bridges: [], landmarks: [{ name: 'Stortorget', category: 'torg' }] });
+    writeJson(context, 'learn/days.json', { days: {} });
     assert.throws(
       () => cityModule.assertCitySourceContent(context),
       /prepare: city malmo learn\/pending\.json landmarks includes Stortorget, which is already in places\/places\.json/,
@@ -415,6 +436,107 @@ test('source contract rejects malformed nested source collections before consume
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  }
+});
+
+test('source contract enforces source-only handmade day semantics', () => {
+  const cases = [
+    ['question type', (days) => { Object.values(days)[0].slots[0].type = 'unknown'; }, /type unknown is not a question type/],
+    ['core membership', (days) => { Object.values(days)[0].slots[0].target = 'Inte i core'; }, /target Inte i core is not in core\.json/],
+    ['one target per day', (days) => { Object.values(days)[0].slots[1].target = Object.values(days)[0].slots[0].target; }, /is asked twice/],
+  ];
+  for (const [label, mutate, problem] of cases) {
+    const { root, context } = fixture();
+    try {
+      const document = cityModule.readCityJson(context, 'learn/days.json');
+      mutate(document.days);
+      writeJson(context, 'learn/days.json', document);
+      assert.throws(() => cityModule.assertCitySourceContent(context), problem, label);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('source contract rejects handmade targets before their core since date', () => {
+  const { root, context } = fixture();
+  try {
+    const days = cityModule.readCityJson(context, 'learn/days.json');
+    const [day, entry] = Object.entries(days.days)[0];
+    const target = entry.slots[0].target;
+    const core = cityModule.readCityJson(context, 'learn/core.json');
+    writeJson(context, 'learn/core.json', { ...core, since: { '2099-01-01': [target] } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      new RegExp(`learn/days\\.json days\\.${day} target ${target} joins only on 2099-01-01`),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract enforces handmade day metadata and cross-day invariants', () => {
+  const cases = [
+    ['unknown field', (days) => { Object.values(days)[0].extra = true; }, /has an unknown field extra/],
+    ['credit name', (days) => { Object.values(days)[0].by = '   '; }, /has no usable name to credit/],
+    ['credit title', (days) => { Object.values(days)[0].title = '\u200b'; }, /has no usable title/],
+    ['sent number', (days) => { Object.values(days)[0].sent = 0; }, /has no usable number for the day sent in/],
+    ['sent uniqueness', (days) => { const entries = Object.values(days); entries[1].sent = entries[0].sent; }, /sent in, which is also played on/],
+    ['target-set uniqueness', (days) => {
+      const [firstDay, first] = Object.entries(days)[0];
+      days['2099-01-01'] = { ...structuredClone(first), sent: null };
+      assert.notEqual(firstDay, '2099-01-01');
+    }, /asks what .* asks/],
+  ];
+  for (const [label, mutate, problem] of cases) {
+    const { root, context } = fixture();
+    try {
+      const document = cityModule.readCityJson(context, 'learn/days.json');
+      mutate(document.days);
+      writeJson(context, 'learn/days.json', document);
+      assert.throws(() => cityModule.assertCitySourceContent(context), problem, label);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('source contract validates canonical place and pending landmark direct-consumer shapes', () => {
+  const cases = [
+    ['places/places.json', (document) => { document.places.push({ name: 'Utan OSM-lista', category: 'park' }); }, /places\[\d+\]\.osm must be an array/],
+    ['places/places.json', (document) => { document.places.push({ name: 'Fel OSM-id', category: 'park', osm: ['building/1'] }); }, /osm\[0\] must be an OpenStreetMap id/],
+    ['places/places.json', (document) => { document.places.push({ name: 'Halv koordinat', category: 'park', osm: [], lat: 55.6 }); }, /must have finite lat and lon together/],
+    ['places/places.json', (document) => { document.places.push({ name: 'En gren', category: 'park', osm: [], branches: [{ lat: 55.6, lon: 13 }] }); }, /branches must contain at least 2 entries/],
+    ['places/places.json', (document) => { document.places.push({ name: 'Fel gren', category: 'park', osm: [], branches: [{ lat: 55.6, lon: 13 }, { lat: null, lon: 13 }] }); }, /branches\[1\] must have finite lat and lon/],
+    ['learn/pending.json', (document) => { document.landmarks.push({ name: 'Halv väntande', category: 'park', lon: 13 }); }, /must have finite lat and lon together/],
+    ['learn/pending.json', (document) => { document.landmarks.push({ name: 'Fel väntande OSM', category: 'park', osm: 'node\/1' }); }, /osm must be an array/],
+    ['learn/pending.json', (document) => { document.landmarks.push({ name: 'Fel väntande gren', category: 'park', branches: [{ lat: 55.6, lon: 13 }, { lat: 55.7, lon: '13' }] }); }, /branches\[1\] must have finite lat and lon/],
+  ];
+  for (const [relative, mutate, problem] of cases) {
+    const { root, context } = fixture();
+    try {
+      const document = cityModule.readCityJson(context, relative);
+      mutate(document);
+      writeJson(context, relative, document);
+      assert.throws(() => cityModule.assertCitySourceContent(context), problem, relative);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('source contract preserves coordinate-less places and pending landmarks with optional metadata', () => {
+  const { root, context } = fixture();
+  try {
+    const places = cityModule.readCityJson(context, 'places/places.json');
+    places.places.push({ name: 'Formplats', category: 'park', osm: [], district: 'Gamla Staden', editorial: { keep: true } });
+    writeJson(context, 'places/places.json', places);
+    const pending = cityModule.readCityJson(context, 'learn/pending.json');
+    pending.landmarks.push({ name: 'Väntande formplats', category: 'park', note: 'bevaras' });
+    writeJson(context, 'learn/pending.json', pending);
+    assert.doesNotThrow(() => cityModule.assertCitySourceContent(context));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
