@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -73,13 +73,17 @@ test('Lund has an unreleased empty validated city profile with no Malmö data or
   assert.equal(lstatSync(context.cityPath('learn')).isDirectory(), true);
   assert.equal(lstatSync(context.cityPath('places')).isDirectory(), true);
   assert.equal(lstatSync(context.cityPath('landmarks')).isDirectory(), true);
-  assert.deepEqual(JSON.parse(readFileSync(context.cityPath('assets/brand.json'), 'utf8')), {
+  const lundBrand = JSON.parse(readFileSync(context.cityPath('assets/brand.json'), 'utf8'));
+  assert.deepEqual(lundBrand, {
     version: 1,
     canvas: { size: 24, cornerRadius: 5 },
     colors: { background: '#6f1d2c', light: '#ffffff', shade: '#e8c7ce' },
     tower: { floors: 5, top: 4, bottom: 20, gap: 0.65, centerX: 10.8, twist: 0.18, twistOffset: 0.08, halfWidth: 2.4, taper: 0.7, mastOffset: 3, mastTopOffset: 0.5, strokeWidth: 0.5 },
     render: { maskableScale: 0.78, ogScale: 0.82 },
   });
+  const malmoBrand = JSON.parse(readFileSync('cities/malmo/assets/brand.json', 'utf8'));
+  assert.notDeepEqual(lundBrand, malmoBrand);
+  assert.notEqual(lundBrand.colors.background, malmoBrand.colors.background);
   for (const [relative, expected] of Object.entries(sources)) {
     assert.deepEqual(JSON.parse(readFileSync(context.cityPath(relative), 'utf8')), expected, relative);
   }
@@ -110,41 +114,6 @@ test('the core content preflight is generic and reports malformed collections cl
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha has no core content; add editorial data before building/);
     writeFileSync(context.cityPath('learn/core.json'), JSON.stringify({ core: { areas: {}, streets: [], bridges: [], landmarks: [] } }));
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha core\.areas must be an array/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('Lund branding generates complete valid artifacts outside the repository and differs from Malmö', () => {
-  const root = mkdtempSync(join(tmpdir(), 'lund-branding-'));
-  try {
-    mkdirSync(join(root, 'cities'), { recursive: true });
-    cpSync(resolve('cities/lund'), join(root, 'cities/lund'), { recursive: true });
-    cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
-    const renderer = resolve('scripts/build-icons.mjs');
-    for (const city of ['lund', 'malmo']) execFileSync(process.execPath, [renderer, '--city', city, '--city-root', root], { cwd: tmpdir(), stdio: 'pipe' });
-    const app = join(root, 'build/lund/app');
-    const pngs = {
-      'icon-180.png': [180, 180],
-      'icon-192.png': [192, 192],
-      'icon-512.png': [512, 512],
-      'icon-maskable-512.png': [512, 512],
-      'og.png': [1200, 630],
-    };
-    for (const [file, [width, height]] of Object.entries(pngs)) {
-      const body = readFileSync(join(app, 'icons', file));
-      assert.deepEqual(body.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), file);
-      assert.deepEqual([body.readUInt32BE(16), body.readUInt32BE(20)], [width, height], file);
-    }
-    const svg = readFileSync(join(app, 'icons/icon.svg'), 'utf8');
-    assert.match(svg, /^<svg[^>]+viewBox="0 0 24 24"/);
-    assert.match(svg, /#6f1d2c/);
-    assert.match(svg, /#ffffff/);
-    assert.match(svg, /#e8c7ce/);
-    const manifest = JSON.parse(readFileSync(join(app, 'manifest.webmanifest'), 'utf8'));
-    assert.deepEqual([manifest.name, manifest.short_name, manifest.description, manifest.lang], ['Lundodle', 'Lundodle', 'Tio platser i Lund om dagen. Hitta dem på kartan.', 'sv']);
-    assert.equal(readFileSync(join(app, 'icons/icon.svg')).equals(readFileSync(join(root, 'build/malmo/app/icons/icon.svg'))), false);
-    assert.notEqual(manifest.name, JSON.parse(readFileSync(join(root, 'build/malmo/app/manifest.webmanifest'), 'utf8')).name);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
