@@ -1,0 +1,24 @@
+{
+  "id": "lund",
+  "productName": "Lundodle",
+  "cityName": "Lund",
+  "domain": "lundodle.example",
+  "repository": "albinmedoc/lundodle",
+  "storageNamespace": "lundodle",
+  "locale": "sv-SE",
+  "seedNamespace": "lund",
+  "ogImageAlt": "Stiliserat vitt torn mot mörkröd bakgrund",
+  "dates": {
+    "epoch": "2027-01-01",
+    "launch": "2027-01-15",
+    "spaced": "2027-01-26"
+  },
+  "map": {
+    "file": "lund.pmtiles",
+    "minZoom": 6,
+    "maxZoom": 16
+  },
+  "features": {
+    "handmadeDays": false
+  }
+}

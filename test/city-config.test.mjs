@@ -226,7 +226,7 @@ test('city ids reject unknown profiles and unsafe paths', () => {
   for (const id of ['../lund', 'malmo/lund', 'malmo\\lund', '', '.']) {
     assert.throws(() => cityContext(id), /invalid city id/);
   }
-  assert.throws(() => cityContext('lund'), /unknown city: lund/);
+  assert.throws(() => cityContext('uppsala'), /unknown city: uppsala/);
 });
 
 test('city paths stay within their intended roots', () => {

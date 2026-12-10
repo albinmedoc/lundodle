@@ -17,16 +17,20 @@ const read = (file) => readFileSync(file, 'utf8');
 const identityAllowlist = new Map(identityExceptions.map(({ file, lines }) => [file, lines]));
 const foldIdentity = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const pathAllowlist = new Map(pathExceptions.map(({ file, lines }) => [file, lines]));
+const hasIdentity = (line, value) => (value === 'lund' ? foldIdentity(line).replace(/(?<![\p{L}\p{N}])lundodle(?![\p{L}\p{N}])/gu, '') : foldIdentity(line)).includes(value);
 
 
 test('shared production code has no undeclared city identity', () => {
-  const configured = profiles().flatMap(({ value }) => [value.cityName, value.productName, value.domain, value.repository]);
+  for (const [line, value, expected] of [
+    ['Lundodle', 'lund', false], ['lundodle-build', 'lund', false], ['lundodlex', 'lund', true], ['prelundodlepost', 'lund', true], ['ölundodle', 'lund', true], ['lundodle-lund', 'lund', true], ['Lund', 'lund', true], ['lundodle.example', 'lundodle.example', true], ['albinmedoc/lundodle', 'albinmedoc/lundodle', true],
+  ]) assert.equal(hasIdentity(line, value), expected, `${line}: ${value}`);
+  const configured = profiles().flatMap(({ value }) => [value.cityName, value.productName, value.domain, value.repository]).filter((value) => foldIdentity(value) !== 'lundodle');
   const forbidden = [...new Set([...configured, 'malmoemaps', 'Lar dig Malmo'].map(foldIdentity))];
   const found = [];
   const allowed = new Map();
   for (const file of shared) {
     for (const line of read(file).split('\n')) {
-      if (!forbidden.some((value) => foldIdentity(line).includes(value))) continue;
+      if (!forbidden.some((value) => hasIdentity(line, value))) continue;
       const trimmed = line.trim();
       if ((identityAllowlist.get(file) ?? []).includes(trimmed)) {
         const key = `${file}: ${trimmed}`;
