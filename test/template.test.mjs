@@ -1,12 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { cityContext } from '../scripts/lib/city.mts';
 import { renderTemplate, siteModel } from '../scripts/lib/template.mts';
 import { movedPage } from '../scripts/lib/site.mts';
+
+function siteFixture() {
+  const root = mkdtempSync(join(tmpdir(), 'site-template-root-'));
+  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
+  const source = cityContext('malmo');
+  const city = cityContext('malmo', root);
+  mkdirSync(city.cache, { recursive: true });
+  mkdirSync(city.buildPath('data'), { recursive: true });
+  mkdirSync(city.buildPath('app/icons'), { recursive: true });
+  cpSync(source.cachePath('map.pmtiles'), city.cachePath('map.pmtiles'));
+  for (const file of ['quiz.json', 'quiz-all.json']) cpSync(source.buildPath(`data/${file}`), city.buildPath(`data/${file}`));
+  cpSync(source.buildPath('style.json'), city.buildPath('style.json'));
+  writeFileSync(city.buildPath('app/icons/icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+  writeFileSync(city.buildPath('app/manifest.webmanifest'), JSON.stringify({ name: city.config.productName }));
+  return { root, city };
+}
 
 test('templates escape every substituted HTML-sensitive character', () => {
   assert.equal(renderTemplate('<p>{{value}}</p>', { value: `&<>"'` }), '<p>&amp;&lt;&gt;&quot;&#39;</p>');
@@ -123,13 +140,13 @@ test('moved pages render a city-specific title without changing redirect behavio
 });
 
 test('default and explicit Malmö site builds keep exact HTML, map and worker identity', () => {
-  const root = mkdtempSync(join(tmpdir(), 'site-template-'));
+  const { root } = siteFixture();
   const implicit = join(root, 'implicit');
   const explicit = join(root, 'explicit');
   try {
-    execFileSync(process.execPath, ['scripts/build-site.mjs', '--out', implicit]);
-    execFileSync(process.execPath, ['scripts/build-site.mjs', '--city', 'malmo', '--out', explicit]);
-    const expected = renderTemplate(readFileSync('app/index.template.html', 'utf8'), siteModel(cityContext('malmo').config));
+    execFileSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city-root', root, '--out', implicit], { cwd: root });
+    execFileSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'malmo', '--city-root', root, '--out', explicit], { cwd: root });
+    const expected = renderTemplate(readFileSync(join(root, 'app/index.template.html'), 'utf8'), siteModel(cityContext('malmo', root).config));
     for (const out of [implicit, explicit]) {
       assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), expected);
       assert.equal(existsSync(join(out, 'index.template.html')), false);
@@ -148,8 +165,11 @@ test('default and explicit Malmö site builds keep exact HTML, map and worker id
 
 test('the dev server renders GET and HEAD HTML without app/index.html', async () => {
   assert.equal(existsSync('app/index.html'), false);
+  const { root } = siteFixture();
   const port = 12000 + process.pid % 1000;
-  const child = spawn(process.execPath, ['scripts/serve.mjs', '--city', 'malmo', '--port', String(port)], { stdio: 'ignore' });
+  const child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => { stderr += chunk; });
   try {
     let response;
     for (let attempt = 0; attempt < 50; attempt += 1) {
@@ -159,7 +179,7 @@ test('the dev server renders GET and HEAD HTML without app/index.html', async ()
       } catch {}
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    assert.equal(response?.status, 200);
+    assert.equal(response?.status, 200, stderr);
     const html = await response.text();
     assert.match(response.headers.get('content-type'), /^text\/html/);
     assert.equal(response.headers.get('cache-control'), 'no-store');
@@ -196,5 +216,6 @@ test('the dev server renders GET and HEAD HTML without app/index.html', async ()
     }
   } finally {
     child.kill();
+    rmSync(root, { recursive: true, force: true });
   }
 });

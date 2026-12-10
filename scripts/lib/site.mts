@@ -5,6 +5,8 @@ export type Mount = { url: string, dir?: string, file?: string, cityFile?: strin
 
 export const mountsFor = (context: CityContext): Mount[] => [
   { url: '/', dir: context.path('app') },
+  { url: '/icons/', dir: context.buildPath('app/icons') },
+  { url: '/manifest.webmanifest', file: context.buildPath('app/manifest.webmanifest') },
   { url: '/style.json', file: context.buildPath('style.json') },
   { url: '/data/quiz.json', file: context.buildPath('data/quiz.json') },
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
