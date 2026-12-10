@@ -1,0 +1,112 @@
+{
+  "places": [
+    {
+      "name": "Fixture Place 1",
+      "category": "torg",
+      "osm": [],
+      "lat": 55.008,
+      "lon": 13.008,
+      "description": "Synthetic place 1.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 2",
+      "category": "park",
+      "osm": [],
+      "lat": 55.008,
+      "lon": 13.021999999999998,
+      "description": "Synthetic place 2.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 3",
+      "category": "byggnad",
+      "osm": [],
+      "lat": 55.008,
+      "lon": 13.036,
+      "description": "Synthetic place 3.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 4",
+      "category": "museum",
+      "osm": [],
+      "lat": 55.008,
+      "lon": 13.049999999999999,
+      "description": "Synthetic place 4.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 5",
+      "category": "idrott",
+      "osm": [],
+      "lat": 55.022000000000006,
+      "lon": 13.008,
+      "description": "Synthetic place 5.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 6",
+      "category": "handel",
+      "osm": [],
+      "lat": 55.022000000000006,
+      "lon": 13.021999999999998,
+      "description": "Synthetic place 6.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 7",
+      "category": "krog",
+      "osm": [],
+      "lat": 55.022000000000006,
+      "lon": 13.036,
+      "description": "Synthetic place 7.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 8",
+      "category": "krog",
+      "osm": [],
+      "lat": 55.022000000000006,
+      "lon": 13.049999999999999,
+      "description": "Synthetic place 8.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 9",
+      "category": "kafe",
+      "osm": [],
+      "lat": 55.036,
+      "lon": 13.008,
+      "description": "Synthetic place 9.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 10",
+      "category": "scen",
+      "osm": [],
+      "lat": 55.036,
+      "lon": 13.021999999999998,
+      "description": "Synthetic place 10.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 11",
+      "category": "konst",
+      "osm": [],
+      "lat": 55.036,
+      "lon": 13.036,
+      "description": "Synthetic place 11.",
+      "source": "https://fixture.example/source"
+    },
+    {
+      "name": "Fixture Place 12",
+      "category": "bad",
+      "osm": [],
+      "lat": 55.036,
+      "lon": 13.049999999999999,
+      "description": "Synthetic place 12.",
+      "source": "https://fixture.example/source"
+    }
+  ]
+}

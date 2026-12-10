@@ -1,0 +1,12 @@
+{
+  "name": "fixture",
+  "description": "Synthetic bounds used only by the build test.",
+  "bbox": {
+    "west": 13.0,
+    "south": 55.0,
+    "east": 13.06,
+    "north": 55.06
+  },
+  "minzoom": 6,
+  "maxzoom": 16
+}

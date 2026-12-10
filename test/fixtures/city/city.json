@@ -1,0 +1,24 @@
+{
+  "id": "fixture",
+  "productName": "Fixturedle",
+  "cityName": "Testköping",
+  "domain": "fixture.example",
+  "repository": "example/fixture-city",
+  "storageNamespace": "fixturedle",
+  "locale": "sv-SE",
+  "seedNamespace": "fixture",
+  "ogImageAlt": "Ett syntetiskt testlandskap",
+  "dates": {
+    "epoch": "2026-01-01",
+    "launch": "2026-10-10",
+    "spaced": "2026-10-21"
+  },
+  "map": {
+    "file": "fixture.pmtiles",
+    "minZoom": 6,
+    "maxZoom": 16
+  },
+  "features": {
+    "handmadeDays": true
+  }
+}
