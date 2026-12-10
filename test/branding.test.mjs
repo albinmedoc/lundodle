@@ -29,7 +29,7 @@ const hash = (body) => createHash('sha256').update(body).digest('hex');
 const pngSize = (body) => ({ width: body.readUInt32BE(16), height: body.readUInt32BE(20) });
 
 function prepareSiteFixture(root, cityId = 'malmo') {
-  for (const dir of ['app', 'bygg', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const city = JSON.parse(readFileSync(join(root, `cities/${cityId}/city.json`), 'utf8'));
   const runtime = Object.fromEntries(['id', 'productName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
   mkdirSync(join(root, `build/${cityId}/data`), { recursive: true });
@@ -234,6 +234,57 @@ test('serve revalidates generated branding mounts at request time and never serv
     const after = await fetch(`http://127.0.0.1:${port}/icons/icon-192.png`);
     assert.notEqual(after.status, 200);
     assert.doesNotMatch(await after.text(), /BETA BRAND BYTES/);
+  } finally {
+    child?.kill('SIGKILL');
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+for (const [index, replaced] of ['app/icons', 'app'].entries()) {
+  test(`serve rejects ordinary replacement of the selected branding ${replaced} directory`, { timeout: 60000 }, async () => {
+    const root = fixtureRoot();
+    const port = 24000 + process.pid % 1000 + index;
+    let child;
+    try {
+      prepareSiteFixture(root);
+      execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+      const selectedDir = join(root, 'build/malmo', replaced);
+      const betaDir = join(root, 'build/beta', replaced);
+      const betaIcon = replaced === 'app' ? join(betaDir, 'icons/icon-192.png') : join(betaDir, 'icon-192.png');
+      mkdirSync(resolve(betaIcon, '..'), { recursive: true });
+      writeFileSync(betaIcon, 'BETA BRAND BYTES');
+      child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' });
+      assert.equal(await waitForExitOrListen(child, port), 'listening');
+      assert.equal((await fetch(`http://127.0.0.1:${port}/sw.js`)).status, 200);
+      renameSync(selectedDir, `${selectedDir}.old`);
+      renameSync(betaDir, selectedDir);
+      for (const pathname of ['/icons/icon-192.png', '/manifest.webmanifest', '/sw.js']) {
+        const after = await fetch(`http://127.0.0.1:${port}${pathname}`);
+        assert.notEqual(after.status, 200, `${replaced}: ${pathname}`);
+        assert.doesNotMatch(await after.text(), /BETA BRAND BYTES/, `${replaced}: ${pathname}`);
+      }
+    } finally {
+      child?.kill('SIGKILL');
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('serve accepts branding files regenerated within the retained directories', { timeout: 60000 }, async () => {
+  const root = fixtureRoot();
+  const port = 25000 + process.pid % 1000;
+  let child;
+  try {
+    prepareSiteFixture(root);
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: 'pipe' });
+    assert.equal(await waitForExitOrListen(child, port), 'listening');
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const icon = await fetch(`http://127.0.0.1:${port}/icons/icon-192.png`);
+    assert.equal(icon.status, 200);
+    assert.equal(hash(Buffer.from(await icon.arrayBuffer())), expectedHashes['icon-192.png']);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/manifest.webmanifest`)).status, 200);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/sw.js`)).status, 200);
   } finally {
     child?.kill('SIGKILL');
     rmSync(root, { recursive: true, force: true });

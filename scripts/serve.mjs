@@ -36,7 +36,7 @@ const siteMounts = mountsFor(context);
 const quiz = readJson(context.buildPath('data/quiz.json'));
 const selected = runtimeCityConfig(city);
 const quizRuntime = assertQuizCity(quiz, selected);
-assertBrandingArtifacts(context);
+const branding = assertBrandingArtifacts(context);
 const required = siteMounts.filter((mount) => ['/style.json', '/data/quiz.json', '/bygg/data/all.json', '/map.pmtiles'].includes(mount.url));
 const missing = required.map((mount) => mount.file ?? mount.dir).filter((path) => !existsSync(path));
 if (missing.length) throw new Error(`missing selected city artifacts: ${missing.join(', ')}`);
@@ -50,7 +50,10 @@ const assets = {
     if (!mount) return new Response('Not found', { status: 404 });
     try {
       if (mount.cityFile) return new Response(readCityFile(context, mount.cityFile));
-      if (mount.generatedFile) return new Response(readGeneratedFile(context, `build/${city.id}/${mount.generatedFile}`));
+      if (mount.generatedFile) {
+        branding.assertDirectories();
+        return new Response(readGeneratedFile(context, `build/${city.id}/${mount.generatedFile}`));
+      }
       return existsSync(mount.file) ? new Response(readFileSync(mount.file)) : new Response('Not found', { status: 404 });
     } catch {
       return new Response('Not found', { status: 404 });
@@ -111,6 +114,7 @@ function toFile(urlPath) {
       const rel = clean.slice(m.base.length + 1);
       if (!rel) return null;
       try {
+        branding.assertDirectories();
         const generatedFile = join(m.generatedDir, rel);
         const file = context.buildPath(generatedFile);
         if (existsSync(file) && statSync(file).isDirectory()) return null;
@@ -132,8 +136,8 @@ function toFile(urlPath) {
 
 function served(m) {
   if (m.cityFile) return cityFileExists(context, m.cityFile) ? [context.cityPath(m.cityFile)] : [];
-  if (m.generatedFile) { const file = context.buildPath(m.generatedFile); return existsSync(file) ? [file] : []; }
-  if (m.generatedDir) { const dir = context.buildPath(m.generatedDir); return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)); }
+  if (m.generatedFile) { branding.assertDirectories(); const file = context.buildPath(m.generatedFile); return existsSync(file) ? [file] : []; }
+  if (m.generatedDir) { branding.assertDirectories(); const dir = context.buildPath(m.generatedDir); return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)); }
   if (m.file) return existsSync(m.file) ? [m.file] : [];
   return readdirSync(m.dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
 }
@@ -141,10 +145,12 @@ function served(m) {
 let releases = 0;
 
 function stampedWorker() {
+  branding.assertDirectories();
   const code = createHash('sha256').update(String(releases));
   const map = createHash('sha256');
   for (const file of [...new Set(mounts.flatMap(served))].sort()) {
     if (file === join('app', 'sw.js')) continue;
+    branding.assertDirectories();
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
@@ -209,8 +215,14 @@ createServer((req, res) => {
   }
 
   if (url.pathname === '/sw.js') {
-    res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
-    res.end(stampedWorker());
+    try {
+      const body = stampedWorker();
+      res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
+      res.end(body);
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
+      res.end(`404 ${url.pathname}\n`);
+    }
     return;
   }
 
@@ -230,6 +242,7 @@ createServer((req, res) => {
   if (found && typeof found === 'object') {
     try {
       const relative = found.cityFile ?? found.generatedFile;
+      if (found.generatedFile) branding.assertDirectories();
       const body = found.cityFile ? readCityFile(context, found.cityFile) : readGeneratedFile(context, `build/${city.id}/${found.generatedFile}`);
       sendBuffer(req, res, body, MIME[extname(relative)] ?? 'application/octet-stream');
     } catch {
