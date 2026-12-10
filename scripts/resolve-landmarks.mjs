@@ -14,7 +14,7 @@ const pending = src.landmarks.filter((l) => typeof l.lat !== 'number' || typeof 
 console.log(`resolving ${pending.length} landmarks without coordinates`);
 
 for (const l of pending) {
-  const query = l.query ?? `${l.name}, Malmö`;
+  const query = l.query ?? `${l.name}, ${context.config.cityName}`;
   let results;
   try {
     results = await geocode(query, { viewbox, refresh });

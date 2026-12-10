@@ -5,7 +5,7 @@ const context = cityContext(cityArg(), arg('--city-root', undefined));
 const DIR = 'places/descriptions';
 const MAX = 220;
 const BANNED = ['bästa', 'mysig', 'populär', 'måste', 'perfekt', 'unik', 'fantastisk', 'härlig', 'charmig', 'älskad'];
-const STOP = new Set(['Malmö', 'Malmös', 'Sverige', 'Sveriges', 'Skåne', 'Skånes']);
+const STOP = new Set([context.config.cityName, `${context.config.cityName}s`, 'Sverige', 'Sveriges', 'Skåne', 'Skånes']);
 
 const fold = (s) => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 const slug = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

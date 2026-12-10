@@ -335,8 +335,8 @@ export function gameCityConfig(city: CityConfig): GameCityConfig {
 }
 
 export function runtimeCityConfig(city: CityConfig): RuntimeCityConfig {
-  const { id, productName, seedNamespace, dates, domain, repository, storageNamespace } = city;
-  return validateRuntimeCity({ id, productName, seedNamespace, dates, domain, repository, storageNamespace });
+  const { id, productName, cityName, seedNamespace, dates, domain, repository, storageNamespace } = city;
+  return validateRuntimeCity({ id, productName, cityName, seedNamespace, dates, domain, repository, storageNamespace });
 }
 
 export function cityContext(id: string, root = ROOT): CityContext {

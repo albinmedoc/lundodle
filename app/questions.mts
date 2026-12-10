@@ -253,8 +253,8 @@ const route = {
 
 export const TYPES = { point, identify, neighbour, route };
 
-export function readMore(item: Item): { text: string, href: string } | null {
+export function readMore(item: Item, cityName: string): { text: string, href: string } | null {
   if (item.source) return { text: sv.questions.readMore.source, href: item.source };
   if (item.kind !== 'landmark') return null;
-  return { text: sv.questions.readMore.maps, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, Malmö`)}` };
+  return { text: sv.questions.readMore.maps, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, ${cityName}`)}` };
 }

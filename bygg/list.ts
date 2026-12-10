@@ -2,7 +2,7 @@ import { GROUP_NAMES, TYPE_NAMES, another, typical } from '/bygg/handmade.mts';
 import { LEVELS, reach } from '/bygg/falloff.js';
 import { MAX_SCORE, TYPES, answerOf, formatDistance, several } from '/questions.mts';
 import { el } from '/dom.mts';
-import { decoys, items, labelOf } from '/bygg/atlas.ts';
+import { city, decoys, items, labelOf } from '/bygg/atlas.ts';
 import { remove, select, setSeed, setType, shift, startSwap } from '/bygg/edit.ts';
 import { make } from '/bygg/make.ts';
 import { BROKEN, COLOR, TYPE_TIPS } from '/bygg/names.ts';
@@ -124,7 +124,7 @@ function editor(entry: Entry, i: number) {
       const all = item!.geometry.coordinates.length;
       const seed = another(entry, items, decoys);
       parts.push(section('Var',
-        make('p', {}, q.region ? `I ${q.region.name}, där ${answerOf(q).coordinates.length} av de ${all} ställena räknas.` : `I hela Malmö, där alla ${all} ställen räknas.`),
+        make('p', {}, q.region ? `I ${q.region.name}, där ${answerOf(q).coordinates.length} av de ${all} ställena räknas.` : `I hela ${city.cityName}, där alla ${all} ställen räknas.`),
         seed ? variantButton(i, seed) : null));
     }
   }
