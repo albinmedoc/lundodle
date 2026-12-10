@@ -8,6 +8,11 @@ import { acquireBuildLock } from './build-lock.mts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
+export const PLACE_LABEL: Record<string, string> = {
+  torg: 'Torg', park: 'Park', bad: 'Bad', scen: 'Scen', museum: 'Museum', kyrka: 'Kyrka', byggnad: 'Byggnad',
+  konst: 'Konstverk', idrott: 'Idrott', handel: 'Handel', krog: 'Krog', kafe: 'Kafé', vatten: 'Vatten', omrade: 'Område', skola: 'Skola',
+};
+
 type DirectoryIdentity = { dev: bigint, ino: bigint };
 
 function directoryIdentity(path: string): DirectoryIdentity {
@@ -259,7 +264,187 @@ export function readCityJson(context: CityContext, relative: string): any {
   return JSON.parse(readCityText(context, relative));
 }
 
+function sourceError(context: CityContext, relative: string, problem: string): never {
+  throw new Error(`prepare: city ${context.config.id} ${relative} ${problem}`);
+}
+
+function sourceDocument(context: CityContext, relative: string): unknown {
+  try {
+    return readCityJson(context, relative);
+  } catch {
+    sourceError(context, relative, 'must be readable JSON');
+  }
+}
+
+function sourceObject(context: CityContext, relative: string): Record<string, unknown> {
+  const value = sourceDocument(context, relative);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) sourceError(context, relative, 'must be an object');
+  return value as Record<string, unknown>;
+}
+
+function sourceMap(context: CityContext, relative: string, document: Record<string, unknown>, field: string): Record<string, unknown> {
+  const value = document[field];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) sourceError(context, relative, `${field} must be an object`);
+  return value as Record<string, unknown>;
+}
+
+function sourceArray(context: CityContext, relative: string, document: Record<string, unknown>, field: string): unknown[] {
+  const value = document[field];
+  if (!Array.isArray(value)) sourceError(context, relative, `${field} must be an array`);
+  return value;
+}
+
+function sourceStrings(context: CityContext, relative: string, field: string, values: unknown[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (let index = 0; index < values.length; index++) {
+    const value = values[index];
+    if (typeof value !== 'string' || !value) sourceError(context, relative, `${field}[${index}] must be a non-empty string`);
+    if (seen.has(value)) sourceError(context, relative, `${field} has duplicate name ${value}`);
+    seen.add(value);
+    out.push(value);
+  }
+  return out;
+}
+
+function sourceNamed(context: CityContext, relative: string, field: string, values: unknown[], unique = true): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  for (let index = 0; index < values.length; index++) {
+    const value = values[index];
+    if (!value || typeof value !== 'object' || Array.isArray(value)) sourceError(context, relative, `${field}[${index}] must be an object`);
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.name !== 'string' || !entry.name) sourceError(context, relative, `${field}[${index}].name must be a non-empty string`);
+    if (unique && seen.has(entry.name)) sourceError(context, relative, `${field} has duplicate name ${entry.name}`);
+    seen.add(entry.name);
+    out.push(entry);
+  }
+  return out;
+}
+
+function sourceCategories(context: CityContext, relative: string, field: string, entries: Record<string, unknown>[]): void {
+  for (let index = 0; index < entries.length; index++) {
+    const category = entries[index].category;
+    if (typeof category !== 'string' || !Object.hasOwn(PLACE_LABEL, category)) {
+      sourceError(context, relative, `${field}[${index}] category ${typeof category === 'string' ? category : 'must be a supported string'} is not supported`);
+    }
+  }
+}
+
+function sourceObjectValues(context: CityContext, relative: string, field: string, values: Record<string, unknown>): void {
+  for (const [name, value] of Object.entries(values)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) sourceError(context, relative, `${field}.${name} must be an object`);
+  }
+}
+
+function sourceStringValues(context: CityContext, relative: string, field: string, values: Record<string, unknown>): void {
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value !== 'string') sourceError(context, relative, `${field}.${name} must be a string`);
+  }
+}
+
+function sourceArrayValues(context: CityContext, relative: string, field: string, values: Record<string, unknown>): void {
+  for (const [name, value] of Object.entries(values)) {
+    if (!Array.isArray(value)) sourceError(context, relative, `${field}.${name} must be an array`);
+    sourceStrings(context, relative, `${field}.${name}`, value);
+  }
+}
+
+function sourceDays(context: CityContext, values: Record<string, unknown>): void {
+  sourceObjectValues(context, 'learn/days.json', 'days', values);
+  for (const [day, value] of Object.entries(values)) {
+    const slots = (value as Record<string, unknown>).slots;
+    if (!Array.isArray(slots)) sourceError(context, 'learn/days.json', `days.${day}.slots must be an array`);
+    for (let index = 0; index < slots.length; index++) {
+      const slot = slots[index];
+      if (!slot || typeof slot !== 'object' || Array.isArray(slot)) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}] must be an object`);
+      const entry = slot as Record<string, unknown>;
+      for (const field of ['target', 'type']) if (typeof entry[field] !== 'string' || !entry[field]) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].${field} must be a non-empty string`);
+      if (!Number.isSafeInteger(entry.seed)) sourceError(context, 'learn/days.json', `days.${day}.slots[${index}].seed must be a safe integer`);
+    }
+  }
+}
+
+function sourceLonglist(context: CityContext, categories: Record<string, unknown>): void {
+  for (const [category, value] of Object.entries(categories)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) sourceError(context, 'places/longlist.json', `categories.${category} must be an object`);
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.label !== 'string' || !entry.label) sourceError(context, 'places/longlist.json', `categories.${category}.label must be a non-empty string`);
+    const places = sourceNamed(context, 'places/longlist.json', `categories.${category}.places`, sourceArray(context, 'places/longlist.json', entry, 'places'), false);
+    for (let index = 0; index < places.length; index++) {
+      if (typeof places[index].kind !== 'string' || !places[index].kind) sourceError(context, 'places/longlist.json', `categories.${category}.places[${index}].kind must be a non-empty string`);
+    }
+  }
+}
+
+export function assertCitySourceContent(context: CityContext): void {
+  const core = sourceObject(context, 'learn/core.json');
+  const coreSections = sourceMap(context, 'learn/core.json', core, 'core');
+  const coreNames: Record<string, string[]> = {};
+  for (const field of ['areas', 'streets', 'bridges', 'landmarks']) {
+    coreNames[field] = sourceStrings(context, 'learn/core.json', `core.${field}`, sourceArray(context, 'learn/core.json', coreSections, field));
+  }
+  if (core.since !== undefined) {
+    const since = sourceMap(context, 'learn/core.json', core, 'since');
+    sourceArrayValues(context, 'learn/core.json', 'since', since);
+    const allCore = new Set(Object.values(coreNames).flat());
+    const dated = new Set<string>();
+    for (const [day, names] of Object.entries(since) as [string, string[]][]) {
+      for (const name of names) {
+        if (!allCore.has(name)) sourceError(context, 'learn/core.json', `since.${day} references ${name}, which is not in core`);
+        if (dated.has(name)) sourceError(context, 'learn/core.json', `since lists ${name} more than once`);
+        dated.add(name);
+      }
+    }
+  }
+  const pending = sourceObject(context, 'learn/pending.json');
+  const pendingNames: Record<string, string[]> = {};
+  for (const field of ['areas', 'streets', 'bridges']) {
+    pendingNames[field] = sourceStrings(context, 'learn/pending.json', field, sourceArray(context, 'learn/pending.json', pending, field));
+  }
+  const pendingLandmarks = sourceNamed(context, 'learn/pending.json', 'landmarks', sourceArray(context, 'learn/pending.json', pending, 'landmarks'));
+  pendingNames.landmarks = pendingLandmarks.map((entry) => entry.name as string);
+  sourceCategories(context, 'learn/pending.json', 'landmarks', pendingLandmarks);
+  const aboutAreas = sourceMap(context, 'learn/about.json', sourceObject(context, 'learn/about.json'), 'areas');
+  sourceObjectValues(context, 'learn/about.json', 'areas', aboutAreas);
+  const streets = sourceNamed(context, 'learn/streets.json', 'streets', sourceArray(context, 'learn/streets.json', sourceObject(context, 'learn/streets.json'), 'streets'));
+  const bridges = sourceNamed(context, 'learn/bridges.json', 'bridges', sourceArray(context, 'learn/bridges.json', sourceObject(context, 'learn/bridges.json'), 'bridges'));
+  const regions = sourceMap(context, 'learn/regions.json', sourceObject(context, 'learn/regions.json'), 'regions');
+  sourceArrayValues(context, 'learn/regions.json', 'regions', regions);
+  const sources = sourceObject(context, 'learn/sources.json');
+  sourceStringValues(context, 'learn/sources.json', 'sources', sourceMap(context, 'learn/sources.json', sources, 'sources'));
+  sourceStrings(context, 'learn/sources.json', 'unlinked', sourceArray(context, 'learn/sources.json', sources, 'unlinked'));
+  sourceDays(context, sourceMap(context, 'learn/days.json', sourceObject(context, 'learn/days.json'), 'days'));
+  sourceStringValues(context, 'learn/played.json', 'days', sourceMap(context, 'learn/played.json', sourceObject(context, 'learn/played.json'), 'days'));
+  const declined = sourceArray(context, 'learn/declined.json', sourceObject(context, 'learn/declined.json'), 'declined');
+  for (let index = 0; index < declined.length; index++) if (!Number.isSafeInteger(declined[index]) || (declined[index] as number) <= 0) sourceError(context, 'learn/declined.json', `declined[${index}] must be a positive safe integer`);
+  const places = sourceNamed(context, 'places/places.json', 'places', sourceArray(context, 'places/places.json', sourceObject(context, 'places/places.json'), 'places'));
+  sourceCategories(context, 'places/places.json', 'places', places);
+  sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
+  sourceNamed(context, 'landmarks/landmarks.json', 'landmarks', sourceArray(context, 'landmarks/landmarks.json', sourceObject(context, 'landmarks/landmarks.json'), 'landmarks'));
+  const references: Record<string, Set<string>> = {
+    areas: new Set(Object.keys(aboutAreas)),
+    streets: new Set(streets.map((entry) => entry.name as string)),
+    bridges: new Set(bridges.map((entry) => entry.name as string)),
+    landmarks: new Set([...places, ...pendingLandmarks].map((entry) => entry.name as string)),
+  };
+  const placeNames = new Set(places.map((entry) => entry.name as string));
+  for (const section of ['areas', 'streets', 'bridges', 'landmarks']) {
+    const inCore = new Set(coreNames[section]);
+    for (const name of pendingNames[section]) {
+      if (inCore.has(name)) sourceError(context, 'learn/pending.json', `${section} includes ${name}, which is already in core`);
+    }
+    for (const name of coreNames[section]) {
+      if (!references[section].has(name)) sourceError(context, 'learn/core.json', `core.${section} references ${name}, which is not in the corresponding source collection`);
+    }
+  }
+  for (const name of pendingNames.landmarks) {
+    if (placeNames.has(name)) sourceError(context, 'learn/pending.json', `landmarks includes ${name}, which is already in places/places.json`);
+  }
+}
+
 export function assertCityCoreContent(context: CityContext): void {
+  assertCitySourceContent(context);
   const document = readCityJson(context, 'learn/core.json');
   if (!document?.core || typeof document.core !== 'object' || Array.isArray(document.core)) {
     throw new Error(`prepare: city ${context.config.id} learn/core.json core must be an object`);
