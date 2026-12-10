@@ -77,6 +77,7 @@ jobs:
           fi
         env:
           HEADED: '1'
+          TEST_CITY: ${{ matrix.city }}
 
       - name: Assemble the site
         run: node scripts/build-site.mjs --city "${{ matrix.city }}"

@@ -1,11 +1,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { ENGINES, chromium, clockOn, release, serve, underway } from './browser.mjs';
+import { ENGINES, TEST_CITY, TEST_CONTEXT, chromium, clockOn, release, serve, underway } from './browser.mjs';
 
-const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs'];
+const NEEDED = [TEST_CONTEXT.buildPath('style.json'), TEST_CONTEXT.buildPath('data/quiz.json'), TEST_CONTEXT.cachePath('map.pmtiles'), TEST_CONTEXT.path('app/vendor/maplibre-gl.mjs')];
 const missing = NEEDED.filter((p) => !existsSync(p));
 const unready = !chromium ? 'playwright is not installed' : missing.length ? `missing: ${missing.join(', ')}` : false;
+const CODE_CACHE_PREFIX = TEST_CITY === 'malmo' ? 'malmo-code-' : `city:${TEST_CITY}:code:`;
 
 const PORT = 9000 + Math.floor(Math.random() * 900);
 const URL = `http://127.0.0.1:${PORT}/`;
@@ -47,7 +48,7 @@ for (const [name, launch] of Object.entries(ENGINES)) {
     let replaced = -1;
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) visit += 1; });
     page.on('pageerror', (e) => errors.push([visit, String(e)]));
-    const version = () => soon(page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('malmo-code-')).join()), 'the names of the caches');
+    const version = () => soon(page.evaluate(async (prefix) => (await caches.keys()).filter((k) => k.startsWith(prefix)).join(), CODE_CACHE_PREFIX), 'the names of the caches');
     try {
       await page.goto(URL);
       await started(page, 'the first visit');

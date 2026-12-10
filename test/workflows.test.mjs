@@ -5,7 +5,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const workflowDir = '.github/workflows';
 const read = (file) => readFileSync(file, 'utf8');
 const workflow = (name) => read(`${workflowDir}/${name}.yml`);
-const workflows = readdirSync(workflowDir).filter((file) => file.endsWith('.yml'));
+const workflows = readdirSync(workflowDir).filter((file) => /\.ya?ml$/.test(file));
+const releasedCities = JSON.parse(read('cities/released.json'));
+
+function matrixEntries(text) {
+  return [...text.matchAll(/- city: ([a-z0-9-]+)\s*\n\s*site: (https:\/\/\S+)/g)]
+    .map(([, city, site]) => ({ city, site }));
+}
 
 function job(text, name, next) {
   const start = text.indexOf(`  ${name}:\n`);
@@ -50,6 +56,7 @@ test('PR checks run the complete integration gate once per released city', () =>
   }
   assert.match(check, /playwright-core install --with-deps firefox webkit/);
   assert.match(check, /grep '# SKIP' test\.log/);
+  assert.match(check, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
   assert.match(check, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
 });
 
@@ -67,6 +74,7 @@ test('Candidate builds map data and a city-scoped artifact per released city', (
   assert.match(build, /name: Build \(\$\{\{ matrix\.city \}\}\)/);
   assertCityCommand(build, 'prepare.mjs');
   assertCityCommand(build, 'build-site.mjs');
+  assert.match(build, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
   assert.match(build, /name: site-\$\{\{ matrix\.city \}\}-\$\{\{ github\.sha \}\}/);
   assert.match(build, /path: build\/\$\{\{ matrix\.city \}\}\/site/);
 });
@@ -76,11 +84,14 @@ test('Watch declares each released city and live URL explicitly', () => {
   for (const name of ['live', 'released', 'ahead']) {
     const section = job(text, name, name === 'live' ? 'released' : name === 'released' ? 'ahead' : undefined);
     assert.match(section, /name: .+\(\$\{\{ matrix\.city \}\}\)/);
-    assert.match(section, /matrix:\s*\n\s*include:\s*\n\s*- city: malmo\s*\n\s*site: https:\/\/malmodle\.se/);
+    const entries = matrixEntries(section);
+    assert.deepEqual(entries.map(({ city }) => city).sort(), [...releasedCities].sort(), `${name} matrix must match released cities`);
+    for (const { site } of entries) assert.match(site, /^https:\/\//, `${name} site must be explicit HTTPS`);
   }
   assertCityCommand(job(text, 'released', 'ahead'), 'prepare.mjs');
   assertCityCommand(job(text, 'released', 'ahead'), 'check-live.mjs');
   assertCityCommand(job(text, 'ahead'), 'prepare.mjs');
+  assert.match(job(text, 'ahead'), /TEST_CITY: \$\{\{ matrix\.city \}\}/);
 });
 
 test('every reusable map-data caller passes a city', () => {
@@ -93,14 +104,16 @@ test('every reusable map-data caller passes a city', () => {
   }
 });
 
-test('workflow site artifacts use city-scoped build paths', () => {
+test('production site artifact consumers use the Malmö city-scoped build path', () => {
+  const consumers = [...workflows.map((file) => `${workflowDir}/${file}`), 'wrangler.jsonc'];
   const legacy = [];
-  for (const file of workflows) {
-    read(`${workflowDir}/${file}`).split('\n').forEach((line, index) => {
-      if (/build\/site(?:\s|$)/.test(line)) legacy.push(`${file}:${index + 1}: ${line.trim()}`);
+  for (const file of consumers) {
+    read(file).split('\n').forEach((line, index) => {
+      if (/build\/site(?:\s|["']|$)/.test(line)) legacy.push(`${file}:${index + 1}: ${line.trim()}`);
     });
   }
   assert.deepEqual(legacy, []);
+  assert.match(read('wrangler.jsonc'), /"directory": "build\/malmo\/site"/);
   const deploy = workflow('deploy');
   assertCityCommand(deploy, 'prepare.mjs');
   assertCityCommand(deploy, 'build-site.mjs');
@@ -108,4 +121,15 @@ test('workflow site artifacts use city-scoped build paths', () => {
     assert.match(line, /build\/malmo\/site/);
   }
   assert.equal((deploy.match(/build\/malmo\/site/g) ?? []).length, 5);
+});
+
+test('browser integration helpers select the matrix city', () => {
+  const helper = read('test/browser.mjs');
+  const browsers = read('test/browsers.test.mjs');
+  assert.match(helper, /process\.env\.TEST_CITY \?\? 'malmo'/);
+  assert.match(helper, /cityContext\(TEST_CITY\)/);
+  assert.match(helper, /runtimeCityConfig\(/);
+  assert.doesNotMatch(helper, /build\/malmo|\.cache\/malmo|--city', 'malmo'|id: 'malmo'/);
+  assert.doesNotMatch(browsers, /build\/malmo|\.cache\/malmo|startsWith\('malmo-code-'/);
+  assert.match(browsers, /TEST_CITY === 'malmo' \? 'malmo-code-' : `city:\$\{TEST_CITY\}:code:`/);
 });
