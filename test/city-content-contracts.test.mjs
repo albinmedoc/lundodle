@@ -97,6 +97,112 @@ test('source contract rejects duplicate canonical names within a collection', ()
   }
 });
 
+test('source contract rejects whitespace-only usable names', () => {
+  const { root, context } = fixture();
+  try {
+    const document = cityModule.readCityJson(context, 'places/places.json');
+    writeJson(context, 'places/places.json', { places: [...document.places, { name: '   ', category: 'park' }] });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo places\/places\.json places\[\d+\]\.name must be a non-empty string/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract requires finite bridge coordinates', () => {
+  const { root, context } = fixture();
+  try {
+    const document = cityModule.readCityJson(context, 'learn/bridges.json');
+    const [{ lat: _lat, ...bridge }, ...rest] = document.bridges;
+    writeJson(context, 'learn/bridges.json', { bridges: [bridge, ...rest] });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/bridges\.json bridges\[0\]\.lat must be a finite number/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects half-coordinate longlist candidates', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'places/longlist.json', {
+      categories: { park: { label: 'Park', places: [{ name: 'Halv plats', kind: 'park', lat: 55.6 }] } },
+    });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo places\/longlist\.json categories\.park\.places\[0\] must have finite lat and lon together/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract preserves coordinate-less longlist candidates', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'places/longlist.json', {
+      categories: { park: { label: 'Park', places: [
+        { name: 'Utan koordinater', kind: 'park' },
+        { name: 'Utan koordinater', kind: 'garden' },
+      ] } },
+    });
+    assert.doesNotThrow(() => cityModule.assertCitySourceContent(context));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract preserves cross-collection source-name precedence outside membership', () => {
+  const { root, context } = fixture();
+  try {
+    const document = cityModule.readCityJson(context, 'places/places.json');
+    writeJson(context, 'places/places.json', {
+      places: [...document.places, { name: 'Adelgatan', category: 'park' }],
+    });
+    assert.doesNotThrow(() => cityModule.assertCitySourceContent(context));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects one runtime name in two core sections', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/core.json', {
+      core: { areas: ['Stortorget'], streets: [], bridges: [], landmarks: ['Stortorget'] },
+    });
+    writeJson(context, 'learn/about.json', { areas: { Stortorget: {} } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/core\.json core has duplicate name Stortorget across sections/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects a core name pending in another section', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/core.json', {
+      core: { areas: ['Gamla Staden'], streets: [], bridges: [], landmarks: [] },
+    });
+    writeJson(context, 'learn/pending.json', {
+      areas: [], streets: ['Gamla Staden'], bridges: [], landmarks: [],
+    });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/pending\.json streets includes Gamla Staden, which is already in core/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('source contract rejects unsupported place and pending landmark categories', () => {
   const cases = [
     ['places/places.json', { places: [{ name: 'Fel plats', category: 'ny-kategori' }] }, 'places\\[0\\]'],
@@ -183,6 +289,104 @@ test('source contract rejects dated core names that are not core members', () =>
     assert.throws(
       () => cityModule.assertCitySourceContent(context),
       /prepare: city malmo learn\/core\.json since\.2027-01-01 references Stortorget, which is not in core/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects impossible core since dates', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/core.json', {
+      core: { areas: [], streets: [], bridges: [], landmarks: ['Stortorget'] },
+      since: { '2027-02-30': ['Stortorget'] },
+    });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/core\.json since\.2027-02-30 must be a valid YYYY-MM-DD date/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects impossible handmade day dates', () => {
+  const { root, context } = fixture();
+  try {
+    const document = cityModule.readCityJson(context, 'learn/days.json');
+    const entry = Object.values(document.days)[0];
+    writeJson(context, 'learn/days.json', { days: { '2027-02-30': entry } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/days\.json days\.2027-02-30 must be a valid YYYY-MM-DD date/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract requires the runtime handmade slot count', () => {
+  const { root, context } = fixture();
+  try {
+    const document = cityModule.readCityJson(context, 'learn/days.json');
+    const [day, entry] = Object.entries(document.days)[0];
+    writeJson(context, 'learn/days.json', { days: { [day]: { ...entry, slots: entry.slots.slice(0, 9) } } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      new RegExp(`prepare: city malmo learn/days\\.json days\\.${day}\\.slots must contain 10 entries`),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects impossible played dates', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/played.json', { days: { '2026-02-30': 'set-id' } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/played\.json days\.2026-02-30 must be a valid YYYY-MM-DD date/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects empty played set IDs', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/played.json', { days: { '2026-10-10': '   ' } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/played\.json days\.2026-10-10 must be a non-empty string/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects blank region names', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/regions.json', { regions: { '   ': ['Gamla Staden'] } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/regions\.json regions has a blank name/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('source contract rejects empty region member arrays', () => {
+  const { root, context } = fixture();
+  try {
+    writeJson(context, 'learn/regions.json', { regions: { Centrum: [] } });
+    assert.throws(
+      () => cityModule.assertCitySourceContent(context),
+      /prepare: city malmo learn\/regions\.json regions\.Centrum must contain at least one member/,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -10,7 +10,7 @@ These files are authoritative editorial or product inputs. Edit them deliberatel
 
 - `city.json` — product identity, dates, map filename and feature switches.
 - `bbox.json` — authoritative collection and map boundary configuration.
-- `assets/brand.json` — declarative visual identity.
+- `cities/malmo/assets/brand.json` — the released profile's declarative visual identity; other city profiles own the same relative file.
 - `learn/core.json` — the canonical names that are playable in the normal quiz, grouped as areas, streets, bridges and landmarks. `since` dates phase core names into play.
 - `learn/pending.json` — valid source records that are not core yet. Pending landmarks contain full place records; pending areas, streets and bridges name records in their corresponding source collections. Pending is not a discovery dump.
 - `places/places.json` — authoritative canonical landmark/place records, including category, location/shape references, descriptions and accepted editorial metadata. A name here can be referenced by `core.landmarks`.
@@ -31,7 +31,7 @@ The source-content contract validates these documents before prepare or build ca
 
 - `landmarks/landmarks.json` is a seed list for landmark discovery and geocoding. `scripts/resolve-landmarks.mjs` enriches these entries and `scripts/places-collect.mjs` reads them. An entry here is not playable merely because it has coordinates or resembles a record in `places.json`.
 
-Discovery data proposes candidates. Promotion into the production model requires an authoritative record in `places/places.json` or `learn/pending.json`, followed by explicit core membership when the item should enter the normal quiz.
+Discovery data proposes candidates. A not-yet-live landmark may first become a production-shaped record in `learn/pending.json`. Promotion to core moves that complete record into `places/places.json` before its name is added to `core.landmarks`.
 
 ### Editorial and research state
 
@@ -65,13 +65,13 @@ The similarly named files have different jobs:
 
 1. `landmarks/landmarks.json` and `places/research/` provide discovery and research leads.
 2. `scripts/places-collect.mjs` combines discovery inputs, external sources and caches into the checked-in `places/longlist.json` and its review report.
-3. Editors select and maintain canonical production records in `places/places.json`; not-yet-core landmark records belong in `learn/pending.json`.
-4. `learn/core.json` names the records included in the normal game. Core landmark names must resolve to `places.json` or pending landmark records; core streets, bridges and areas must resolve to their corresponding source collections.
+3. Editors select and maintain canonical production records in `places/places.json`; not-yet-core landmark records belong in `learn/pending.json`. The join workflow promotes a pending landmark by moving its full record into `places.json`, removing it from pending and only then adding its name to core.
+4. `learn/core.json` names the records included in the normal game. Every core landmark name must resolve to canonical `places.json`; core never references a pending landmark directly. Core streets, bridges and areas resolve to their corresponding source collections.
 5. Quiz generation combines these sources with generated districts, street indexes, shapes and map data. The early source contract does not require those generated assets.
 6. `learn/played.json` preserves historical set IDs, while `learn/declined.json` preserves editorial review decisions. Neither is a candidate inventory.
 7. `build/<city>/` and `.cache/<city>/` are disposable outputs and caches, not sources of truth.
 
-In short: `places.json` is canonical place content, `pending.json` is valid production-shaped content awaiting core membership, landmark discovery and research propose candidates, `longlist.json` is a reproducible consumed intermediate, and `core.json` controls normal gameplay membership.
+In short: `places.json` is canonical place content, `pending.json` is production-shaped content awaiting promotion, landmark discovery and research propose candidates, `longlist.json` is a reproducible consumed intermediate, and `core.json` controls normal gameplay membership. Pending landmarks must be moved to `places.json` before joining core.
 
 ## Contributor checks
 
