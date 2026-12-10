@@ -1,15 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { register } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { dailySet, dateKey, lasting, laterKey, settled } from '../app/daily.mts';
-import { metersBetween } from '../app/geo.mjs';
-import { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } from './lib/made.mts';
-import { PLAYED, pin, pinned } from './lib/played.mts';
-import { buildQuiz, untouched } from './lib/rebuild.mts';
 import { cityArg, takeArg } from './lib/args.mts';
-import { cityContext, readCityJson, writeCityFiles, writeCityText } from './lib/city.mts';
+import { cityContext } from './lib/city.mts';
 
 const PAGE = 'http://127.0.0.1:8080/dev/review.html';
 const SAME_PLACE = 50;
@@ -24,9 +14,20 @@ if (!context.config.features.handmadeDays) {
   console.error(`handmade: city ${context.config.id} is not supported; features.handmadeDays is disabled`);
   process.exit(1);
 }
-const { localD1 } = await import('./lib/d1.mts');
+const { register } = await import('node:module');
 register('./lib/resolve.mts', import.meta.url);
+const { execFileSync } = await import('node:child_process');
+const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+const { tmpdir } = await import('node:os');
+const { join } = await import('node:path');
+const { dailySet, dateKey, lasting, laterKey, settled } = await import('../app/daily.mts');
+const { metersBetween } = await import('../app/geo.mjs');
 const { WHAT, assemble, pack, variant } = await import('../bygg/handmade.mts');
+const { readCityJson, writeCityFiles, writeCityText } = await import('./lib/city.mts');
+const { localD1 } = await import('./lib/d1.mts');
+const { APART, LEAD, SOONEST, askedOf, fitTogether, problems, schedule, written } = await import('./lib/made.mts');
+const { PLAYED, pin, pinned } = await import('./lib/played.mts');
+const { buildQuiz, untouched } = await import('./lib/rebuild.mts');
 const DAYS = 'learn/days.json';
 const DECLINED = 'learn/declined.json';
 const QUIZ = 'data/quiz.json';

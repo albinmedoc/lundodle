@@ -21,12 +21,20 @@ function fixture(city = 'lund') {
       process.exit(86);
     };
   `);
+  const loader = join(root, 'loader.mjs');
+  writeFileSync(loader, `
+    const blocked = new Set(['../app/daily.mts', '../app/geo.mjs', '../bygg/handmade.mts', './lib/d1.mts', './lib/made.mts', './lib/played.mts', './lib/rebuild.mts']);
+    export function resolve(specifier, context, nextResolve) {
+      if (blocked.has(specifier)) throw new Error('IMPORT_SENTINEL');
+      return nextResolve(specifier, context);
+    }
+  `);
   const bin = join(root, 'bin');
   mkdirSync(bin);
   const npx = join(bin, 'npx');
   writeFileSync(npx, `#!/bin/sh\nprintf 'npx\\n' >> ${JSON.stringify(join(signals, 'child'))}\nexit 87\n`);
   chmodSync(npx, 0o755);
-  return { root, signals, preload, bin };
+  return { root, signals, preload, loader, bin };
 }
 
 function filesBelow(path) {
@@ -42,15 +50,16 @@ function citySnapshot(root, id = 'lund') {
   return Object.fromEntries(filesBelow(city).map((file) => [file.slice(city.length + 1), readFileSync(file)]));
 }
 
-function run(command, argv, city = 'lund') {
+function run(command, argv, city = 'lund', rejectOperationalImports = false) {
   const setup = fixture(city);
   const before = citySnapshot(setup.root, city);
+  const nodeOptions = [process.env.NODE_OPTIONS, `--import=${setup.preload}`, rejectOperationalImports && '--no-warnings', rejectOperationalImports && `--experimental-loader=${setup.loader}`].filter(Boolean).join(' ');
   const result = spawnSync(process.execPath, [join(scripts, command), ...argv, '--city', city, '--city-root', setup.root], {
     cwd: setup.root,
     encoding: 'utf8',
     env: {
       ...process.env,
-      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${setup.preload}`.trim(),
+      NODE_OPTIONS: nodeOptions,
       PATH: `${setup.bin}:${process.env.PATH}`,
     },
   });
@@ -114,6 +123,18 @@ test('handmade rejects every command path when the selected city disables handma
     } finally {
       clean(attempt);
     }
+  }
+});
+
+test('handmade rejects a disabled city before resolving operational modules', () => {
+  const attempt = run('handmade.mjs', [], 'lund', true);
+  try {
+    assertNoSideEffects(attempt);
+    assert.equal(attempt.result.status, 1);
+    assert.equal(attempt.result.stdout, '');
+    assert.equal(attempt.result.stderr.trim(), 'handmade: city lund is not supported; features.handmadeDays is disabled');
+  } finally {
+    clean(attempt);
   }
 });
 
