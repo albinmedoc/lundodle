@@ -43,6 +43,7 @@ jobs:
 
   shared:
     name: Shared full suite (malmo)
+    needs: select
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:

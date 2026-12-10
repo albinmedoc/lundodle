@@ -188,6 +188,7 @@ test('Deploy requires validated city selection and isolates every mutable target
   assert.match(mapData, /city: \$\{\{ needs\.select\.outputs\.city \}\}/);
   const build = job(text, 'build');
   const shared = job(text, 'shared');
+  assert.match(shared, /needs: select/);
   assert.match(shared, /name: Shared full suite \(malmo\)/);
   assert.match(shared, /CITY: malmo/);
   assertCityCommand(shared, 'prepare.mjs');
