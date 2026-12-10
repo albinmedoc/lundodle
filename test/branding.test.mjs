@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -41,6 +41,23 @@ function prepareSiteFixture(root, cityId = 'malmo') {
 
 function generatedSnapshot(root) {
   return Object.fromEntries(requiredBranding.map((relative) => [relative, readFileSync(join(root, 'build/malmo/app', relative))]));
+}
+
+function childExit(child) {
+  return new Promise((resolveExit) => child.once('exit', (code, signal) => resolveExit({ code, signal })));
+}
+
+async function waitForExitOrGeneratedLockContender(child, cache) {
+  let exited;
+  child.once('exit', (code, signal) => { exited = { code, signal }; });
+  const deadline = Date.now() + 10000;
+  while (!exited) {
+    const owners = readdirSync(cache).filter((name) => name.startsWith('.generated-publication.lock.owner-'));
+    if (owners.length >= 2) return { kind: 'contender' };
+    if (Date.now() >= deadline) assert.fail('build-site neither exited nor contended for the generated publication lock');
+    await new Promise((done) => setTimeout(done, 5));
+  }
+  return { kind: 'exit', ...exited };
 }
 
 async function waitForExitOrListen(child, port) {
@@ -93,6 +110,67 @@ test('Malmö branding is generated in its city build with preserved bytes and ma
     assert.equal(existsSync(join(root, 'app/icons')), false);
     assert.equal(existsSync(join(root, 'app/manifest.webmanifest')), false);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('build-site snapshots one complete branding generation while rendering publishes', { timeout: 120000 }, async () => {
+  const root = fixtureRoot();
+  const ready = join(root, 'renderer-first-publication');
+  const release = join(root, 'release-renderer');
+  const hook = join(root, 'pause-generated-publication.mjs');
+  let rendering;
+  let building;
+  try {
+    prepareSiteFixture(root);
+    execFileSync(process.execPath, [renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const generationA = generatedSnapshot(root);
+    const brandFile = join(root, 'cities/malmo/assets/brand.json');
+    const brand = JSON.parse(readFileSync(brandFile, 'utf8'));
+    writeFileSync(brandFile, JSON.stringify({ ...brand, colors: { ...brand.colors, background: '#123456' } }));
+    writeFileSync(hook, `
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+const rename = fs.renameSync;
+let paused = false;
+fs.renameSync = (from, to) => {
+  rename(from, to);
+  if (!paused && String(from).endsWith('.tmp') && String(to).endsWith('/build/malmo/app/icons/icon.svg')) {
+    paused = true;
+    fs.writeFileSync(${JSON.stringify(ready)}, 'ready');
+    while (!fs.existsSync(${JSON.stringify(release)})) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+  }
+};
+syncBuiltinESMExports();
+`);
+    rendering = spawn(process.execPath, ['--import', hook, renderer, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const renderingExit = childExit(rendering);
+    const readyDeadline = Date.now() + 60000;
+    while (!existsSync(ready)) {
+      if (rendering.exitCode !== null) assert.fail(`renderer exited before publication barrier: ${rendering.exitCode}`);
+      if (Date.now() >= readyDeadline) assert.fail('renderer did not reach the first-publication barrier');
+      await new Promise((done) => setTimeout(done, 5));
+    }
+
+    building = spawn(process.execPath, [buildSite, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
+    const buildingExit = childExit(building);
+    const observed = await waitForExitOrGeneratedLockContender(building, join(root, '.cache/malmo'));
+    if (observed.kind === 'exit') assert.equal(observed.code, 0, 'build-site failed before renderer release');
+    writeFileSync(release, 'go');
+    const [rendered, built] = await Promise.all([renderingExit, buildingExit]);
+    assert.deepEqual(rendered, { code: 0, signal: null });
+    assert.deepEqual(built, { code: 0, signal: null });
+
+    const generationB = generatedSnapshot(root);
+    const site = Object.fromEntries(requiredBranding.map((relative) => [relative, readFileSync(join(root, 'build/malmo/site', relative))]));
+    const matches = (generation) => requiredBranding.every((relative) => site[relative].equals(generation[relative]));
+    assert.equal(matches(generationA) || matches(generationB), true, 'site branding mixed generation A and B');
+    assert.equal(readdirSync(join(root, '.cache/malmo')).some((name) => name.startsWith('.generated-publication.lock')), false);
+    assert.equal(readdirSync(join(root, 'build/malmo'), { recursive: true }).some((name) => /\.(?:tmp|bak)$|\.site\.(?:tmp|backup)-/.test(String(name))), false);
+  } finally {
+    writeFileSync(release, 'go');
+    rendering?.kill('SIGKILL');
+    building?.kill('SIGKILL');
     rmSync(root, { recursive: true, force: true });
   }
 });
