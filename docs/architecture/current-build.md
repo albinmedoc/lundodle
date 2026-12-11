@@ -33,9 +33,9 @@ An unreleased empty shell such as Lund intentionally fails `prepare.mjs` and `bu
 
 ```mermaid
 flowchart TD
-    SharedApp["Shared browser source\napp/"] --> Prepare
-    Builder["Shared day builder\nbygg/"] --> Assemble
-    Worker["Shared Worker\nworker/"] --> DeployOnly["Deployed separately by Wrangler"]
+    SharedApp["Shared browser source\nsrc/app/"] --> Prepare
+    Builder["Shared day builder\nsrc/day-builder/"] --> Assemble
+    Worker["Shared Worker\nsrc/worker/"] --> DeployOnly["Deployed separately by Wrangler"]
     CityProfile["CityConfig and branding\ncities/city-id/"] --> Prepare
     Editorial["Editorial sources\ncities/city-id/learn and places"] --> Quiz
     Bbox["bbox.json and map zoom"] --> Style

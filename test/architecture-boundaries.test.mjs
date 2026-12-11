@@ -23,10 +23,10 @@ test('production path guard reconstructs joined and concatenated bypasses', () =
 });
 
 test('exact line allowlists reject duplicates and stale entries', () => {
-  const allowlist = [{ file: 'app/probe.ts', line: "const legacy = 'malmoemaps';", count: 1 }];
-  assert.deepEqual(exactAllowlistViolations(new Map([['app/probe.ts', "const legacy = 'malmoemaps';"]]), allowlist), []);
-  assert.match(exactAllowlistViolations(new Map([['app/probe.ts', "const legacy = 'malmoemaps';\nconst legacy = 'malmoemaps';"]]), allowlist)[0], /expected 1, found 2/);
-  assert.match(exactAllowlistViolations(new Map([['app/probe.ts', '']]), allowlist)[0], /expected 1, found 0/);
+  const allowlist = [{ file: 'src/app/probe.ts', line: "const legacy = 'malmoemaps';", count: 1 }];
+  assert.deepEqual(exactAllowlistViolations(new Map([['src/app/probe.ts', "const legacy = 'malmoemaps';"]]), allowlist), []);
+  assert.match(exactAllowlistViolations(new Map([['src/app/probe.ts', "const legacy = 'malmoemaps';\nconst legacy = 'malmoemaps';"]]), allowlist)[0], /expected 1, found 2/);
+  assert.match(exactAllowlistViolations(new Map([['src/app/probe.ts', '']]), allowlist)[0], /expected 1, found 0/);
 });
 
 test('UI copy guard traces bounded local expressions into DOM text sinks', () => {
@@ -38,7 +38,7 @@ test('UI copy guard traces bounded local expressions into DOM text sinks', () =>
     document.createTextNode('Hårdkodat');
     make('span', 'label', 'Hårdkodat');
   `;
-  assert.equal(uiLiteralViolations('app/probe.ts', source).length, 5);
+  assert.equal(uiLiteralViolations('src/app/probe.ts', source).length, 5);
 });
 
 test('UI copy guard resolves the nearest lexically scoped declaration', () => {
@@ -52,5 +52,5 @@ test('UI copy guard resolves the nearest lexically scoped declaration', () => {
       return label;
     }
   `;
-  assert.equal(uiLiteralViolations('app/probe.ts', source).length, 1);
+  assert.equal(uiLiteralViolations('src/app/probe.ts', source).length, 1);
 });
