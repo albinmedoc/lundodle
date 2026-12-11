@@ -17,7 +17,7 @@ const identity = {
   seedNamespace: 'lund',
   ogImageAlt: 'Stiliserat vitt torn mot mörkröd bakgrund',
   dates: { epoch: '2027-01-01', launch: '2027-01-15', spaced: '2027-01-26' },
-  map: { file: 'lund.pmtiles', minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: false },
 };
 
@@ -66,8 +66,6 @@ test('Lund has an unreleased empty validated city profile with no Malmö data or
     name: 'lund',
     description: 'Lund med marginal; preliminär avgränsning för framtida innehåll, inte fastställd produktionsyta.',
     bbox: { west: 13.12, south: 55.665, east: 13.28, north: 55.755 },
-    minzoom: 6,
-    maxzoom: 16,
   });
   assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
   assert.equal(existsSync(context.cityPath('wrangler.jsonc')), false);
@@ -110,7 +108,7 @@ test('the core content preflight is generic and reports malformed collections cl
     cpSync(resolve('cities/lund'), join(root, 'cities/alpha'), { recursive: true });
     const cityFile = join(root, 'cities/alpha/city.json');
     const city = JSON.parse(readFileSync(cityFile, 'utf8'));
-    writeFileSync(cityFile, JSON.stringify({ ...city, id: 'alpha', domain: 'alpha.example', storageNamespace: 'alphadle', seedNamespace: 'alpha', map: { ...city.map, file: 'alpha.pmtiles' } }));
+    writeFileSync(cityFile, JSON.stringify({ ...city, id: 'alpha', domain: 'alpha.example', storageNamespace: 'alphadle', seedNamespace: 'alpha' }));
     const context = cityContext('alpha', root);
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha has no core content; add editorial data before building/);
     writeFileSync(context.cityPath('learn/core.json'), JSON.stringify({ core: { areas: {}, streets: [], bridges: [], landmarks: [] } }));

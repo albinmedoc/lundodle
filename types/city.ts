@@ -23,7 +23,6 @@ export type CityConfig = RuntimeCityConfig & {
   locale: string;
   ogImageAlt: string;
   map: {
-    file: string;
     minZoom: number;
     maxZoom: number;
   };

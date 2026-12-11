@@ -21,7 +21,6 @@ function copyTree(root, id) {
     repository: `owner/${id}`,
     storageNamespace: `${id}dle`,
     seedNamespace: id,
-    map: { ...profile.map, file: `${id}.pmtiles` },
   }));
   for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(city, dir), { recursive: true });
   cpSync(resolve('cities/malmo/bbox.json'), join(city, 'bbox.json'));

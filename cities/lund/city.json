@@ -14,7 +14,6 @@
     "spaced": "2027-01-26"
   },
   "map": {
-    "file": "lund.pmtiles",
     "minZoom": 6,
     "maxZoom": 16
   },

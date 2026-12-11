@@ -20,7 +20,7 @@ Use a lowercase ID made of ASCII letters and digits separated by single hyphens,
    - `seedNamespace`: a unique safe identifier for deterministic schedules.
    - `ogImageAlt`: alternative text for the generated social image.
    - `dates.epoch`, `dates.launch`, and `dates.spaced`: valid `YYYY-MM-DD` dates in that order.
-   - `map.file`: a safe `.pmtiles` filename, plus integer `minZoom` and `maxZoom` values from 0 to 24.
+   - `map.minZoom` and `map.maxZoom`: the authoritative integer map zoom range, from 0 to 24.
    - `features.handmadeDays`: whether submitted handmade days are enabled.
 
 2. Add the city's geographic and editorial source data. The required roots are:
@@ -30,7 +30,7 @@ Use a lowercase ID made of ASCII letters and digits separated by single hyphens,
    - `cities/<id>/places/`
    - `cities/<id>/landmarks/`
 
-   Follow the schemas of the corresponding existing files. Do not add root-level fallbacks, copies, or symlinks. Scripts must access these files through `cityContext`, `readCityJson`, `readCityText`, or the other city-scoped I/O helpers in `scripts/lib/city.mts`.
+   `bbox.json` contains exactly `name`, `description`, and geographic `bbox` bounds; zoom belongs only in `city.json`. Follow the schemas of the corresponding existing files. Do not add root-level fallbacks, copies, or symlinks. Scripts must access these files through `cityContext`, `readCityJson`, `readCityText`, or the other city-scoped I/O helpers in `scripts/lib/city.mts`.
 
 3. Add `cities/<id>/assets/brand.json`. Generate and validate the icons, manifest, and social image with:
 
@@ -61,7 +61,7 @@ Use a lowercase ID made of ASCII letters and digits separated by single hyphens,
    node scripts/serve.mjs --city <id>
    ```
 
-   Generated files must remain under `build/<id>/` and `.cache/<id>/`. Browser code receives validated runtime city metadata from generated quiz and HTML artifacts; it must never fetch or import `city.json` at runtime.
+   Generated files must remain under `build/<id>/` and `.cache/<id>/`. The internal map filename is always `.cache/<id>/map.pmtiles`, and every assembled site and browser serves or fetches it at `/map.pmtiles`; this URL is not profile configuration. Browser code receives validated runtime city metadata from generated quiz and HTML artifacts; it must never fetch or import `city.json` at runtime.
 
 7. Verify the profile before release:
 

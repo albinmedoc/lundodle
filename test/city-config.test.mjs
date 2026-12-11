@@ -12,7 +12,7 @@ import { assertQuizCity, quizCity } from '../scripts/lib/quiz.mts';
 const valid = {
   id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', storageNamespace: 'testdle', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-  map: { file: 'test.pmtiles', minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: true },
 };
 const game = ({ id = 'test', productName = 'Testdle', seedNamespace = 'test', dates = valid.dates } = {}) => ({ id, productName, seedNamespace, dates });
@@ -38,7 +38,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     seedNamespace: 'malmo',
     ogImageAlt: 'Turning Torso, vitt mot blått',
     dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-    map: { file: 'map.pmtiles', minZoom: 6, maxZoom: 16 },
+    map: { minZoom: 6, maxZoom: 16 },
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));
@@ -138,7 +138,7 @@ test('serve validates the selected quiz city before normal, fake or trickle star
     mkdirSync(join(root, 'worker'), { recursive: true });
     symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
     symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
-    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
+    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund' };
     writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
     writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
     for (const extra of [[], ['--fake', '1'], ['--trickle', '1']]) {
@@ -179,7 +179,7 @@ test('build-site validates quiz identity before touching an existing output', ()
     mkdirSync(join(root, 'build/lund/data'), { recursive: true });
     mkdirSync(join(root, 'cities/lund'), { recursive: true });
     mkdirSync(out, { recursive: true });
-    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund', map: { ...valid.map, file: 'lund.pmtiles' } };
+    const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund' };
     writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
     writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));
     writeFileSync(join(out, 'marker'), 'keep');
@@ -395,12 +395,11 @@ test('city arguments default once with a warning and reject explicit bad values'
   }
 });
 
-test('city profile identifiers and map files cannot escape their namespaces', () => {
+test('city profile identifiers cannot escape their namespaces and obsolete map filenames are rejected', () => {
   const cases = [
     [{ ...valid, id: 'other' }, /does not match/],
     [{ ...valid, seedNamespace: '../test' }, /seedNamespace/],
-    [{ ...valid, map: { ...valid.map, file: '../test.pmtiles' } }, /map.file/],
-    [{ ...valid, map: { ...valid.map, file: 'maps/test.pmtiles' } }, /map.file/],
+    [{ ...valid, map: { ...valid.map, file: 'test.pmtiles' } }, /unknown field: map.file/],
   ];
   for (const [config, message] of cases) {
     const city = configured(config);

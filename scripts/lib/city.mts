@@ -106,7 +106,7 @@ function symlinkFreeAbsolutePath(path: string): string {
 }
 
 const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'storageNamespace', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
-const MAP = ['file', 'minZoom', 'maxZoom'];
+const MAP = ['minZoom', 'maxZoom'];
 const FEATURES = ['handmadeDays'];
 
 function object(value: unknown, field: string): Record<string, unknown> {
@@ -139,7 +139,6 @@ function validateCity(value: unknown): CityConfig {
   const domain = validateDomain(city.domain);
   const repository = validateRepository(city.repository);
   const storageNamespace = validateSafeIdentifier(city.storageNamespace, 'storageNamespace');
-  if (typeof map.file !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.pmtiles$/.test(map.file)) throw new Error('map.file must be a safe PMTiles filename');
   const minZoom = map.minZoom;
   const maxZoom = map.maxZoom;
   if (!Number.isInteger(minZoom) || !Number.isInteger(maxZoom) || (minZoom as number) < 0 || (maxZoom as number) > 24 || (minZoom as number) > (maxZoom as number)) {

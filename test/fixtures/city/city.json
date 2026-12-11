@@ -14,7 +14,6 @@
     "spaced": "2026-10-21"
   },
   "map": {
-    "file": "fixture.pmtiles",
     "minZoom": 6,
     "maxZoom": 16
   },

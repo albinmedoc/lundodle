@@ -6,7 +6,5 @@
     "south": 55.665,
     "east": 13.28,
     "north": 55.755
-  },
-  "minzoom": 6,
-  "maxzoom": 16
+  }
 }

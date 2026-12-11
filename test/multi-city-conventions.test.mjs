@@ -66,7 +66,6 @@ function fixtureRoot() {
       repository: `owner/${id}`,
       storageNamespace: `${id}dle`,
       seedNamespace: id,
-      map: { ...base.map, file: `${id}.pmtiles` },
     }));
     writeFileSync(join(root, 'cities', id, 'learn/value'), id);
   }
