@@ -1,5 +1,7 @@
 import { contains, metersBetween } from '../../../app/geo.mjs';
 import { interiorPoint } from '../geo.mjs';
+import { PLACE_LABEL } from '../place-categories.mts';
+import { isOsmId } from '../osm-id.mts';
 import { roundCoords, shapeOr, simplifyPolygonal } from './shapes.mts';
 import type { Geometry, Item, Position, Region } from '../../../types/game.ts';
 import type { District, Pending, PlaceEntry, Places, Shapes, Spot } from '../../../types/data.ts';
@@ -9,13 +11,10 @@ export type Version = { on: string, item: Item, osm: string[] };
 type World = { shapes: Shapes['shapes'], districtByName: Map<string, District>, regions: Region[], everything: boolean, fail: Fail };
 type Where = { geometry: Geometry, point: Position };
 
-export const PLACE_LABEL: Record<string, string> = {
-  torg: 'Torg', park: 'Park', bad: 'Bad', scen: 'Scen', museum: 'Museum', kyrka: 'Kyrka', byggnad: 'Byggnad',
-  konst: 'Konstverk', idrott: 'Idrott', handel: 'Handel', krog: 'Krog', kafe: 'Kafé', vatten: 'Vatten', omrade: 'Område', skola: 'Skola',
-};
+export { PLACE_LABEL };
 
 export const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const OSM_ID = /^(node|way|relation)\/\d+$/;
+
 const CHANGEABLE = new Set(['asked', 'osm', 'lat', 'lon', 'branches', 'district', 'description', 'source']);
 const REGION_MOST = 3;
 
@@ -87,7 +86,7 @@ function versionsOf(p: PlaceEntry, curated: Set<string>, world: World): Version[
 function checkIds(all: PlaceEntry[], fail: Fail): void {
   for (const p of all) {
     for (const id of [p.osm, ...Object.values(p.changes ?? {}).map((c) => c.osm)].flat().filter(Boolean) as string[]) {
-      if (!OSM_ID.test(id)) fail(`${p.name}: ${id} is not an OpenStreetMap id`);
+      if (!isOsmId(id)) fail(`${p.name}: ${id} is not an OpenStreetMap id`);
     }
   }
 }

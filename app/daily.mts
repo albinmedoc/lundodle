@@ -1,4 +1,5 @@
 import { MAX_SCORE, TYPES } from './questions.mts';
+import { SET_SIZE } from './game-contract.mts';
 import { sv } from './text/sv.mts';
 import { gameCityKey, snapshotGameCity, validateScheduleDay } from './city.mts';
 import type { Built, Decoy, Item, Kind, Made, MadeDay, Own, Question, Result, Rng, Slot, TypeName } from '../types/game.ts';
@@ -26,7 +27,7 @@ export const SPLITS = [
   { area: 5, street: 2, place: 3, weight: 1 },
 ];
 
-export const SET_SIZE = 10;
+export { SET_SIZE } from './game-contract.mts';
 
 export const GROUP: Record<Kind, Group> = { area: 'area', street: 'street', landmark: 'place', bridge: 'place' };
 

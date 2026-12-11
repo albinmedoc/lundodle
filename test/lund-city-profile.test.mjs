@@ -27,13 +27,14 @@ const sources = {
   'learn/bridges.json': { bridges: [] },
   'learn/days.json': { days: {} },
   'learn/pending.json': { areas: [], streets: [], bridges: [], landmarks: [] },
-  'learn/played.json': {},
+  'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
-  'learn/sources.json': {},
+  'learn/sources.json': { sources: {}, unlinked: [] },
   'learn/streets.json': { streets: [] },
+  'learn/declined.json': { declined: [] },
   'places/places.json': { places: [] },
   'places/longlist.json': { categories: {} },
-  'landmarks/landmarks.json': { elements: [] },
+  'landmarks/landmarks.json': { landmarks: [] },
 };
 
 function filesBelow(path) {
@@ -113,7 +114,7 @@ test('the core content preflight is generic and reports malformed collections cl
     const context = cityContext('alpha', root);
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha has no core content; add editorial data before building/);
     writeFileSync(context.cityPath('learn/core.json'), JSON.stringify({ core: { areas: {}, streets: [], bridges: [], landmarks: [] } }));
-    assert.throws(() => assertCityCoreContent(context), /prepare: city alpha core\.areas must be an array/);
+    assert.throws(() => assertCityCoreContent(context), /prepare: city alpha learn\/core\.json areas must be an array/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

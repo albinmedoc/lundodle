@@ -1,5 +1,6 @@
 import { closest, contains, distanceTo, gap, meanDistance, metersBetween, offset, radius } from './geo.mjs';
 import { sv } from './text/sv.mts';
+import { QUESTION_TYPE_NAMES } from './game-contract.mts';
 import type { BuildInput, Built, Decoy, Geometry, Item, Kind, Option, Own, Position, Prompt, Result, Rng, Showing, Side, View } from '../types/game.ts';
 
 type Choice = Built & { options: string[] };
@@ -251,7 +252,7 @@ const route = {
   },
 };
 
-export const TYPES = { point, identify, neighbour, route };
+export const TYPES = { point, identify, neighbour, route } satisfies Record<(typeof QUESTION_TYPE_NAMES)[number], unknown>;
 
 export function readMore(item: Item, cityName: string): { text: string, href: string } | null {
   if (item.source) return { text: sv.questions.readMore.source, href: item.source };

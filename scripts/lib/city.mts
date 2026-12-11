@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
 import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
 import { acquireBuildLock } from './build-lock.mts';
+import { assertCitySourceContent as assertSourceContent } from './city-source-content.mts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -259,7 +260,12 @@ export function readCityJson(context: CityContext, relative: string): any {
   return JSON.parse(readCityText(context, relative));
 }
 
+export function assertCitySourceContent(context: CityContext): void {
+  assertSourceContent({ id: context.config.id, read: (relative) => readCityJson(context, relative) });
+}
+
 export function assertCityCoreContent(context: CityContext): void {
+  assertCitySourceContent(context);
   const document = readCityJson(context, 'learn/core.json');
   if (!document?.core || typeof document.core !== 'object' || Array.isArray(document.core)) {
     throw new Error(`prepare: city ${context.config.id} learn/core.json core must be an object`);

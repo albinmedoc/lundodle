@@ -20,6 +20,7 @@ const CODE_FILES = [
   '/map.js',
   '/geo.mjs',
   '/daily.mjs',
+  '/game-contract.mjs',
   '/city.mjs',
   '/saved.mjs',
   '/crowd.mjs',

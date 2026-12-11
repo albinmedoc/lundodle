@@ -1,5 +1,4 @@
-import { SET_SIZE } from '../app/daily.mts';
-import { TYPES } from '../app/questions.mts';
+import { SET_SIZE, isQuestionType } from '../app/game-contract.mts';
 import { PLAYER, json, playerKey } from './results.mts';
 import type { Env } from '../types/worker.ts';
 
@@ -20,7 +19,7 @@ const said = (value: unknown, max: number, unseen = UNSEEN_BUT_LINES): string | 
 
 function parseSlot(raw: any) {
   const { target, type, seed, at } = raw ?? {};
-  if (!isName(target) || typeof type !== 'string' || !Object.hasOwn(TYPES, type) || !Number.isSafeInteger(seed) || !isAt(at)) return null;
+  if (!isName(target) || !isQuestionType(type) || !Number.isSafeInteger(seed) || !isAt(at)) return null;
   return { target, type, seed, ...(at && { at }) };
 }
 

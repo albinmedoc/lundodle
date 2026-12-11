@@ -11,7 +11,7 @@ const STEADY = "const STEADY = 'city-steady';";
 const MARKERS = { CITY, CODE, MAP, STEADY } as const;
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HASH = /^[0-9a-f]{12}$/;
-const SOURCE_HASH = 'e7a29fd3ca4384f34b026084cb8a99ae57f0a2ecb8a0ca3b249b3b9a13ddddf3';
+const SOURCE_HASH = '0af51d0d179e8a4667c9d6c3111bc6edbe2751a7867b68356318664f43a0b257';
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
