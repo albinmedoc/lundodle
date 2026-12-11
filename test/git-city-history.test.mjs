@@ -19,6 +19,7 @@ function repoFixture() {
   const profile = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
   for (const id of ['malmo', 'lund']) {
     mkdirSync(join(root, `cities/${id}/learn`), { recursive: true });
+    mkdirSync(join(root, `cities/${id}/places`), { recursive: true });
     writeFileSync(join(root, `cities/${id}/city.json`), JSON.stringify({ ...profile, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}` }));
     writeFileSync(join(root, `cities/${id}/bbox.json`), `${id}-bbox`);
     writeFileSync(join(root, `cities/${id}/learn/core.json`), `${id}-core`);
@@ -57,6 +58,23 @@ test('Git data changes include selected-city deletions and exclude other paths',
     writeFileSync(join(root, 'cities/lund/learn/core.json'), 'changed-lund');
     writeFileSync(join(root, 'unrelated.txt'), 'changed');
     assert.deepEqual(gitDataChanges(cityContext('malmo', root), 'HEAD'), ['cities/malmo/learn/core.json']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Git data changes exclude only the reviewed Markdown artifacts', () => {
+  const root = repoFixture();
+  try {
+    for (const relative of ['places/game.md', 'places/longlist.md', 'places/core.md']) {
+      writeFileSync(join(root, 'cities/malmo', relative), `before:${relative}`);
+    }
+    execFileSync('git', ['add', '--all'], { cwd: root });
+    execFileSync('git', ['commit', '-qm', 'markdown fixtures'], { cwd: root });
+    for (const relative of ['places/game.md', 'places/longlist.md', 'places/core.md']) {
+      writeFileSync(join(root, 'cities/malmo', relative), `after:${relative}`);
+    }
+    assert.deepEqual(gitDataChanges(cityContext('malmo', root), 'HEAD'), ['cities/malmo/places/game.md']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

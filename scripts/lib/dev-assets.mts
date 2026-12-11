@@ -20,6 +20,10 @@ const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json'];
 const DISCOVERY_PATH = 'places/discovery-landmarks.json';
 const HISTORICAL_DISCOVERY_PATH = 'landmarks/landmarks.json';
+const DISCOVERY_VALIDATOR_FRAGMENT = `  sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
+  sourceNamed(context, '${DISCOVERY_PATH}', 'landmarks', sourceArray(context, '${DISCOVERY_PATH}', sourceObject(context, '${DISCOVERY_PATH}'), 'landmarks'));
+  const references: Record<string, Set<string>> = {`;
+const HISTORICAL_DISCOVERY_VALIDATOR_FRAGMENT = DISCOVERY_VALIDATOR_FRAGMENT.replaceAll(DISCOVERY_PATH, HISTORICAL_DISCOVERY_PATH);
 
 export function sources(context: CityContext): string[] {
   const seen = new Set<string>();
@@ -59,7 +63,11 @@ export function devAssetsArchiveName(context: CityContext): string {
 }
 
 export function read(file: string, text = readFileSync(file, 'utf8')): string {
-  if (file === 'scripts/lib/city-source-content.mts') return text.replaceAll(DISCOVERY_PATH, HISTORICAL_DISCOVERY_PATH);
+  if (file === 'scripts/lib/city-source-content.mts') {
+    const fragments = text.split(DISCOVERY_VALIDATOR_FRAGMENT);
+    if (fragments.length !== 2) throw new Error('dev-assets: expected discovery validator fragment exactly once');
+    return fragments.join(HISTORICAL_DISCOVERY_VALIDATOR_FRAGMENT);
+  }
   if (!file.endsWith('.json')) return text;
   const value = JSON.parse(text);
   if (file === 'bbox.json') return JSON.stringify({ bbox: selected(value.bbox, BOUNDS) });

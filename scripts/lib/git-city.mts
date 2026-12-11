@@ -24,7 +24,8 @@ function validCityRelative(cityRelative: string): void {
   if (!ROOTS.some((root) => cityRelative === root || cityRelative.startsWith(`${root}/`))) throw new Error(`not a city data path: ${cityRelative}`);
 }
 
-const proofDataFile = (cityRelative: string): boolean => !cityRelative.endsWith('.md');
+const EXCLUDED_PROOF_DATA = new Set(['places/longlist.md', 'places/core.md']);
+const proofDataFile = (cityRelative: string): boolean => !EXCLUDED_PROOF_DATA.has(cityRelative);
 
 function gitCityPaths(context: CityContext, cityRelative: string): string[] {
   validCityRelative(cityRelative);

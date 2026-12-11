@@ -9,6 +9,10 @@ import { PIPELINE, PROSE, devAssetPaths, devAssetsArchiveName, devAssetsTag, rea
 import { cityContext } from '../scripts/lib/city.mts';
 
 const VALID_FILES = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
+const VALIDATOR_SOURCE = 'scripts/lib/city-source-content.mts';
+const DISCOVERY_VALIDATOR_FRAGMENT = `  sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
+  sourceNamed(context, 'places/discovery-landmarks.json', 'landmarks', sourceArray(context, 'places/discovery-landmarks.json', sourceObject(context, 'places/discovery-landmarks.json'), 'landmarks'));
+  const references: Record<string, Set<string>> = {`;
 
 function validDevAsset(relative, generation = 'valid') {
   if (relative.endsWith('districts.geojson')) return JSON.stringify({
@@ -85,6 +89,26 @@ test('build-shapes consumes source records only through the shared geometry proj
   assert.match(source, /\.\.\.geometry\.bridges\s*\.map/);
   assert.match(source, /\.\.\.geometry\.places\s*\.map/);
   assert.doesNotMatch(source, /\bcategory\b/);
+});
+
+test('validator path migration normalization leaves unrelated path occurrences hash-significant', () => {
+  const source = readFileSync(VALIDATOR_SOURCE, 'utf8');
+  const current = `${source}\nconst unrelated = 'places/discovery-landmarks.json';\n`;
+  const historical = `${source}\nconst unrelated = 'landmarks/landmarks.json';\n`;
+  assert.notEqual(read(VALIDATOR_SOURCE, current), read(VALIDATOR_SOURCE, historical));
+});
+
+test('validator path migration normalization fails closed on fragment drift', () => {
+  const source = readFileSync(VALIDATOR_SOURCE, 'utf8');
+  assert.equal(source.split(DISCOVERY_VALIDATOR_FRAGMENT).length - 1, 1);
+  assert.throws(
+    () => read(VALIDATOR_SOURCE, source.replace('  const references: Record<string, Set<string>> = {', '  // structural drift\n  const references: Record<string, Set<string>> = {')),
+    /validator fragment exactly once/,
+  );
+  assert.throws(
+    () => read(VALIDATOR_SOURCE, source.replace(DISCOVERY_VALIDATOR_FRAGMENT, `${DISCOVERY_VALIDATOR_FRAGMENT}\n${DISCOVERY_VALIDATOR_FRAGMENT}`)),
+    /validator fragment exactly once/,
+  );
 });
 
 test('map input identity contains exactly the fields consumed by the artifact builders', () => {
