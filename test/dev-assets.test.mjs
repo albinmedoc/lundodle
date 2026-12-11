@@ -60,6 +60,7 @@ test('the map data release is named after what the pipeline reads', () => {
     'scripts/lib/city.mts',
     'scripts/lib/geo.mjs',
     'scripts/lib/map-assets.mts',
+    'scripts/lib/map-geometry.mts',
     'scripts/lib/osm-id.mts',
     'scripts/lib/place-categories.mts',
     'scripts/map-context.mjs',
@@ -75,6 +76,15 @@ test('the map data release is named after what the pipeline reads', () => {
     '.cache/malmo/streets.json',
     '.cache/malmo/shapes.json',
   ]);
+});
+
+test('build-shapes consumes source records only through the shared geometry projection', () => {
+  const source = readFileSync('scripts/build-shapes.mjs', 'utf8');
+  assert.match(source, /import \{ projectMapGeometry \} from '\.\/lib\/map-geometry\.mts';/);
+  assert.match(source, /const geometry = projectMapGeometry\(\{[\s\S]*readCityJson\(context, 'learn\/bridges\.json'\)\.bridges[\s\S]*readCityJson\(context, 'places\/places\.json'\)\.places[\s\S]*\}\);/);
+  assert.match(source, /\.\.\.geometry\.bridges\s*\.map/);
+  assert.match(source, /\.\.\.geometry\.places\s*\.map/);
+  assert.doesNotMatch(source, /\bcategory\b/);
 });
 
 test('map input identity contains exactly the fields consumed by the artifact builders', () => {

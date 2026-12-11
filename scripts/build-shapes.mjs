@@ -5,6 +5,7 @@ import { distanceTo } from '../app/geo.mjs';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, explicitPath, generatedOrExplicitPath, readCityJson } from './lib/city.mts';
 import { mapAssets } from './lib/map-assets.mts';
+import { projectMapGeometry } from './lib/map-geometry.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const assets = mapAssets(context);
@@ -14,12 +15,14 @@ const pbf = () => generatedOrExplicitPath(context, pbfOverride, assets.clip);
 const outFile = () => generatedOrExplicitPath(context, outOverride, assets.shapes);
 const NEAR_M = 250;
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const geometry = projectMapGeometry({
+  bridges: readCityJson(context, 'learn/bridges.json').bridges,
+  places: readCityJson(context, 'places/places.json').places,
+});
 const places = [
-  ...readCityJson(context, 'learn/bridges.json').bridges
-    .filter((bridge) => bridge.osm?.length && bridge.lat != null)
+  ...geometry.bridges
     .map((bridge) => ({ name: bridge.name, kind: 'bridge', ids: bridge.osm, point: [bridge.lon, bridge.lat] })),
-  ...readCityJson(context, 'places/places.json').places
-    .filter((place) => place.osm.length)
+  ...geometry.places
     .map((place) => ({ name: place.name, kind: 'place', ids: place.osm, point: place.lat != null ? [place.lon, place.lat] : null })),
 ];
 
