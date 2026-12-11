@@ -55,25 +55,146 @@ function assertNoSkips(text, log) {
   assert.match(text, new RegExp(`grep '# SKIP' ${log.replace('.', '\\.')}`));
 }
 
-function namedStep(text, name) {
+function scalar(value) {
+  const trimmed = value.trim();
+  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) return trimmed.slice(1, -1);
+  return trimmed;
+}
+
+function parseStep(lines, start, end, indent) {
+  const step = { env: {} };
+  for (let index = start; index < end; index++) {
+    const line = lines[index];
+    if (line.trimStart().startsWith('#')) continue;
+    const first = index === start ? line.match(/^\s*-\s+(name|uses|id):\s*(.*)$/) : undefined;
+    const field = first ?? line.match(/^(\s*)(name|if|run|uses|shell|env):\s*(.*)$/);
+    if (!field) continue;
+    const key = first ? field[1] : field[2];
+    const value = first ? field[2] : field[3];
+    const fieldIndent = first ? indent : field[1].length;
+    if (!first && fieldIndent !== indent + 2) continue;
+    if (key === 'run' && /^\|[-+]?$/.test(value)) {
+      const body = [];
+      while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
+        const bodyLine = lines[++index];
+        body.push(bodyLine.slice(Math.min(bodyLine.length, fieldIndent + 2)));
+      }
+      step.run = body.join('\n');
+    } else if (key === 'env') {
+      while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
+        const envLine = lines[++index];
+        if (envLine.trimStart().startsWith('#')) continue;
+        const env = envLine.match(/^\s*([A-Z][A-Z0-9_]*):\s*(.*)$/);
+        if (env) step.env[env[1]] = scalar(env[2]);
+      }
+    } else step[key] = scalar(value);
+  }
+  return step;
+}
+
+function steps(text) {
   const lines = text.split('\n');
-  const start = lines.findIndex((line) => line.match(/^\s+- name: /)?.[0] && line.trim() === `- name: ${name}`);
-  assert.notEqual(start, -1, `missing ${name} step`);
-  const indent = lines[start].search(/\S/);
-  const relativeEnd = lines.slice(start + 1).findIndex((line) => /^\s+- (?:name: |uses: )/.test(line) && line.search(/\S/) === indent);
-  const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
-  return lines.slice(start, end).join('\n');
+  const section = lines.findIndex((line) => /^\s*steps:\s*$/.test(line));
+  assert.notEqual(section, -1, 'missing steps');
+  const sectionIndent = lines[section].search(/\S/);
+  const starts = [];
+  let stepIndent;
+  for (let index = section + 1; index < lines.length; index++) {
+    const line = lines[index];
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+    const lineIndent = line.search(/\S/);
+    if (lineIndent <= sectionIndent) break;
+    const item = line.match(/^(\s*)-\s+(?:name|uses|id):\s*/);
+    if (!item) continue;
+    stepIndent ??= item[1].length;
+    if (item[1].length === stepIndent) starts.push(index);
+  }
+  return starts.map((start, index) => parseStep(lines, start, starts[index + 1] ?? lines.length, stepIndent));
+}
+
+function namedStep(text, name) {
+  const found = steps(text).filter((step) => step.name === name);
+  assert.equal(found.length, 1, `expected exactly one ${name} step`);
+  return found[0];
+}
+
+function runLines(step) {
+  return (step.run ?? '').split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+}
+
+function executions(text, pattern) {
+  return steps(text).flatMap((step) => runLines(step).filter((line) => pattern.test(line)).map((line) => ({ line, step })));
+}
+
+function singleExecution(text, pattern, label) {
+  const found = executions(text, pattern);
+  assert.equal(found.length, 1, `expected exactly one active ${label} execution`);
+  return found[0].step;
+}
+
+function assertNoSkipsStep(step, log) {
+  assert.ok(runLines(step).includes(`if grep '# SKIP' ${log}; then`), `missing active ${log} skip check`);
+  assert.ok(runLines(step).includes('exit 1'), `missing active ${log} skip failure`);
 }
 
 function assertNonMalmoBrowserGate(text, selector) {
-  for (const name of ['Install browsers', 'Test the selected city in every browser']) {
-    const step = namedStep(text, name);
-    assert.match(step, new RegExp(`if: ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} != 'malmo'`));
-  }
+  const condition = `${selector} != 'malmo'`;
+  const install = singleExecution(text, /^npx playwright-core install --with-deps chromium firefox webkit$/, 'browser installation');
+  const browser = singleExecution(text, /^xvfb-run -a node --test --test-reporter=tap test\/browsers\.test\.mjs \| tee browser\.log$/, 'selected-city browser test');
+  assert.equal(install.if, condition, 'browser installation must use the active non-Malmö gate');
+  assert.equal(browser.if, condition, 'selected-city browser test must use the active non-Malmö gate');
+  assert.equal(browser.env.TEST_CITY, `\${{ ${selector} }}`);
+  assertNoSkipsStep(browser, 'browser.log');
   for (const name of ['Build what the tests need', 'Assemble the site']) {
-    assert.doesNotMatch(namedStep(text, name), /if: .*malmo/);
+    assert.notEqual(namedStep(text, name).if, condition, `${name} must remain active for Malmö`);
   }
 }
+
+function assertSharedMalmoBrowserSuite(text) {
+  const install = singleExecution(text, /^npx playwright-core install --with-deps chromium firefox webkit$/, 'shared browser installation');
+  const full = singleExecution(text, /^xvfb-run -a node --test --test-reporter=tap 'test\/\*\.test\.mjs' \| tee test\.log$/, 'shared full-suite browser test');
+  assert.equal(install.if, undefined, 'shared browser installation must be active for Malmö');
+  assert.equal(full.if, undefined, 'shared full-suite browser test must be active for Malmö');
+  assert.equal(full.env.TEST_CITY, 'malmo');
+  assertNoSkipsStep(full, 'test.log');
+}
+
+test('selected-city browser gates ignore commented conditions', () => {
+  for (const [file, section, selector] of [['check', 'city', 'matrix.city'], ['candidate-city', 'build', 'inputs.city']]) {
+    const city = job(workflow(file), section);
+    const mutated = city.replace(`if: ${selector} != 'malmo'\n        run: npx playwright-core install`, `# if: ${selector} != 'malmo'\n        run: npx playwright-core install`);
+    assert.notEqual(mutated, city);
+    assert.throws(() => assertNonMalmoBrowserGate(mutated, selector), /browser installation must use the active non-Malmö gate/);
+  }
+});
+
+test('selected-city browser gates reject an unconditional false condition', () => {
+  for (const [file, section, selector] of [['check', 'city', 'matrix.city'], ['candidate-city', 'build', 'inputs.city']]) {
+    const city = job(workflow(file), section);
+    const mutated = city.replace(`if: ${selector} != 'malmo'`, `if: false # if: ${selector} != 'malmo'`);
+    assert.notEqual(mutated, city);
+    assert.throws(() => assertNonMalmoBrowserGate(mutated, selector), /browser installation must use the active non-Malmö gate/);
+  }
+});
+
+test('shared browser suites reject duplicate full-suite executions', () => {
+  const command = "xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log";
+  for (const file of ['check', 'candidate']) {
+    const shared = job(workflow(file), 'shared');
+    const mutated = shared.replace(command, `${command}\n          ${command}`);
+    assert.notEqual(mutated, shared);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+  }
+});
+
+test('shared browser suites reject a disabled full-suite execution', () => {
+  for (const file of ['check', 'candidate']) {
+    const shared = job(workflow(file), 'shared');
+    const mutated = shared.replace('- name: Test\n        shell:', '- name: Test\n        if: false\n        shell:');
+    assert.notEqual(mutated, shared);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /shared full-suite browser test must be active for Malmö/);
+  }
+});
 
 test('released cities have one machine-readable source', () => {
   assert.equal(existsSync('cities/released.json'), true);
@@ -105,10 +226,7 @@ test('PR checks split the Malmö full suite from the selected-city gate', () => 
   assert.match(shared, /name: Shared full suite \(malmo\)/);
   assert.match(shared, /CITY: malmo/);
   assertCityCommand(shared, 'prepare.mjs');
-  assert.match(shared, /playwright-core install --with-deps chromium firefox webkit/);
-  assert.match(shared, /'test\/\*\.test\.mjs'/);
-  assert.match(shared, /TEST_CITY: malmo/);
-  assertNoSkips(shared, 'test.log');
+  assertSharedMalmoBrowserSuite(shared);
   assert.match(city, /needs: discover/);
   assert.match(city, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
   assert.match(city, /name: City gate \(\$\{\{ matrix\.city \}\}\)/);
@@ -121,7 +239,7 @@ test('PR checks split the Malmö full suite from the selected-city gate', () => 
   assertNoSkips(city, 'browser.log');
   assertNonMalmoBrowserGate(city, 'matrix.city');
   for (const name of ['Check new dates against main', 'The game is the one main builds']) {
-    assert.doesNotMatch(namedStep(city, name), /matrix\.city != 'malmo'/);
+    assert.notEqual(namedStep(city, name).if, "matrix.city != 'malmo'");
   }
   assert.match(city, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
 });
@@ -139,9 +257,7 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assert.match(shared, /name: Shared full suite \(malmo\)/);
   assert.match(shared, /CITY: malmo/);
   assertCityCommand(shared, 'prepare.mjs');
-  assert.match(shared, /'test\/\*\.test\.mjs'/);
-  assert.match(shared, /TEST_CITY: malmo/);
-  assertNoSkips(shared, 'test.log');
+  assertSharedMalmoBrowserSuite(shared);
 
   const reusable = workflow('candidate-city');
   assert.match(reusable, /workflow_call:\s*\n\s*inputs:\s*\n\s*city:\s*\n(?:\s+.*\n)*?\s*required: true/);
@@ -162,8 +278,9 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assertNonMalmoBrowserGate(build, 'inputs.city');
   assert.match(build, /name: site-\$\{\{ inputs\.city \}\}-\$\{\{ github\.sha \}\}/);
   assert.match(build, /path: build\/\$\{\{ inputs\.city \}\}\/site/);
-  const upload = build.slice(build.indexOf('- uses: actions/upload-artifact@'));
-  assert.doesNotMatch(upload, /if: .*malmo/);
+  const uploads = steps(build).filter((step) => step.uses?.startsWith('actions/upload-artifact@'));
+  assert.equal(uploads.length, 1, 'Candidate must upload exactly one city artifact');
+  assert.equal(uploads[0].if, undefined, 'Candidate artifact upload must remain active for Malmö');
 });
 
 test('Watch uses env-safe selected-city commands', () => {
