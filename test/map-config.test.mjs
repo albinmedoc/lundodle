@@ -69,6 +69,76 @@ test('bbox configuration rejects obsolete zoom fields', () => {
   }
 });
 
+test('bbox configuration rejects coordinates outside geographic ranges', () => {
+  const cases = [
+    ['west', -180.0001, /bbox\.bbox\.west must be between -180 and 180/],
+    ['west', 180.0001, /bbox\.bbox\.west must be between -180 and 180/],
+    ['east', -180.0001, /bbox\.bbox\.east must be between -180 and 180/],
+    ['east', 180.0001, /bbox\.bbox\.east must be between -180 and 180/],
+    ['south', -90.0001, /bbox\.bbox\.south must be between -90 and 90/],
+    ['south', 90.0001, /bbox\.bbox\.south must be between -90 and 90/],
+    ['north', -90.0001, /bbox\.bbox\.north must be between -90 and 90/],
+    ['north', 90.0001, /bbox\.bbox\.north must be between -90 and 90/],
+  ];
+  for (const [field, coordinate, problem] of cases) {
+    const bounds = { west: -10, south: -10, east: 10, north: 10, [field]: coordinate };
+    const root = rootWith({ bbox: { name: 'fixture', description: 'Map configuration fixture.', bbox: bounds } });
+    try {
+      assert.throws(() => mapAssets(cityContext('fixture', root)), problem, `${field}=${coordinate}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('bbox configuration accepts exact geographic boundaries when ordered', () => {
+  const bbox = { west: -180, south: -90, east: 180, north: 90 };
+  const root = rootWith({ bbox: { name: 'fixture', description: 'Map configuration fixture.', bbox } });
+  try {
+    assert.deepEqual(mapAssets(cityContext('fixture', root)).bbox, bbox);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('bbox configuration rejects non-finite coordinates with source paths', () => {
+  for (const field of ['west', 'south', 'east', 'north']) {
+    const root = rootWith();
+    try {
+      const file = join(root, 'cities/fixture/bbox.json');
+      const document = readFileSync(file, 'utf8').replace(`\"${field}\":12.8`, `\"${field}\":1e400`)
+        .replace(`\"${field}\":55.49`, `\"${field}\":1e400`)
+        .replace(`\"${field}\":13.16`, `\"${field}\":1e400`)
+        .replace(`\"${field}\":55.66`, `\"${field}\":1e400`);
+      writeFileSync(file, document);
+      assert.throws(
+        () => mapAssets(cityContext('fixture', root)),
+        new RegExp(`bbox\\.bbox\\.${field} must be a finite number`),
+        field,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('bbox configuration rejects unordered longitude and latitude pairs with source paths', () => {
+  const cases = [
+    [{ west: 10, south: -10, east: 10, north: 10 }, /bbox\.bbox\.west must be less than bbox\.bbox\.east/],
+    [{ west: 11, south: -10, east: 10, north: 10 }, /bbox\.bbox\.west must be less than bbox\.bbox\.east/],
+    [{ west: -10, south: 10, east: 10, north: 10 }, /bbox\.bbox\.south must be less than bbox\.bbox\.north/],
+    [{ west: -10, south: 11, east: 10, north: 10 }, /bbox\.bbox\.south must be less than bbox\.bbox\.north/],
+  ];
+  for (const [bbox, problem] of cases) {
+    const root = rootWith({ bbox: { name: 'fixture', description: 'Map configuration fixture.', bbox } });
+    try {
+      assert.throws(() => mapAssets(cityContext('fixture', root)), problem);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
 test('style source uses city zooms and the fixed public PMTiles URL', () => {
   const root = rootWith();
   try {
