@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { sources } from '../scripts/lib/dev-assets.mts';
+import { cityContext } from '../scripts/lib/city.mts';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const docs = tracked.filter((f) => f.endsWith('.md'));
@@ -41,4 +43,28 @@ test('a command a doc gives is one its script takes', () => {
     }
   }
   assert.deepEqual([...new Set(found)], []);
+});
+
+test('CONTRIBUTING names the selected-city bbox path', () => {
+  const contributing = read('CONTRIBUTING.md');
+  assert.match(contributing, /- `bbox\.json`: the part of the world the map covers\./);
+  assert.doesNotMatch(contributing, /`config\/bbox\.json`/);
+});
+
+test('CONTRIBUTING names the actual selected-city proof roots', () => {
+  const contributing = read('CONTRIBUTING.md');
+  const proof = contributing.slice(contributing.indexOf('- `node scripts/proof.mjs`'), contributing.indexOf('- `node scripts/check-live.mjs'));
+  const roots = [...read('scripts/lib/git-city.mts').match(/const ROOTS = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(([, root]) => root);
+  for (const root of roots) assert.ok(proof.includes(`\`${root}${root.endsWith('.json') ? '' : '/'}\``), root);
+  assert.doesNotMatch(proof, /`(?:landmarks|config)\//);
+});
+
+test('CONTRIBUTING names the actual selected-city map inputs', () => {
+  const contributing = read('CONTRIBUTING.md');
+  const cityPrefix = 'cities/malmo/';
+  const mapInputs = sources(cityContext('malmo')).filter((file) => file.startsWith(cityPrefix)).map((file) => file.slice(cityPrefix.length));
+  const mapData = contributing.slice(contributing.indexOf('The release is named after a hash'), contributing.indexOf('rebuilds the map data'));
+  assert.match(mapData, /`city\.json`/);
+  for (const input of mapInputs) assert.ok(mapData.includes(`\`${input}\``), input);
+  assert.match(mapData, /Discovery landmarks are intentionally excluded\./);
 });

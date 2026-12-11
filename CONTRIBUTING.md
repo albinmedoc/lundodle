@@ -96,7 +96,7 @@ The data paths below are relative to the selected `cities/<city>/` profile.
   not require it.
 - `places/parked.json`: archived future material for a possible picture
   question. Nothing reads it; keep it separate from playable `places.json`.
-- `config/bbox.json`: the part of the world the map covers.
+- `bbox.json`: the part of the world the map covers.
 
 `build-quiz.mjs --all` builds every place rather than only the ones in
 `core.json`, for the builder.
@@ -128,8 +128,8 @@ Three checks hold this together:
 - `node scripts/check-dates.mjs`, in the Check: a date that is new, changed
   or removed since `main` has to be `SOONEST` days ahead or more, and after
   the last day in `learn/played.json`.
-- `node scripts/proof.mjs`, in the Check: a pull request that changes nothing
-  under `learn/`, `places/`, `landmarks/` or `config/` has to build the game
+- `node scripts/proof.mjs`, in the Check: a pull request that changes none of the
+  selected city's `city.json`, `bbox.json`, `learn/` or `places/` has to build the game
   `main` builds. One that means to change the game without touching the data
   carries the label `changes the game`.
 - `node scripts/check-live.mjs --city <city>`, in the Watch: the live site has to deal the
@@ -153,9 +153,10 @@ node scripts/build-shapes.mjs --city malmo    # → .cache/malmo/shapes.json
 The workflow requires an explicit city. It publishes a city-qualified release
 (`dev-assets-<city>-<hash>`) and archive (`dev-assets-<city>.tar.gz`) containing
 only that city's generated namespace. The release is named after a hash of everything these steps read
-(`scripts/lib/dev-assets.mts`): the four scripts, the modules they import,
-and the selected city's `places/places.json`, `learn/bridges.json`, landmarks and `bbox.json`,
-without the fields that hold only text and links. Changing any of them
+(`scripts/lib/dev-assets.mts`): the four scripts and their pipeline/support modules,
+the authoritative selected-city config (`city.json`), and the selected city's `bbox.json`,
+`learn/bridges.json` and `places/places.json`, using only the fields the builders consume.
+Discovery landmarks are intentionally excluded. Changing any hashed input
 rebuilds the map data on the next push to `main`, from a fresh OpenStreetMap
 extract. Until then the Check of a pull request that changes one fails at the
 fetch: start the Map data workflow by hand on the pull request's branch,
