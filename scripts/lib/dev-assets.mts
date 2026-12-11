@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, resolve } from 'node:path';
 import type { CityContext } from './city.mts';
 import { explicitPath, readCityText } from './city.mts';
+import { projectMapGeometry } from './map-geometry.mts';
 
 export const PIPELINE = [
   'scripts/build-basemap.sh',
@@ -16,7 +17,7 @@ const MADE = /^(data|build|tools)\//;
 const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
-const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json', 'landmarks/landmarks.json'];
+const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json'];
 
 export function sources(context: CityContext): string[] {
   const seen = new Set<string>();
@@ -35,6 +36,11 @@ export function sources(context: CityContext): string[] {
 }
 
 export const PROSE = ['description', 'source', 'verified', 'why'];
+const BOUNDS = ['west', 'south', 'east', 'north'];
+
+function selected(value: Record<string, unknown>, fields: string[]): Record<string, unknown> {
+  return Object.fromEntries(fields.filter((field) => Object.hasOwn(value, field)).map((field) => [field, value[field]]));
+}
 
 export function devAssetPaths(context: CityContext): string[] {
   const id = context.config.id;
@@ -52,7 +58,11 @@ export function devAssetsArchiveName(context: CityContext): string {
 
 export function read(file: string, text = readFileSync(file, 'utf8')): string {
   if (!file.endsWith('.json')) return text;
-  return JSON.stringify(JSON.parse(text), (key, value) => (PROSE.includes(key) ? undefined : value));
+  const value = JSON.parse(text);
+  if (file === 'bbox.json') return JSON.stringify({ bbox: selected(value.bbox, BOUNDS) });
+  if (file === 'places/places.json') return JSON.stringify({ places: projectMapGeometry({ places: value.places, bridges: [] }).places });
+  if (file === 'learn/bridges.json') return JSON.stringify({ bridges: projectMapGeometry({ places: [], bridges: value.bridges }).bridges });
+  return text;
 }
 
 export function devAssetsTag(context: CityContext): string {
@@ -61,8 +71,9 @@ export function devAssetsTag(context: CityContext): string {
   hash.update(JSON.stringify({ id, locale, minZoom: map.minZoom, maxZoom: map.maxZoom })).update('\0');
   const cityPrefix = `cities/${context.config.id}/`;
   for (const file of sources(context)) {
-    const text = file.startsWith(cityPrefix) ? readCityText(context, file.slice(cityPrefix.length)) : readFileSync(explicitPath(context, context.path(file)), 'utf8');
-    hash.update(`${file}\0`).update(read(file, text)).update('\0');
+    const cityFile = file.startsWith(cityPrefix) ? file.slice(cityPrefix.length) : undefined;
+    const text = cityFile === undefined ? readFileSync(explicitPath(context, context.path(file)), 'utf8') : readCityText(context, cityFile);
+    hash.update(`${file}\0`).update(read(cityFile ?? file, text)).update('\0');
   }
   return `dev-assets-${context.config.id}-${hash.digest('hex').slice(0, 12)}`;
 }

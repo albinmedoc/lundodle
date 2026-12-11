@@ -42,9 +42,31 @@ test('the map data release covers every step of the workflow that builds it', ()
 test('the map data release is named after what the pipeline reads', () => {
   const context = cityContext('malmo');
   const read = sources(context);
-  for (const file of [...PIPELINE, 'scripts/map-context.mjs', 'scripts/lib/map-assets.mts', 'cities/malmo/places/places.json', 'cities/malmo/learn/bridges.json', 'cities/malmo/landmarks/landmarks.json', 'cities/malmo/bbox.json', 'app/geo.mjs', 'scripts/lib/geo.mjs']) {
-    assert.ok(read.includes(file), file);
-  }
+  assert.deepEqual(read, [
+    'app/city.mts',
+    'app/game-contract.mts',
+    'app/geo.mjs',
+    'cities/malmo/bbox.json',
+    'cities/malmo/learn/bridges.json',
+    'cities/malmo/places/places.json',
+    'scripts/build-basemap.sh',
+    'scripts/build-districts.mjs',
+    'scripts/build-shapes.mjs',
+    'scripts/build-streets.mjs',
+    'scripts/lib/args.mts',
+    'scripts/lib/bbox.mts',
+    'scripts/lib/build-lock.mts',
+    'scripts/lib/city-source-content.mts',
+    'scripts/lib/city.mts',
+    'scripts/lib/geo.mjs',
+    'scripts/lib/map-assets.mts',
+    'scripts/lib/map-geometry.mts',
+    'scripts/lib/osm-id.mts',
+    'scripts/lib/place-categories.mts',
+    'scripts/map-context.mjs',
+    'types/city.ts',
+  ]);
+  assert.ok(!read.includes('cities/malmo/landmarks/landmarks.json'));
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
   assert.match(devAssetsTag(context), /^dev-assets-malmo-[0-9a-f]{12}$/);
   assert.equal(devAssetsArchiveName(context), 'dev-assets-malmo.tar.gz');
@@ -56,17 +78,91 @@ test('the map data release is named after what the pipeline reads', () => {
   ]);
 });
 
-test('a new description or link leaves the map data release as it is, and a new shape does not', () => {
-  const place = { name: 'Kaféet', osm: ['node/1'], lat: 55.6, lon: 13, description: 'Ett kafé.', source: 'https://example.org', verified: true, why: 'Known.' };
-  const doc = (p) => JSON.stringify({ places: [p] }, null, 1);
-  assert.equal(read('places.json', doc({ ...place, description: 'Ett annat kafé.', source: null, verified: false, why: '' })), read('places.json', doc(place)));
-  assert.notEqual(read('places.json', doc({ ...place, osm: ['node/2'] })), read('places.json', doc(place)));
-  assert.notEqual(read('places.json', doc({ ...place, lat: 55.7 })), read('places.json', doc(place)));
+test('build-shapes consumes source records only through the shared geometry projection', () => {
+  const source = readFileSync('scripts/build-shapes.mjs', 'utf8');
+  assert.match(source, /import \{ projectMapGeometry \} from '\.\/lib\/map-geometry\.mts';/);
+  assert.match(source, /const geometry = projectMapGeometry\(\{[\s\S]*readCityJson\(context, 'learn\/bridges\.json'\)\.bridges[\s\S]*readCityJson\(context, 'places\/places\.json'\)\.places[\s\S]*\}\);/);
+  assert.match(source, /\.\.\.geometry\.bridges\s*\.map/);
+  assert.match(source, /\.\.\.geometry\.places\s*\.map/);
+  assert.doesNotMatch(source, /\bcategory\b/);
+});
+
+test('map input identity contains exactly the fields consumed by the artifact builders', () => {
+  const place = { name: 'Kaféet', osm: ['node/1'], lat: 55.6, lon: 13, category: 'café', description: 'Ett kafé.', source: 'https://example.org', verified: true, why: 'Known.' };
+  const places = (entry, extra = {}) => JSON.stringify({ places: [entry], ...extra }, null, 1);
+  const placeIdentity = read('places/places.json', places(place));
+  for (const [field, value] of [
+    ['description', 'Ett annat kafé.'], ['source', null], ['verified', false], ['why', ''], ['category', 'museum'],
+  ]) assert.equal(read('places/places.json', places({ ...place, [field]: value })), placeIdentity, `place ${field}`);
+  assert.equal(read('places/places.json', places(place, { collector: { run: 2, source: 'editorial' } })), placeIdentity, 'collector metadata');
+  for (const [field, value] of [['name', 'Bageriet'], ['osm', ['node/2']], ['lat', 55.7], ['lon', 13.1]]) {
+    assert.notEqual(read('places/places.json', places({ ...place, [field]: value })), placeIdentity, `place ${field}`);
+  }
+  const unlocated = { name: 'Namnet', osm: ['node/3'], category: 'park' };
+  assert.notEqual(read('places/places.json', places({ ...unlocated, lat: null })), read('places/places.json', places(unlocated)), 'present partial geometry');
+
+  const bridge = { name: 'Bron', osm: ['way/1'], lat: 55.61, lon: 13.01, over: 'Kanalen', carries: 'Gatan', description: 'En bro.', source: null, verified: false, why: 'Known.' };
+  const bridges = (entry) => JSON.stringify({ bridges: [entry] });
+  const bridgeIdentity = read('learn/bridges.json', bridges(bridge));
+  for (const [field, value] of [
+    ['description', 'En annan bro.'], ['source', 'https://example.org/bridge'], ['verified', true], ['why', 'Editorial'], ['over', 'Hamnen'], ['carries', null],
+  ]) assert.equal(read('learn/bridges.json', bridges({ ...bridge, [field]: value })), bridgeIdentity, `bridge ${field}`);
+  for (const [field, value] of [['name', 'Andra bron'], ['osm', ['way/2']], ['lat', 55.62], ['lon', 13.02]]) {
+    assert.notEqual(read('learn/bridges.json', bridges({ ...bridge, [field]: value })), bridgeIdentity, `bridge ${field}`);
+  }
+
+  const bbox = { name: 'malmo', description: 'Malmö with margin.', bbox: { west: 12.8, south: 55.49, east: 13.16, north: 55.66 } };
+  const bboxIdentity = read('bbox.json', JSON.stringify(bbox));
+  assert.equal(read('bbox.json', JSON.stringify({ ...bbox, name: 'Malmö discovery area', description: 'New editorial note.' })), bboxIdentity);
+  for (const [field, value] of [['west', 12.79], ['south', 55.48], ['east', 13.17], ['north', 55.67]]) {
+    assert.notEqual(read('bbox.json', JSON.stringify({ ...bbox, bbox: { ...bbox.bbox, [field]: value } })), bboxIdentity, `bbox ${field}`);
+  }
+
   assert.equal(read('build.mjs', 'const description = 1;'), 'const description = 1;');
   for (const script of PIPELINE.filter((p) => p.endsWith('.mjs'))) {
     const text = readFileSync(script, 'utf8');
     for (const field of PROSE) assert.doesNotMatch(text, new RegExp(`\\b${field}\\b`), `${script} reads ${field}`);
   }
+});
+
+test('discarded valid source records do not affect map input identity', () => {
+  const places = (entry) => JSON.stringify({ places: [entry] });
+  const discardedPlace = { name: 'Utan form', category: 'park', osm: [], lat: 55.6, lon: 13 };
+  assert.equal(
+    read('places/places.json', places({ ...discardedPlace, name: 'Annat namn', lat: 55.7, lon: 13.1 })),
+    read('places/places.json', places(discardedPlace)),
+  );
+
+  const bridges = (entry) => JSON.stringify({ bridges: [entry] });
+  const discardedBridge = { name: 'Bron', lat: 55.61, lon: 13.01 };
+  assert.equal(
+    read('learn/bridges.json', bridges({ ...discardedBridge, osm: null })),
+    read('learn/bridges.json', bridges(discardedBridge)),
+  );
+});
+
+test('geometry projection follows build-shapes eligibility and preserves eligible source order', () => {
+  const places = (entries) => read('places/places.json', JSON.stringify({ places: entries }));
+  const firstPlace = { name: 'Första', osm: ['node/1'], lat: 55.6, lon: 13 };
+  const discardedPlace = { name: 'Utan form', osm: [], lat: 55.61, lon: 13.01 };
+  const secondPlace = { name: 'Andra', osm: ['way/2'], lat: 55.62, lon: 13.02 };
+  const placeIdentity = places([firstPlace, discardedPlace, secondPlace]);
+  assert.deepEqual(JSON.parse(placeIdentity), { places: [firstPlace, secondPlace] });
+  assert.notEqual(places([firstPlace, { ...discardedPlace, osm: ['node/3'] }, secondPlace]), placeIdentity, 'place enters eligibility');
+  assert.notEqual(places([firstPlace, discardedPlace, { ...secondPlace, osm: [] }]), placeIdentity, 'place leaves eligibility');
+
+  const bridges = (entries) => read('learn/bridges.json', JSON.stringify({ bridges: entries }));
+  const firstBridge = { name: 'Första bron', osm: ['way/4'], lat: 55.63, lon: 13.03 };
+  const noOsmBridge = { name: 'Utan OSM', lat: 55.64, lon: 13.04 };
+  const nullOsmBridge = { name: 'Null OSM', osm: null, lat: 55.65, lon: 13.05 };
+  const emptyOsmBridge = { name: 'Tom OSM', osm: [], lat: 55.66, lon: 13.06 };
+  const noLatBridge = { name: 'Utan latitud', osm: ['way/5'], lat: null, lon: 13.07 };
+  const secondBridge = { name: 'Andra bron', osm: ['way/6'], lat: 55.68, lon: 13.08 };
+  const bridgeIdentity = bridges([firstBridge, noOsmBridge, nullOsmBridge, emptyOsmBridge, noLatBridge, secondBridge]);
+  assert.deepEqual(JSON.parse(bridgeIdentity), { bridges: [firstBridge, secondBridge] });
+  assert.notEqual(bridges([firstBridge, { ...noOsmBridge, osm: ['way/7'] }, secondBridge]), bridges([firstBridge, noOsmBridge, secondBridge]), 'bridge enters eligibility');
+  assert.notEqual(bridges([firstBridge, { ...secondBridge, osm: null }]), bridges([firstBridge, secondBridge]), 'bridge leaves eligibility through osm');
+  assert.notEqual(bridges([firstBridge, { ...secondBridge, lat: null }]), bridges([firstBridge, secondBridge]), 'bridge leaves eligibility through lat');
 });
 
 test('the fetch and the workflow use the same release name', () => {
@@ -136,10 +232,10 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
       mkdirSync(join(city, 'places'), { recursive: true });
       mkdirSync(join(city, 'landmarks'), { recursive: true });
       writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}` }));
-      writeFileSync(join(city, 'bbox.json'), JSON.stringify({ sentinel: id }));
-      writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ sentinel: id }));
-      writeFileSync(join(city, 'places/places.json'), JSON.stringify({ sentinel: id }));
-      writeFileSync(join(city, 'landmarks/landmarks.json'), JSON.stringify({ sentinel: id }));
+      writeFileSync(join(city, 'bbox.json'), JSON.stringify({ name: id, description: `${id} bounds`, bbox: { west: 12.8, south: 55.49, east: 13.16, north: 55.66 } }));
+      writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ bridges: [{ name: `${id} bridge`, osm: ['way/1'], lat: 55.6, lon: 13, description: 'Editorial', source: null, verified: false }] }));
+      writeFileSync(join(city, 'places/places.json'), JSON.stringify({ places: [{ name: `${id} place`, category: 'park', osm: ['node/1'], lat: 55.61, lon: 13.01, description: 'Editorial', source: null, verified: false, why: 'Known' }] }));
+      writeFileSync(join(city, 'landmarks/landmarks.json'), JSON.stringify({ landmarks: [{ name: `${id} discovery landmark` }] }));
     }
     const alpha = cityContext('alpha', root);
     const before = devAssetsTag(alpha);
@@ -148,14 +244,59 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
     assert.equal(devAssetsArchiveName(alpha), 'dev-assets-alpha.tar.gz');
     assert.equal(devAssetsArchiveName(cityContext('beta', root)), 'dev-assets-beta.tar.gz');
     assert.notDeepEqual(devAssetPaths(alpha), devAssetPaths(cityContext('beta', root)));
-    writeFileSync(cityContext('beta', root).cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-beta' }));
+
+    const betaBbox = JSON.parse(readFileSync(cityContext('beta', root).cityPath('bbox.json'), 'utf8'));
+    writeFileSync(cityContext('beta', root).cityPath('bbox.json'), JSON.stringify({ ...betaBbox, bbox: { ...betaBbox.bbox, west: 12.79 } }));
     assert.equal(devAssetsTag(alpha), before);
+
+    const landmarks = JSON.parse(readFileSync(alpha.cityPath('landmarks/landmarks.json'), 'utf8'));
+    writeFileSync(alpha.cityPath('landmarks/landmarks.json'), JSON.stringify({ ...landmarks, collector: { run: 2 }, landmarks: [{ name: 'Changed discovery landmark' }] }));
+    assert.equal(devAssetsTag(alpha), before);
+
+    const editorialMutations = [
+      ['places/places.json', 'places', { description: 'Changed', source: 'https://example.org/new', verified: true, why: 'Changed', category: 'museum' }, { collector: { run: 2 } }],
+      ['learn/bridges.json', 'bridges', { description: 'Changed', source: 'https://example.org/new', verified: true, why: 'Changed', over: 'Harbour', carries: null }, { collector: { run: 2 } }],
+    ];
+    for (const [relative, collection, changes, metadata] of editorialMutations) {
+      const path = alpha.cityPath(relative);
+      const document = JSON.parse(readFileSync(path, 'utf8'));
+      writeFileSync(path, JSON.stringify({ ...document, ...metadata, [collection]: [{ ...document[collection][0], ...changes }] }));
+      assert.equal(devAssetsTag(alpha), before, `${collection} editorial fields`);
+      writeFileSync(path, JSON.stringify(document));
+    }
+    const alphaBbox = JSON.parse(readFileSync(alpha.cityPath('bbox.json'), 'utf8'));
+    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify({ ...alphaBbox, name: 'Changed name', description: 'Changed description' }));
+    assert.equal(devAssetsTag(alpha), before, 'bbox editorial fields');
+    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify(alphaBbox));
+
     const alphaConfig = JSON.parse(readFileSync(alpha.cityPath('city.json'), 'utf8'));
-    writeFileSync(alpha.cityPath('city.json'), JSON.stringify({ ...alphaConfig, locale: 'en-US' }));
-    assert.notEqual(devAssetsTag(cityContext('alpha', root)), before);
+    for (const config of [
+      { ...alphaConfig, locale: 'en-US' },
+      { ...alphaConfig, map: { ...alphaConfig.map, minZoom: alphaConfig.map.minZoom + 1 } },
+      { ...alphaConfig, map: { ...alphaConfig.map, maxZoom: alphaConfig.map.maxZoom + 1 } },
+    ]) {
+      writeFileSync(alpha.cityPath('city.json'), JSON.stringify(config));
+      assert.notEqual(devAssetsTag(cityContext('alpha', root)), before);
+    }
     writeFileSync(alpha.cityPath('city.json'), JSON.stringify(alphaConfig));
-    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify({ sentinel: 'changed-alpha' }));
-    assert.notEqual(devAssetsTag(alpha), before);
+
+    const bbox = JSON.parse(readFileSync(alpha.cityPath('bbox.json'), 'utf8'));
+    for (const [field, delta] of [['west', -0.01], ['south', -0.01], ['east', 0.01], ['north', 0.01]]) {
+      writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify({ ...bbox, bbox: { ...bbox.bbox, [field]: bbox.bbox[field] + delta } }));
+      assert.notEqual(devAssetsTag(alpha), before, `bbox ${field}`);
+    }
+    writeFileSync(alpha.cityPath('bbox.json'), JSON.stringify(bbox));
+
+    for (const [relative, collection] of [['places/places.json', 'places'], ['learn/bridges.json', 'bridges']]) {
+      const path = alpha.cityPath(relative);
+      const document = JSON.parse(readFileSync(path, 'utf8'));
+      const entry = document[collection][0];
+      for (const [field, value] of [['name', 'Changed name'], ['osm', ['way/2']], ['lat', 55.62], ['lon', 13.02]]) {
+        writeFileSync(path, JSON.stringify({ ...document, [collection]: [{ ...entry, [field]: value }] }));
+        assert.notEqual(devAssetsTag(alpha), before, `${collection} ${field}`);
+      }
+      writeFileSync(path, JSON.stringify(document));
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
