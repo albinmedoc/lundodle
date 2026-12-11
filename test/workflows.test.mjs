@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { isMap, parseDocument } from 'yaml';
 
 const workflowDir = '.github/workflows';
 const read = (file) => readFileSync(file, 'utf8');
@@ -8,29 +9,72 @@ const workflow = (name) => read(`${workflowDir}/${name}.yml`);
 const workflows = readdirSync(workflowDir).filter((file) => /\.ya?ml$/.test(file));
 const releasedCities = JSON.parse(read('cities/released.json'));
 
+function parseYaml(text, label = 'workflow') {
+  const document = parseDocument(text, { uniqueKeys: true });
+  assert.equal(document.errors.length, 0, `${label} must be valid YAML: ${document.errors[0]?.message ?? ''}`);
+  return { document, value: document.toJS() };
+}
+
+function object(value, label) {
+  assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
+  return value;
+}
+
+function optionalString(value, key, label) {
+  if (value[key] !== undefined) assert.equal(typeof value[key], 'string', `${label} ${key} must be a string`);
+}
+
+function environment(value, label) {
+  if (value === undefined) return undefined;
+  const env = object(value, `${label} env`);
+  for (const [key, entry] of Object.entries(env)) {
+    assert.equal(typeof entry, 'string', `${label} env.${key} must be a string`);
+  }
+  return env;
+}
+
+function validatedStep(value, index) {
+  const label = `step ${index + 1}`;
+  const step = object(value, label);
+  for (const key of ['name', 'uses', 'id', 'run', 'if']) optionalString(step, key, label);
+  const env = environment(step.env, label);
+  return env === undefined ? step : { ...step, env };
+}
+
+function validatedJob(value, name) {
+  const label = `${name} job`;
+  const parsed = object(value, label);
+  for (const key of ['name', 'uses', 'if']) optionalString(parsed, key, label);
+  environment(parsed.env, label);
+  if (parsed.with !== undefined) object(parsed.with, `${label} with`);
+  if (parsed.steps !== undefined) {
+    assert.ok(Array.isArray(parsed.steps), 'steps must be an array');
+  } else {
+    assert.equal(typeof parsed.uses, 'string', `${label} must define steps or reusable-job uses`);
+  }
+  return parsed;
+}
+
+function parsedJobs(text) {
+  const { document, value } = parseYaml(text);
+  const jobs = object(value.jobs, 'jobs');
+  return { document, jobs: Object.fromEntries(Object.entries(jobs).map(([name, valueJob]) => [name, validatedJob(valueJob, name)])) };
+}
+
 function job(text, name) {
-  const lines = text.split('\n');
-  const start = lines.findIndex((line) => line === `  ${name}:`);
-  assert.notEqual(start, -1, `missing ${name} job`);
-  const relativeEnd = lines.slice(start + 1).findIndex((line) => /^  [a-z0-9-]+:$/.test(line));
-  const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
-  return lines.slice(start, end).join('\n');
+  const { document, jobs } = parsedJobs(text);
+  assert.ok(Object.hasOwn(jobs, name), `missing ${name} job`);
+  const jobsNode = document.get('jobs', true);
+  assert.ok(isMap(jobsNode), 'jobs must be an object');
+  const pair = jobsNode.items.find(({ key }) => key?.value === name);
+  assert.ok(pair?.key?.range && pair.value?.range, `missing ${name} job source`);
+  const start = text.lastIndexOf('\n', pair.key.range[0] - 1) + 1;
+  return text.slice(start, pair.value.range[2] ?? pair.value.range[1]);
 }
 
 function runBodies(text) {
-  const lines = text.split('\n');
-  const bodies = [];
-  for (let index = 0; index < lines.length; index++) {
-    const match = lines[index].match(/^(\s*)run:\s*(.*)$/);
-    if (!match) continue;
-    const indent = match[1].length;
-    const body = [match[2]];
-    if (match[2] === '|') {
-      while (index + 1 < lines.length && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > indent)) body.push(lines[++index]);
-    }
-    bodies.push(body.join('\n'));
-  }
-  return bodies;
+  const { jobs } = parsedJobs(text);
+  return Object.values(jobs).flatMap((valueJob) => valueJob.steps?.map(validatedStep).flatMap((step) => step.run ?? []) ?? []);
 }
 
 function matrixEntries(text) {
@@ -55,87 +99,23 @@ function assertNoSkips(text, log) {
   assert.match(text, new RegExp(`grep '# SKIP' ${log.replace('.', '\\.')}`));
 }
 
-function scalar(value) {
-  const trimmed = value.trim();
-  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) return trimmed.slice(1, -1);
-  return trimmed;
-}
-
-function jobMetadata(text) {
-  const lines = text.split('\n');
-  const jobIndent = lines[0].search(/\S/);
-  const metadata = {};
-  for (const line of lines.slice(1)) {
-    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
-    const field = line.match(/^(\s*)([a-z][a-z0-9-]*):\s*(.*)$/);
-    if (field?.[1].length === jobIndent + 2) metadata[field[2]] = scalar(field[3]);
-  }
-  return metadata;
+function parsedJob(text) {
+  const { value } = parseYaml(`jobs:\n${text}`, 'job');
+  const jobs = object(value.jobs, 'jobs');
+  const entries = Object.entries(jobs);
+  assert.equal(entries.length, 1, 'expected exactly one job');
+  const [name, valueJob] = entries[0];
+  return validatedJob(valueJob, name);
 }
 
 function assertActiveJob(text, label) {
-  assert.equal(jobMetadata(text).if, undefined, `${label} job must be active and ungated`);
-}
-
-function foldedRunBody(lines) {
-  return lines.reduce((body, line) => {
-    const text = line.trim();
-    if (text === '') return `${body}\n`;
-    return body === '' || body.endsWith('\n') ? `${body}${text}` : `${body} ${text}`;
-  }, '');
-}
-
-function parseStep(lines, start, end, indent) {
-  const step = { env: {} };
-  for (let index = start; index < end; index++) {
-    const line = lines[index];
-    if (line.trimStart().startsWith('#')) continue;
-    const firstItem = index === start ? line.match(/^\s*-\s*(.*)$/) : undefined;
-    const firstField = firstItem?.[1].match(/^(name|if|run|uses|shell|env|id):\s*(.*)$/);
-    const field = firstField ?? line.match(/^(\s*)(name|if|run|uses|shell|env|id):\s*(.*)$/);
-    if (!field) continue;
-    const key = firstField ? field[1] : field[2];
-    const value = firstField ? field[2] : field[3];
-    const fieldIndent = firstField ? indent : field[1].length;
-    if (!firstField && fieldIndent !== indent + 2) continue;
-    const runBlock = key === 'run' ? value.match(/^([|>])[-+]?$/) : undefined;
-    if (runBlock) {
-      const body = [];
-      while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
-        const bodyLine = lines[++index];
-        body.push(bodyLine.slice(Math.min(bodyLine.length, fieldIndent + 2)));
-      }
-      step.run = runBlock[1] === '>' ? foldedRunBody(body) : body.join('\n');
-    } else if (key === 'env') {
-      while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
-        const envLine = lines[++index];
-        if (envLine.trimStart().startsWith('#')) continue;
-        const env = envLine.match(/^\s*([A-Z][A-Z0-9_]*):\s*(.*)$/);
-        if (env) step.env[env[1]] = scalar(env[2]);
-      }
-    } else step[key] = scalar(value);
-  }
-  return step;
+  assert.equal(parsedJob(text).if, undefined, `${label} job must be active and ungated`);
 }
 
 function steps(text) {
-  const lines = text.split('\n');
-  const section = lines.findIndex((line) => /^\s*steps:\s*$/.test(line));
-  assert.notEqual(section, -1, 'missing steps');
-  const sectionIndent = lines[section].search(/\S/);
-  const starts = [];
-  let stepIndent;
-  for (let index = section + 1; index < lines.length; index++) {
-    const line = lines[index];
-    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
-    const lineIndent = line.search(/\S/);
-    if (lineIndent <= sectionIndent) break;
-    const item = line.match(/^(\s*)-\s*(?:.*)$/);
-    if (!item) continue;
-    stepIndent ??= item[1].length;
-    if (item[1].length === stepIndent) starts.push(index);
-  }
-  return starts.map((start, index) => parseStep(lines, start, starts[index + 1] ?? lines.length, stepIndent));
+  const parsed = parsedJob(text);
+  assert.ok(Array.isArray(parsed.steps), 'steps must be an array');
+  return parsed.steps.map(validatedStep);
 }
 
 function namedStep(text, name) {
@@ -226,7 +206,7 @@ test('selected-city browser gates reject an unconditional false condition', () =
     const city = job(workflow(file), section);
     const mutated = city.replace(`if: ${selector} != 'malmo'`, `if: false # if: ${selector} != 'malmo'`);
     assert.notEqual(mutated, city);
-    assert.throws(() => assertNonMalmoBrowserGate(mutated, selector), /browser installation must use the active non-Malmö gate/);
+    assert.throws(() => assertNonMalmoBrowserGate(mutated, selector), /(?:browser installation must use the active non-Malmö gate|if must be a string)/);
   }
 });
 
@@ -248,6 +228,67 @@ test('shared browser suites reject anonymous duplicate full-suite steps', () => 
     assert.notEqual(mutated, shared);
     assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
   }
+});
+
+test('shared browser suites reject env-first anonymous duplicate full-suite steps', () => {
+  const command = "xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log";
+  for (const file of ['check', 'candidate']) {
+    const shared = job(workflow(file), 'shared');
+    const duplicate = `      - env:\n          TEST_CITY: malmo\n        run: ${command}\n\n`;
+    const mutated = shared.replace('      - name: Test', `${duplicate}      - name: Test`);
+    assert.notEqual(mutated, shared);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+  }
+});
+
+for (const [firstKey, firstField] of [
+  ['name', 'name: Duplicate'],
+  ['uses', 'uses: actions/checkout@example'],
+  ['id', 'id: duplicate'],
+  ['run', `run: xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log`],
+  ['if', 'if: always()'],
+  ['env', 'env:\n          TEST_CITY: malmo'],
+]) {
+  test(`shared browser suites count anonymous duplicate steps with ${firstKey} first`, () => {
+    const command = "xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log";
+    for (const file of ['check', 'candidate']) {
+      const shared = job(workflow(file), 'shared');
+      const run = firstKey === 'run' ? '' : `\n        run: ${command}`;
+      const duplicate = `      - ${firstField}${run}\n\n`;
+      const mutated = shared.replace('      - name: Test', `${duplicate}      - name: Test`);
+      assert.notEqual(mutated, shared);
+      assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+    }
+  });
+}
+
+test('workflow step parsing fails closed on malformed semantic fields', () => {
+  for (const [source, message] of [
+    ['  sample:\n    steps: disabled\n', /steps must be an array/],
+    ['  sample:\n    steps:\n      - name: false\n', /name must be a string/],
+    ['  sample:\n    steps:\n      - uses: false\n', /uses must be a string/],
+    ['  sample:\n    steps:\n      - id: false\n', /id must be a string/],
+    ['  sample:\n    steps:\n      - run: false\n', /run must be a string/],
+    ['  sample:\n    steps:\n      - if: false\n        run: echo ok\n', /if must be a string/],
+    ['  sample:\n    steps:\n      - env: disabled\n        run: echo ok\n', /env must be an object/],
+    ['  sample:\n    uses: false\n', /uses must be a string/],
+    ['  sample:\n    uses: .\/.github\/workflows\/sample.yml\n    with: disabled\n', /with must be an object/],
+    ['  sample:\n    steps:\n      - run: echo one\n        run: echo two\n', /must be valid YAML/],
+    ['  sample:\n    steps:\n      - run: [\n', /must be valid YAML/],
+  ]) assert.throws(() => steps(source), message);
+});
+
+test('required named steps must be present exactly once', () => {
+  const city = job(workflow('check'), 'city');
+  const name = 'Build what the tests need';
+  const missing = city.replace(`      - name: ${name}\n`, '      - name: Different build step\n');
+  assert.notEqual(missing, city);
+  assert.throws(() => assertCheckCityRequiredSteps(missing), new RegExp(`expected exactly one ${name} step`));
+
+  const marker = `      - name: ${name}\n        run: node scripts/prepare.mjs --city "$CITY"\n`;
+  const duplicate = city.replace(marker, `${marker}\n${marker}`);
+  assert.notEqual(duplicate, city);
+  assert.throws(() => assertCheckCityRequiredSteps(duplicate), new RegExp(`expected exactly one ${name} step`));
 });
 
 for (const indicator of ['>', '>-', '>+']) {
@@ -288,23 +329,23 @@ test('required workflow jobs reject job-level disabling conditions', () => {
     const shared = job(workflow(file), 'shared');
     const mutated = shared.replace('  shared:\n', '  shared:\n    if: false\n');
     assert.notEqual(mutated, shared);
-    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /shared job must be active and ungated/);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /shared job if must be a string/);
   }
 
   const checkCity = job(workflow('check'), 'city');
   const disabledCity = checkCity.replace('  city:\n', '  city:\n    if: false\n');
   assert.notEqual(disabledCity, checkCity);
-  assert.throws(() => assertCheckCityRequiredSteps(disabledCity), /check city job must be active and ungated/);
+  assert.throws(() => assertCheckCityRequiredSteps(disabledCity), /city job if must be a string/);
 
   const candidateBuild = job(workflow('candidate-city'), 'build');
   const disabledBuild = candidateBuild.replace('  build:\n', '  build:\n    if: false\n');
   assert.notEqual(disabledBuild, candidateBuild);
-  assert.throws(() => assertCandidateBuildRequiredSteps(disabledBuild), /candidate build job must be active and ungated/);
+  assert.throws(() => assertCandidateBuildRequiredSteps(disabledBuild), /build job if must be a string/);
 
   const candidateCity = job(workflow('candidate'), 'city');
   const disabledCandidateCity = candidateCity.replace('  city:\n', '  city:\n    if: false\n');
   assert.notEqual(disabledCandidateCity, candidateCity);
-  assert.throws(() => assertActiveJob(disabledCandidateCity, 'candidate caller city'), /candidate caller city job must be active and ungated/);
+  assert.throws(() => assertActiveJob(disabledCandidateCity, 'candidate caller city'), /city job if must be a string/);
 });
 
 test('check city required steps reject disabling conditions', () => {
@@ -312,7 +353,7 @@ test('check city required steps reject disabling conditions', () => {
   for (const name of ['Build what the tests need', 'Check new dates against main', 'Assemble the site']) {
     const mutated = city.replace(`      - name: ${name}\n`, `      - name: ${name}\n        if: false\n`);
     assert.notEqual(mutated, city);
-    assert.throws(() => assertCheckCityRequiredSteps(mutated), new RegExp(`${name} must be unconditional`));
+    assert.throws(() => assertCheckCityRequiredSteps(mutated), /if must be a string/);
   }
 
   const proof = city.replace(
@@ -320,15 +361,15 @@ test('check city required steps reject disabling conditions', () => {
     `if: false # !contains(github.event.pull_request.labels.*.name, 'changes the game')`,
   );
   assert.notEqual(proof, city);
-  assert.throws(() => assertCheckCityRequiredSteps(proof), /proof step must use exactly the changes-the-game label condition/);
+  assert.throws(() => assertCheckCityRequiredSteps(proof), /if must be a string/);
 });
 
 test('candidate build required steps reject disabling conditions', () => {
   const build = job(workflow('candidate-city'), 'build');
   for (const [marker, message] of [
-    ['      - name: Build what the tests need\n', /Build what the tests need must be unconditional/],
-    ['      - name: Assemble the site\n', /Assemble the site must be unconditional/],
-    ['      - uses: actions/upload-artifact@', /candidate upload step must be unconditional/],
+    ['      - name: Build what the tests need\n', /if must be a string/],
+    ['      - name: Assemble the site\n', /if must be a string/],
+    ['      - uses: actions/upload-artifact@', /if must be a string/],
   ]) {
     const mutated = marker.includes('uses:')
       ? build.replace(marker, `      - if: false\n        uses: actions/upload-artifact@`)
@@ -343,7 +384,7 @@ test('shared browser suites reject a disabled full-suite execution', () => {
     const shared = job(workflow(file), 'shared');
     const mutated = shared.replace('- name: Test\n        shell:', '- name: Test\n        if: false\n        shell:');
     assert.notEqual(mutated, shared);
-    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /shared full-suite browser test must be active for Malmö/);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /if must be a string/);
   }
 });
 
@@ -398,8 +439,9 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assertDiscovery(caller);
   assert.match(cityCall, /needs: discover/);
   assert.match(cityCall, /matrix:\s*\n\s*city: \$\{\{ fromJSON\(needs\.discover\.outputs\.cities\) \}\}/);
-  assert.match(cityCall, /uses: \.\/\.github\/workflows\/candidate-city\.yml/);
-  assert.match(cityCall, /with:\s*\n\s*city: \$\{\{ matrix\.city \}\}/);
+  const cityCallData = parsedJob(cityCall);
+  assert.equal(cityCallData.uses, './.github/workflows/candidate-city.yml');
+  assert.equal(cityCallData.with.city, '${{ matrix.city }}');
   assert.doesNotMatch(cityCall, /needs:.*shared/);
   assertActiveJob(cityCall, 'candidate caller city');
   assert.match(shared, /name: Shared full suite \(malmo\)/);
@@ -411,8 +453,9 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assert.match(reusable, /workflow_call:\s*\n\s*inputs:\s*\n\s*city:\s*\n(?:\s+.*\n)*?\s*required: true/);
   const mapData = job(reusable, 'map-data');
   const build = job(reusable, 'build');
-  assert.match(mapData, /uses: \.\/\.github\/workflows\/map-data\.yml/);
-  assert.match(mapData, /city: \$\{\{ inputs\.city \}\}/);
+  const mapDataJob = parsedJob(mapData);
+  assert.equal(mapDataJob.uses, './.github/workflows/map-data.yml');
+  assert.equal(mapDataJob.with.city, '${{ inputs.city }}');
   assert.match(build, /needs: map-data/);
   assert.doesNotMatch(build, /needs:.*discover|needs:.*map-data.*,/);
   assert.match(build, /CITY: \$\{\{ inputs\.city \}\}/);
@@ -447,11 +490,15 @@ test('Watch uses env-safe selected-city commands', () => {
 });
 
 test('every reusable map-data caller passes a city across yml and yaml', () => {
-  const callers = workflows.filter((file) => read(`${workflowDir}/${file}`).includes('uses: ./.github/workflows/map-data.yml'));
+  const callers = workflows.filter((file) => Object.values(parsedJobs(read(`${workflowDir}/${file}`)).jobs)
+    .some((valueJob) => valueJob.uses === './.github/workflows/map-data.yml'));
   assert.deepEqual(callers.sort(), ['candidate-city.yml', 'deploy.yml']);
   for (const file of callers) {
-    const calls = read(`${workflowDir}/${file}`).split('uses: ./.github/workflows/map-data.yml').slice(1);
-    for (const call of calls) assert.match(call.slice(0, 200), /with:\s*\n\s*city: (?:\$\{\{ needs\.select\.outputs\.city \}\}|\$\{\{ inputs\.city \}\})/, file);
+    const calls = Object.values(parsedJobs(read(`${workflowDir}/${file}`)).jobs)
+      .filter((valueJob) => valueJob.uses === './.github/workflows/map-data.yml');
+    for (const call of calls) {
+      assert.match(call.with.city, /^\$\{\{ (?:needs\.select\.outputs\.city|inputs\.city) \}\}$/, file);
+    }
   }
 });
 
