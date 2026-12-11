@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { dateKey } from '../app/daily.mts';
-import { differs, proofOf } from './lib/proof.mts';
+import { dateKey } from '../src/app/daily.mts';
+import { differs, proofOf, proofOfHistoricalAppLayout } from './lib/proof.mts';
 import { gitDataChangesAtCommit, resolveGitCommit } from './lib/git-city.mts';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
@@ -16,6 +16,12 @@ const selected = runtimeCityConfig(context.config);
 const today = dateKey();
 const git = (...a) => execFileSync('git', a, { cwd: context.root, encoding: 'utf8' });
 const commit = resolveGitCommit(context, base);
+const has = (path) => {
+  try { git('cat-file', '-e', `${commit}:${path}`); return true; } catch { return false; }
+};
+const oldSources = ['app/daily.mts', 'app/questions.mts'].every(has);
+const currentSources = ['src/app/daily.mts', 'src/app/questions.mts'].every(has);
+if (oldSources === currentSources) throw new Error(`proof: ${base} must contain exactly one supported source layout`);
 
 const touched = gitDataChangesAtCommit(context, commit);
 if (touched.length) {
@@ -41,7 +47,8 @@ try {
   const map = resolve(there, `.cache/${city}/map.pmtiles`);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', map);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', map);
-  before = await proofOf(there, today, selected, { allowLegacyMissingCityName: true });
+  const historicalProof = oldSources ? proofOfHistoricalAppLayout : proofOf;
+  before = await historicalProof(there, today, selected, { allowLegacyMissingCityName: true });
 } finally {
   git('worktree', 'remove', '--force', there);
 }

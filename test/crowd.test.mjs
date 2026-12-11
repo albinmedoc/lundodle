@@ -4,8 +4,8 @@ import {
   BINS, EXACT_BELOW, aside, beatenText, belowText, columns, countBelow, counted, field, highlight, highlightText,
   pausedText, place, pollDelay, posted, practiceTip, rankLabel, recentOthers, shown, standing, strongest, strongestText, summarize, tally, waiting,
   UNLOCK, unlockedText, unlocks,
-} from '../app/crowd.mts';
-import { SET_SIZE } from '../app/daily.mts';
+} from '../src/app/crowd.mts';
+import { SET_SIZE } from '../src/app/daily.mts';
 
 const at = (players, rank, tied = 0) => ({ players, you: { total: 500, scores: [], above: rank - 1, below: players - rank - tied } });
 const rowsOf = (totals, scores = () => []) => totals.map((total, i) => ({ total, scores: scores(i) }));

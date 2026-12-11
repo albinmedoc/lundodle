@@ -1,6 +1,6 @@
-import { dailySet, laterKey } from '../../app/daily.mts';
-import type { Made, MadeDay } from '../../types/game.ts';
-import type { Quiz } from '../../types/data.ts';
+import { dailySet, laterKey } from '../../src/app/daily.mts';
+import type { Made, MadeDay } from '../../src/types/game.ts';
+import type { Quiz } from '../../src/types/data.ts';
 import { quizCity } from './quiz.mts';
 
 type Check = (quiz: Quiz, day: string, entry: MadeDay) => string[];

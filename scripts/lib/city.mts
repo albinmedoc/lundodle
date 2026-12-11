@@ -2,8 +2,8 @@ import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, re
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../app/city.mts';
-import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
+import { validateDisplayString, validateDomain, validateGameCity, validateRepository, validateRuntimeCity, validateSafeIdentifier } from '../../src/app/city.mts';
+import type { CityConfig, GameCityConfig, RuntimeCityConfig } from '../../src/types/city.ts';
 import { acquireBuildLock } from './build-lock.mts';
 import { assertCitySourceContent as assertSourceContent } from './city-source-content.mts';
 

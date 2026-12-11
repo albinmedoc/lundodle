@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PALETTE } from '../app/palette.mts';
-import { dailySet, guestDay, laterKey } from '../app/daily.mts';
-import { TYPES } from '../app/questions.mts';
-import { unlockedText } from '../app/crowd.mts';
-import { storageKeys } from '../app/storage.mts';
+import { PALETTE } from '../src/app/palette.mts';
+import { dailySet, guestDay, laterKey } from '../src/app/daily.mts';
+import { TYPES } from '../src/app/questions.mts';
+import { unlockedText } from '../src/app/crowd.mts';
+import { storageKeys } from '../src/app/storage.mts';
 import { guess, site, underway } from './browser.mjs';
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';

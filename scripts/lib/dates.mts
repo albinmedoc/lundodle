@@ -1,5 +1,5 @@
 import { SOONEST } from './made.mts';
-import type { Core, Days, PlaceEntry } from '../../types/data.ts';
+import type { Core, Days, PlaceEntry } from '../../src/types/data.ts';
 
 type Dated = { file: string, day: string, name?: string, what: unknown };
 type Tree = { core?: Core | null, places?: { places: PlaceEntry[] } | null, days?: Days | null };

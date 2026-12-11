@@ -1,6 +1,6 @@
-import { validateRuntimeCity } from '../../app/city.mts';
-import type { Quiz } from '../../types/data.ts';
-import type { RuntimeCityConfig } from '../../types/city.ts';
+import { validateRuntimeCity } from '../../src/app/city.mts';
+import type { Quiz } from '../../src/types/data.ts';
+import type { RuntimeCityConfig } from '../../src/types/city.ts';
 
 export function quizCity(quiz: Pick<Quiz, 'city'>) {
   try {

@@ -33,9 +33,9 @@ An unreleased empty shell such as Lund intentionally fails `prepare.mjs` and `bu
 
 ```mermaid
 flowchart TD
-    SharedApp["Shared browser source\napp/"] --> Prepare
-    Builder["Shared day builder\nbygg/"] --> Assemble
-    Worker["Shared Worker\nworker/"] --> DeployOnly["Deployed separately by Wrangler"]
+    SharedApp["Shared browser source\nsrc/app/"] --> Prepare
+    Builder["Shared day builder\nsrc/day-builder/"] --> Assemble
+    Worker["Shared Worker\nsrc/worker/"] --> DeployOnly["Deployed separately by Wrangler"]
     CityProfile["CityConfig and branding\ncities/city-id/"] --> Prepare
     Editorial["Editorial sources\ncities/city-id/learn and places"] --> Quiz
     Bbox["bbox.json and map zoom"] --> Style
@@ -84,12 +84,12 @@ flowchart TD
 
 | Public URL | Source |
 |---|---|
-| `/` | Shared `app/`, with `index.template.html` rendered for the selected city. |
+| `/` | Shared `src/app/`, with `index.template.html` rendered for the selected city. |
 | `/icons/*`, `/manifest.webmanifest` | Generated branding under `build/<id>/app/`. |
 | **/style.json** | `build/<id>/style.json`. |
 | `/data/quiz.json` | `build/<id>/data/quiz.json`. |
 | `/map.pmtiles` | `.cache/<id>/map.pmtiles`. |
-| `/bygg/` | Shared `bygg/` source. |
+| `/bygg/` | Shared `src/day-builder/` source. |
 | **/bygg/data/all.json** | `build/<id>/data/quiz-all.json`. |
 | **/bygg/data/longlist.json** | `cities/<id>/places/longlist.json`. |
 
@@ -138,11 +138,11 @@ flowchart TD
     Activate --> Offline["Cache-first same-origin GET; navigation shell fallback"]
 ```
 
-`app/boot.mts` validates HTML identity before map or quiz work, derives city-owned storage keys, registers the service worker, downloads `/map.pmtiles`, initializes PMTiles and MapLibre, and exposes the map-load promise. `app/app.ts` then loads and validates the quiz, compares its identity with the bootstrap attributes, assigns runtime state, and generates or resumes the daily set.
+`src/app/boot.mts` validates HTML identity before map or quiz work, derives city-owned storage keys, registers the service worker, downloads `/map.pmtiles`, initializes PMTiles and MapLibre, and exposes the map-load promise. `src/app/app.ts` then loads and validates the quiz, compares its identity with the bootstrap attributes, assigns runtime state, and generates or resumes the daily set.
 
-The service worker source is `app/sw.js`; `scripts/build-site.mjs` stamps its city ID, code hash, and map hash. Installation waits for every required cache write and rejects atomically on failure. Activation deletes stale owned versioned code and map caches, preserves the selected city's unversioned steady cache, and opens that unversioned steady cache when it does not yet exist. Malmö retains intentional historical cache names for existing users; non-Malmö cities use delimiter-safe `city:<id>:...` names (`app/sw.js`, `app/storage.mts`).
+The service worker source is `src/app/sw.js`; `scripts/build-site.mjs` stamps its city ID, code hash, and map hash. Installation waits for every required cache write and rejects atomically on failure. Activation deletes stale owned versioned code and map caches, preserves the selected city's unversioned steady cache, and opens that unversioned steady cache when it does not yet exist. Malmö retains intentional historical cache names for existing users; non-Malmö cities use delimiter-safe `city:<id>:...` names (`src/app/sw.js`, `src/app/storage.mts`).
 
-For same-origin GET requests outside `/live/`, `/dev/`, and `/bygg/`, the worker checks the city code or map cache first, supports byte-range responses for cached PMTiles, fetches and opportunistically caches misses, and falls back to the cached shell for failed navigation. The boot rescue path can unregister a stuck worker and remove only the selected city's stale code/state caches while preserving its map cache and every other city's caches (`app/boot.mts`, `app/sw.js`).
+For same-origin GET requests outside `/live/`, `/dev/`, and `/bygg/`, the worker checks the city code or map cache first, supports byte-range responses for cached PMTiles, fetches and opportunistically caches misses, and falls back to the cached shell for failed navigation. The boot rescue path can unregister a stuck worker and remove only the selected city's stale code/state caches while preserving its map cache and every other city's caches (`src/app/boot.mts`, `src/app/sw.js`).
 
 ## Result submission and aggregate publication
 
@@ -166,9 +166,9 @@ sequenceDiagram
     R2-->>UI: Cacheable day/set JSON
 ```
 
-The browser stores its raw random player ID under a city-scoped `localStorage` key, alongside local round progress and posted-result metadata (`app/storage.mts`, `app/sent.mts`). `app/sent.mts` sends that raw ID with the result and retries the `/api/result` POST once for transient failures. The Worker validates the ID and computes its SHA-256 hash before any D1 storage, so D1 never stores the browser's raw player ID (`worker/results.mts`). D1 is the mutable source for individual results, streak calculation, and aggregate rows. R2 contains public aggregate snapshots written by `worker/live.mts`; a scheduled Worker catch-up runs each minute according to the city Wrangler config.
+The browser stores its raw random player ID under a city-scoped `localStorage` key, alongside local round progress and posted-result metadata (`src/app/storage.mts`, `src/app/sent.mts`). `src/app/sent.mts` sends that raw ID with the result and retries the `/api/result` POST once for transient failures. The Worker validates the ID and computes its SHA-256 hash before any D1 storage, so D1 never stores the browser's raw player ID (`src/worker/results.mts`). D1 is the mutable source for individual results, streak calculation, and aggregate rows. R2 contains public aggregate snapshots written by `src/worker/live.mts`; a scheduled Worker catch-up runs each minute according to the city Wrangler config.
 
-The Worker returns an R2 poll URL only when `LIVE` and `LIVE_URL` are configured. The browser polls that URL with increasing delays and pauses when hidden (`app/sent.mts`, `app/crowd.mts`). This keeps result writes and private per-player lookup on `/api/result`, while high-volume public aggregate reads use R2.
+The Worker returns an R2 poll URL only when `LIVE` and `LIVE_URL` are configured. The browser polls that URL with increasing delays and pauses when hidden (`src/app/sent.mts`, `src/app/crowd.mts`). This keeps result writes and private per-player lookup on `/api/result`, while high-volume public aggregate reads use R2.
 
 ## Local development server
 
@@ -186,7 +186,7 @@ Do not treat `dev/` as production output. It is an additional local mount only, 
 | Path | Lifecycle |
 |---|---|
 | `cities/<id>/...` | Tracked source; edit deliberately. |
-| `app/vendor/`, `app/glyphs/`, `app/sprite/` | Fetched shared browser assets used by preparation. |
+| `src/app/vendor/`, `src/app/glyphs/`, `src/app/sprite/` | Fetched shared browser assets used by preparation. |
 | `build/<id>/style.json` | Generated map style. |
 | `build/<id>/data/quiz.json` | Generated normal-game payload with validated runtime city metadata. |
 | `build/<id>/data/quiz-all.json` | Generated all-content payload for builder/editorial use. |

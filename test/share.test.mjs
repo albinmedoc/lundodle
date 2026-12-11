@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sv } from '../app/text/sv.mts';
+import { sv } from '../src/app/text/sv.mts';
 
 test('report links use the explicit repository and preserve the exact body', async () => {
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   Object.defineProperty(globalThis, 'document', { configurable: true, value: { getElementById: () => ({ addEventListener() {} }) } });
   try {
-    const { reportLink } = await import(`../app/share.mts?report=${Date.now()}`);
+    const { reportLink } = await import(`../src/app/share.mts?report=${Date.now()}`);
     const malmo = new URL(reportLink('OskarDamkjaer/malmodle', '2026-10-10', 'Test Agent'));
     const lund = new URL(reportLink('owner/lundodle', '2026-10-10', 'Test Agent'));
     assert.equal(malmo.origin + malmo.pathname, 'https://github.com/OskarDamkjaer/malmodle/issues/new');

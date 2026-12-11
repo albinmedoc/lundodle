@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const MIGRATIONS = 'worker/migrations';
+const MIGRATIONS = 'src/worker/migrations';
 
 type Value = null | number | bigint | string | NodeJS.ArrayBufferView;
 type Local = { sql: string, args: Value[] };

@@ -1,4 +1,4 @@
-import { bounds, distanceTo, offset } from '../../app/geo.mjs';
+import { bounds, distanceTo, offset } from '../../src/app/geo.mjs';
 
 const TOUCH_M = 30;
 const DOMINANCE = 1.4;

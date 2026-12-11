@@ -1,16 +1,16 @@
 export const identityExceptions = [
-  { file: 'app/storage.mts', reason: 'Malmö browser storage and cache keys are a byte-compatible legacy contract.', lines: [
+  { file: 'src/app/storage.mts', reason: 'Malmö browser storage and cache keys are a byte-compatible legacy contract.', lines: [
     "const legacy = id === 'malmo' && storageNamespace === 'malmodle';",
     "mapCache: id === 'malmo' && legacy ? 'malmo-map' : `city:${id}:${storageNamespace}:map`,",
     "const code = identity.id === 'malmo' ? new RegExp(`^malmo-code-${VERSION}$`) : new RegExp(`^city:${identity.id}:code:${VERSION}$`);",
     "const steady = identity.id === 'malmo' ? 'malmo-steady' : `city:${identity.id}:steady`;",
     "const LEGACY_BUILDER_PREFIX = 'malmodle-bygg';",
   ] },
-  { file: 'app/sw.js', reason: 'The service worker must recognize already-installed Malmö cache names.', lines: [
+  { file: 'src/app/sw.js', reason: 'The service worker must recognize already-installed Malmö cache names.', lines: [
     "const ownedCode = (name) => CITY === 'malmo' ? new RegExp(`^malmo-code-${version}$`).test(name) : new RegExp(`^city:${CITY}:code:${version}$`).test(name);",
     "const ownedMap = (name) => CITY === 'malmo' ? new RegExp(`^malmo-map-${version}$`).test(name) : new RegExp(`^city:${CITY}:map:${version}$`).test(name);",
   ] },
-  { file: 'bygg/send.ts', reason: 'Existing submitted drafts use the Malmö player identity.', lines: [
+  { file: 'src/day-builder/send.ts', reason: 'Existing submitted drafts use the Malmö player identity.', lines: [
     "const LEGACY_MALMO_IDENTITY = { id: 'malmo', storageNamespace: 'malmodle' };",
     'const body = draft(playerId(LEGACY_MALMO_IDENTITY));',
   ] },

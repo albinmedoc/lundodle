@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { distanceTo } from '../app/geo.mjs';
+import { distanceTo } from '../src/app/geo.mjs';
 import { arg, cityArg } from './lib/args.mts';
 import { cityContext, explicitPath, generatedOrExplicitPath, readCityJson } from './lib/city.mts';
 import { mapAssets } from './lib/map-assets.mts';

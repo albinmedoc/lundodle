@@ -37,11 +37,11 @@ test('the map cache is named after the map alone', () => {
 });
 
 test('the worker in the repo carries the names the build replaces for each city', () => {
-  const stamped = stampWorker(readFileSync('app/sw.js', 'utf8'), 'malmo', 'abc123abc123', 'def456def456');
+  const stamped = stampWorker(readFileSync('src/app/sw.js', 'utf8'), 'malmo', 'abc123abc123', 'def456def456');
   assert.match(stamped, /^const CODE = 'malmo-code-abc123abc123';$/m);
   assert.match(stamped, /^const MAP = 'malmo-map-def456def456';$/m);
   assert.match(stamped, /^const STEADY = 'malmo-steady';$/m);
-  const lund = stampWorker(readFileSync('app/sw.js', 'utf8'), 'lund', '111111111111', '222222222222');
+  const lund = stampWorker(readFileSync('src/app/sw.js', 'utf8'), 'lund', '111111111111', '222222222222');
   assert.match(lund, /^const CODE = 'city:lund:code:111111111111';$/m);
   assert.match(lund, /^const MAP = 'city:lund:map:222222222222';$/m);
   assert.match(lund, /^const STEADY = 'city:lund:steady';$/m);
@@ -49,7 +49,7 @@ test('the worker in the repo carries the names the build replaces for each city'
 });
 
 test('worker stamping rejects ambiguous, commented, malformed and partly stamped declarations', () => {
-  const base = readFileSync('app/sw.js', 'utf8');
+  const base = readFileSync('src/app/sw.js', 'utf8');
   const stamp = (source) => stampWorker(source, 'lund', '111111111111', '222222222222');
   for (const source of [
     `// const CITY = 'city';\n${base.replace("const CITY = 'city';", "const CITY = 'lund';")}`,

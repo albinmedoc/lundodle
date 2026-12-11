@@ -1,8 +1,8 @@
 const root = new URL('../../', import.meta.url);
 const dirs = [
-  { url: '/bygg/', dir: 'bygg' },
+  { url: '/bygg/', dir: 'src/day-builder' },
   { url: '/dev/', dir: 'dev' },
-  { url: '/', dir: 'app' },
+  { url: '/', dir: 'src/app' },
 ];
 const served = dirs.map((m) => new URL(`${m.dir}/`, root).href);
 

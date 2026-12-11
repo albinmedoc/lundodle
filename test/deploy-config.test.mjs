@@ -15,10 +15,10 @@ function profile(id, domain) {
 function config(id, domain, databaseId = `${id}-database`, bucket = `${id}-bucket`) {
   return {
     name: `${id}dle`,
-    main: '../../worker/index.mts',
+    main: '../../src/worker/index.mts',
     compatibility_date: '2026-09-01',
     assets: { directory: `../../build/${id}/site`, binding: 'ASSETS', run_worker_first: ['/api/*'] },
-    d1_databases: [{ binding: 'DB', database_name: `${id}dle`, database_id: databaseId, migrations_dir: '../../worker/migrations' }],
+    d1_databases: [{ binding: 'DB', database_name: `${id}dle`, database_id: databaseId, migrations_dir: '../../src/worker/migrations' }],
     r2_buckets: [{ binding: 'LIVE', bucket_name: bucket }],
     vars: { LIVE_URL: `https://data.${domain}` },
     observability: { enabled: true },
@@ -29,9 +29,9 @@ function config(id, domain, databaseId = `${id}-database`, bucket = `${id}-bucke
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'deploy-config-'));
-  mkdirSync(join(root, 'worker/migrations'), { recursive: true });
+  mkdirSync(join(root, 'src/worker/migrations'), { recursive: true });
   mkdirSync(join(root, 'cities'), { recursive: true });
-  writeFileSync(join(root, 'worker/index.mts'), 'export default {}');
+  writeFileSync(join(root, 'src/worker/index.mts'), 'export default {}');
   writeFileSync(join(root, 'cities/released.json'), JSON.stringify(['alpha', 'beta']));
   for (const [id, domain] of [['alpha', 'alpha.test'], ['beta', 'beta.test']]) {
     mkdirSync(join(root, `cities/${id}`), { recursive: true });

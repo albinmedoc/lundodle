@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { chromium, launch, serve } from './browser.mjs';
 
-const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', '.cache/malmo/map.pmtiles', 'app/vendor/maplibre-gl.mjs'];
+const NEEDED = ['build/malmo/style.json', 'build/malmo/data/quiz.json', '.cache/malmo/map.pmtiles', 'src/app/vendor/maplibre-gl.mjs'];
 const missing = NEEDED.filter((path) => !existsSync(path));
 const skip = !chromium ? 'playwright is not installed' : missing.length ? `missing: ${missing.join(', ')}` : false;
 const PORT = 13500 + process.pid % 500;

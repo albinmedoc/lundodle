@@ -1,8 +1,8 @@
-import { contains, metersBetween } from '../../../app/geo.mjs';
+import { contains, metersBetween } from '../../../src/app/geo.mjs';
 import { PLACE_LABEL, curatedOf, placesOf } from './places.mts';
 import { roundCoords } from './shapes.mts';
-import type { Decoy, Item } from '../../../types/game.ts';
-import type { Bounds, Candidate, Inputs, PlaceEntry } from '../../../types/data.ts';
+import type { Decoy, Item } from '../../../src/types/game.ts';
+import type { Bounds, Candidate, Inputs, PlaceEntry } from '../../../src/types/data.ts';
 import type { Game } from './assemble.mts';
 import type { Version } from './places.mts';
 

@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dailySet, laterKey, setId } from '../../app/daily.mts';
-import type { Played, Quiz } from '../../types/data.ts';
+import { dailySet, laterKey, setId } from '../../src/app/daily.mts';
+import type { Played, Quiz } from '../../src/types/data.ts';
 import { readJson } from './args.mts';
 import type { CityContext } from './city.mts';
 import { runtimeCityConfig } from './city.mts';

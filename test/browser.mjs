@@ -2,7 +2,7 @@ import { after, before } from 'node:test';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { storageKeys } from '../app/storage.mts';
+import { storageKeys } from '../src/app/storage.mts';
 import { shiftClock, shiftTo } from '../scripts/lib/clock.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 
@@ -80,9 +80,9 @@ const NEEDED = [
   TEST_CONTEXT.buildPath('app/icons'),
   TEST_CONTEXT.buildPath('app/manifest.webmanifest'),
   TEST_CONTEXT.cachePath('map.pmtiles'),
-  TEST_CONTEXT.path('app/vendor/maplibre-gl.mjs'),
-  TEST_CONTEXT.path('app/glyphs'),
-  TEST_CONTEXT.path('app/sprite'),
+  TEST_CONTEXT.path('src/app/vendor/maplibre-gl.mjs'),
+  TEST_CONTEXT.path('src/app/glyphs'),
+  TEST_CONTEXT.path('src/app/sprite'),
 ];
 
 export function site() {

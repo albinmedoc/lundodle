@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DRAFT_KEY, storageKeys } from '../app/storage.mts';
+import { DRAFT_KEY, storageKeys } from '../src/app/storage.mts';
 import { playThrough, serve, site, underway } from './browser.mjs';
 
 const at = site();

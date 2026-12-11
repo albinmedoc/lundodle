@@ -1,4 +1,4 @@
-import { dateKey } from '../app/daily.mts';
+import { dateKey } from '../src/app/daily.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';
 import { arg, cityArg, readJson } from './lib/args.mts';
 import { cityContext, readCityJson, runtimeCityConfig, writeCityText } from './lib/city.mts';

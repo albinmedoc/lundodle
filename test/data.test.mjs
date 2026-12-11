@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { GROUP, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../app/daily.mts';
-import { contains, distanceTo } from '../app/geo.mjs';
-import { TYPES } from '../app/questions.mts';
+import { GROUP, PRACTICE, PRACTICE_SIZE, SHOWN_GAP, dailySet, dateKey, decoysOn, lasting, laterKey, practiceSet, setId } from '../src/app/daily.mts';
+import { contains, distanceTo } from '../src/app/geo.mjs';
+import { TYPES } from '../src/app/questions.mts';
 import { WAIT } from '../scripts/lib/made.mts';
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chartDescription, invite, scorePrefix } from '../app/chart.mts';
+import { chartDescription, invite, scorePrefix } from '../src/app/chart.mts';
 
 test('score prefixes keep mine precedence and attempt truthiness at the chart call site', () => {
   assert.equal(scorePrefix({ mine: true, attempt: 3 }), 'Du, ');

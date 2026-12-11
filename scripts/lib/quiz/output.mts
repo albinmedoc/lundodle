@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { Decoy } from '../../../types/game.ts';
-import type { Quiz } from '../../../types/data.ts';
+import type { Decoy } from '../../../src/types/game.ts';
+import type { Quiz } from '../../../src/types/data.ts';
 
 export function quitOn(problems: string[]): void {
   if (!problems.length) return;

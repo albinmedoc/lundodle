@@ -570,7 +570,7 @@ test('validator-bypass mutations reach the child-process sentinel in prepare and
     const { root, context } = fixture();
     const { signals, preload } = sentinel(root);
     try {
-      for (const directory of ['scripts', 'app', 'types']) cpSync(resolve(directory), join(root, directory), { recursive: true });
+      for (const directory of ['scripts', 'src']) cpSync(resolve(directory), join(root, directory), { recursive: true });
       writeJson(context, 'learn/about.json', []);
       const entry = join(root, 'scripts', script);
       const original = readFileSync(entry, 'utf8');

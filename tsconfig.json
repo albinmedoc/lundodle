@@ -20,27 +20,27 @@
     "skipLibCheck": true,
     "paths": {
       "/bygg/*": [
-        "./bygg/*"
+        "./src/day-builder/*"
       ],
       "/dev/*": [
         "./dev/*"
       ],
       "/*": [
-        "./app/*"
+        "./src/app/*"
       ]
     }
   },
   "include": [
-    "app/**/*.mts",
-    "app/**/*.ts",
-    "bygg/**/*.mts",
-    "bygg/**/*.ts",
-    "worker/**/*.mts",
+    "src/app/**/*.mts",
+    "src/app/**/*.ts",
+    "src/day-builder/**/*.mts",
+    "src/day-builder/**/*.ts",
+    "src/worker/**/*.mts",
     "scripts/**/*.mts",
     "test/**/*.mts",
-    "types/**/*.ts"
+    "src/types/**/*.ts"
   ],
   "exclude": [
-    "app/vendor"
+    "src/app/vendor"
   ]
 }

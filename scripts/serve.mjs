@@ -9,9 +9,9 @@ import { shiftClock } from './lib/clock.mts';
 import { built, sourceFor } from './lib/strip.mts';
 import { localD1 } from './lib/d1.mts';
 import { localR2 } from './lib/r2.mts';
-import { dailySet, dateKey, random, setId } from '../app/daily.mts';
-import worker from '../worker/index.mts';
-import { catchUp } from '../worker/live.mts';
+import { dailySet, dateKey, random, setId } from '../src/app/daily.mts';
+import worker from '../src/worker/index.mts';
+import { catchUp } from '../src/worker/live.mts';
 import { arg, cityArg, numberArg, readJson } from './lib/args.mts';
 import { cityContext, cityFileExists, readCityFile, readGeneratedFile, runtimeCityConfig } from './lib/city.mts';
 import { assertQuizCity } from './lib/quiz.mts';
@@ -41,7 +41,7 @@ const required = siteMounts.filter((mount) => ['/style.json', '/data/quiz.json',
 const missing = required.map((mount) => mount.file ?? mount.dir).filter((path) => !existsSync(path));
 if (missing.length) throw new Error(`missing selected city artifacts: ${missing.join(', ')}`);
 assertQuizCity(readJson(context.buildPath('data/quiz-all.json')), selected);
-const index = renderTemplate(readFileSync(context.path('app/index.template.html'), 'utf8'), siteModel(city));
+const index = renderTemplate(readFileSync(context.path('src/app/index.template.html'), 'utf8'), siteModel(city));
 const db = localD1(dbPath);
 if (shift) shiftClock(shift);
 const assets = {
@@ -149,12 +149,12 @@ function stampedWorker() {
   const code = createHash('sha256').update(String(releases));
   const map = createHash('sha256');
   for (const file of [...new Set(mounts.flatMap(served))].sort()) {
-    if (file === join('app', 'sw.js')) continue;
+    if (file === context.path('src/app/sw.js')) continue;
     branding.assertDirectories();
     const { size, mtimeMs } = statSync(file);
     (file.endsWith('.pmtiles') ? map : code).update(`${file}\0${size}\0${mtimeMs}\0`);
   }
-  return stampWorker(readFileSync(context.path('app/sw.js'), 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
+  return stampWorker(readFileSync(context.path('src/app/sw.js'), 'utf8'), city.id, code.digest('hex').slice(0, 12), map.digest('hex').slice(0, 12));
 }
 
 async function live(res, url) {

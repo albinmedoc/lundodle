@@ -1,7 +1,7 @@
 import { dissolve, interiorPoint } from '../geo.mjs';
 import { roundCoords, simplifyPolygonal } from './shapes.mts';
-import type { Item, Region } from '../../../types/game.ts';
-import type { District, Inputs, Polygonal, Text } from '../../../types/data.ts';
+import type { Item, Region } from '../../../src/types/game.ts';
+import type { District, Inputs, Polygonal, Text } from '../../../src/types/data.ts';
 import type { Fail } from './inputs.mts';
 
 const REGION_SIMPLIFY_M = 20;

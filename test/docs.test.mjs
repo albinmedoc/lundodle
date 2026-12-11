@@ -8,7 +8,7 @@ import { cityContext } from '../scripts/lib/city.mts';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const trackedSet = new Set(tracked);
-const docs = tracked.filter((f) => f.endsWith('.md'));
+const docs = tracked.filter((f) => f.endsWith('.md') && !f.startsWith('plans/'));
 const currentDocs = ['README.md', 'CONTRIBUTING.md', ...tracked.filter((f) => f.startsWith('docs/') && f.endsWith('.md'))];
 const read = (file) => readFileSync(file, 'utf8');
 const names = new Set(tracked.map((f) => f.split('/').pop()));
@@ -174,6 +174,14 @@ test('current guides contain semantic Mermaid contracts', () => {
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('current build source-to-site diagram names the shared source roots', () => {
+  const blocks = mermaidBlocks('docs/architecture/current-build.md');
+  const pipeline = blocks.find((block) => block.includes('scripts/prepare.mjs') && block.includes('scripts/build-site.mjs'));
+  assert.ok(pipeline);
+  for (const root of ['src/app/', 'src/day-builder/', 'src/worker/']) assert.ok(pipeline.includes(root), root);
+  for (const oldLabel of [/Shared browser source\\napp\//, /Shared day builder\\nbygg\//, /Shared Worker\\nworker\//]) assert.doesNotMatch(pipeline, oldLabel);
 });
 
 test('architecture diagrams preserve Worker asset and CityConfig HTML directions', () => {

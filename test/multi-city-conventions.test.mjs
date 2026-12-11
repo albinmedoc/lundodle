@@ -10,7 +10,8 @@ import { pathBoundaryViolations, uiLiteralViolations } from './support/architect
 import { identityExceptions, pathExceptions } from './support/architecture-exceptions.mjs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).trim().split('\n');
-const shared = tracked.filter((file) => /^(app|worker|bygg|scripts|types)\//.test(file) && /\.(?:html|js|mjs|ts|mts)$/.test(file));
+const sharedRoots = ['src/app', 'src/day-builder', 'src/worker', 'src/types', 'scripts'];
+const shared = tracked.filter((file) => sharedRoots.some((root) => file.startsWith(`${root}/`)) && /\.(?:html|js|mjs|ts|mts)$/.test(file));
 const read = (file) => readFileSync(file, 'utf8');
 
 
@@ -144,14 +145,14 @@ test('every released city has config, bounds, source data, branding and deployme
 });
 
 test('the site template uses exactly the production model keys', () => {
-  const template = read('app/index.template.html');
+  const template = read('src/app/index.template.html');
   const used = [...template.matchAll(/{{([A-Za-z][A-Za-z0-9]*)}}/g)].map((match) => match[1]);
   const known = Object.keys(siteModel(cityContext('malmo').config));
   assert.deepEqual([...new Set(used)].sort(), known.sort());
 });
 
 test('shared template UI copy is supplied by the Swedish text catalog', () => {
-  const template = read('app/index.template.html');
+  const template = read('src/app/index.template.html');
   const text = template.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
   const literals = text.replace(/{{[A-Za-z][A-Za-z0-9]*}}/g, ' ').match(/[A-Za-zÅÄÖåäö]+/g) ?? [];
   assert.deepEqual(literals, ['i']);
@@ -161,7 +162,7 @@ test('shared template UI copy is supplied by the Swedish text catalog', () => {
     if (!identity.has(key)) assert.match(source, new RegExp(`${key}: sv\\.site\\.`), key);
   }
   const directCopy = shared
-    .filter((name) => name.startsWith('app/') && /\.(?:js|mjs|ts|mts)$/.test(name) && name !== 'app/text/sv.mts')
+    .filter((name) => name.startsWith('src/app/') && /\.(?:js|mjs|ts|mts)$/.test(name) && name !== 'src/app/text/sv.mts')
     .flatMap((file) => uiLiteralViolations(file, read(file)));
   assert.deepEqual(directCopy, []);
 });

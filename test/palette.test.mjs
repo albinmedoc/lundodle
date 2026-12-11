@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { PALETTE, paintFor } from '../app/palette.mts';
+import { PALETTE, paintFor } from '../src/app/palette.mts';
 import { readJson } from '../scripts/lib/args.mts';
 
 const STYLE = 'build/malmo/style.json';

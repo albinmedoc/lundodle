@@ -1,4 +1,4 @@
-import { dateKey, laterKey } from '../app/daily.mts';
+import { dateKey, laterKey } from '../src/app/daily.mts';
 import { AHEAD, behind } from './lib/live.mts';
 import { SOONEST } from './lib/made.mts';
 import { arg, readJson, requiredCityArg } from './lib/args.mts';

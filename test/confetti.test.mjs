@@ -15,7 +15,7 @@ async function open(options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 2, ...options });
   await context.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/confetti.js') return route.fulfill({ contentType: 'text/javascript', body: built('app/confetti.ts') });
+    if (path === '/confetti.js') return route.fulfill({ contentType: 'text/javascript', body: built('src/app/confetti.ts') });
     return route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>.confetti { position: fixed; inset: 0; width: 100%; height: 100%; }</style><body></body>' });
   });
   const page = await context.newPage();

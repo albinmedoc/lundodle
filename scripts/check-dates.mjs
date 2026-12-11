@@ -1,4 +1,4 @@
-import { dateKey } from '../app/daily.mts';
+import { dateKey } from '../src/app/daily.mts';
 import { DATED, dateProblems, label } from './lib/dates.mts';
 import { PLAYED } from './lib/played.mts';
 import { arg, cityArg } from './lib/args.mts';

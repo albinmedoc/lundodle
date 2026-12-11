@@ -6,14 +6,14 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { dailySet, setId } from '../app/daily.mts';
+import { dailySet, setId } from '../src/app/daily.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { devAssetsTag } from '../scripts/lib/dev-assets.mts';
 import { validateDevAsset } from '../scripts/lib/map-asset-validation.mts';
 
 const FIXTURE = resolve('test/fixtures/city');
 const NETWORK_DISABLED = resolve('test/fixtures/network-disabled.mjs');
-const ENGINE = ['app', 'bygg', 'scripts', 'types'];
+const ENGINE = ['src', 'scripts'];
 const GENERATED = ['data/districts.geojson', 'cache/map.pmtiles', 'cache/streets.json', 'cache/shapes.json'];
 const APP_ASSETS = [
   ...['maplibre-gl.mjs', 'maplibre-gl-shared.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css', 'pmtiles.js'].map((name) => `vendor/${name}`),
@@ -110,7 +110,7 @@ function seedGenerated(root, id, overrides = new Map()) {
 
 function installAppAssets(root) {
   for (const name of APP_ASSETS) {
-    const target = join(root, 'app', name);
+    const target = join(root, 'src/app', name);
     mkdirSync(dirname(target), { recursive: true });
     cpSync(join(FIXTURE, 'generated/app', name), target);
   }
@@ -311,7 +311,7 @@ test('temporary control city has distinct editorial and generated sentinels', ()
 test('missing app prerequisite attempts fetch under the network-disabled preload', () => {
   const root = isolatedRoot();
   try {
-    rmSync(join(root, 'app/vendor/maplibre-gl.mjs'));
+    rmSync(join(root, 'src/app/vendor/maplibre-gl.mjs'));
     const result = spawnSync(process.execPath, [join(root, 'scripts/fetch-app-assets.mjs')], {
       cwd: root, env: offlineEnv(root), encoding: 'utf8',
     });

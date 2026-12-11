@@ -6,8 +6,8 @@ import { placeItems } from './places.mts';
 import { onShape, roundCoords } from './shapes.mts';
 import { streetItems, streetPieces } from './streets.mts';
 import { streetviews } from './streetview.mts';
-import type { Item, Made, Position } from '../../../types/game.ts';
-import type { Inputs, Sources } from '../../../types/data.ts';
+import type { Item, Made, Position } from '../../../src/types/game.ts';
+import type { Inputs, Sources } from '../../../src/types/data.ts';
 import type { Fail } from './inputs.mts';
 import type { Version } from './places.mts';
 

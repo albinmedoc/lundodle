@@ -1,7 +1,7 @@
-import { closest, contains } from '../../../app/geo.mjs';
+import { closest, contains } from '../../../src/app/geo.mjs';
 import { bboxOf } from '../geo.mjs';
 import { layerLines } from './streets.mts';
-import type { Geometry, Item, Position } from '../../../types/game.ts';
+import type { Geometry, Item, Position } from '../../../src/types/game.ts';
 import type { Pieces } from './streets.mts';
 
 type Segment = [Position, Position];

@@ -37,7 +37,7 @@ as a new version, which is how the tests release.
 ## The day builder
 
 `/bygg/` is the day builder, also at malmodle.se/bygg. The end screen links to
-it on a day a player earns it (`UNLOCK` in `app/crowd.mts`). A finished day
+it on a day a player earns it (`UNLOCK` in `src/app/crowd.mts`). A finished day
 is sent to the Worker, which stores it in the `handmade` table under the same
 player key as that browser's results. The builder stays out of the offline
 worker and out of the name of the game's code cache, so changing it never
@@ -82,7 +82,7 @@ The data paths below are relative to the selected `cities/<city>/` profile.
   page on malmo.se, or the place's own site, with English Wikipedia where
   there is no Swedish article. A place without a link gets one to Google Maps
   instead, and a street, area or bridge none (`readMore` in
-  `app/questions.mts`).
+  `src/app/questions.mts`).
 - `learn/regions.json`: the delområden in each of the ten stadsdelar. The
   build merges them into the outlines a chain is asked within.
 - `places/places.json`: the places the game asks about, each with its
@@ -198,7 +198,7 @@ day, so it never posts a result or counts as a player. `TEST_CITY`, `SITE`,
 ## Hosting
 
 The site and its API run as one Cloudflare Worker (`cities/<city>/wrangler.jsonc`): the
-built site as static assets, `worker/` for `/api/`, a D1 database for the
+built site as static assets, `src/worker/` for `/api/`, a D1 database for the
 results, and an R2 bucket at data.malmodle.se for the day's numbers the end
 screen polls. Setting up the bucket is in `plans/live.md`.
 
@@ -222,7 +222,7 @@ API: the post is refused, and the end screen leaves the comparison out.
 
 A player gets a new build the next time they open the site: the page switches
 to it and reloads if nothing has been answered since it loaded, or else once
-it is hidden (`app/sw.js`, and the handshake in `app/boot.mts`).
+it is hidden (`src/app/sw.js`, and the handshake in `src/app/boot.mts`).
 
 `.github/workflows/watch.yml` checks the live site: that the page and
 `quiz.json` load, that the Worker answers a bad post with 400, that the live

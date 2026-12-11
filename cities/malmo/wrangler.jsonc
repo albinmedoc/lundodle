@@ -1,6 +1,6 @@
 {
   "name": "malmodle",
-  "main": "../../worker/index.mts",
+  "main": "../../src/worker/index.mts",
   "compatibility_date": "2026-09-01",
   "assets": {
     "directory": "../../build/malmo/site",
@@ -12,7 +12,7 @@
       "binding": "DB",
       "database_name": "malmodle",
       "database_id": "73570ba5-c319-498d-913f-ed6beea9915f",
-      "migrations_dir": "../../worker/migrations"
+      "migrations_dir": "../../src/worker/migrations"
     }
   ],
   "r2_buckets": [

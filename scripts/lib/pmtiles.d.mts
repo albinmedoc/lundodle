@@ -1,4 +1,4 @@
-import type { Geometry } from '../../types/game.ts';
+import type { Geometry } from '../../src/types/game.ts';
 
 type At = { z: number, x: number, y: number };
 type Properties = Record<string, any>;

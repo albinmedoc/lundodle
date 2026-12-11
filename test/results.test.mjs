@@ -1,20 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseResult, playerKey, postResult } from '../worker/results.mts';
-import { catchUp, fileKey } from '../worker/live.mts';
+import { parseResult, playerKey, postResult } from '../src/worker/results.mts';
+import { catchUp, fileKey } from '../src/worker/live.mts';
 import { localR2 } from '../scripts/lib/r2.mts';
-import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../app/crowd.mts';
+import { FEWEST_TO_RANK, UNLOCK, summarize, tally } from '../src/app/crowd.mts';
 import { localD1 } from '../scripts/lib/d1.mts';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import worker from '../worker/index.mts';
-import { dailySet, laterKey, setId } from '../app/daily.mts';
+import worker from '../src/worker/index.mts';
+import { dailySet, laterKey, setId } from '../src/app/daily.mts';
 import { fixture } from './fixture.mjs';
 import { MALMO } from './support/city.mjs';
-import { daySet } from '../worker/sets.mts';
+import { daySet } from '../src/worker/sets.mts';
 
 const NOW = Date.parse('2026-10-13T12:00:00Z');
 const secret = (n) => n.toString(16).padStart(32, '0');
@@ -172,7 +172,7 @@ test('finish times are kept while fewer than ten have played, and a repeat is no
 });
 
 test('the threshold in the trigger is the one the client ranks by', () => {
-  const dir = 'worker/migrations';
+  const dir = 'src/worker/migrations';
   const last = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
     .map((f) => readFileSync(join(dir, f), 'utf8'))
     .filter((sql) => sql.includes('CREATE TRIGGER results_count')).at(-1);
@@ -185,7 +185,7 @@ test('the migrations carry an existing database over with its results and counts
   const dir = mkdtempSync(join(tmpdir(), 'malmodle-'));
   const path = join(dir, 'd1.sqlite');
   const old = new DatabaseSync(path);
-  for (const file of ['0001_results.sql', '0002_days.sql']) old.exec(readFileSync(join('worker/migrations', file), 'utf8'));
+  for (const file of ['0001_results.sql', '0002_days.sql']) old.exec(readFileSync(join('src/worker/migrations', file), 'utf8'));
   const insert = old.prepare('INSERT INTO results (day, player, set_id, total, scores, at) VALUES (?, ?, ?, ?, ?, ?)');
   const scores = JSON.stringify(good.scores);
   for (const [p, at] of [[1, NOW + 30], [2, NOW + 10], [3, NOW + 20]]) insert.run(good.day, `a${p}`, good.set, 700, scores, at);

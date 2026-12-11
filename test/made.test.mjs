@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { dailySet, laterKey } from '../app/daily.mts';
+import { dailySet, laterKey } from '../src/app/daily.mts';
 import { APART, WEEKDAY, fitTogether, problems, schedule, weekdayOf } from '../scripts/lib/made.mts';
 import { readJson } from '../scripts/lib/args.mts';
 import { cityContext, runtimeCityConfig } from '../scripts/lib/city.mts';

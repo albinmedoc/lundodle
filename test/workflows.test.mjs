@@ -160,6 +160,11 @@ function assertSharedMalmoBrowserSuite(text) {
   assertActiveJob(text, 'shared');
   const install = singleExecution(text, /^npx playwright-core install --with-deps chromium firefox webkit$/, 'shared browser installation');
   const full = singleExecution(text, /^xvfb-run -a node --test --test-reporter=tap 'test\/\*\.test\.mjs' \| tee test\.log$/, 'shared full-suite browser test');
+  const allSteps = steps(text);
+  const fullIndex = allSteps.findIndex((step) => runLines(step).some((line) => /^xvfb-run -a node --test --test-reporter=tap 'test\/\*\.test\.mjs' \| tee test\.log$/.test(line)));
+  const checkouts = allSteps.slice(0, fullIndex).filter((step) => step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkouts.length, 1, 'shared full suite must have exactly one preceding checkout');
+  assert.equal(object(checkouts[0].with, 'shared full-suite checkout with')['fetch-depth'], 0, 'shared full-suite checkout must fetch full history');
   assert.equal(install.if, undefined, 'shared browser installation must be active for Malmö');
   assert.equal(full.if, undefined, 'shared full-suite browser test must be active for Malmö');
   assert.equal(full.env.TEST_CITY, 'malmo');
@@ -505,9 +510,9 @@ test('every reusable map-data caller passes a city across yml and yaml', () => {
 test('production Wrangler config moved into the Malmö profile with repository-relative targets', () => {
   assert.equal(existsSync('wrangler.jsonc'), false);
   const config = JSON.parse(read('cities/malmo/wrangler.jsonc'));
-  assert.equal(config.main, '../../worker/index.mts');
+  assert.equal(config.main, '../../src/worker/index.mts');
   assert.equal(config.assets.directory, '../../build/malmo/site');
-  assert.equal(config.d1_databases[0].migrations_dir, '../../worker/migrations');
+  assert.equal(config.d1_databases[0].migrations_dir, '../../src/worker/migrations');
 });
 
 test('Deploy requires validated city selection and isolates every mutable target', () => {
@@ -528,10 +533,7 @@ test('Deploy requires validated city selection and isolates every mutable target
   assert.match(shared, /name: Shared full suite \(malmo\)/);
   assert.match(shared, /CITY: malmo/);
   assertCityCommand(shared, 'prepare.mjs');
-  assert.match(shared, /playwright-core install --with-deps chromium firefox webkit/);
-  assert.match(shared, /'test\/\*\.test\.mjs'/);
-  assert.match(shared, /TEST_CITY: malmo/);
-  assertNoSkips(shared, 'test.log');
+  assertSharedMalmoBrowserSuite(shared);
   assert.match(build, /CITY: \$\{\{ needs\.select\.outputs\.city \}\}/);
   assert.match(build, /BUILD: \$\{\{ needs\.select\.outputs\.build \}\}/);
   assert.match(build, /ARTIFACT: \$\{\{ needs\.select\.outputs\.artifact \}\}/);

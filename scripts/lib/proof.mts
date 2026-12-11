@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sourceFor } from './strip.mts';
-import type { Item, Position, Question, QuestionType } from '../../types/game.ts';
-import type { Quiz } from '../../types/data.ts';
-import type { GameCityConfig, RuntimeCityConfig } from '../../types/city.ts';
+import type { Item, Position, Question, QuestionType } from '../../src/types/game.ts';
+import type { Quiz } from '../../src/types/data.ts';
+import type { GameCityConfig, RuntimeCityConfig } from '../../src/types/city.ts';
 import { assertQuizCity } from './quiz.mts';
 import { cityContext, readGeneratedText } from './city.mts';
 import type { CityContext } from './city.mts';
@@ -12,6 +12,7 @@ import type { CityContext } from './city.mts';
 type Game = { dailySet: (city: GameCityConfig, items: Item[], key: string, decoys?: Quiz['decoys'], made?: Quiz['made']) => Question[], TYPES: Record<string, QuestionType> };
 type Proof = { quiz: string, all: string, quizPath: string, allPath: string, days: Record<string, string> };
 type ProofOptions = { allowLegacyMissingCityName?: boolean };
+type ProofSources = { daily: string, questions: string };
 
 const AHEAD = 365;
 const TAPS: Position[] = [[0, 0], [0.002, 0.001], [0.01, -0.006], [-0.04, 0.02]];
@@ -57,7 +58,7 @@ function normalizedQuiz(parsed: any, selected: RuntimeCityConfig, { allowLegacyM
   return { ...candidate, city: assertQuizCity(candidate, selected) };
 }
 
-export async function proofOf(root: string, today: string, selected: RuntimeCityConfig, options: ProofOptions = {}): Promise<Proof> {
+async function proofWithSources(root: string, today: string, selected: RuntimeCityConfig, sources: ProofSources, options: ProofOptions): Promise<Proof> {
   const context = cityContext(selected.id, root);
   const quizPath = `build/${selected.id}/data/quiz.json`;
   const allPath = `build/${selected.id}/data/quiz-all.json`;
@@ -68,8 +69,8 @@ export async function proofOf(root: string, today: string, selected: RuntimeCity
   const quiz = normalizedQuiz(parsed, selected, options);
   const all = normalizedQuiz(parsedAll, selected, options);
   const load = (file: string) => import(pathToFileURL(sourceFor(resolve(root, file))!).href);
-  const { dailySet, laterKey } = await load('app/daily.mjs');
-  const { TYPES } = await load('app/questions.mjs');
+  const { dailySet, laterKey } = await load(sources.daily);
+  const { TYPES } = await load(sources.questions);
   const months: Record<string, ReturnType<typeof createHash>> = {};
   for (let key = quiz.city.dates.launch; key <= laterKey(today, AHEAD); key = laterKey(key, 1)) {
     const month = key.slice(0, 7);
@@ -83,6 +84,14 @@ export async function proofOf(root: string, today: string, selected: RuntimeCity
     allPath,
     days: Object.fromEntries(Object.entries(months).map(([m, h]) => [m, h.digest('hex').slice(0, 16)])),
   };
+}
+
+export function proofOf(root: string, today: string, selected: RuntimeCityConfig, options: ProofOptions = {}): Promise<Proof> {
+  return proofWithSources(root, today, selected, { daily: 'src/app/daily.mjs', questions: 'src/app/questions.mjs' }, options);
+}
+
+export function proofOfHistoricalAppLayout(root: string, today: string, selected: RuntimeCityConfig, options: ProofOptions = {}): Promise<Proof> {
+  return proofWithSources(root, today, selected, { daily: 'app/daily.mjs', questions: 'app/questions.mjs' }, options);
 }
 
 export function differs(before: Proof, after: Proof): string[] {

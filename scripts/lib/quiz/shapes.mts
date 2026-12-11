@@ -1,7 +1,7 @@
-import { closest } from '../../../app/geo.mjs';
+import { closest } from '../../../src/app/geo.mjs';
 import { interiorPoint } from '../geo.mjs';
-import type { Geometry, Position } from '../../../types/game.ts';
-import type { Polygonal, Shape } from '../../../types/data.ts';
+import type { Geometry, Position } from '../../../src/types/game.ts';
+import type { Polygonal, Shape } from '../../../src/types/data.ts';
 
 type Coords = Position | Coords[];
 
