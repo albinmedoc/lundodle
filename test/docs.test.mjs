@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { posix } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { sources } from '../scripts/lib/dev-assets.mts';
 import { cityContext } from '../scripts/lib/city.mts';
 
@@ -91,6 +91,11 @@ test('CONTRIBUTING names the selected-city bbox path', () => {
   assert.doesNotMatch(contributing, /`config\/bbox\.json`/);
 });
 
+test('root CLAUDE.md stays removed', () => {
+  assert.equal(trackedSet.has('CLAUDE.md'), false);
+  assert.equal(existsSync('CLAUDE.md'), false);
+});
+
 test('CONTRIBUTING names the actual selected-city proof roots', () => {
   const contributing = read('CONTRIBUTING.md');
   const proof = contributing.slice(contributing.indexOf('- `node scripts/proof.mjs'), contributing.indexOf('- `node scripts/check-live.mjs'));
@@ -137,8 +142,23 @@ test('the documentation index links every current guide', () => {
     'guides/adding-content.md',
     'guides/new-city.md',
     'operations/ci-and-deployment.md',
+    'governance/licensing-and-provenance.md',
   ];
   assert.deepEqual(expected.filter((guide) => !linked.has(guide)), []);
+});
+
+test('licensing and provenance guidance keeps unresolved rights fail-closed', () => {
+  const governance = read('docs/governance/licensing-and-provenance.md');
+  assert.match(governance, /does not currently have a repository license/i);
+  assert.match(governance, /Oskar Damkjær/);
+  assert.match(governance, /must not be described as open source/i);
+  assert.match(governance, /no `LICENSE`, `COPYING`, or package license field may be added by assumption/i);
+  assert.match(governance, /public redistribution and a public Lund launch must wait/i);
+  assert.match(governance, /access or fetch date/i);
+  assert.match(governance, /license or reuse review status/i);
+  assert.match(governance, /do not copy source prose/i);
+  assert.match(governance, /record.*source.*access date.*license/i);
+  assert.match(governance, /Lund research.*must not be imported automatically/is);
 });
 
 test('current guides contain semantic Mermaid contracts', () => {

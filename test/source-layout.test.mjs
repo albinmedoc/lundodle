@@ -31,16 +31,23 @@ test('production source lives only under the four src roots', () => {
   }
 });
 
-test('the source move preserves the exact tracked base mapping', () => {
+test('the source move preserves every exact tracked base mapping', () => {
   const historical = git('ls-tree', '-r', '--name-only', BASE, '--', ...moves.keys());
   const expectedCounts = { app: 28, bygg: 19, worker: 10, types: 6 };
   for (const [root, count] of Object.entries(expectedCounts)) {
     assert.equal(historical.filter((file) => file.startsWith(`${root}/`)).length, count, root);
   }
   assert.equal(historical.length, 63);
-  const expected = historical.map(mappedPath).sort();
-  const current = git('ls-files', '--', ...moves.values()).sort();
-  assert.deepEqual(current, expected);
+  const current = new Set(git('ls-files', '--', ...moves.values()));
+  for (const file of historical) {
+    const mapped = mappedPath(file);
+    assert.equal(current.has(mapped), true, mapped);
+    const before = execFileSync('git', ['show', `${BASE}:${file}`]);
+    const expected = file === 'types/builder.ts'
+      ? Buffer.from(before.toString().replace('../bygg/handmade.mts', '../day-builder/handmade.mts'))
+      : before;
+    assert.deepEqual(readFileSync(mapped), expected, mapped);
+  }
 });
 
 test('source mounts preserve the public game and bygg URLs', () => {
