@@ -77,6 +77,14 @@ function assertActiveJob(text, label) {
   assert.equal(jobMetadata(text).if, undefined, `${label} job must be active and ungated`);
 }
 
+function foldedRunBody(lines) {
+  return lines.reduce((body, line) => {
+    const text = line.trim();
+    if (text === '') return `${body}\n`;
+    return body === '' || body.endsWith('\n') ? `${body}${text}` : `${body} ${text}`;
+  }, '');
+}
+
 function parseStep(lines, start, end, indent) {
   const step = { env: {} };
   for (let index = start; index < end; index++) {
@@ -90,13 +98,14 @@ function parseStep(lines, start, end, indent) {
     const value = firstField ? field[2] : field[3];
     const fieldIndent = firstField ? indent : field[1].length;
     if (!firstField && fieldIndent !== indent + 2) continue;
-    if (key === 'run' && /^\|[-+]?$/.test(value)) {
+    const runBlock = key === 'run' ? value.match(/^([|>])[-+]?$/) : undefined;
+    if (runBlock) {
       const body = [];
       while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
         const bodyLine = lines[++index];
         body.push(bodyLine.slice(Math.min(bodyLine.length, fieldIndent + 2)));
       }
-      step.run = body.join('\n');
+      step.run = runBlock[1] === '>' ? foldedRunBody(body) : body.join('\n');
     } else if (key === 'env') {
       while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
         const envLine = lines[++index];
@@ -238,6 +247,39 @@ test('shared browser suites reject anonymous duplicate full-suite steps', () => 
     const mutated = shared.replace('      - name: Test', `      - run: ${command}\n\n      - name: Test`);
     assert.notEqual(mutated, shared);
     assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+  }
+});
+
+for (const indicator of ['>', '>-', '>+']) {
+  test(`shared browser suites reject anonymous duplicate ${indicator} folded full-suite steps`, () => {
+    const folded = [
+      `      - run: ${indicator}`,
+      '          xvfb-run -a node --test',
+      "          --test-reporter=tap 'test/*.test.mjs'",
+      '          | tee test.log',
+      '',
+    ].join('\n');
+    for (const file of ['check', 'candidate']) {
+      const shared = job(workflow(file), 'shared');
+      const mutated = shared.replace('      - name: Test', `${folded}      - name: Test`);
+      assert.notEqual(mutated, shared);
+      assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+    }
+  });
+}
+
+test('selected-city browser gates reject an anonymous folded duplicate browser command', () => {
+  const folded = [
+    '      - run: >',
+    '          xvfb-run -a node --test --test-reporter=tap',
+    '          test/browsers.test.mjs | tee browser.log',
+    '',
+  ].join('\n');
+  for (const [file, section, selector] of [['check', 'city', 'matrix.city'], ['candidate-city', 'build', 'inputs.city']]) {
+    const city = job(workflow(file), section);
+    const mutated = city.replace('      - name: Test', `${folded}      - name: Test`);
+    assert.notEqual(mutated, city);
+    assert.throws(() => assertNonMalmoBrowserGate(mutated, selector), /expected exactly one active selected-city browser test execution/);
   }
 });
 
