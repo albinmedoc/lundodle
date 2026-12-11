@@ -33,7 +33,7 @@ The deployed Worker routes `/api/*` to `worker/index.mts` and sends other reques
 | Boundary | Owned paths | Meaning |
 |---|---|---|
 | Shared engine | `app/`, `bygg/`, `worker/`, `scripts/`, `types/` | Reusable browser, builder, Worker, orchestration, validation, and type code. City identity is prohibited here except exact compatibility/migration exceptions enforced by `test/multi-city-conventions.test.mjs`. |
-| City-owned sources | `cities/<city>/city.json`, `bbox.json`, `brand.json`, `learn/`, `places/` | Reviewed identity, geography, branding, editorial content, scheduling, and historical locks. The brand file is under the city `assets/` directory. See [City data ownership](city-data.md). |
+| City-owned sources | `cities/<city>/city.json`, `cities/<city>/bbox.json`, `cities/<city>/assets/brand.json`, `cities/<city>/learn/`, `cities/<city>/places/` | Reviewed identity, geography, branding, editorial content, scheduling, and historical locks. See [City data ownership](city-data.md). |
 | Generated output | `build/<city>/` | Disposable quiz JSON, style, generated branding, review data, and final `site/`. Produced by `scripts/prepare.mjs`, builders, and `scripts/build-site.mjs`. |
 | Heavy map dev-assets | `.cache/<city>/map.pmtiles`, `.cache/<city>/streets.json`, `.cache/<city>/shapes.json`, `build/<city>/data/districts.geojson` | Large city-specific outputs published together as a versioned prerelease by `.github/workflows/map-data.yml`; fetched and validated by `scripts/fetch-dev-assets.mjs`. |
 | Deployment resources | `cities/<city>/wrangler.jsonc` plus remote Worker, D1, R2, route, and GitHub Environment | Added only after unique real resources exist. These are operational identities, not editorial data (`scripts/deploy-config.mjs`). |

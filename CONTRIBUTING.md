@@ -1,8 +1,11 @@
-# Working on Malmödle
+# Working on Lundodle
 
-How to run it, what the data files hold, how the map data is built and how
-the site is hosted. How a thing works is in the code it names, and
-[`plans/`](plans) holds why things are as they are.
+Lundodle is a shared multi-city engine; Malmö is the only currently released
+product. This file keeps the common Malmö operations close at hand. The
+[current architecture and contributor documentation](docs/README.md) contains
+the detailed system, content, city-onboarding, CI, and deployment guides.
+Files under `plans/` are historical design records and may describe superseded
+paths or commands; they are not current operational instructions.
 
 ## Running it locally
 
@@ -12,11 +15,11 @@ Needs Node 22.18 or later and the `gh` CLI. `npm install` fetches the tools:
 takes the types away when it serves or builds the site.
 
 ```
-node scripts/prepare.mjs             # fetch and build what the site and the tests need
-node scripts/serve.mjs               # http://127.0.0.1:8080
+node scripts/prepare.mjs --city malmo # fetch and build what the site and the tests need
+node scripts/serve.mjs --city malmo   # http://127.0.0.1:8080
 ```
 
-After a change to the data, `node scripts/build-quiz.mjs` alone is enough.
+After a change to the data, `node scripts/build-quiz.mjs --city malmo` alone is enough.
 The Check, the deploy, the Watch and the web session's hook run `prepare.mjs`
 too.
 
@@ -40,12 +43,12 @@ worker and out of the name of the game's code cache, so changing it never
 sends players a new version. `plans/handmade.md` has its decisions.
 
 ```
-node scripts/handmade.mjs review            # the days waiting, each with a suggested date, into build/review.json
-node scripts/handmade.mjs take all          # play every waiting day that can be, each on the first free Friday that fits
-node scripts/handmade.mjs take 12 14        # or only days 12 and 14
-node scripts/handmade.mjs take 12@2027-01-05  # or on that date, if it fits
-node scripts/handmade.mjs decline 13        # leave day 13 out from now on
-node scripts/handmade.mjs review --db file.db  # the same from serve.mjs's database instead of D1
+node scripts/handmade.mjs review --city malmo              # waiting days and suggested dates → build/malmo/review.json
+node scripts/handmade.mjs take all --city malmo            # play every waiting day that can be scheduled
+node scripts/handmade.mjs take 12 14 --city malmo          # or only days 12 and 14
+node scripts/handmade.mjs take 12@2027-01-05 --city malmo   # or on that date, if it fits
+node scripts/handmade.mjs decline 13 --city malmo          # leave day 13 out from now on
+node scripts/handmade.mjs review --city malmo --db file.db # read serve.mjs's database instead of D1
 ```
 
 Reading D1 goes through `wrangler`, so it needs a login to the Cloudflare
@@ -108,10 +111,10 @@ before that day: a browser on the old version deals the old set, and its
 result is not counted.
 
 ```
-node scripts/join.mjs areas streets bridges          # every waiting name of those kinds, a week from today
-node scripts/join.mjs landmarks --on 2026-12-08      # every waiting place, on that date, if it is far enough ahead
-node scripts/join.mjs --names "Kroksbäck, Hamngatan" # only these
-node scripts/join.mjs areas --dry                    # say what would happen, write nothing
+node scripts/join.mjs areas streets bridges --city malmo          # every waiting name of those kinds, a week from today
+node scripts/join.mjs landmarks --city malmo --on YYYY-MM-DD      # every waiting place, on that date, if far enough ahead
+node scripts/join.mjs --city malmo --names "Kroksbäck, Hamngatan" # only these
+node scripts/join.mjs areas --city malmo --dry                    # say what would happen, write nothing
 ```
 
 `join.mjs` moves names from `learn/pending.json` to `learn/core.json` under a
@@ -125,10 +128,10 @@ open a pull request, and once it is merged start a release (below) at least
 
 Three checks hold this together:
 
-- `node scripts/check-dates.mjs`, in the Check: a date that is new, changed
+- `node scripts/check-dates.mjs --city malmo`, in the Check: a date that is new, changed
   or removed since `main` has to be `SOONEST` days ahead or more, and after
   the last day in `learn/played.json`.
-- `node scripts/proof.mjs`, in the Check: a pull request that changes none of the
+- `node scripts/proof.mjs --city malmo`, in the Check: a pull request that changes none of the
   selected city's `city.json`, `bbox.json`, `learn/` or `places/` has to build the game
   `main` builds. One that means to change the game without touching the data
   carries the label `changes the game`.
@@ -163,8 +166,10 @@ fetch: start the Map data workflow by hand on the pull request's branch,
 which publishes the release its inputs name, and run the Check again.
 
 Locally, `build-basemap.sh` downloads a new extract once the one it has is a
-month old. `node scripts/places-collect.mjs --refresh` fetches the long list
-anew.
+month old. `node scripts/places-collect.mjs --city malmo --refresh` fetches the
+long list anew. The collector is currently Malmö-only; use the manual workflow
+in [Adding and releasing content](docs/guides/adding-content.md) for other city
+profiles.
 
 ## Tests
 
@@ -206,8 +211,7 @@ forward; nothing is rolled back.
 
 Every push to `main` builds a release candidate
 (`.github/workflows/candidate.yml`): the site as tested in three browsers,
-kept for 30 days as an artifact named `site-` and the commit it was built
-from.
+kept for 30 days as an artifact named `site-<city>-<sha>`.
 
 `node scripts/build-site.mjs --city malmo` builds the same folder locally in
 `build/malmo/site`.
