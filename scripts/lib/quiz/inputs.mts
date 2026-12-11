@@ -1,6 +1,7 @@
 import { readJson } from '../args.mts';
 import { explicitPath, readCityJson, readGeneratedJson } from '../city.mts';
 import type { CityContext } from '../city.mts';
+import { readCityBbox } from '../bbox.mts';
 import type { Inputs } from '../../../types/data.ts';
 
 export type Fail = (problem: string) => void;
@@ -21,7 +22,7 @@ export function readInputs(context: CityContext, files: Overrides): Inputs {
     sources: readCityJson(context, 'learn/sources.json'),
     shapes: readGeneratedJson(context, `.cache/${context.config.id}/shapes.json`),
     longlist: readCityJson(context, 'places/longlist.json'),
-    bbox: readCityJson(context, 'bbox.json'),
+    bbox: readCityBbox(context),
     regions: readCityJson(context, 'learn/regions.json'),
     days: selected(files.days, 'learn/days.json'),
   };

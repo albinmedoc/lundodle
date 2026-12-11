@@ -135,7 +135,7 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
       mkdirSync(join(city, 'learn'), { recursive: true });
       mkdirSync(join(city, 'places'), { recursive: true });
       mkdirSync(join(city, 'landmarks'), { recursive: true });
-      writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}`, map: { ...base.map, file: `${id}.pmtiles` } }));
+      writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}` }));
       writeFileSync(join(city, 'bbox.json'), JSON.stringify({ sentinel: id }));
       writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ sentinel: id }));
       writeFileSync(join(city, 'places/places.json'), JSON.stringify({ sentinel: id }));

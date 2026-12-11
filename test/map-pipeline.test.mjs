@@ -22,9 +22,9 @@ function fixtureRoot() {
       repository: `owner/${id}`,
       storageNamespace: `${id}dle`,
       seedNamespace: id,
-      map: { ...fixture.map, file: `${id}.pmtiles` },
+      map: { ...fixture.map },
     }));
-    writeFileSync(join(root, 'cities', id, 'bbox.json'), JSON.stringify({ bbox: { west: 1, south: 2, east: 3, north: 4 } }));
+    writeFileSync(join(root, 'cities', id, 'bbox.json'), JSON.stringify({ name: id, description: `${id} bounds`, bbox: { west: 1, south: 2, east: 3, north: 4 } }));
     writeFileSync(join(root, 'cities', id, 'learn/bridges.json'), JSON.stringify({ bridges: [] }));
     writeFileSync(join(root, 'cities', id, 'places/places.json'), JSON.stringify({ places: [] }));
   }
@@ -36,7 +36,6 @@ test('map pipeline defaults are neutral and isolated per city context', () => {
   try {
     const alpha = mapAssets(cityContext('alpha', root));
     const beta = mapAssets(cityContext('beta', root));
-    assert.equal(cityContext('malmo').config.map.file, 'map.pmtiles');
     assert.deepEqual(alpha, {
       cityId: 'alpha',
       cityName: 'Alpha',

@@ -11,7 +11,7 @@ import { devMountsFor, mountsFor } from '../scripts/lib/site.mts';
 const fixture = {
   id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', locale: 'sv-SE', seedNamespace: 'lund', ogImageAlt: 'Lund från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-  map: { file: 'lund.pmtiles', minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16 },
   features: { handmadeDays: true },
 };
 
@@ -199,23 +199,23 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
     rmSync(root, { recursive: true, force: true });
   }
 });
-
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
   for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const profiles = {
-    alpha: { ...fixture, id: 'alpha', productName: 'Alphadle', cityName: 'Alpha', domain: 'alpha.example', repository: 'owner/alpha', storageNamespace: 'alphadle', seedNamespace: 'alpha', map: { ...fixture.map, file: 'alpha.pmtiles' } },
-    beta: { ...fixture, id: 'beta', productName: 'Betadle', cityName: 'Beta', domain: 'beta.example', repository: 'owner/beta', storageNamespace: 'betadle', seedNamespace: 'beta', map: { ...fixture.map, file: 'beta.pmtiles' } },
+    alpha: { ...fixture, id: 'alpha', productName: 'Alphadle', cityName: 'Alpha', domain: 'alpha.example', repository: 'owner/alpha', storageNamespace: 'alphadle', seedNamespace: 'alpha' },
+    beta: { ...fixture, id: 'beta', productName: 'Betadle', cityName: 'Beta', domain: 'beta.example', repository: 'owner/beta', storageNamespace: 'betadle', seedNamespace: 'beta' },
   };
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
     for (const dir of ['learn', 'places', 'landmarks', 'assets']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
     cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
-    for (const file of ['bbox.json', 'learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
+    for (const file of ['learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
       const selected = join(root, 'cities', id, file);
       writeFileSync(selected, JSON.stringify({ ...JSON.parse(readFileSync(selected, 'utf8')), sentinel: id }));
     }
+    const bbox = join(root, 'cities', id, 'bbox.json'); writeFileSync(bbox, JSON.stringify({ ...JSON.parse(readFileSync(bbox, 'utf8')), description: `${id} bounds` }));
     const context = cityContext(id, root);
     mkdirSync(context.cache, { recursive: true });
     mkdirSync(context.buildPath('data'), { recursive: true }); seedBrandingFixture(context);

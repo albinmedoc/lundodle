@@ -1,5 +1,6 @@
 import { geocode } from './lib/nominatim.mjs';
 import { arg, args, cityArg } from './lib/args.mts';
+import { readCityBbox } from './lib/bbox.mts';
 import { cityContext, readCityJson, writeCityText } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
@@ -7,7 +8,7 @@ const refresh = args.includes('--refresh');
 const srcFile = 'landmarks/landmarks.json';
 
 const src = readCityJson(context, srcFile);
-const { bbox } = readCityJson(context, 'bbox.json');
+const { bbox } = readCityBbox(context);
 const viewbox = [bbox.west, bbox.south, bbox.east, bbox.north];
 
 const pending = src.landmarks.filter((l) => typeof l.lat !== 'number' || typeof l.lon !== 'number');

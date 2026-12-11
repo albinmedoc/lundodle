@@ -24,7 +24,6 @@ function fixture() {
       repository: `owner/${id}`,
       storageNamespace: `${id}dle`,
       seedNamespace: id,
-      map: { ...profile.map, file: `${id}.pmtiles` },
     }));
     writeFileSync(join(city, 'learn/played.json'), `${id}\n`);
   }

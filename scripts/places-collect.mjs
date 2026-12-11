@@ -1,4 +1,5 @@
 import { arg, args, cityArg } from './lib/args.mts';
+import { readCityBbox } from './lib/bbox.mts';
 import { cityContext, readCityJson, writeCityFiles } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
@@ -18,7 +19,7 @@ const OUT_MD = 'places/longlist.md';
 const USER_AGENT = `lundodle-build/1.0 (${context.config.productName}, a daily map quiz; https://github.com/${context.config.repository})`;
 const BROWSER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 
-const { bbox } = readCityJson(context, 'bbox.json');
+const { bbox } = readCityBbox(context);
 const inBbox = (lat, lon) => lat >= bbox.south && lat <= bbox.north && lon >= bbox.west && lon <= bbox.east;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

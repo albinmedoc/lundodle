@@ -1,6 +1,7 @@
 import { writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { arg, args, cityArg, readJson } from './lib/args.mts';
-import { cityContext, readCityJson } from './lib/city.mts';
+import { readCityBbox } from './lib/bbox.mts';
+import { cityContext } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const outDir = arg('--out', context.build);
@@ -69,7 +70,8 @@ if (!existsSync(cacheFile) || refresh) {
 const style = readJson(cacheFile);
 const before = style.layers.length;
 
-const { bbox, minzoom, maxzoom } = readCityJson(context, 'bbox.json');
+const { bbox } = readCityBbox(context);
+const { minZoom: minzoom, maxZoom: maxzoom } = context.config.map;
 
 style.name = context.config.cityName;
 style.metadata = {

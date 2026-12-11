@@ -58,7 +58,7 @@ export type Inputs = Docs & {
   sources: Sources,
   shapes: Shapes,
   longlist: { categories: Record<string, { places: Candidate[] }> },
-  bbox: { bbox: Bounds },
+  bbox: { name: string, description: string, bbox: Bounds },
   regions: { regions: Record<string, string[]> },
   days: Days,
 };
