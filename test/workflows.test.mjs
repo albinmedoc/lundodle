@@ -61,18 +61,35 @@ function scalar(value) {
   return trimmed;
 }
 
+function jobMetadata(text) {
+  const lines = text.split('\n');
+  const jobIndent = lines[0].search(/\S/);
+  const metadata = {};
+  for (const line of lines.slice(1)) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+    const field = line.match(/^(\s*)([a-z][a-z0-9-]*):\s*(.*)$/);
+    if (field?.[1].length === jobIndent + 2) metadata[field[2]] = scalar(field[3]);
+  }
+  return metadata;
+}
+
+function assertActiveJob(text, label) {
+  assert.equal(jobMetadata(text).if, undefined, `${label} job must be active and ungated`);
+}
+
 function parseStep(lines, start, end, indent) {
   const step = { env: {} };
   for (let index = start; index < end; index++) {
     const line = lines[index];
     if (line.trimStart().startsWith('#')) continue;
-    const first = index === start ? line.match(/^\s*-\s+(name|uses|id):\s*(.*)$/) : undefined;
-    const field = first ?? line.match(/^(\s*)(name|if|run|uses|shell|env):\s*(.*)$/);
+    const firstItem = index === start ? line.match(/^\s*-\s*(.*)$/) : undefined;
+    const firstField = firstItem?.[1].match(/^(name|if|run|uses|shell|env|id):\s*(.*)$/);
+    const field = firstField ?? line.match(/^(\s*)(name|if|run|uses|shell|env|id):\s*(.*)$/);
     if (!field) continue;
-    const key = first ? field[1] : field[2];
-    const value = first ? field[2] : field[3];
-    const fieldIndent = first ? indent : field[1].length;
-    if (!first && fieldIndent !== indent + 2) continue;
+    const key = firstField ? field[1] : field[2];
+    const value = firstField ? field[2] : field[3];
+    const fieldIndent = firstField ? indent : field[1].length;
+    if (!firstField && fieldIndent !== indent + 2) continue;
     if (key === 'run' && /^\|[-+]?$/.test(value)) {
       const body = [];
       while (index + 1 < end && (lines[index + 1].trim() === '' || lines[index + 1].search(/\S/) > fieldIndent)) {
@@ -104,7 +121,7 @@ function steps(text) {
     if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
     const lineIndent = line.search(/\S/);
     if (lineIndent <= sectionIndent) break;
-    const item = line.match(/^(\s*)-\s+(?:name|uses|id):\s*/);
+    const item = line.match(/^(\s*)-\s*(?:.*)$/);
     if (!item) continue;
     stepIndent ??= item[1].length;
     if (item[1].length === stepIndent) starts.push(index);
@@ -151,12 +168,39 @@ function assertNonMalmoBrowserGate(text, selector) {
 }
 
 function assertSharedMalmoBrowserSuite(text) {
+  assertActiveJob(text, 'shared');
   const install = singleExecution(text, /^npx playwright-core install --with-deps chromium firefox webkit$/, 'shared browser installation');
   const full = singleExecution(text, /^xvfb-run -a node --test --test-reporter=tap 'test\/\*\.test\.mjs' \| tee test\.log$/, 'shared full-suite browser test');
   assert.equal(install.if, undefined, 'shared browser installation must be active for Malmö');
   assert.equal(full.if, undefined, 'shared full-suite browser test must be active for Malmö');
   assert.equal(full.env.TEST_CITY, 'malmo');
   assertNoSkipsStep(full, 'test.log');
+}
+
+function assertUnconditionalNamedStep(text, name) {
+  assert.equal(namedStep(text, name).if, undefined, `${name} must be unconditional`);
+}
+
+function assertCheckCityRequiredSteps(text) {
+  assertActiveJob(text, 'check city');
+  assertNonMalmoBrowserGate(text, 'matrix.city');
+  for (const name of ['Build what the tests need', 'Check new dates against main', 'Assemble the site']) {
+    assertUnconditionalNamedStep(text, name);
+  }
+  assert.equal(
+    namedStep(text, 'The game is the one main builds').if,
+    "!contains(github.event.pull_request.labels.*.name, 'changes the game')",
+    'proof step must use exactly the changes-the-game label condition',
+  );
+}
+
+function assertCandidateBuildRequiredSteps(text) {
+  assertActiveJob(text, 'candidate build');
+  assertNonMalmoBrowserGate(text, 'inputs.city');
+  for (const name of ['Build what the tests need', 'Assemble the site']) assertUnconditionalNamedStep(text, name);
+  const uploads = steps(text).filter((step) => step.uses?.startsWith('actions/upload-artifact@'));
+  assert.equal(uploads.length, 1, 'Candidate must upload exactly one city artifact');
+  assert.equal(uploads[0].if, undefined, 'candidate upload step must be unconditional');
 }
 
 test('selected-city browser gates ignore commented conditions', () => {
@@ -184,6 +228,71 @@ test('shared browser suites reject duplicate full-suite executions', () => {
     const mutated = shared.replace(command, `${command}\n          ${command}`);
     assert.notEqual(mutated, shared);
     assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+  }
+});
+
+test('shared browser suites reject anonymous duplicate full-suite steps', () => {
+  const command = "xvfb-run -a node --test --test-reporter=tap 'test/*.test.mjs' | tee test.log";
+  for (const file of ['check', 'candidate']) {
+    const shared = job(workflow(file), 'shared');
+    const mutated = shared.replace('      - name: Test', `      - run: ${command}\n\n      - name: Test`);
+    assert.notEqual(mutated, shared);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /expected exactly one active shared full-suite browser test execution/);
+  }
+});
+
+test('required workflow jobs reject job-level disabling conditions', () => {
+  for (const file of ['check', 'candidate']) {
+    const shared = job(workflow(file), 'shared');
+    const mutated = shared.replace('  shared:\n', '  shared:\n    if: false\n');
+    assert.notEqual(mutated, shared);
+    assert.throws(() => assertSharedMalmoBrowserSuite(mutated), /shared job must be active and ungated/);
+  }
+
+  const checkCity = job(workflow('check'), 'city');
+  const disabledCity = checkCity.replace('  city:\n', '  city:\n    if: false\n');
+  assert.notEqual(disabledCity, checkCity);
+  assert.throws(() => assertCheckCityRequiredSteps(disabledCity), /check city job must be active and ungated/);
+
+  const candidateBuild = job(workflow('candidate-city'), 'build');
+  const disabledBuild = candidateBuild.replace('  build:\n', '  build:\n    if: false\n');
+  assert.notEqual(disabledBuild, candidateBuild);
+  assert.throws(() => assertCandidateBuildRequiredSteps(disabledBuild), /candidate build job must be active and ungated/);
+
+  const candidateCity = job(workflow('candidate'), 'city');
+  const disabledCandidateCity = candidateCity.replace('  city:\n', '  city:\n    if: false\n');
+  assert.notEqual(disabledCandidateCity, candidateCity);
+  assert.throws(() => assertActiveJob(disabledCandidateCity, 'candidate caller city'), /candidate caller city job must be active and ungated/);
+});
+
+test('check city required steps reject disabling conditions', () => {
+  const city = job(workflow('check'), 'city');
+  for (const name of ['Build what the tests need', 'Check new dates against main', 'Assemble the site']) {
+    const mutated = city.replace(`      - name: ${name}\n`, `      - name: ${name}\n        if: false\n`);
+    assert.notEqual(mutated, city);
+    assert.throws(() => assertCheckCityRequiredSteps(mutated), new RegExp(`${name} must be unconditional`));
+  }
+
+  const proof = city.replace(
+    `if: "!contains(github.event.pull_request.labels.*.name, 'changes the game')"`,
+    `if: false # !contains(github.event.pull_request.labels.*.name, 'changes the game')`,
+  );
+  assert.notEqual(proof, city);
+  assert.throws(() => assertCheckCityRequiredSteps(proof), /proof step must use exactly the changes-the-game label condition/);
+});
+
+test('candidate build required steps reject disabling conditions', () => {
+  const build = job(workflow('candidate-city'), 'build');
+  for (const [marker, message] of [
+    ['      - name: Build what the tests need\n', /Build what the tests need must be unconditional/],
+    ['      - name: Assemble the site\n', /Assemble the site must be unconditional/],
+    ['      - uses: actions/upload-artifact@', /candidate upload step must be unconditional/],
+  ]) {
+    const mutated = marker.includes('uses:')
+      ? build.replace(marker, `      - if: false\n        uses: actions/upload-artifact@`)
+      : build.replace(marker, `${marker}        if: false\n`);
+    assert.notEqual(mutated, build);
+    assert.throws(() => assertCandidateBuildRequiredSteps(mutated), message);
   }
 });
 
@@ -237,11 +346,7 @@ test('PR checks split the Malmö full suite from the selected-city gate', () => 
   assert.doesNotMatch(city, /test\/\*\.test\.mjs/);
   assert.match(city, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
   assertNoSkips(city, 'browser.log');
-  assertNonMalmoBrowserGate(city, 'matrix.city');
-  for (const name of ['Check new dates against main', 'The game is the one main builds']) {
-    assert.notEqual(namedStep(city, name).if, "matrix.city != 'malmo'");
-  }
-  assert.match(city, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
+  assertCheckCityRequiredSteps(city);
 });
 
 test('Candidate isolates map and build work inside each reusable city invocation', () => {
@@ -254,6 +359,7 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assert.match(cityCall, /uses: \.\/\.github\/workflows\/candidate-city\.yml/);
   assert.match(cityCall, /with:\s*\n\s*city: \$\{\{ matrix\.city \}\}/);
   assert.doesNotMatch(cityCall, /needs:.*shared/);
+  assertActiveJob(cityCall, 'candidate caller city');
   assert.match(shared, /name: Shared full suite \(malmo\)/);
   assert.match(shared, /CITY: malmo/);
   assertCityCommand(shared, 'prepare.mjs');
@@ -275,12 +381,9 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assert.doesNotMatch(build, /test\/\*\.test\.mjs/);
   assert.match(build, /TEST_CITY: \$\{\{ inputs\.city \}\}/);
   assertNoSkips(build, 'browser.log');
-  assertNonMalmoBrowserGate(build, 'inputs.city');
+  assertCandidateBuildRequiredSteps(build);
   assert.match(build, /name: site-\$\{\{ inputs\.city \}\}-\$\{\{ github\.sha \}\}/);
   assert.match(build, /path: build\/\$\{\{ inputs\.city \}\}\/site/);
-  const uploads = steps(build).filter((step) => step.uses?.startsWith('actions/upload-artifact@'));
-  assert.equal(uploads.length, 1, 'Candidate must upload exactly one city artifact');
-  assert.equal(uploads[0].if, undefined, 'Candidate artifact upload must remain active for Malmö');
 });
 
 test('Watch uses env-safe selected-city commands', () => {
