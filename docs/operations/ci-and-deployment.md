@@ -208,7 +208,9 @@ Current matrices contain only Malmö and perform:
 2. **Released-game parity:** prepare the selected city from `main` and run `scripts/check-live.mjs --site <url> --city <id>`.
 3. **Days ahead:** run `test/ahead/*.test.mjs` with `TZ=Europe/Stockholm` and selected `TEST_CITY`.
 
-Workflow contract tests require all Watch matrices to cover the same city set as `cities/released.json`. Therefore releasing a city also requires adding its explicit public URL to every Watch matrix (`test/workflows.test.mjs`). Until another city is released and deployed, Watch remains Malmö-only.
+The production page probe currently greps for the literal product identity `Malmödle`. Consequently Watch is operationally Malmö-only; merely adding another `{city, site}` matrix entry would make that city's page probe check for the wrong product. First generalize the probe to the selected-city product identity and protect that behavior with workflow-contract tests.
+
+Workflow contract tests require all Watch matrices to cover the same city set as `cities/released.json`. Therefore releasing a second city requires the Watch generalization and its explicit public URL entries in every matrix in the same release-enrollment change (`test/workflows.test.mjs`). This preserves the matrix-equality contract while removing the Malmö-specific probe before a non-Malmö entry can run.
 
 ## Current Malmö compatibility identities
 

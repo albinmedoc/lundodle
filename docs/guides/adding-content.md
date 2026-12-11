@@ -231,13 +231,16 @@ Regions are named groups of generated district polygons. They are neither pendin
 1. Add a stable display name under `cities/<id>/learn/regions.json`.
 2. List one or more exact generated district names; members must be unique and nonblank.
 3. Confirm every member exists in `build/<id>/data/districts.geojson`.
-4. Rebuild all-content quiz data and inspect relevant multi-branch place questions:
+4. Rebuild both normal and all-content quiz data and inspect relevant multi-branch place questions:
 
    ```sh
+   node scripts/build-quiz.mjs --city <id>
    node scripts/build-quiz.mjs --city <id> --all
    ```
 
 At quiz-build time, region polygons are dissolved. `scripts/lib/quiz/places.mts` associates useful region subsets with multi-branch places when a region contains one to three branches.
+
+Changing a region used by an existing core multi-branch landmark can change the normal question's prompt or geographic scope without changing its `setId`, because the set ID follows ordered target names rather than the complete question shape. For a released city, an ordinary undated region edit is therefore unsafe unless exact normal question equivalence is proved for every locked day or a date-scoped compatibility mechanism exists. The simpler edit-and-rebuild procedure is suitable for an unreleased city, or for regions unused by core landmarks.
 
 ## Add or revise descriptions
 
@@ -335,18 +338,23 @@ A new exact `dev-assets-<id>-<hash>` release is required when the selected city'
 
 - `city.json` fields used by the hash: city ID, locale, `map.minZoom`, and `map.maxZoom`;
 - `bbox.json` geographic bounds;
-- geometry-relevant fields from `places/places.json`;
-- geometry-relevant fields from `learn/bridges.json`;
+- the consumption-exact `{name, osm, lat, lon}` projection from eligible records in `places/places.json` and `learn/bridges.json`;
 - shared basemap/district/street/shape pipeline and transitive support code.
+
+`scripts/lib/map-geometry.mts` defines eligibility before projection. Eligible places require non-empty `osm`. Eligible bridges require non-empty `osm` plus a present `lat`; the projection includes `lon` when the record has it. A release is required whenever a projected field changes or a record enters or leaves eligibility.
+
+Fields outside that projection do not affect dev-assets by themselves: `branches`, `district`, dated `changes`, and prose are discarded, as are changes confined to records that remain ineligible (discarded records). They can still affect quiz behavior and require the corresponding editorial/history checks.
 
 Typical examples:
 
 | Change | Release implication |
 |---|---|
-| Add/promote a landmark with coordinates, OSM geometry, branches, district, or dated geometry changes | New dev-assets release. |
-| Change bridge coordinates or OSM geometry | New dev-assets release. |
+| Add/promote a landmark whose eligible `{name, osm, lat, lon}` projection is new or changed | New dev-assets release. |
+| Change an eligible bridge's projected name, OSM IDs, latitude, or longitude | New dev-assets release. |
+| Add or remove the non-empty OSM IDs that make a place eligible, or the non-empty OSM IDs/present latitude that make a bridge eligible | New dev-assets release because the record enters or leaves eligibility. |
 | Change bbox, map zoom, basemap/street/district pipeline, or shape builder | New dev-assets release. |
-| Change only excluded prose such as description, source, verification, or rationale | No new release from that field alone. |
+| Change only `branches`, `district`, dated `changes`, description, source, verification, rationale, or another prose field | No new release from that field alone. |
+| Change projected-looking fields only on a record that remains ineligible and discarded | No new release from that change alone. |
 | Change a street editorial description only | No direct fingerprint change; regenerate/publish if actual street index or basemap inputs changed. |
 | Change area description only | No direct fingerprint change; district geometry changes do require publication. |
 

@@ -20,7 +20,7 @@ flowchart LR
     API --> R2["R2\npublished aggregate JSON"]
     Player --> R2
 
-    Site -. "Worker ASSETS binding" .-> API
+    API -. "env.ASSETS.fetch for non-/api requests" .-> Site
     CI["GitHub Actions\nCheck, Candidate, Map data, Deploy, Watch"] --> BuildTools
     CI --> DevAssets
     CI --> API
@@ -58,7 +58,7 @@ flowchart TD
     Context --> Runtime["runtimeCityConfig\nRuntimeCityConfig"]
     Context --> Game["gameCityConfig\nGameCityConfig"]
     Runtime --> Quiz["build/city-id/data/quiz.json"]
-    Runtime --> HTML["HTML bootstrap attributes\nid and storage namespace"]
+    Context --> HTML["siteModel projects CityConfig\nto HTML bootstrap attributes"]
     Quiz --> BrowserValidate["Browser validates RuntimeCityConfig"]
     HTML --> BootstrapValidate["Browser validates bootstrap identity"]
     BrowserValidate --> Match{Identity agrees?}

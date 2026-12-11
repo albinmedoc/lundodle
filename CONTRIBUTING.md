@@ -19,9 +19,10 @@ node scripts/prepare.mjs --city malmo # fetch and build what the site and the te
 node scripts/serve.mjs --city malmo   # http://127.0.0.1:8080
 ```
 
-After a change to the data, `node scripts/build-quiz.mjs --city malmo` alone is enough.
-The Check, the deploy, the Watch and the web session's hook run `prepare.mjs`
-too.
+For quiz-only editorial changes, `node scripts/build-quiz.mjs --city malmo` alone
+is enough for a local rebuild. Geometry or other map-input changes need the exact
+dev-assets release described in [Adding and releasing content](docs/guides/adding-content.md#when-a-map-dev-assets-release-is-required).
+The Check, the deploy, the Watch and the web session's hook run `prepare.mjs` too.
 
 `serve.mjs` also answers the API, from an SQLite database in memory (or
 `--db file`), and the day's numbers under `/live/` in place of the R2 bucket.

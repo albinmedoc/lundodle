@@ -176,6 +176,82 @@ test('current guides contain semantic Mermaid contracts', () => {
   assert.deepEqual(failures, []);
 });
 
+test('architecture diagrams preserve Worker asset and CityConfig HTML directions', () => {
+  const blocks = mermaidBlocks('docs/architecture/overview.md');
+  const deployment = blocks.find((block) => block.includes('Cloudflare Worker') && block.includes('Static city site'));
+  assert.ok(deployment);
+  assert.match(deployment, /^\s*API\s+.*(?:-->|\.->)\s+Site\b/m);
+  assert.doesNotMatch(deployment, /^\s*Site\s+.*(?:-->|\.->)\s+API\b/m);
+  assert.match(deployment, /env\.ASSETS\.fetch/);
+
+  const configuration = blocks.find((block) => block.includes('RuntimeCityConfig') && block.includes('HTML bootstrap'));
+  assert.ok(configuration);
+  assert.match(configuration, /^\s*Context\s+.*(?:-->|\.->)\s+HTML\b/m);
+  assert.doesNotMatch(configuration, /^\s*Runtime\s+.*(?:-->|\.->)\s+HTML\b/m);
+  assert.match(configuration, /siteModel/);
+});
+
+test('runtime docs preserve browser player-secret, Worker hash, and steady-cache boundaries', () => {
+  const build = read('docs/architecture/current-build.md');
+  const result = build.slice(build.indexOf('## Result submission'), build.indexOf('## Local development server'));
+  assert.match(result, /raw random player (?:ID|identifier)/i);
+  assert.match(result, /city-scoped `localStorage`/i);
+  assert.match(result, /round.*posted-result metadata/i);
+  assert.match(result, /Worker.*SHA-256.*before.*D1/is);
+  assert.doesNotMatch(result, /saves only the hashed-result response metadata/i);
+
+  const offline = build.slice(build.indexOf('## Browser startup'), build.indexOf('## Result submission'));
+  assert.match(offline, /stale.*versioned.*code.*map.*cache/is);
+  assert.match(offline, /preserv(?:e|es|ing).*unversioned.*steady.*cache/is);
+  assert.match(offline, /open(?:s|ing).*unversioned.*steady.*cache/is);
+});
+
+test('region guidance protects normal builds and released history', () => {
+  const guide = read('docs/guides/adding-content.md');
+  const region = guide.slice(guide.indexOf('## Add or change a region'), guide.indexOf('## Add or revise descriptions'));
+  assert.match(region, /build-quiz\.mjs --city <id>\n/);
+  assert.match(region, /build-quiz\.mjs --city <id> --all/);
+  assert.match(region, /existing core multi-branch landmark/i);
+  assert.match(region, /normal question.*prompt.*scope/i);
+  assert.match(region, /without changing.*`setId`/i);
+  assert.match(region, /released city/i);
+  assert.match(region, /exact normal question equivalence.*locked day/i);
+  assert.match(region, /date-scoped compatibility mechanism/i);
+  assert.match(region, /unreleased cit(?:y|ies).*regions? unused by core landmarks/is);
+});
+
+test('dev-assets guidance matches the consumed geometry projection', () => {
+  const guide = read('docs/guides/adding-content.md');
+  const section = guide.slice(guide.indexOf('## When a map dev-assets release is required'), guide.indexOf('## Pre-PR checklist'));
+  assert.match(section, /`\{name, osm, lat, lon\}`/);
+  assert.match(section, /places?.*non-empty `osm`/i);
+  assert.match(section, /bridges?.*non-empty `osm`.*`lat`/i);
+  assert.match(section, /projection includes `lon`/i);
+  assert.match(section, /enters or leaves eligibility/i);
+  for (const field of ['`branches`', '`district`', 'dated `changes`', 'prose']) assert.ok(section.includes(field), field);
+  assert.match(section, /discarded records/i);
+});
+
+test('new-city and operations docs expose the Malmö-specific Watch blocker', () => {
+  for (const file of ['docs/guides/new-city.md', 'docs/operations/ci-and-deployment.md']) {
+    const text = read(file);
+    assert.match(text, /page probe.*`Malmödle`/i, file);
+    assert.match(text, /operationally Malmö-only/i, file);
+    assert.match(text, /generaliz(?:e|ed).*selected-city product identity/is, file);
+    assert.match(text, /workflow-contract tests/i, file);
+    assert.match(text, /same release-enrollment change/i, file);
+    assert.match(text, /Watch.*matri(?:x|ces).*`(?:cities\/)?released\.json`/is, file);
+  }
+});
+
+test('CONTRIBUTING limits quiz-only rebuild advice and points map changes to dev-assets', () => {
+  const contributing = read('CONTRIBUTING.md');
+  assert.match(contributing, /quiz-only editorial changes/i);
+  assert.match(contributing, /build-quiz\.mjs --city malmo/);
+  assert.match(contributing, /geometry.*map-input changes.*dev-assets release/is);
+  assert.match(contributing, /Adding and releasing content/);
+});
+
 test('current docs reject obsolete unscoped city paths and empty-shell deployment setup', () => {
   const failures = [];
   const isObsoleteExplanation = (text) => /\b(?:obsolete|stale|historical|no separate|do not|must not|never)\b/i.test(text.replace(/[*_~]/g, ''));

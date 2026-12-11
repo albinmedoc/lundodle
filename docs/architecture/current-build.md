@@ -140,7 +140,7 @@ flowchart TD
 
 `app/boot.mts` validates HTML identity before map or quiz work, derives city-owned storage keys, registers the service worker, downloads `/map.pmtiles`, initializes PMTiles and MapLibre, and exposes the map-load promise. `app/app.ts` then loads and validates the quiz, compares its identity with the bootstrap attributes, assigns runtime state, and generates or resumes the daily set.
 
-The service worker source is `app/sw.js`; `scripts/build-site.mjs` stamps its city ID, code hash, and map hash. Installation waits for every required cache write and rejects atomically on failure. Activation deletes only older code/map/steady cache names owned by the selected city. Malmö retains intentional historical cache names for existing users; non-Malmö cities use delimiter-safe `city:<id>:...` names (`app/sw.js`, `app/storage.mts`).
+The service worker source is `app/sw.js`; `scripts/build-site.mjs` stamps its city ID, code hash, and map hash. Installation waits for every required cache write and rejects atomically on failure. Activation deletes stale owned versioned code and map caches, preserves the selected city's unversioned steady cache, and opens that unversioned steady cache when it does not yet exist. Malmö retains intentional historical cache names for existing users; non-Malmö cities use delimiter-safe `city:<id>:...` names (`app/sw.js`, `app/storage.mts`).
 
 For same-origin GET requests outside `/live/`, `/dev/`, and `/bygg/`, the worker checks the city code or map cache first, supports byte-range responses for cached PMTiles, fetches and opportunistically caches misses, and falls back to the cached shell for failed navigation. The boot rescue path can unregister a stuck worker and remove only the selected city's stale code/state caches while preserving its map cache and every other city's caches (`app/boot.mts`, `app/sw.js`).
 
@@ -166,7 +166,7 @@ sequenceDiagram
     R2-->>UI: Cacheable day/set JSON
 ```
 
-`app/sent.mts` retries the `/api/result` POST once for transient failures and saves only the hashed-result response metadata locally. `worker/results.mts` never stores the browser's raw player secret: it computes SHA-256 first. D1 is the mutable source for individual results, streak calculation, and aggregate rows. R2 contains public aggregate snapshots written by `worker/live.mts`; a scheduled Worker catch-up runs each minute according to the city Wrangler config.
+The browser stores its raw random player ID under a city-scoped `localStorage` key, alongside local round progress and posted-result metadata (`app/storage.mts`, `app/sent.mts`). `app/sent.mts` sends that raw ID with the result and retries the `/api/result` POST once for transient failures. The Worker validates the ID and computes its SHA-256 hash before any D1 storage, so D1 never stores the browser's raw player ID (`worker/results.mts`). D1 is the mutable source for individual results, streak calculation, and aggregate rows. R2 contains public aggregate snapshots written by `worker/live.mts`; a scheduled Worker catch-up runs each minute according to the city Wrangler config.
 
 The Worker returns an R2 poll URL only when `LIVE` and `LIVE_URL` are configured. The browser polls that URL with increasing delays and pauses when hidden (`app/sent.mts`, `app/crowd.mts`). This keeps result writes and private per-player lookup on `/api/result`, while high-volume public aggregate reads use R2.
 
