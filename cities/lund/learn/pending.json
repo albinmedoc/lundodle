@@ -2,5 +2,318 @@
   "areas": [],
   "streets": [],
   "bridges": [],
-  "landmarks": []
+  "landmarks": [
+    {
+      "name": "Lunds domkyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/148133843"
+      ],
+      "lat": 55.7040644,
+      "lon": 13.1935936,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besok-lunds-domkyrka",
+      "verified": false
+    },
+    {
+      "name": "Stortorget",
+      "category": "torg",
+      "osm": [
+        "relation/2531171"
+      ],
+      "lat": 55.7027119,
+      "lon": 13.1931041,
+      "description": null,
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna",
+      "verified": false
+    },
+    {
+      "name": "Clemenstorget",
+      "category": "torg",
+      "osm": [
+        "relation/1858421"
+      ],
+      "lat": 55.7071705,
+      "lon": 13.1887662,
+      "description": null,
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
+      "verified": false
+    },
+    {
+      "name": "Bantorget",
+      "category": "torg",
+      "osm": [
+        "relation/2531627"
+      ],
+      "lat": 55.7037325,
+      "lon": 13.1884624,
+      "description": null,
+      "source": "https://lund.se/stadsutveckling-och-trafik/gator-och-torg/offentliga-toaletter",
+      "verified": false
+    },
+    {
+      "name": "Lundagård",
+      "category": "park",
+      "osm": [
+        "way/43320367"
+      ],
+      "lat": 55.7052675,
+      "lon": 13.1938747,
+      "description": null,
+      "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
+      "verified": false
+    },
+    {
+      "name": "Stadsparken",
+      "category": "park",
+      "osm": [
+        "way/148817393"
+      ],
+      "lat": 55.6984204,
+      "lon": 13.1850942,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken",
+      "verified": false
+    },
+    {
+      "name": "Botaniska trädgården",
+      "category": "park",
+      "osm": [
+        "way/13713494"
+      ],
+      "lat": 55.7042584,
+      "lon": 13.2031918,
+      "description": null,
+      "source": "https://www.botan.lu.se/",
+      "verified": false
+    },
+    {
+      "name": "Kulturen",
+      "category": "museum",
+      "osm": [
+        "way/93473493"
+      ],
+      "lat": 55.7048384,
+      "lon": 13.1973252,
+      "description": null,
+      "source": "https://www.kulturen.com/",
+      "verified": false
+    },
+    {
+      "name": "Historiska museet",
+      "category": "museum",
+      "osm": [
+        "way/39440935"
+      ],
+      "lat": 55.7043222,
+      "lon": 13.1950355,
+      "description": null,
+      "source": "https://www.historiskamuseet.lu.se/",
+      "verified": false
+    },
+    {
+      "name": "Skissernas Museum",
+      "category": "museum",
+      "osm": [
+        "way/88300237"
+      ],
+      "lat": 55.7078098,
+      "lon": 13.1983048,
+      "description": null,
+      "source": "https://skissernasmuseum.se/",
+      "verified": false
+    },
+    {
+      "name": "Lund centralstation",
+      "category": "byggnad",
+      "osm": [
+        "node/5248540702"
+      ],
+      "lat": 55.7067251,
+      "lon": 13.1863839,
+      "description": null,
+      "source": "https://www.jernhusen.se/hitta-din-station/lund-centralstation/",
+      "verified": false
+    },
+    {
+      "name": "AF-borgen",
+      "category": "byggnad",
+      "osm": [
+        "way/69996705"
+      ],
+      "lat": 55.7052755,
+      "lon": 13.1957801,
+      "description": null,
+      "source": "https://www.afborgen.se/",
+      "verified": false
+    },
+    {
+      "name": "Universitetshuset",
+      "category": "byggnad",
+      "osm": [
+        "way/39440936"
+      ],
+      "lat": 55.7058225,
+      "lon": 13.1933408,
+      "description": null,
+      "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
+      "verified": false
+    },
+    {
+      "name": "Mejeriet",
+      "category": "scen",
+      "osm": [
+        "way/49209028"
+      ],
+      "lat": 55.6961543,
+      "lon": 13.1883482,
+      "description": null,
+      "source": "https://www.kulturmejeriet.se/",
+      "verified": false
+    },
+    {
+      "name": "Vattenhallen Science Center",
+      "category": "museum",
+      "osm": [
+        "node/1865552122"
+      ],
+      "lat": 55.7121338,
+      "lon": 13.2116615,
+      "description": null,
+      "source": "https://www.vattenhallen.lu.se/",
+      "verified": false
+    },
+    {
+      "name": "Livets museum",
+      "category": "museum",
+      "osm": [
+        "node/1985226638"
+      ],
+      "lat": 55.7089392,
+      "lon": 13.1950537,
+      "description": null,
+      "source": "https://www.livetsmuseum.se/",
+      "verified": false
+    },
+    {
+      "name": "Lunds stadsbibliotek",
+      "category": "byggnad",
+      "osm": [
+        "way/87900379"
+      ],
+      "lat": 55.7067673,
+      "lon": 13.1914168,
+      "description": null,
+      "source": "https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek",
+      "verified": false
+    },
+    {
+      "name": "Domkyrkoforum",
+      "category": "byggnad",
+      "osm": [
+        "way/148135314"
+      ],
+      "lat": 55.7034767,
+      "lon": 13.1931413,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum",
+      "verified": false
+    },
+    {
+      "name": "Lunds konsthall",
+      "category": "museum",
+      "osm": [
+        "relation/1364131"
+      ],
+      "lat": 55.7022328,
+      "lon": 13.1954569,
+      "description": null,
+      "source": "https://lundskonsthall.se/",
+      "verified": false
+    },
+    {
+      "name": "Lunds Allhelgonakyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/47976746"
+      ],
+      "lat": 55.7095962,
+      "lon": 13.194131,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/allhelgona/byggnaden",
+      "verified": false
+    },
+    {
+      "name": "Klosterkyrkan",
+      "category": "kyrka",
+      "osm": [
+        "way/88251559"
+      ],
+      "lat": 55.7042751,
+      "lon": 13.1859876,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan",
+      "verified": false
+    },
+    {
+      "name": "Universitetsbiblioteket",
+      "category": "byggnad",
+      "osm": [
+        "way/39440939"
+      ],
+      "lat": 55.7090344,
+      "lon": 13.1972957,
+      "description": null,
+      "source": "https://www.ub.lu.se/node/180",
+      "verified": false
+    },
+    {
+      "name": "Högevallsbadet",
+      "category": "bad",
+      "osm": [
+        "way/340321228"
+      ],
+      "lat": 55.6998651,
+      "lon": 13.1834271,
+      "description": null,
+      "source": "https://lund.se/hogevall",
+      "verified": false
+    },
+    {
+      "name": "Katedralskolan",
+      "category": "skola",
+      "osm": [
+        "way/148742477"
+      ],
+      "lat": 55.7004088,
+      "lon": 13.1901641,
+      "description": null,
+      "source": "https://lund.se/gymnasiewebbar/katedralskolan",
+      "verified": false
+    },
+    {
+      "name": "Rådhuset",
+      "category": "byggnad",
+      "osm": [
+        "way/87900298"
+      ],
+      "lat": 55.7027337,
+      "lon": 13.1935875,
+      "description": null,
+      "source": "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft",
+      "verified": false
+    },
+    {
+      "name": "Lunds stadsteater",
+      "category": "scen",
+      "osm": [
+        "way/106493711"
+      ],
+      "lat": 55.7027484,
+      "lon": 13.1970391,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater",
+      "verified": false
+    }
+  ]
 }
