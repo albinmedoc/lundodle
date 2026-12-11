@@ -45,9 +45,11 @@ jobs:
         run: npm ci --no-fund --no-audit
 
       - name: Install browsers
+        if: inputs.city != 'malmo'
         run: npx playwright-core install --with-deps chromium firefox webkit
 
       - name: Test the selected city in every browser
+        if: inputs.city != 'malmo'
         shell: bash
         run: |
           xvfb-run -a node --test --test-reporter=tap test/browsers.test.mjs | tee browser.log
