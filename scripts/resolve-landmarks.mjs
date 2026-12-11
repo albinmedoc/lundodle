@@ -5,7 +5,7 @@ import { cityContext, readCityJson, writeCityText } from './lib/city.mts';
 
 const context = cityContext(cityArg(), arg('--city-root', undefined));
 const refresh = args.includes('--refresh');
-const srcFile = 'landmarks/landmarks.json';
+const srcFile = 'places/discovery-landmarks.json';
 
 const src = readCityJson(context, srcFile);
 const { bbox } = readCityBbox(context);

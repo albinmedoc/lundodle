@@ -30,7 +30,6 @@ test('proof data detection is scoped to the selected city profile', () => {
     'cities/malmo/bbox.json',
     'cities/malmo/learn',
     'cities/malmo/places',
-    'cities/malmo/landmarks',
   ]);
   assert.equal(dataPaths(context).some((path) => path.includes('cities/lund/')), false);
 });

@@ -18,6 +18,8 @@ const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
 const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json'];
+const DISCOVERY_PATH = 'places/discovery-landmarks.json';
+const HISTORICAL_DISCOVERY_PATH = 'landmarks/landmarks.json';
 
 export function sources(context: CityContext): string[] {
   const seen = new Set<string>();
@@ -57,6 +59,7 @@ export function devAssetsArchiveName(context: CityContext): string {
 }
 
 export function read(file: string, text = readFileSync(file, 'utf8')): string {
+  if (file === 'scripts/lib/city-source-content.mts') return text.replaceAll(DISCOVERY_PATH, HISTORICAL_DISCOVERY_PATH);
   if (!file.endsWith('.json')) return text;
   const value = JSON.parse(text);
   if (file === 'bbox.json') return JSON.stringify({ bbox: selected(value.bbox, BOUNDS) });

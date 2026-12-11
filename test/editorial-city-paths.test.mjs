@@ -22,7 +22,7 @@ function copyTree(root, id) {
     storageNamespace: `${id}dle`,
     seedNamespace: id,
   }));
-  for (const dir of ['learn', 'places', 'landmarks']) cpSync(resolve('cities/malmo', dir), join(city, dir), { recursive: true });
+  for (const dir of ['learn', 'places']) cpSync(resolve('cities/malmo', dir), join(city, dir), { recursive: true });
   cpSync(resolve('cities/malmo/bbox.json'), join(city, 'bbox.json'));
   const context = cityContext(id, root);
   mkdirSync(context.cache, { recursive: true });

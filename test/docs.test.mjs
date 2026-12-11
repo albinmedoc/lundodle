@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -11,6 +11,7 @@ const BUILT = /^(build|data)\//;
 const VENDORED = /^vendor\//;
 const BUILT_NAMES = new Set(['quiz.json', 'quiz-all.json']);
 const FILE = /^[\w.\-/]+\.(mjs|mts|js|ts|json|jsonc|md|sh|html|css|yml|sql)$/;
+const ignored = (file) => spawnSync('git', ['check-ignore', '--quiet', '--', file]).status === 0;
 
 const words = (doc) => [...read(doc).matchAll(/`([^`\n]+)`/g)]
   .flatMap(([, span]) => span.split(/\s+/))
@@ -21,7 +22,7 @@ test('a file a doc names is there', () => {
   for (const doc of docs) {
     for (const word of words(doc).filter((w) => FILE.test(w))) {
       const cityRelative = /^(learn|places|landmarks)\//.test(word) ? `cities/malmo/${word}` : word === 'config/bbox.json' ? 'cities/malmo/bbox.json' : null;
-      const there = word.includes('/') ? tracked.includes(word) || Boolean(cityRelative && tracked.includes(cityRelative)) || BUILT.test(word) || VENDORED.test(word) : names.has(word) || BUILT_NAMES.has(word);
+      const there = word.includes('/') ? tracked.includes(word) || ignored(word) || Boolean(cityRelative && (tracked.includes(cityRelative) || ignored(cityRelative))) || BUILT.test(word) || VENDORED.test(word) : names.has(word) || BUILT_NAMES.has(word);
       if (!there) found.push(`${doc}: ${word}`);
     }
   }

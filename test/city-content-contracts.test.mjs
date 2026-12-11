@@ -62,7 +62,7 @@ test('source contract requires every canonical top-level collection', () => {
     ['learn/declined.json', {}, 'declined must be an array'],
     ['places/places.json', {}, 'places must be an array'],
     ['places/longlist.json', {}, 'categories must be an object'],
-    ['landmarks/landmarks.json', {}, 'landmarks must be an array'],
+    ['places/discovery-landmarks.json', {}, 'landmarks must be an array'],
   ];
   for (const [relative, value, problem] of cases) {
     const { root, context } = fixture();

@@ -8,6 +8,7 @@ import { cityContext } from '../scripts/lib/city.mts';
 import { gitCityText, gitDataChanges } from '../scripts/lib/git-city.mts';
 
 const BASE = 'c42c4f9b533c8c8e121eddd5aeb87fa702dfb430';
+const EDITORIAL_OWNERSHIP_BASE = '84b1a3d342e35f7d11f72618bd7b8e61728b064e';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
 function repoFixture() {
@@ -32,6 +33,15 @@ test('Git history reads Malmö data before and after the city-profile relocation
   assert.equal(gitCityText(context, BASE, 'learn/core.json'), readFileSync(context.cityPath('learn/core.json'), 'utf8'));
   assert.equal(gitCityText(context, 'HEAD', 'learn/core.json'), readFileSync(context.cityPath('learn/core.json'), 'utf8'));
   assert.deepEqual(gitDataChanges(context, BASE), ['cities/malmo/bbox.json', 'cities/malmo/city.json']);
+});
+
+test('Git history reads a moved discovery source without a runtime fallback', () => {
+  const context = cityContext('malmo');
+  assert.equal(
+    gitCityText(context, EDITORIAL_OWNERSHIP_BASE, 'places/discovery-landmarks.json'),
+    readFileSync(context.cityPath('places/discovery-landmarks.json'), 'utf8'),
+  );
+  assert.equal(gitDataChanges(context, EDITORIAL_OWNERSHIP_BASE).includes('cities/malmo/places/discovery-landmarks.json'), false);
 });
 
 test('Git history fallback is isolated to Malmö legacy source paths', () => {

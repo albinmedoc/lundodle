@@ -34,7 +34,7 @@ const sources = {
   'learn/declined.json': { declined: [] },
   'places/places.json': { places: [] },
   'places/longlist.json': { categories: {} },
-  'landmarks/landmarks.json': { landmarks: [] },
+  'places/discovery-landmarks.json': { landmarks: [] },
 };
 
 function filesBelow(path) {
@@ -71,7 +71,6 @@ test('Lund has an unreleased empty validated city profile with no Malmö data or
   assert.equal(existsSync(context.cityPath('wrangler.jsonc')), false);
   assert.equal(lstatSync(context.cityPath('learn')).isDirectory(), true);
   assert.equal(lstatSync(context.cityPath('places')).isDirectory(), true);
-  assert.equal(lstatSync(context.cityPath('landmarks')).isDirectory(), true);
   const lundBrand = JSON.parse(readFileSync(context.cityPath('assets/brand.json'), 'utf8'));
   assert.deepEqual(lundBrand, {
     version: 1,
