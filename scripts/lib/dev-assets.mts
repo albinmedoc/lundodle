@@ -46,6 +46,14 @@ function geometry(value: Record<string, unknown>): Record<string, unknown> {
   return selected(value, GEOMETRY);
 }
 
+function placeEligible(value: Record<string, unknown>): boolean {
+  return Boolean((value.osm as unknown[]).length);
+}
+
+function bridgeEligible(value: Record<string, unknown>): boolean {
+  return Boolean((value.osm as unknown[] | null | undefined)?.length && value.lat != null);
+}
+
 export function devAssetPaths(context: CityContext): string[] {
   const id = context.config.id;
   return [
@@ -64,8 +72,8 @@ export function read(file: string, text = readFileSync(file, 'utf8')): string {
   if (!file.endsWith('.json')) return text;
   const value = JSON.parse(text);
   if (file.endsWith('bbox.json')) return JSON.stringify({ bbox: selected(value.bbox, BOUNDS) });
-  if (file.endsWith('places/places.json') || file === 'places.json') return JSON.stringify({ places: value.places.map(geometry) });
-  if (file.endsWith('learn/bridges.json') || file === 'bridges.json') return JSON.stringify({ bridges: value.bridges.map(geometry) });
+  if (file.endsWith('places/places.json') || file === 'places.json') return JSON.stringify({ places: value.places.filter(placeEligible).map(geometry) });
+  if (file.endsWith('learn/bridges.json') || file === 'bridges.json') return JSON.stringify({ bridges: value.bridges.filter(bridgeEligible).map(geometry) });
   return text;
 }
 

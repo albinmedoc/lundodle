@@ -115,6 +115,46 @@ test('map input identity contains exactly the fields consumed by the artifact bu
   }
 });
 
+test('discarded valid source records do not affect map input identity', () => {
+  const places = (entry) => JSON.stringify({ places: [entry] });
+  const discardedPlace = { name: 'Utan form', category: 'park', osm: [], lat: 55.6, lon: 13 };
+  assert.equal(
+    read('places/places.json', places({ ...discardedPlace, name: 'Annat namn', lat: 55.7, lon: 13.1 })),
+    read('places/places.json', places(discardedPlace)),
+  );
+
+  const bridges = (entry) => JSON.stringify({ bridges: [entry] });
+  const discardedBridge = { name: 'Bron', lat: 55.61, lon: 13.01 };
+  assert.equal(
+    read('learn/bridges.json', bridges({ ...discardedBridge, osm: null })),
+    read('learn/bridges.json', bridges(discardedBridge)),
+  );
+});
+
+test('geometry projection follows build-shapes eligibility and preserves eligible source order', () => {
+  const places = (entries) => read('places/places.json', JSON.stringify({ places: entries }));
+  const firstPlace = { name: 'Första', osm: ['node/1'], lat: 55.6, lon: 13 };
+  const discardedPlace = { name: 'Utan form', osm: [], lat: 55.61, lon: 13.01 };
+  const secondPlace = { name: 'Andra', osm: ['way/2'], lat: 55.62, lon: 13.02 };
+  const placeIdentity = places([firstPlace, discardedPlace, secondPlace]);
+  assert.deepEqual(JSON.parse(placeIdentity), { places: [firstPlace, secondPlace] });
+  assert.notEqual(places([firstPlace, { ...discardedPlace, osm: ['node/3'] }, secondPlace]), placeIdentity, 'place enters eligibility');
+  assert.notEqual(places([firstPlace, discardedPlace, { ...secondPlace, osm: [] }]), placeIdentity, 'place leaves eligibility');
+
+  const bridges = (entries) => read('learn/bridges.json', JSON.stringify({ bridges: entries }));
+  const firstBridge = { name: 'Första bron', osm: ['way/4'], lat: 55.63, lon: 13.03 };
+  const noOsmBridge = { name: 'Utan OSM', lat: 55.64, lon: 13.04 };
+  const nullOsmBridge = { name: 'Null OSM', osm: null, lat: 55.65, lon: 13.05 };
+  const emptyOsmBridge = { name: 'Tom OSM', osm: [], lat: 55.66, lon: 13.06 };
+  const noLatBridge = { name: 'Utan latitud', osm: ['way/5'], lat: null, lon: 13.07 };
+  const secondBridge = { name: 'Andra bron', osm: ['way/6'], lat: 55.68, lon: 13.08 };
+  const bridgeIdentity = bridges([firstBridge, noOsmBridge, nullOsmBridge, emptyOsmBridge, noLatBridge, secondBridge]);
+  assert.deepEqual(JSON.parse(bridgeIdentity), { bridges: [firstBridge, secondBridge] });
+  assert.notEqual(bridges([firstBridge, { ...noOsmBridge, osm: ['way/7'] }, secondBridge]), bridges([firstBridge, noOsmBridge, secondBridge]), 'bridge enters eligibility');
+  assert.notEqual(bridges([firstBridge, { ...secondBridge, osm: null }]), bridges([firstBridge, secondBridge]), 'bridge leaves eligibility through osm');
+  assert.notEqual(bridges([firstBridge, { ...secondBridge, lat: null }]), bridges([firstBridge, secondBridge]), 'bridge leaves eligibility through lat');
+});
+
 test('the fetch and the workflow use the same release name', () => {
   assert.match(readFileSync('scripts/fetch-dev-assets.mjs', 'utf8'), /const TAG = devAssetsTag\(context\);/);
   const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
