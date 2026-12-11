@@ -1,0 +1,401 @@
+# Adding and releasing city content
+
+This guide is the operational procedure for city editorial work. It complements [City data ownership](../architecture/city-data.md), which classifies every source and intermediate. Always select the city explicitly; replace `<id>` and dates before running commands.
+
+```sh
+node scripts/build-quiz.mjs --city <id>
+node scripts/build-quiz.mjs --city <id> --all
+```
+
+Do not use files under `plans/` as current command documentation. They preserve historical rationale and may contain pre-migration paths.
+
+## Content states
+
+| State | Current path | Meaning |
+|---|---|---|
+| Discovery/research | `cities/<id>/places/discovery-landmarks.json`, `cities/<id>/places/research/*.json` | Leads and rationale. Not playable and not automatically promoted. |
+| Longlist | `cities/<id>/places/longlist.json` | Generated, checked-in candidate/decoy intermediate. Consumed by quiz/builder code, but not canonical place content. |
+| Pending | `cities/<id>/learn/pending.json` | Production-shaped content intentionally waiting for release. Pending landmarks are full records; other sections name canonical records. Included in `quiz-all.json`, excluded from normal `quiz.json`. |
+| Canonical | `places/places.json`, `learn/about.json`, `learn/streets.json`, `learn/bridges.json`, generated district/street/shape data | Authoritative content and geometry sources. Canonical does not necessarily mean playable. |
+| Core | `cities/<id>/learn/core.json` | Names eligible for normal gameplay. Every core name must resolve to its authoritative source. |
+| Scheduled eligibility | `learn/core.json` under `since` | Delays a core name until a date. A name must already be in core and may occur under only one `since` date. |
+| Handmade day | `learn/days.json` | A reviewed ten-question day that overrides generated dealing on its date. |
+| Played lock | `learn/played.json` | Immutable date-to-set-ID history used to reject retroactive changes. |
+| Declined submission | `learn/declined.json` | Editorial submission IDs omitted from future handmade review. It does not change quiz content. |
+
+```mermaid
+flowchart TD
+    Lead["Discovery, research, or submitted suggestion"] --> Kind{Content kind}
+    Kind -->|Landmark| Research["discovery-landmarks.json or places/research"]
+    Research --> Resolve["resolve-landmarks.mjs and manual verification"]
+    Resolve --> Longlist["places/longlist.json\nMalmö collector only when applicable"]
+    Longlist --> Curate["Curate complete pending PlaceEntry"]
+
+    Kind -->|Street| Street["Canonical learn/streets.json record"]
+    Kind -->|Bridge| Bridge["Canonical learn/bridges.json record"]
+    Kind -->|Area| Area["Generated district plus learn/about.json"]
+    Kind -->|Region| Region["learn/regions.json\nnot pending/core"]
+
+    Curate --> Pending["learn/pending.json"]
+    Street --> Pending
+    Bridge --> Pending
+    Area --> Pending
+    Pending --> AllQuiz["quiz-all.json and editorial preview"]
+    Pending --> Join["join.mjs preview and scheduled promotion"]
+    Join --> Canonical["Landmark moved to places/places.json"]
+    Join --> Core["Name added to core plus since date"]
+    Canonical --> Normal["Normal quiz on or after since"]
+    Core --> Normal
+    Normal --> Played["learn/played.json locks historical set IDs"]
+    Region --> AllQuiz
+```
+
+## Before editing
+
+1. Confirm the selected city and source paths under `cities/<id>/`.
+2. Decide the exact canonical display name. Names are identity across core and pending sections (`scripts/lib/city-source-content.mts`).
+3. Check for collisions in `learn/core.json`, `learn/pending.json`, and the corresponding canonical source.
+4. Check generated prerequisites: districts for areas/regions, street index and basemap for streets, and usable coordinates/OSM/district/branches for places and bridges.
+5. Keep research metadata out of production records unless the current schema deliberately retains it.
+6. Never edit `build/<id>/` or `.cache/<id>/` as source.
+
+## Add a landmark or place
+
+### 1. Research and resolve
+
+Add a lead to `cities/<id>/places/discovery-landmarks.json` or a reviewed file under `places/research/`. If geocoding is useful:
+
+```sh
+node scripts/resolve-landmarks.mjs --city <id>
+node scripts/resolve-landmarks.mjs --city <id> --refresh
+```
+
+Inspect coordinates and the resolved OSM object manually. Resolver output such as `_resolved` and `verified: false` is editorial state; set `verified: true` only after review (`scripts/resolve-landmarks.mjs`).
+
+For Malmö only, the external-source collector can regenerate the longlist:
+
+```sh
+node scripts/places-collect.mjs --city malmo
+node scripts/places-collect.mjs --city malmo --refresh
+node scripts/places-collect.mjs --city malmo --report
+```
+
+**Malmö-only:** `scripts/places-collect.mjs` rejects every other city before operational imports because its sources, caches, URLs, and assumptions are Malmö-specific. `--report` additionally writes ignored `cities/malmo/places/longlist.md`; normal runs write the consumed `longlist.json` (`scripts/places-collect.mjs`, `test/editorial-command-guards.test.mjs`).
+
+### 2. Curate a pending record
+
+Add a complete record to `cities/<id>/learn/pending.json` under `landmarks`. A typical record is:
+
+```json
+{
+  "name": "Example",
+  "category": "park",
+  "osm": ["way/123"],
+  "lat": 55.0,
+  "lon": 13.0,
+  "description": "A short factual description.",
+  "source": "https://example.invalid/source"
+}
+```
+
+Requirements come from `types/data.ts`, `scripts/lib/city-source-content.mts`, and `scripts/lib/quiz/places.mts`:
+
+- globally unique name across pending sections and not already core;
+- supported category from `scripts/lib/place-categories.mts`;
+- an `osm` array for canonical place form, even when empty;
+- paired finite `lat`/`lon`, two or more `branches`, a valid generated `district`, or usable generated OSM shape;
+- factual description and source or a deliberate source fallback in `learn/sources.json`;
+- optional current metadata such as `why`, `apart`, `asked`, `changes`, or reviewed verification fields.
+
+A pending landmark must not also exist in `places/places.json`. Promotion performs that move.
+
+### 3. Build and inspect
+
+```sh
+node scripts/build-quiz.mjs --city <id>
+node scripts/build-quiz.mjs --city <id> --all
+```
+
+The pending record must be absent from `build/<id>/data/quiz.json` and present in `build/<id>/data/quiz-all.json`. Use the builder locally after preparation when visual inspection is needed:
+
+```sh
+node scripts/prepare.mjs --city <id>
+node scripts/serve.mjs --city <id>
+```
+
+### 4. Preview and promote
+
+```sh
+node scripts/join.mjs landmarks --city <id> --dry
+node scripts/join.mjs landmarks --city <id> --on YYYY-MM-DD
+```
+
+Use `--names "Name A, Name B"` to select specific pending entries. `join.mjs` pins history through today, verifies descriptions and lead time, creates temporary before/after quizzes, proves every pinned day and every day before the join date is unchanged, and transactionally writes city files (`scripts/join.mjs`, `scripts/lib/join.mts`, `scripts/lib/rebuild.mts`). For landmarks it:
+
+1. removes the complete record from `pending.landmarks`;
+2. writes it into `places/places.json`;
+3. adds the name to `core.landmarks`;
+4. adds the selected date under `core.since`;
+5. extends `learn/played.json` without rewriting old locks.
+
+Landmark geometry is a heavy dev-assets input, so publish the exact new city map release before expecting CI preparation to pass.
+
+## Add a street
+
+1. Confirm the exact OSM street name exists in `.cache/<id>/streets.json` and the selected basemap.
+2. Add a canonical record to `cities/<id>/learn/streets.json`:
+
+   ```json
+   {
+     "name": "Examplegatan",
+     "near": [13.0, 55.0],
+     "description": "A short factual description.",
+     "source": "https://example.invalid/source",
+     "verified": true
+   }
+   ```
+
+   `near` is optional and resolves same-name clusters when the generated street index cannot choose uniquely (`scripts/lib/quiz/streets.mts`).
+3. Add the exact name to `learn/pending.json` under `streets`.
+4. Build both quiz forms:
+
+   ```sh
+   node scripts/build-quiz.mjs --city <id>
+   node scripts/build-quiz.mjs --city <id> --all
+   ```
+
+   Generation rejects a missing street index entry, unresolved ambiguity, or missing basemap geometry.
+5. Preview and promote:
+
+   ```sh
+   node scripts/join.mjs streets --city <id> --dry
+   node scripts/join.mjs streets --city <id> --on YYYY-MM-DD
+   ```
+
+`join.mjs` requires a description and `verified: true` for streets. Editing `learn/streets.json` alone is not directly part of the current dev-assets fingerprint, but changed OSM inputs or regenerated basemap/street-index artifacts require a new map release.
+
+## Add a bridge
+
+1. Add a canonical record to `cities/<id>/learn/bridges.json` with a unique name and finite `lat` and `lon`. Include OSM IDs when generated shape geometry is available, plus factual description/source and `verified: true`.
+2. Add its exact name to `learn/pending.json` under `bridges`.
+3. If OSM geometry or bridge shape inputs changed, regenerate shapes:
+
+   ```sh
+   node scripts/build-shapes.mjs --city <id>
+   ```
+
+4. Build both quiz forms.
+5. Preview and promote:
+
+   ```sh
+   node scripts/join.mjs bridges --city <id> --dry
+   node scripts/join.mjs bridges --city <id> --on YYYY-MM-DD
+   ```
+
+Bridges are included in `scripts/lib/dev-assets.mts` through the exact geometry projection in `scripts/lib/map-geometry.mts`, so geometry-affecting bridge changes require the matching map/dev-assets release.
+
+## Add an area
+
+Areas come from generated district polygons, not from hand-authored geometry.
+
+1. Confirm the exact district name exists in `build/<id>/data/districts.geojson`, produced from OSM `admin_level=10` features by `scripts/build-districts.mjs`.
+2. Add its description to `cities/<id>/learn/about.json`:
+
+   ```json
+   {
+     "areas": {
+       "Example district": {
+         "text": "A short factual description.",
+         "source": "https://example.invalid/source",
+         "verified": true
+       }
+     }
+   }
+   ```
+
+3. Add the exact name to `learn/pending.json` under `areas`.
+4. Build both quiz forms to validate the reference and polygon.
+5. Preview and promote:
+
+   ```sh
+   node scripts/join.mjs areas --city <id> --dry
+   node scripts/join.mjs areas --city <id> --on YYYY-MM-DD
+   ```
+
+`join.mjs` requires an area description with `verified: true` (`scripts/lib/join.mts`). If the district source or generated polygon changes, publish new map dev-assets.
+
+## Add or change a region
+
+Regions are named groups of generated district polygons. They are neither pending nor core questions (`scripts/lib/quiz/areas.mts`).
+
+1. Add a stable display name under `cities/<id>/learn/regions.json`.
+2. List one or more exact generated district names; members must be unique and nonblank.
+3. Confirm every member exists in `build/<id>/data/districts.geojson`.
+4. Rebuild both normal and all-content quiz data and inspect relevant multi-branch place questions:
+
+   ```sh
+   node scripts/build-quiz.mjs --city <id>
+   node scripts/build-quiz.mjs --city <id> --all
+   ```
+
+At quiz-build time, region polygons are dissolved. `scripts/lib/quiz/places.mts` associates useful region subsets with multi-branch places when a region contains one to three branches.
+
+Changing a region used by an existing core multi-branch landmark can change the normal question's prompt or geographic scope without changing its `setId`, because the set ID follows ordered target names rather than the complete question shape. For a released city, an ordinary undated region edit is therefore unsafe unless exact normal question equivalence is proved for every locked day or a date-scoped compatibility mechanism exists. The simpler edit-and-rebuild procedure is suitable for an unreleased city, or for regions unused by core landmarks.
+
+## Add or revise descriptions
+
+Descriptions may be edited directly when the facts and sources are already reviewed. The automated facts source is currently Malmö-only:
+
+```sh
+node scripts/facts-collect.mjs --city malmo
+node scripts/facts-collect.mjs --city malmo --only "Name A,Name B"
+```
+
+**Malmö-only:** `facts-collect.mjs` rejects other cities before operational imports and depends on Malmö-specific caches and external sources. Do not enable it for another city by copying Malmö caches (`scripts/facts-collect.mjs`, `test/editorial-command-guards.test.mjs`).
+
+The downstream checking/merge tools are city-scoped, but require the corresponding city-owned working directories under `places/facts/`, `places/descriptions/`, or `places/factcheck/`:
+
+```sh
+node scripts/descriptions-check.mjs --city <id>
+node scripts/descriptions-factcheck.mjs --city <id>
+node scripts/descriptions-merge.mjs --city <id>
+```
+
+- `descriptions-check.mjs` checks claims against collected snippets, length, wording, and unsupported assertions, then writes companion check-result JSON files.
+- Editorial fact-check verdict files determine whether generated text is supported.
+- `descriptions-merge.mjs` writes only descriptions that passed both automated and editorial checks into canonical/pending sources.
+- `descriptions-factcheck.mjs` applies reviewed fact-check output and can remove or fix descriptions.
+
+After merging, inspect every source diff. For areas, streets, and bridges, promotion requires `verified: true`; landmark verification remains an editorial responsibility even though `join.mjs` does not enforce the same flag.
+
+## Handmade days
+
+Handmade days are capability-gated by `city.json.features.handmadeDays` (`scripts/handmade.mjs`). The remote command is currently **effectively Malmö-only** because its Wrangler D1 query still names the legacy Malmö database `malmodle`. Do not enable `handmadeDays` for another city until that remote identity is generalized.
+
+Malmö commands:
+
+```sh
+node scripts/handmade.mjs review --city malmo
+node scripts/serve.mjs --city malmo
+node scripts/handmade.mjs take <id> --city malmo
+node scripts/handmade.mjs take <id>@YYYY-MM-DD --city malmo
+node scripts/handmade.mjs take all --city malmo
+node scripts/handmade.mjs decline <id> --city malmo
+```
+
+For a local database, add `--db <file>`.
+
+`review` rebuilds normal and all-content quiz data, reads submissions, excludes already accepted/declined IDs, checks whether every target is in the game, schedules eligible days, and writes `build/malmo/review.json` for `/dev/review.html`. Missing content must first enter pending and pass `join.mjs`.
+
+`takes` validate ten slots, question types, seeds, unique targets, core eligibility on the scheduled date, duplicate-day target sets, lead time, fit with nearby handmade days, and historical parity. A successful take transactionally updates `learn/days.json` and `learn/played.json`, then rebuilds both quiz files. `decline` updates only `learn/declined.json`; it does not delete the D1 submission (`scripts/handmade.mjs`, `scripts/lib/made.mts`).
+
+## Promotion and history locks
+
+```mermaid
+sequenceDiagram
+    participant E as Editor
+    participant J as join.mjs or handmade.mjs
+    participant B as Temporary quiz builds
+    participant P as learn/played.json
+    participant S as City source files
+
+    E->>J: Select entries and future date
+    J->>B: Build current quiz
+    J->>P: Read locks and pin through today
+    J->>B: Build proposed quiz with temporary source overrides
+    J->>B: Compare every pinned set ID
+    J->>B: Compare every day before effective date
+    alt Any historical or early-day mismatch
+        B-->>J: Reject
+        J-->>E: No city files written
+    else All comparisons safe
+        J->>S: Transactionally publish source changes
+        J->>P: Publish extended locks in same transaction
+        J-->>E: Report rebuild, test, map-release, and deploy steps
+    end
+```
+
+`learn/played.json` is append-only historical compatibility state. Use:
+
+```sh
+node scripts/played.mjs --city <id>
+```
+
+only with a currently built, city-matched `build/<id>/data/quiz.json`. The command extends locks through today; it must not truncate or rewrite old entries (`scripts/played.mjs`, `scripts/lib/played.mts`).
+
+For every scheduling or gameplay-affecting change, run:
+
+```sh
+node scripts/check-dates.mjs --city <id> --base origin/main
+node scripts/proof.mjs --city <id> --base origin/main
+```
+
+`check-dates.mjs` rejects dates that are too near release or inconsistent with the locked past. `proof.mjs` compares the generated game with the base revision when selected-city data is expected to be equivalent. A PR that deliberately changes gameplay uses the repository's review/label process rather than weakening proof checks.
+
+## When a map dev-assets release is required
+
+A new exact `dev-assets-<id>-<hash>` release is required when the selected city's consumed map inputs or map-pipeline code change. Current direct city inputs are (`scripts/lib/dev-assets.mts`):
+
+- `city.json` fields used by the hash: city ID, locale, `map.minZoom`, and `map.maxZoom`;
+- `bbox.json` geographic bounds;
+- the consumption-exact `{name, osm, lat, lon}` projection from eligible records in `places/places.json` and `learn/bridges.json`;
+- shared basemap/district/street/shape pipeline and transitive support code.
+
+`scripts/lib/map-geometry.mts` defines eligibility before projection. Eligible places require non-empty `osm`. Eligible bridges require non-empty `osm` plus a present `lat`; the projection includes `lon` when the record has it. A release is required whenever a projected field changes or a record enters or leaves eligibility.
+
+Fields outside that projection do not affect dev-assets by themselves: `branches`, `district`, dated `changes`, and prose are discarded, as are changes confined to records that remain ineligible (discarded records). They can still affect quiz behavior and require the corresponding editorial/history checks.
+
+Typical examples:
+
+| Change | Release implication |
+|---|---|
+| Add/promote a landmark whose eligible `{name, osm, lat, lon}` projection is new or changed | New dev-assets release. |
+| Change an eligible bridge's projected name, OSM IDs, latitude, or longitude | New dev-assets release. |
+| Add or remove the non-empty OSM IDs that make a place eligible, or the non-empty OSM IDs/present latitude that make a bridge eligible | New dev-assets release because the record enters or leaves eligibility. |
+| Change bbox, map zoom, basemap/street/district pipeline, or shape builder | New dev-assets release. |
+| Change only `branches`, `district`, dated `changes`, description, source, verification, rationale, or another prose field | No new release from that field alone. |
+| Change projected-looking fields only on a record that remains ineligible and discarded | No new release from that change alone. |
+| Change a street editorial description only | No direct fingerprint change; regenerate/publish if actual street index or basemap inputs changed. |
+| Change area description only | No direct fingerprint change; district geometry changes do require publication. |
+
+Production publication is performed by `.github/workflows/map-data.yml`, not by committing `.cache/<id>/` or generated district output. CI fetches the exact fingerprint and fails if it is missing.
+
+## Pre-PR checklist
+
+- [ ] Every command used explicit `--city <id>`.
+- [ ] The item is in the correct lifecycle file; discovery and longlist records are not treated as canonical.
+- [ ] The exact canonical name is stable and has no core/pending/canonical collision.
+- [ ] Category, coordinates, OSM IDs, district names, and street disambiguation were checked manually.
+- [ ] Description and source are factual; required `verified` flags are set.
+- [ ] Normal and all-content quiz builds succeed.
+- [ ] Pending content appears only in the all-content quiz.
+- [ ] `join.mjs ... --dry --city <id>` succeeds before promotion.
+- [ ] The effective date has sufficient lead time.
+- [ ] `check-dates.mjs` and `proof.mjs` pass for the intended change class.
+- [ ] `learn/played.json` old entries are unchanged.
+- [ ] A matching dev-assets release is available or will be produced for map-input changes.
+- [ ] Focused source/editorial tests, `npx tsc --noEmit`, and `git diff --check` pass.
+- [ ] Generated `build/<id>/`, `.cache/<id>/`, collector caches, and optional reports are not committed as source.
+
+Useful focused tests include:
+
+```sh
+node --test test/city-content-contracts.test.mjs
+node --test test/editorial-command-guards.test.mjs
+node --test test/multi-city-conventions.test.mjs
+node --test test/data.test.mjs test/release.test.mjs
+```
+
+Add `test/made.test.mjs test/handmade.test.mjs` for handmade-day changes and map/dev-assets tests for map-input changes.
+
+## Post-merge checklist
+
+- [ ] The Map data workflow has published the exact selected-city fingerprint when required.
+- [ ] The push-triggered Candidate workflow completed for every released city.
+- [ ] The city artifact was assembled from `build/<id>/site`.
+- [ ] Deploy is scheduled early enough that browsers receive the new data before the `since` or handmade date.
+- [ ] Manual Deploy from `main` completed for the selected city when the content must go live.
+- [ ] Selected-city live tests and Watch checks pass.
+- [ ] No old `played.json` set ID or already-played day changed.
+
+See [CI and deployment](../operations/ci-and-deployment.md) for workflow behavior and [Adding a city](new-city.md) for city-level readiness.

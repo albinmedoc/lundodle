@@ -1,84 +1,191 @@
-# City architecture and onboarding
+# City architecture and profile contract
 
-The shared engine lives in `app/`, `worker/`, `bygg/`, `scripts/`, and `types/`. A city owns configuration, editorial data, branding, and deployment configuration under `cities/<city>/`. Shared production code must not contain city names, domains, repository names, or other city identity except for a narrowly documented compatibility or migration case.
+The shared engine lives in `app/`, `worker/`, `bygg/`, `scripts/`, and `types/`. A city owns identity, geography, editorial data, branding, and—only when real production resources exist—deployment configuration under `cities/<city>/` (`test/multi-city-conventions.test.mjs`).
 
-`cities/released.json` is the authoritative list used by CI, candidate builds, watches, and deployment selection. Creating a profile does not release it. Add the ID to that file only after every step below is complete.
+For the execution sequence, use [Adding a city](../guides/new-city.md). For individual source roles, use [City data ownership](city-data.md). For runtime propagation, use [Application architecture](overview.md).
 
-## Add a city
+## Releaseability is explicit
 
-Use a lowercase ID made of ASCII letters and digits separated by single hyphens, for example `uppsala` or `vastra-staden`. The ID must be unique, must equal the directory name, and becomes a path segment in `cities/<id>`, `build/<id>`, and `.cache/<id>`.
+`cities/released.json` is the authoritative list used by Check and Candidate discovery and by deployment selection (`scripts/released-cities.mjs`, `scripts/deploy-config.mjs`). Creating a directory under `cities/` does not release it.
 
-1. Create `cities/<id>/city.json` with exactly the same fields and nested shape as the existing profiles:
+Current states:
 
-   - `id`: the directory name.
-   - `productName`: the public game name.
-   - `cityName`: the city label used in shared copy and searches.
-   - `domain`: the production hostname without a scheme or path.
-   - `repository`: the GitHub `owner/name` used for report links.
-   - `storageNamespace`: a unique safe identifier for browser storage and caches.
-   - `locale`: a canonical language tag.
-   - `seedNamespace`: a unique safe identifier for deterministic schedules.
-   - `ogImageAlt`: alternative text for the generated social image.
-   - `dates.epoch`, `dates.launch`, and `dates.spaced`: valid `YYYY-MM-DD` dates in that order.
-   - `map.minZoom` and `map.maxZoom`: the authoritative integer map zoom range, from 0 to 24.
-   - `features.handmadeDays`: whether submitted handmade days are enabled.
+| City | Profile | Content | Branding | Wrangler | In `released.json` | Deployable |
+|---|---:|---:|---:|---:|---:|---:|
+| Malmö | Yes | Ready | Yes | Yes | Yes | Yes |
+| Lund | Yes | Empty shell | Yes | No | No | No |
 
-2. Add the city's geographic and editorial source data. The required roots are:
+Lund's placeholder `lundodle.example` domain, empty canonical sources, disabled handmade feature, missing Wrangler config, and deliberate content-readiness failure are enforced by `test/lund-city-profile.test.mjs`.
 
-   - `cities/<id>/bbox.json`
-   - `cities/<id>/learn/`
-   - `cities/<id>/places/`
-   - `cities/<id>/landmarks/`
+## Profile ID and paths
 
-   `bbox.json` contains exactly `name`, `description`, and geographic `bbox` bounds; zoom belongs only in `city.json`. Follow the schemas of the corresponding existing files. Do not add root-level fallbacks, copies, or symlinks. Scripts must access these files through `cityContext`, `readCityJson`, `readCityText`, or the other city-scoped I/O helpers in `scripts/lib/city.mts`.
+Use lowercase ASCII letters/digits separated by single hyphens, for example `uppsala` or `vastra-staden`. The ID must equal the directory name and becomes part of:
 
-3. Add `cities/<id>/assets/brand.json`. Generate and validate the icons, manifest, and social image with:
+- `cities/<id>/`
+- `build/<id>/`
+- `.cache/<id>/`
+- dev-assets tags and archive names
+- Candidate/Deploy artifact names
+- workflow matrix labels
+- service-worker/cache ownership
 
-   ```sh
-   node scripts/build-icons.mjs --city <id>
-   ```
+`cityContext()` validates the ID, reads `city.json`, and creates the scoped path boundary (`scripts/lib/city.mts`).
 
-4. Add `cities/<id>/wrangler.jsonc`. It must point its asset directory at `../../build/<id>/site` and use city-owned, unique Worker, D1, R2, route, and live-data identities. Never copy another city's remote resource names or IDs.
+## `city.json` contract
 
-5. Generate the map assets for the selected city. The map-data pipeline runs these city-scoped commands and publishes the matching dev-assets archive:
+The profile has an exact closed schema (`types/city.ts`, `scripts/lib/city.mts`):
 
-   ```sh
-   scripts/build-basemap.sh --city <id>
-   node scripts/build-districts.mjs --city <id>
-   node scripts/build-streets.mjs --city <id>
-   node scripts/build-shapes.mjs --city <id>
-   node scripts/build-quiz.mjs --city <id>
-   node scripts/archive-dev-assets.mjs --city <id>
-   ```
+- `id` — directory-matching safe city ID.
+- `productName` — public game name.
+- `cityName` — city label used by shared copy and editorial tools.
+- `domain` — hostname without scheme/path. An unreleased shell should use a reserved `.example` host.
+- `repository` — GitHub `owner/name` used for report links and external-source identification.
+- `storageNamespace` — unique browser storage identity.
+- `locale` — canonical language tag.
+- `seedNamespace` — unique deterministic schedule identity.
+- `ogImageAlt` — alternative text for generated social branding.
+- `dates.epoch`, `dates.launch`, `dates.spaced` — real ordered dates with bounded schedule span.
+- `map.minZoom`, `map.maxZoom` — authoritative integer zoom range from 0 to 24.
+- `features.handmadeDays` — capability gate for handmade editorial commands.
 
-   Use the Map data workflow for the branch when a published dev-assets release is required. Do not reuse another city's archive or cache directory.
+Unknown and missing fields are rejected. `city.json` is trusted build input only after validation; browser code never imports or fetches it directly.
 
-6. Prepare, build, and serve the city explicitly:
+## Configuration subsets
 
-   ```sh
-   node scripts/prepare.mjs --city <id>
-   node scripts/build.mjs --city <id>
-   node scripts/serve.mjs --city <id>
-   ```
+`types/city.ts` defines three layers:
 
-   Generated files must remain under `build/<id>/` and `.cache/<id>/`. The internal map filename is always `.cache/<id>/map.pmtiles`, and every assembled site and browser serves or fetches it at `/map.pmtiles`; this URL is not profile configuration. Browser code receives validated runtime city metadata from generated quiz and HTML artifacts; it must never fetch or import `city.json` at runtime.
+1. `CityConfig` — complete Node/build profile.
+2. `RuntimeCityConfig` — generated browser/Worker identity, including domain/repository/storage namespace.
+3. `GameCityConfig` — minimal deterministic schedule identity: ID, product name, seed namespace, and dates.
 
-7. Verify the profile before release:
+Node tooling derives the smaller shapes from the validated full profile (`gameCityConfig()` and `runtimeCityConfig()` in `scripts/lib/city.mts`). Generated quiz JSON carries runtime identity. Rendered HTML carries only bootstrap city ID and storage namespace. Browser and Worker loaders validate again at their trust boundaries (`app/city.mts`, `app/app.ts`, `worker/sets.mts`).
 
-   ```sh
-   node --test test/multi-city-conventions.test.mjs test/conventions.test.mjs
-   npx tsc --noEmit
-   git diff --check
-   ```
+## Required city-owned source roots
 
-   Also run the focused map, branding, build-path, city-I/O, deployment, browser, and workflow tests affected by the new profile. Browser prerequisites must be generated and browser tests must complete without skips.
+The current required roots are:
 
-8. Release the city by adding its ID once to `cities/released.json`. Run the checks again. CI will then include it in released-city matrices, and deployment will require its city-owned Wrangler configuration and built `build/<id>/site` artifact.
+```text
+cities/<id>/
+├── city.json
+├── bbox.json
+├── assets/
+│   └── brand.json
+├── learn/
+└── places/
+```
+
+There is no separate city-owned `landmarks/` source root. Landmark discovery is `places/discovery-landmarks.json`; canonical landmark/place records are `places/places.json`; pending landmark records are in `learn/pending.json` (`scripts/lib/city-source-content.mts`).
+
+`bbox.json` contains exactly `name`, `description`, and geographic bounds. It does not own zoom or map filenames (`scripts/lib/bbox.mts`).
+
+A new shell must include the canonical empty `learn/` and `places/` documents listed in [Adding a city](../guides/new-city.md#canonical-empty-source-documents). Do not use root-level fallbacks, copies, or symlinks.
+
+## Source I/O boundary
+
+City scripts use `CityContext` and helpers such as `readCityJson`, `readCityText`, `readCityFile`, `readCityDir`, and transactional `writeCityFiles` (`scripts/lib/city.mts`). These helpers:
+
+- reject absolute paths and traversal;
+- reject existing symlink components;
+- revalidate repository and city-root directory identity;
+- permit safe nonexistent write descendants;
+- stage multi-file writes and roll back failed publication.
+
+Generated output uses the separate `build/<id>/` and `.cache/<id>/` boundaries. A validated pathname is not treated as permanent authorization across later I/O; central helpers revalidate at the actual boundary.
+
+## Branding
+
+`cities/<id>/assets/brand.json` is strict declarative renderer input. Build it with:
+
+```sh
+node scripts/build-icons.mjs --city <id>
+```
+
+The shared renderer publishes a complete city-owned generation under `build/<id>/app/`, including icons, Open Graph image, and manifest. Shared `app/` remains immutable. Site assembly treats generated branding mounts as authoritative and fails rather than falling back to another city's or a stale shared file (`scripts/build-icons.mjs`, `scripts/lib/site.mts`).
+
+## Generated paths and map identity
+
+Prepare, build, and serve explicitly:
+
+```sh
+node scripts/prepare.mjs --city <id>
+node scripts/build.mjs --city <id>
+node scripts/serve.mjs --city <id>
+```
+
+Generated files remain under `build/<id>/` and `.cache/<id>/`. The internal map file is always `.cache/<id>/map.pmtiles`; the public browser URL is always `/map.pmtiles`. This stable URL is not profile configuration (`scripts/lib/site.mts`, `scripts/lib/dev-assets.mts`).
+
+Heavy map outputs are published as one selected-city generation through `.github/workflows/map-data.yml`:
+
+```sh
+scripts/build-basemap.sh --city <id>
+node scripts/build-districts.mjs --city <id>
+node scripts/build-streets.mjs --city <id>
+node scripts/build-shapes.mjs --city <id>
+node scripts/build-quiz.mjs --city <id>
+node scripts/archive-dev-assets.mjs --city <id>
+```
+
+Do not reuse another city's archive or cache. See [Build and runtime](current-build.md#heavy-map-dev-assets).
+
+## Empty-shell behavior
+
+An unreleased shell has valid profile/source shape but no playable core. `scripts/prepare.mjs` and `scripts/build.mjs` call `assertCityCoreContent()` before operational child commands. The expected failure is:
+
+```text
+prepare: city <id> has no core content; add editorial data before building
+```
+
+This is a safety feature. It prevents asset downloads, map lookup, cache/output creation, or accidental publication for a profile that has not passed editorial readiness (`scripts/lib/city.mts`, `test/lund-city-profile.test.mjs`).
+
+## Deployment configuration is delayed
+
+Do **not** create `cities/<id>/wrangler.jsonc` for an empty shell. Add it only after unique real production resources have been provisioned and the city is content/map ready.
+
+A deployable city must own unique:
+
+- Cloudflare Worker name;
+- D1 database and ID;
+- R2 bucket;
+- live aggregate URL;
+- custom-domain route matching `city.json.domain`;
+- GitHub Environment `production-<id>`.
+
+The Wrangler config points assets at `build/<id>/site` through its relative city-directory path, Worker source at `worker/index.mts`, and migrations at `worker/migrations/`. `scripts/deploy-config.mjs` validates uniqueness across every city config and validates the selected artifact before remote mutation.
+
+Credentials are not stored in the repository. Deploy uses generic names inside the city-specific GitHub Environment; see [CI and deployment](../operations/ci-and-deployment.md#cloudflare-resource-ownership).
+
+## Release enrollment
+
+Add the ID to `cities/released.json` only after:
+
+1. content/source validation and daily generation pass;
+2. the exact city dev-assets release exists;
+3. branding, prepare, build, and selected-city browser tests pass without skips;
+4. unique Cloudflare resources and Wrangler configuration exist;
+5. deployment guards pass;
+6. explicit Watch `{city, site}` entries are ready.
+
+After enrollment, Check and Candidate include the city in their validated matrices. Deploy accepts it as a selectable city. Watch still requires explicit public URLs; releaseability does not prove deployment (`.github/workflows/check.yml`, `.github/workflows/candidate.yml`, `.github/workflows/watch.yml`).
+
+GitHub Pages remains an explicit Malmö-only compatibility path because Pages is repository-global. Non-Malmö releases use the selected Cloudflare deployment and skip Pages without blocking live verification (`.github/workflows/deploy.yml`).
+
+## Intentional Malmö legacy identities
+
+The repository preserves exact Malmö behavior for existing users and production resources, including some storage/cache names, product identities, the `malmodle` Worker/D1/R2 names, the current Pages publication, and Malmö-only collectors. These are narrow compatibility exceptions enforced by exact architecture-test allowlists; they are not defaults for a new city (`test/multi-city-conventions.test.mjs`).
 
 ## Boundaries enforced by tests
 
-`test/multi-city-conventions.test.mjs` rejects undeclared city identity in tracked shared production code, profiles that diverge in shape or fail the authoritative `cityContext` validator, unsafe or duplicate IDs, direct unscoped `build/` or `.cache/` paths, direct city-source paths outside the central I/O and documented orchestration boundaries, cross-city reads, incomplete released profiles, unknown HTML template keys, and UI copy that bypasses `app/text/sv.mts`.
+`test/multi-city-conventions.test.mjs` and related architecture tests reject:
 
-The UI boundary parses tracked `app/` JavaScript and TypeScript modules and traces local literal, template, conditional, logical, concatenated, and unambiguous variable expressions into `textContent`, `innerText`, `innerHTML`, `ariaLabel`, `aria-label` or `title` attributes, text-node and adjacent-HTML creation, DOM text insertion, and the shared `make` helper. It is intentionally bounded local analysis rather than whole-program dataflow: catalog values, function parameters, imported values, and runtime content are not treated as direct literals.
+- undeclared city identity in tracked shared production code;
+- invalid or shape-divergent profiles;
+- unsafe/duplicate IDs and namespaces;
+- direct unscoped `build/` or `.cache/` paths;
+- direct city-source access outside central I/O/orchestration exceptions;
+- cross-city reads and generated-output leakage;
+- incomplete released profiles;
+- unknown HTML template keys;
+- shared UI copy bypassing `app/text/sv.mts`;
+- stale or duplicated compatibility exceptions.
 
-Identity aliases include accent-folded and legacy spellings such as `Malmo`, `Malmodle`, and `malmoemaps`. Generic request and style metadata use selected profile values or the neutral Lundodle identity. Remaining exact exceptions are limited to byte-compatible Malmö browser/service-worker keys, the transitional CLI and history migration, the legacy production D1 name, and explicit Malmö-only editorial sources. Generated-path exceptions are limited to the central city resolver, release/deployment discovery, and map source-manifest orchestration. Every exception records a reason and an exact required occurrence count; duplicate, changed, or deleted lines fail the convention test.
+The source/content, build-path, branding, dev-assets, service-worker, deployment, workflow, and browser suites provide dynamic isolation coverage. Use the change-specific matrix in [Adding a city](../guides/new-city.md#5-reach-release-ready-state) rather than relying only on one convention test.
