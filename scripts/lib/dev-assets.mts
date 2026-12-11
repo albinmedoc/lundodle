@@ -16,7 +16,7 @@ const MADE = /^(data|build|tools)\//;
 const IMPORT = /from '(\.{1,2}\/[^']+)'/g;
 const PATH = /(?:^|[\s'"`(=:,])(?:\.\/)?([a-z][\w-]*\/[\w./-]+\.\w+)/gm;
 
-const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json', 'landmarks/landmarks.json'];
+const CITY_INPUTS = ['bbox.json', 'learn/bridges.json', 'places/places.json'];
 
 export function sources(context: CityContext): string[] {
   const seen = new Set<string>();
@@ -35,6 +35,16 @@ export function sources(context: CityContext): string[] {
 }
 
 export const PROSE = ['description', 'source', 'verified', 'why'];
+const GEOMETRY = ['name', 'osm', 'lat', 'lon'];
+const BOUNDS = ['west', 'south', 'east', 'north'];
+
+function selected(value: Record<string, unknown>, fields: string[]): Record<string, unknown> {
+  return Object.fromEntries(fields.filter((field) => Object.hasOwn(value, field)).map((field) => [field, value[field]]));
+}
+
+function geometry(value: Record<string, unknown>): Record<string, unknown> {
+  return selected(value, GEOMETRY);
+}
 
 export function devAssetPaths(context: CityContext): string[] {
   const id = context.config.id;
@@ -52,7 +62,11 @@ export function devAssetsArchiveName(context: CityContext): string {
 
 export function read(file: string, text = readFileSync(file, 'utf8')): string {
   if (!file.endsWith('.json')) return text;
-  return JSON.stringify(JSON.parse(text), (key, value) => (PROSE.includes(key) ? undefined : value));
+  const value = JSON.parse(text);
+  if (file.endsWith('bbox.json')) return JSON.stringify({ bbox: selected(value.bbox, BOUNDS) });
+  if (file.endsWith('places/places.json') || file === 'places.json') return JSON.stringify({ places: value.places.map(geometry) });
+  if (file.endsWith('learn/bridges.json') || file === 'bridges.json') return JSON.stringify({ bridges: value.bridges.map(geometry) });
+  return text;
 }
 
 export function devAssetsTag(context: CityContext): string {
