@@ -43,7 +43,7 @@ function day({ dailySet, TYPES }: Game, quiz: Quiz, key: string) {
 }
 
 export function dataPaths(context: CityContext): string[] {
-  return ['city.json', 'bbox.json', 'learn', 'places', 'landmarks'].map((file) => context.cityPath(file).slice(context.root.length + 1));
+  return ['city.json', 'bbox.json', 'learn', 'places'].map((file) => context.cityPath(file).slice(context.root.length + 1));
 }
 
 function normalizedQuiz(parsed: any, selected: RuntimeCityConfig, { allowLegacyMissingCityName = false }: ProofOptions): Quiz {

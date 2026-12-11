@@ -137,7 +137,7 @@ test('every released city has config, bounds, source data, branding and deployme
   const released = JSON.parse(read('cities/released.json'));
   assert.ok(Array.isArray(released) && released.length > 0);
   for (const id of released) {
-    for (const relative of ['city.json', 'bbox.json', 'learn', 'places', 'landmarks', 'assets/brand.json', 'wrangler.jsonc']) {
+    for (const relative of ['city.json', 'bbox.json', 'learn', 'places', 'assets/brand.json', 'wrangler.jsonc']) {
       assert.equal(existsSync(`cities/${id}/${relative}`), true, `${id}: ${relative}`);
     }
   }

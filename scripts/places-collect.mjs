@@ -12,6 +12,7 @@ const [{ readFile, writeFile, mkdir }, { distance }] = await Promise.all([
   import('./lib/geo.mjs'),
 ]);
 const refresh = args.includes('--refresh');
+const report = args.includes('--report');
 const CACHE = context.path('data/cache/places');
 const OUT = 'places/longlist.json';
 const OUT_MD = 'places/longlist.md';
@@ -284,7 +285,7 @@ async function malmoKonst() {
     }));
 }
 
-const landmarks = readCityJson(context, 'landmarks/landmarks.json').landmarks;
+const landmarks = readCityJson(context, 'places/discovery-landmarks.json').landmarks;
 
 console.log('fetching sources');
 const [elements, wd, wg, mi, wv, vm, konst] = await Promise.all([overpass(), wikidata(), whiteGuide(), michelin(), wikivoyage(), visitMalmo(), malmoKonst()]);
@@ -451,10 +452,10 @@ md.push(`## Not matched to OSM (${unmatched.length})`, '', ...unmatched.map((u) 
 md.push(`## On Wikidata, not in the list (${wikidataOnly.length})`, '', ...wikidataOnly.map((w) => `- ${w.name}: ${w.types ?? ''} (${w.sitelinks} sitelinks)`), '');
 writeCityFiles(context, [
   { relative: OUT, data: `${JSON.stringify(out, null, 1)}\n` },
-  { relative: OUT_MD, data: md.join('\n') },
+  ...(report ? [{ relative: OUT_MD, data: md.join('\n') }] : []),
 ]);
 
 console.log(`\n${chains} chain places dropped`);
 for (const { label, places: list } of Object.values(out.categories)) console.log(`  ${label}: ${list.length}`);
 console.log(`  not matched: ${unmatched.length}, wikidata only: ${wikidataOnly.length}`);
-console.log(`wrote ${OUT} and ${OUT_MD}`);
+console.log(`wrote ${OUT}${report ? ` and ${OUT_MD}` : ''}`);

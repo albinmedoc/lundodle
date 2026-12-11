@@ -8,6 +8,7 @@ import { cityContext } from '../scripts/lib/city.mts';
 import { gitCityText, gitDataChanges } from '../scripts/lib/git-city.mts';
 
 const BASE = 'c42c4f9b533c8c8e121eddd5aeb87fa702dfb430';
+const EDITORIAL_OWNERSHIP_BASE = '84b1a3d342e35f7d11f72618bd7b8e61728b064e';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
 function repoFixture() {
@@ -18,6 +19,7 @@ function repoFixture() {
   const profile = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
   for (const id of ['malmo', 'lund']) {
     mkdirSync(join(root, `cities/${id}/learn`), { recursive: true });
+    mkdirSync(join(root, `cities/${id}/places`), { recursive: true });
     writeFileSync(join(root, `cities/${id}/city.json`), JSON.stringify({ ...profile, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}` }));
     writeFileSync(join(root, `cities/${id}/bbox.json`), `${id}-bbox`);
     writeFileSync(join(root, `cities/${id}/learn/core.json`), `${id}-core`);
@@ -34,6 +36,15 @@ test('Git history reads Malmö data before and after the city-profile relocation
   assert.deepEqual(gitDataChanges(context, BASE), ['cities/malmo/bbox.json', 'cities/malmo/city.json']);
 });
 
+test('Git history reads a moved discovery source without a runtime fallback', () => {
+  const context = cityContext('malmo');
+  assert.equal(
+    gitCityText(context, EDITORIAL_OWNERSHIP_BASE, 'places/discovery-landmarks.json'),
+    readFileSync(context.cityPath('places/discovery-landmarks.json'), 'utf8'),
+  );
+  assert.equal(gitDataChanges(context, EDITORIAL_OWNERSHIP_BASE).includes('cities/malmo/places/discovery-landmarks.json'), false);
+});
+
 test('Git history fallback is isolated to Malmö legacy source paths', () => {
   const context = { ...cityContext('malmo'), config: { ...cityContext('malmo').config, id: 'lund' }, cityRoot: cityContext('malmo').cityRoot.replace(/malmo$/, 'lund') };
   assert.equal(gitCityText(context, BASE, 'learn/core.json'), null);
@@ -47,6 +58,23 @@ test('Git data changes include selected-city deletions and exclude other paths',
     writeFileSync(join(root, 'cities/lund/learn/core.json'), 'changed-lund');
     writeFileSync(join(root, 'unrelated.txt'), 'changed');
     assert.deepEqual(gitDataChanges(cityContext('malmo', root), 'HEAD'), ['cities/malmo/learn/core.json']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Git data changes exclude only the reviewed Markdown artifacts', () => {
+  const root = repoFixture();
+  try {
+    for (const relative of ['places/game.md', 'places/longlist.md', 'places/core.md']) {
+      writeFileSync(join(root, 'cities/malmo', relative), `before:${relative}`);
+    }
+    execFileSync('git', ['add', '--all'], { cwd: root });
+    execFileSync('git', ['commit', '-qm', 'markdown fixtures'], { cwd: root });
+    for (const relative of ['places/game.md', 'places/longlist.md', 'places/core.md']) {
+      writeFileSync(join(root, 'cities/malmo', relative), `after:${relative}`);
+    }
+    assert.deepEqual(gitDataChanges(cityContext('malmo', root), 'HEAD'), ['cities/malmo/places/game.md']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

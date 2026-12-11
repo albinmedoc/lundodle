@@ -4,17 +4,19 @@ import { relative, sep } from 'node:path';
 import type { CityContext } from './city.mts';
 import { cityFileExists, readCityDir, readCityText } from './city.mts';
 
-const ROOTS = ['city.json', 'bbox.json', 'learn', 'places', 'landmarks'];
+const ROOTS = ['city.json', 'bbox.json', 'learn', 'places'];
+const DISCOVERY = 'places/discovery-landmarks.json';
 
 function selectedPath(context: CityContext, cityRelative: string): string {
   return relative(context.root, context.cityPath(cityRelative)).split(sep).join('/');
 }
 
-function legacyPath(context: CityContext, cityRelative: string): string | null {
-  if (context.config.id !== 'malmo') return null;
-  if (cityRelative === 'bbox.json') return 'config/bbox.json';
-  if (/^(?:learn|places|landmarks)\//.test(cityRelative)) return cityRelative;
-  return null;
+function legacyPaths(context: CityContext, cityRelative: string): string[] {
+  if (context.config.id !== 'malmo') return [];
+  if (cityRelative === 'bbox.json') return ['config/bbox.json'];
+  if (cityRelative === DISCOVERY) return [selectedPath(context, 'landmarks/landmarks.json'), 'landmarks/landmarks.json'];
+  if (/^(?:learn|places)\//.test(cityRelative)) return [cityRelative];
+  return [];
 }
 
 function validCityRelative(cityRelative: string): void {
@@ -22,9 +24,12 @@ function validCityRelative(cityRelative: string): void {
   if (!ROOTS.some((root) => cityRelative === root || cityRelative.startsWith(`${root}/`))) throw new Error(`not a city data path: ${cityRelative}`);
 }
 
+const EXCLUDED_PROOF_DATA = new Set(['places/longlist.md', 'places/core.md']);
+const proofDataFile = (cityRelative: string): boolean => !EXCLUDED_PROOF_DATA.has(cityRelative);
+
 function gitCityPaths(context: CityContext, cityRelative: string): string[] {
   validCityRelative(cityRelative);
-  return [selectedPath(context, cityRelative), legacyPath(context, cityRelative)].filter((path): path is string => Boolean(path));
+  return [selectedPath(context, cityRelative), ...legacyPaths(context, cityRelative)];
 }
 
 function git(context: CityContext, ...args: string[]): string {
@@ -61,24 +66,26 @@ export function gitCityText(context: CityContext, ref: string, cityRelative: str
 function currentFiles(context: CityContext, cityRelative: string): string[] {
   if (!cityFileExists(context, cityRelative)) return [];
   const path = context.cityPath(cityRelative);
-  if (!lstatSync(path).isDirectory()) return [cityRelative];
+  if (!lstatSync(path).isDirectory()) return proofDataFile(cityRelative) ? [cityRelative] : [];
   return readCityDir(context, cityRelative).flatMap((name) => currentFiles(context, `${cityRelative}/${name}`));
 }
 
 function baseFiles(context: CityContext, oid: string): string[] {
   assertCommitOid(oid);
   const selectedRoot = relative(context.root, context.cityRoot).split(sep).join('/');
-  const pathspecs = ROOTS.map((root) => `${selectedRoot}/${root}`);
+  const pathspecs = [...ROOTS.map((root) => `${selectedRoot}/${root}`), `${selectedRoot}/landmarks`];
   if (context.config.id === 'malmo') pathspecs.push('config/bbox.json', 'learn', 'places', 'landmarks');
   const paths = git(context, 'ls-tree', '-r', '--name-only', oid, '--', ...pathspecs).trim().split('\n').filter(Boolean);
   const found = new Set<string>();
   for (const path of paths) {
     if (path.startsWith(`${selectedRoot}/`)) {
       const cityRelative = path.slice(selectedRoot.length + 1);
-      if (ROOTS.some((root) => cityRelative === root || cityRelative.startsWith(`${root}/`))) found.add(cityRelative);
+      if (cityRelative === 'landmarks/landmarks.json') found.add(DISCOVERY);
+      else if (proofDataFile(cityRelative) && ROOTS.some((root) => cityRelative === root || cityRelative.startsWith(`${root}/`))) found.add(cityRelative);
     } else if (context.config.id === 'malmo') {
       if (path === 'config/bbox.json') found.add('bbox.json');
-      else if (/^(?:learn|places|landmarks)\//.test(path)) found.add(path);
+      else if (path === 'landmarks/landmarks.json') found.add(DISCOVERY);
+      else if (proofDataFile(path) && /^(?:learn|places)\//.test(path)) found.add(path);
     }
   }
   return [...found];

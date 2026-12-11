@@ -283,7 +283,7 @@ export function assertCitySourceContent(context: SourceContext): void {
   const places = sourceNamed(context, 'places/places.json', 'places', sourceArray(context, 'places/places.json', sourceObject(context, 'places/places.json'), 'places'));
   sourcePlaces(context, 'places/places.json', 'places', places, true);
   sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
-  sourceNamed(context, 'landmarks/landmarks.json', 'landmarks', sourceArray(context, 'landmarks/landmarks.json', sourceObject(context, 'landmarks/landmarks.json'), 'landmarks'));
+  sourceNamed(context, 'places/discovery-landmarks.json', 'landmarks', sourceArray(context, 'places/discovery-landmarks.json', sourceObject(context, 'places/discovery-landmarks.json'), 'landmarks'));
   const references: Record<string, Set<string>> = {
     areas: new Set(Object.keys(aboutAreas)),
     streets: new Set(streets.map((entry) => entry.name as string)),

@@ -9,6 +9,10 @@ import { PIPELINE, PROSE, devAssetPaths, devAssetsArchiveName, devAssetsTag, rea
 import { cityContext } from '../scripts/lib/city.mts';
 
 const VALID_FILES = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
+const VALIDATOR_SOURCE = 'scripts/lib/city-source-content.mts';
+const DISCOVERY_VALIDATOR_FRAGMENT = `  sourceLonglist(context, sourceMap(context, 'places/longlist.json', sourceObject(context, 'places/longlist.json'), 'categories'));
+  sourceNamed(context, 'places/discovery-landmarks.json', 'landmarks', sourceArray(context, 'places/discovery-landmarks.json', sourceObject(context, 'places/discovery-landmarks.json'), 'landmarks'));
+  const references: Record<string, Set<string>> = {`;
 
 function validDevAsset(relative, generation = 'valid') {
   if (relative.endsWith('districts.geojson')) return JSON.stringify({
@@ -66,9 +70,9 @@ test('the map data release is named after what the pipeline reads', () => {
     'scripts/map-context.mjs',
     'types/city.ts',
   ]);
-  assert.ok(!read.includes('cities/malmo/landmarks/landmarks.json'));
+  assert.ok(!read.includes('cities/malmo/places/discovery-landmarks.json'));
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
-  assert.match(devAssetsTag(context), /^dev-assets-malmo-[0-9a-f]{12}$/);
+  assert.equal(devAssetsTag(context), 'dev-assets-malmo-ecddb76774d8');
   assert.equal(devAssetsArchiveName(context), 'dev-assets-malmo.tar.gz');
   assert.deepEqual(devAssetPaths(context), [
     'build/malmo/data/districts.geojson',
@@ -85,6 +89,26 @@ test('build-shapes consumes source records only through the shared geometry proj
   assert.match(source, /\.\.\.geometry\.bridges\s*\.map/);
   assert.match(source, /\.\.\.geometry\.places\s*\.map/);
   assert.doesNotMatch(source, /\bcategory\b/);
+});
+
+test('validator path migration normalization leaves unrelated path occurrences hash-significant', () => {
+  const source = readFileSync(VALIDATOR_SOURCE, 'utf8');
+  const current = `${source}\nconst unrelated = 'places/discovery-landmarks.json';\n`;
+  const historical = `${source}\nconst unrelated = 'landmarks/landmarks.json';\n`;
+  assert.notEqual(read(VALIDATOR_SOURCE, current), read(VALIDATOR_SOURCE, historical));
+});
+
+test('validator path migration normalization fails closed on fragment drift', () => {
+  const source = readFileSync(VALIDATOR_SOURCE, 'utf8');
+  assert.equal(source.split(DISCOVERY_VALIDATOR_FRAGMENT).length - 1, 1);
+  assert.throws(
+    () => read(VALIDATOR_SOURCE, source.replace('  const references: Record<string, Set<string>> = {', '  // structural drift\n  const references: Record<string, Set<string>> = {')),
+    /validator fragment exactly once/,
+  );
+  assert.throws(
+    () => read(VALIDATOR_SOURCE, source.replace(DISCOVERY_VALIDATOR_FRAGMENT, `${DISCOVERY_VALIDATOR_FRAGMENT}\n${DISCOVERY_VALIDATOR_FRAGMENT}`)),
+    /validator fragment exactly once/,
+  );
 });
 
 test('map input identity contains exactly the fields consumed by the artifact builders', () => {
@@ -205,7 +229,6 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   mkdirSync(join(dir, 'config'));
   mkdirSync(join(dir, 'cities/malmo/learn'), { recursive: true });
   mkdirSync(join(dir, 'cities/malmo/places'), { recursive: true });
-  mkdirSync(join(dir, 'cities/malmo/landmarks'), { recursive: true });
   for (const file of ['scripts/build-districts.mjs', 'scripts/build-streets.mjs', 'scripts/build-shapes.mjs', 'scripts/map-context.mjs']) writeFileSync(join(dir, file), '');
   writeFileSync(join(dir, 'scripts/build-basemap.sh'), 'STYLE=config/layers.yml\n');
   writeFileSync(join(dir, 'config/layers.yml'), 'x');
@@ -213,7 +236,7 @@ test('an unquoted path in a pipeline script counts as an input', () => {
   writeFileSync(join(dir, 'cities/malmo/city.json'), readFileSync('cities/malmo/city.json'));
   writeFileSync(join(dir, 'cities/malmo/bbox.json'), '{}');
   writeFileSync(join(dir, 'cities/malmo/places/places.json'), '{}');
-  writeFileSync(join(dir, 'cities/malmo/landmarks/landmarks.json'), '{}');
+  writeFileSync(join(dir, 'cities/malmo/places/discovery-landmarks.json'), '{}');
   const script = `Promise.all([import('${join(process.cwd(), 'scripts/lib/dev-assets.mts')}'), import('${join(process.cwd(), 'scripts/lib/city.mts')}')]).then(([d, c]) => console.log(JSON.stringify(d.sources(c.cityContext('malmo', ${JSON.stringify(dir)})))))`;
   const found = JSON.parse(execFileSync(process.execPath, ['-e', script], { cwd: dir, encoding: 'utf8' }));
   assert.ok(found.includes('config/layers.yml'), found.join(', '));
@@ -230,12 +253,11 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
       const city = join(root, 'cities', id);
       mkdirSync(join(city, 'learn'), { recursive: true });
       mkdirSync(join(city, 'places'), { recursive: true });
-      mkdirSync(join(city, 'landmarks'), { recursive: true });
       writeFileSync(join(city, 'city.json'), JSON.stringify({ ...base, id, seedNamespace: id, storageNamespace: `${id}dle`, domain: `${id}.example`, repository: `owner/${id}` }));
       writeFileSync(join(city, 'bbox.json'), JSON.stringify({ name: id, description: `${id} bounds`, bbox: { west: 12.8, south: 55.49, east: 13.16, north: 55.66 } }));
       writeFileSync(join(city, 'learn/bridges.json'), JSON.stringify({ bridges: [{ name: `${id} bridge`, osm: ['way/1'], lat: 55.6, lon: 13, description: 'Editorial', source: null, verified: false }] }));
       writeFileSync(join(city, 'places/places.json'), JSON.stringify({ places: [{ name: `${id} place`, category: 'park', osm: ['node/1'], lat: 55.61, lon: 13.01, description: 'Editorial', source: null, verified: false, why: 'Known' }] }));
-      writeFileSync(join(city, 'landmarks/landmarks.json'), JSON.stringify({ landmarks: [{ name: `${id} discovery landmark` }] }));
+      writeFileSync(join(city, 'places/discovery-landmarks.json'), JSON.stringify({ landmarks: [{ name: `${id} discovery landmark` }] }));
     }
     const alpha = cityContext('alpha', root);
     const before = devAssetsTag(alpha);
@@ -249,8 +271,8 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
     writeFileSync(cityContext('beta', root).cityPath('bbox.json'), JSON.stringify({ ...betaBbox, bbox: { ...betaBbox.bbox, west: 12.79 } }));
     assert.equal(devAssetsTag(alpha), before);
 
-    const landmarks = JSON.parse(readFileSync(alpha.cityPath('landmarks/landmarks.json'), 'utf8'));
-    writeFileSync(alpha.cityPath('landmarks/landmarks.json'), JSON.stringify({ ...landmarks, collector: { run: 2 }, landmarks: [{ name: 'Changed discovery landmark' }] }));
+    const landmarks = JSON.parse(readFileSync(alpha.cityPath('places/discovery-landmarks.json'), 'utf8'));
+    writeFileSync(alpha.cityPath('places/discovery-landmarks.json'), JSON.stringify({ ...landmarks, collector: { run: 2 }, landmarks: [{ name: 'Changed discovery landmark' }] }));
     assert.equal(devAssetsTag(alpha), before);
 
     const editorialMutations = [

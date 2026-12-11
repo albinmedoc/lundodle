@@ -209,9 +209,9 @@ function dualCityRoot() {
   for (const [id, profile] of Object.entries(profiles)) {
     mkdirSync(join(root, 'cities', id), { recursive: true });
     writeFileSync(join(root, 'cities', id, 'city.json'), JSON.stringify(profile));
-    for (const dir of ['learn', 'places', 'landmarks', 'assets']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
+    for (const dir of ['learn', 'places', 'assets']) cpSync(resolve('cities/malmo', dir), join(root, 'cities', id, dir), { recursive: true });
     cpSync(resolve('cities/malmo/bbox.json'), join(root, 'cities', id, 'bbox.json'));
-    for (const file of ['learn/sources.json', 'places/longlist.json', 'landmarks/landmarks.json']) {
+    for (const file of ['learn/sources.json', 'places/longlist.json', 'places/discovery-landmarks.json']) {
       const selected = join(root, 'cities', id, file);
       writeFileSync(selected, JSON.stringify({ ...JSON.parse(readFileSync(selected, 'utf8')), sentinel: id }));
     }

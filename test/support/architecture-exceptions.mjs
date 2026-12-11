@@ -32,7 +32,7 @@ export const identityExceptions = [
     "return 'malmo';",
   ] },
   { file: 'scripts/lib/git-city.mts', reason: 'History migration reads pre-profile Malmö source paths only for the transitional city.', lines: [
-    "if (context.config.id !== 'malmo') return null;",
+    "if (context.config.id !== 'malmo') return [];",
     "if (context.config.id === 'malmo') pathspecs.push('config/bbox.json', 'learn', 'places', 'landmarks');",
     "} else if (context.config.id === 'malmo') {",
   ] },
