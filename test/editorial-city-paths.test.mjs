@@ -35,7 +35,7 @@ function copyTree(root, id) {
 
 function fixtureRoot() {
   const root = mkdtempSync(join(tmpdir(), 'editorial-cities-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['src', 'dev']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const alpha = copyTree(root, 'alpha');
   const beta = copyTree(root, 'beta');
   for (const file of ['learn/core.json', 'places/places.json', 'landmarks/landmarks.json', 'config/bbox.json']) {

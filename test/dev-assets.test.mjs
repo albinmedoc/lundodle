@@ -47,9 +47,6 @@ test('the map data release is named after what the pipeline reads', () => {
   const context = cityContext('malmo');
   const read = sources(context);
   assert.deepEqual(read, [
-    'app/city.mts',
-    'app/game-contract.mts',
-    'app/geo.mjs',
     'cities/malmo/bbox.json',
     'cities/malmo/learn/bridges.json',
     'cities/malmo/places/places.json',
@@ -68,11 +65,14 @@ test('the map data release is named after what the pipeline reads', () => {
     'scripts/lib/osm-id.mts',
     'scripts/lib/place-categories.mts',
     'scripts/map-context.mjs',
-    'types/city.ts',
+    'src/app/city.mts',
+    'src/app/game-contract.mts',
+    'src/app/geo.mjs',
+    'src/types/city.ts',
   ]);
   assert.ok(!read.includes('cities/malmo/places/discovery-landmarks.json'));
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
-  assert.equal(devAssetsTag(context), 'dev-assets-malmo-ecddb76774d8');
+  assert.equal(devAssetsTag(context), 'dev-assets-malmo-1b390d6dd1fb');
   assert.equal(devAssetsArchiveName(context), 'dev-assets-malmo.tar.gz');
   assert.deepEqual(devAssetPaths(context), [
     'build/malmo/data/districts.geojson',
@@ -204,7 +204,7 @@ test('archive creation rejects a symlinked generated asset', () => {
   const output = join(external, 'archive.tar.gz');
   const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     for (const file of files) {
       mkdirSync(join(external, file, '..'), { recursive: true });
       writeFileSync(join(external, file), file);
@@ -246,8 +246,7 @@ test('the city-qualified tag hashes only the selected city inputs', () => {
   const root = mkdtempSync(join(tmpdir(), 'dev-assets-cities-'));
   try {
     cpSync('scripts', join(root, 'scripts'), { recursive: true });
-    cpSync('app', join(root, 'app'), { recursive: true });
-    cpSync('types', join(root, 'types'), { recursive: true });
+    cpSync('src', join(root, 'src'), { recursive: true });
     const base = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
     for (const id of ['alpha', 'beta']) {
       const city = join(root, 'cities', id);
@@ -328,7 +327,7 @@ test('fetch-dev-assets ignores matching assets and stamp in a hostile cwd for an
   const external = mkdtempSync(join(tmpdir(), 'dev-assets-external-'));
   const hostile = mkdtempSync(join(tmpdir(), 'dev-assets-hostile-'));
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     const context = cityContext('malmo', external);
     const tag = devAssetsTag(context);
     for (const file of ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json']) {
@@ -362,7 +361,7 @@ test('fetch-dev-assets revalidates the generated root after download before writ
   const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
   const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     for (const file of files) {
       mkdirSync(join(payload, file, '..'), { recursive: true });
       writeFileSync(join(payload, file), validDevAsset(file, 'hostile-wrapper'));
@@ -397,7 +396,7 @@ test('fetch-dev-assets never lets tar follow a replaced extraction directory', (
   const outside = mkdtempSync(join(tmpdir(), 'dev-assets-extract-outside-'));
   const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     for (const file of files) {
       mkdirSync(join(payload, file, '..'), { recursive: true });
       writeFileSync(join(payload, file), validDevAsset(file, 'hostile-wrapper'));
@@ -432,7 +431,7 @@ test('fetch-dev-assets rejects each semantically invalid artifact without advanc
     const harness = mkdtempSync(join(tmpdir(), 'dev-assets-invalid-harness-'));
     const payload = mkdtempSync(join(tmpdir(), 'dev-assets-invalid-payload-'));
     try {
-      for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+      for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
       for (const file of VALID_FILES) {
         mkdirSync(join(payload, file, '..'), { recursive: true });
         writeFileSync(join(payload, file), file === invalid ? 'not-valid-content' : validDevAsset(file));
@@ -470,7 +469,7 @@ test('fetch-dev-assets rolls back the complete generation after a later publicat
   const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
   const files = ['build/malmo/data/districts.geojson', '.cache/malmo/map.pmtiles', '.cache/malmo/streets.json', '.cache/malmo/shapes.json'];
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     for (const file of files) {
       mkdirSync(join(payload, file, '..'), { recursive: true });
       writeFileSync(join(payload, file), validDevAsset(file, 'transaction'));
@@ -517,7 +516,7 @@ test('fetch-dev-assets discovers an external root origin from a hostile non-repo
   const hostile = mkdtempSync(join(tmpdir(), 'dev-assets-hostile-'));
   const payload = mkdtempSync(join(tmpdir(), 'dev-assets-payload-'));
   try {
-    for (const dir of ['scripts', 'app', 'types', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
+    for (const dir of ['scripts', 'src', 'cities']) cpSync(dir, join(external, dir), { recursive: true });
     execFileSync('git', ['init', '-q'], { cwd: external });
     execFileSync('git', ['remote', 'add', 'origin', 'git@github.com:owner/external.git'], { cwd: external });
     for (const file of VALID_FILES) {

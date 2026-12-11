@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DECKS, dateKey, laterKey, targetsOn } from '../app/daily.mts';
+import { DECKS, dateKey, laterKey, targetsOn } from '../src/app/daily.mts';
 import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from './lib/join.mts';
 import { LEAD, SOONEST } from './lib/made.mts';
 import { PLAYED, pin, pinned } from './lib/played.mts';

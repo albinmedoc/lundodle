@@ -1,6 +1,6 @@
 # City architecture and profile contract
 
-The shared engine lives in `app/`, `worker/`, `bygg/`, `scripts/`, and `types/`. A city owns identity, geography, editorial data, branding, and—only when real production resources exist—deployment configuration under `cities/<city>/` (`test/multi-city-conventions.test.mjs`).
+The shared engine lives in `src/app/`, `src/worker/`, `src/day-builder/`, `scripts/`, and `src/types/`. A city owns identity, geography, editorial data, branding, and—only when real production resources exist—deployment configuration under `cities/<city>/` (`test/multi-city-conventions.test.mjs`).
 
 For the execution sequence, use [Adding a city](../guides/new-city.md). For individual source roles, use [City data ownership](city-data.md). For runtime propagation, use [Application architecture](overview.md).
 
@@ -33,7 +33,7 @@ Use lowercase ASCII letters/digits separated by single hyphens, for example `upp
 
 ## `city.json` contract
 
-The profile has an exact closed schema (`types/city.ts`, `scripts/lib/city.mts`):
+The profile has an exact closed schema (`src/types/city.ts`, `scripts/lib/city.mts`):
 
 - `id` — directory-matching safe city ID.
 - `productName` — public game name.
@@ -52,13 +52,13 @@ Unknown and missing fields are rejected. `city.json` is trusted build input only
 
 ## Configuration subsets
 
-`types/city.ts` defines three layers:
+`src/types/city.ts` defines three layers:
 
 1. `CityConfig` — complete Node/build profile.
 2. `RuntimeCityConfig` — generated browser/Worker identity, including domain/repository/storage namespace.
 3. `GameCityConfig` — minimal deterministic schedule identity: ID, product name, seed namespace, and dates.
 
-Node tooling derives the smaller shapes from the validated full profile (`gameCityConfig()` and `runtimeCityConfig()` in `scripts/lib/city.mts`). Generated quiz JSON carries runtime identity. Rendered HTML carries only bootstrap city ID and storage namespace. Browser and Worker loaders validate again at their trust boundaries (`app/city.mts`, `app/app.ts`, `worker/sets.mts`).
+Node tooling derives the smaller shapes from the validated full profile (`gameCityConfig()` and `runtimeCityConfig()` in `scripts/lib/city.mts`). Generated quiz JSON carries runtime identity. Rendered HTML carries only bootstrap city ID and storage namespace. Browser and Worker loaders validate again at their trust boundaries (`src/app/city.mts`, `src/app/app.ts`, `src/worker/sets.mts`).
 
 ## Required city-owned source roots
 
@@ -100,7 +100,7 @@ Generated output uses the separate `build/<id>/` and `.cache/<id>/` boundaries. 
 node scripts/build-icons.mjs --city <id>
 ```
 
-The shared renderer publishes a complete city-owned generation under `build/<id>/app/`, including icons, Open Graph image, and manifest. Shared `app/` remains immutable. Site assembly treats generated branding mounts as authoritative and fails rather than falling back to another city's or a stale shared file (`scripts/build-icons.mjs`, `scripts/lib/site.mts`).
+The shared renderer publishes a complete city-owned generation under `build/<id>/app/`, including icons, Open Graph image, and manifest. Shared `src/app/` remains immutable. Site assembly treats generated branding mounts as authoritative and fails rather than falling back to another city's or a stale shared file (`scripts/build-icons.mjs`, `scripts/lib/site.mts`).
 
 ## Generated paths and map identity
 
@@ -150,7 +150,7 @@ A deployable city must own unique:
 - custom-domain route matching `city.json.domain`;
 - GitHub Environment `production-<id>`.
 
-The Wrangler config points assets at `build/<id>/site` through its relative city-directory path, Worker source at `worker/index.mts`, and migrations at `worker/migrations/`. `scripts/deploy-config.mjs` validates uniqueness across every city config and validates the selected artifact before remote mutation.
+The Wrangler config points assets at `build/<id>/site` through its relative city-directory path, Worker source at `src/worker/index.mts`, and migrations at `src/worker/migrations/`. `scripts/deploy-config.mjs` validates uniqueness across every city config and validates the selected artifact before remote mutation.
 
 Credentials are not stored in the repository. Deploy uses generic names inside the city-specific GitHub Environment; see [CI and deployment](../operations/ci-and-deployment.md#cloudflare-resource-ownership).
 
@@ -185,7 +185,7 @@ The repository preserves exact Malmö behavior for existing users and production
 - cross-city reads and generated-output leakage;
 - incomplete released profiles;
 - unknown HTML template keys;
-- shared UI copy bypassing `app/text/sv.mts`;
+- shared UI copy bypassing `src/app/text/sv.mts`;
 - stale or duplicated compatibility exceptions.
 
 The source/content, build-path, branding, dev-assets, service-worker, deployment, workflow, and browser suites provide dynamic isolation coverage. Use the change-specific matrix in [Adding a city](../guides/new-city.md#5-reach-release-ready-state) rather than relying only on one convention test.

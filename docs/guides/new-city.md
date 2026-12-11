@@ -72,11 +72,11 @@ Requirements:
 - IDs and namespaces must be safe and unique.
 - `domain` is a hostname without scheme or path. Use the reserved `.example` domain while no real production host exists.
 - `repository` is `owner/name`.
-- dates are real `YYYY-MM-DD` dates with `epoch < launch < spaced`, within the bounded schedule range (`app/city.mts`).
+- dates are real `YYYY-MM-DD` dates with `epoch < launch < spaced`, within the bounded schedule range (`src/app/city.mts`).
 - map zoom is ordered integer range 0–24.
 - keep `features.handmadeDays` false for a new city. The current remote handmade command is tied to Malmö's legacy D1 identity (`scripts/handmade.mjs`).
 
-Do not reuse Malmö's `storageNamespace`, `seedNamespace`, domain, product identity, or remote resource names. Exact Malmö storage/cache identities are intentional legacy compatibility branches, not templates for another city (`app/storage.mts`, `app/sw.js`).
+Do not reuse Malmö's `storageNamespace`, `seedNamespace`, domain, product identity, or remote resource names. Exact Malmö storage/cache identities are intentional legacy compatibility branches, not templates for another city (`src/app/storage.mts`, `src/app/sw.js`).
 
 ### Preliminary `bbox.json`
 
@@ -209,7 +209,7 @@ Generate branding in a disposable verification run:
 node scripts/build-icons.mjs --city <id>
 ```
 
-Generated icons, Open Graph image, and manifest belong under `build/<id>/app/`; never write them into shared `app/` or copy another city's generated files (`scripts/lib/site.mts`).
+Generated icons, Open Graph image, and manifest belong under `build/<id>/app/`; never write them into shared `src/app/` or copy another city's generated files (`scripts/lib/site.mts`).
 
 ### Keep the shell unreleased and undeployable
 
@@ -246,7 +246,7 @@ Populate and validate:
 - `core.json` membership and future `since` dates;
 - sufficient item pools for valid ten-question daily and practice sets.
 
-The readiness preflight checks only that core is nonempty after full source validation. Daily generation imposes stronger deck balance, geometry, decoy, and question-building requirements (`scripts/lib/city.mts`, `app/daily.mts`, `scripts/lib/quiz/`).
+The readiness preflight checks only that core is nonempty after full source validation. Daily generation imposes stronger deck balance, geometry, decoy, and question-building requirements (`scripts/lib/city.mts`, `src/app/daily.mts`, `scripts/lib/quiz/`).
 
 Do not assume Malmö's collectors are generic:
 
@@ -320,12 +320,12 @@ Only now provision unique production resources:
 
 Then replace the placeholder `.example` domain in `city.json` and create `cities/<id>/wrangler.jsonc`. The config must use city-owned values and paths relative to its city directory:
 
-- `main`: **../../worker/index.mts**
+- `main`: **../../src/worker/index.mts**
 - `assets.directory`: `../../build/<id>/site`
 - `assets.binding`: `ASSETS`
 - `assets.run_worker_first`: `/api/*`
 - D1 binding: `DB`
-- D1 migrations: `../../worker/migrations`
+- D1 migrations: `../../src/worker/migrations`
 - R2 binding: `LIVE`
 - `LIVE_URL`: selected city's public aggregate host
 - route: exactly the selected `city.json.domain`

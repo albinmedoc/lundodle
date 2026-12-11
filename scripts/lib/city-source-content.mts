@@ -1,4 +1,4 @@
-import { SET_SIZE, isQuestionType } from '../../app/game-contract.mts';
+import { SET_SIZE, isQuestionType } from '../../src/app/game-contract.mts';
 import { PLACE_LABEL } from './place-categories.mts';
 import { isOsmId } from './osm-id.mts';
 

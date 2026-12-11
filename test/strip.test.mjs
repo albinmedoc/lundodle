@@ -32,6 +32,6 @@ test('a typed file is found by the name it is served under', () => {
     assert.equal(typedName(builtName(file)), file);
     assert.equal(sourceFor(builtName(file)), file);
   }
-  assert.equal(sourceFor('app/sw.js'), 'app/sw.js');
-  assert.equal(sourceFor('app/nothing.mjs'), null);
+  assert.equal(sourceFor('src/app/sw.js'), 'src/app/sw.js');
+  assert.equal(sourceFor('src/app/nothing.mjs'), null);
 });

@@ -41,13 +41,13 @@ export function assertBrandingArtifacts(context: CityContext): BrandingGuard {
 }
 
 export const mountsFor = (context: CityContext): Mount[] => [
-  { url: '/', dir: context.path('app') },
+  { url: '/', dir: context.path('src/app') },
   { url: '/icons/', generatedDir: 'app/icons' },
   { url: '/manifest.webmanifest', generatedFile: 'app/manifest.webmanifest' },
   { url: '/style.json', file: context.buildPath('style.json') },
   { url: '/data/quiz.json', file: context.buildPath('data/quiz.json') },
   { url: '/map.pmtiles', file: context.cachePath('map.pmtiles') },
-  { url: '/bygg/', dir: context.path('bygg') },
+  { url: '/bygg/', dir: context.path('src/day-builder') },
   { url: '/bygg/data/all.json', file: context.buildPath('data/quiz-all.json') },
   { url: '/bygg/data/longlist.json', cityFile: 'places/longlist.json' },
 ];

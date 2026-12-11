@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "allowJs": true, "checkJs": true, "strict": false, "noImplicitAny": false },
-  "include": ["bygg/**/*.js", "dev/**/*.js", "scripts/**/*.mjs", "test/**/*.mjs", "types/**/*.ts", "app/sw.js"],
-  "exclude": ["app/vendor"]
+  "include": ["src/day-builder/**/*.js", "dev/**/*.js", "scripts/**/*.mjs", "test/**/*.mjs", "src/types/**/*.ts", "src/app/sw.js"],
+  "exclude": ["src/app/vendor"]
 }

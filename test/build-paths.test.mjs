@@ -32,7 +32,7 @@ function malmoBuildFixture({ site = false } = {}) {
   for (const file of ['map.pmtiles', 'streets.json', 'shapes.json']) cpSync(source.cachePath(file), city.cachePath(file));
   cpSync(source.buildPath('data/districts.geojson'), city.buildPath('data/districts.geojson'));
   if (site) {
-    for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+    cpSync(resolve('src'), join(root, 'src'), { recursive: true });
     cpSync(source.buildPath('style.json'), city.buildPath('style.json')); seedBrandingFixture(city);
   } else cpSync(source.cachePath('osm-liberty.json'), city.cachePath('osm-liberty.json'));
   return { root, city };
@@ -201,7 +201,7 @@ test('automatic npm install lifecycle skips preparation while npm run prepare ex
 });
 function dualCityRoot() {
   const root = mkdtempSync(join(tmpdir(), 'dual-city-build-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['src', 'dev']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const profiles = {
     alpha: { ...fixture, id: 'alpha', productName: 'Alphadle', cityName: 'Alpha', domain: 'alpha.example', repository: 'owner/alpha', storageNamespace: 'alphadle', seedNamespace: 'alpha' },
     beta: { ...fixture, id: 'beta', productName: 'Betadle', cityName: 'Beta', domain: 'beta.example', repository: 'owner/beta', storageNamespace: 'betadle', seedNamespace: 'beta' },

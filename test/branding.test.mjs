@@ -76,7 +76,7 @@ test('validated branding fixture copies are complete and isolated', () => {
 });
 
 function prepareSiteFixture(root, cityId = 'malmo') {
-  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['src', 'dev']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   const city = JSON.parse(readFileSync(join(root, `cities/${cityId}/city.json`), 'utf8'));
   const runtime = Object.fromEntries(['id', 'productName', 'cityName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
   mkdirSync(join(root, `build/${cityId}/data`), { recursive: true });
@@ -143,7 +143,7 @@ test('Malmö branding is generated in its city build with preserved bytes and ma
       name: 'Malmödle', shortName: 'Malmödle', description: 'Tio platser i Malmö om dagen. Hitta dem på kartan.',
     });
 
-    for (const dir of ['app', 'bygg']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+    cpSync(resolve('src'), join(root, 'src'), { recursive: true });
     const city = JSON.parse(readFileSync(join(root, 'cities/malmo/city.json'), 'utf8'));
     const runtime = Object.fromEntries(['id', 'productName', 'cityName', 'seedNamespace', 'dates', 'domain', 'repository', 'storageNamespace'].map((key) => [key, city[key]]));
     mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
@@ -154,8 +154,8 @@ test('Malmö branding is generated in its city build with preserved bytes and ma
     execFileSync(process.execPath, [buildSite, '--city', 'malmo', '--city-root', root], { cwd: root, stdio: 'pipe' });
     assert.equal(hash(readFileSync(join(root, 'build/malmo/site/icons/icon.svg'))), expectedHashes['icon.svg']);
     assert.equal(hash(readFileSync(join(root, 'build/malmo/site/manifest.webmanifest'))), expectedManifestHash);
-    assert.equal(existsSync(join(root, 'app/icons')), false);
-    assert.equal(existsSync(join(root, 'app/manifest.webmanifest')), false);
+    assert.equal(existsSync(join(root, 'src/app/icons')), false);
+    assert.equal(existsSync(join(root, 'src/app/manifest.webmanifest')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -291,7 +291,7 @@ test('build rejects every partial branding generation before mutation despite ho
       const generated = join(root, 'build/malmo/app', relative);
       const body = readFileSync(generated);
       rmSync(generated);
-      const hostile = join(root, 'app', relative);
+      const hostile = join(root, 'src/app', relative);
       mkdirSync(resolve(hostile, '..'), { recursive: true });
       writeFileSync(hostile, `hostile shared fallback for ${relative}`);
       const run = spawnSync(process.execPath, [buildSite, '--city', 'malmo', '--city-root', root], { cwd: root, encoding: 'utf8' });
@@ -317,7 +317,7 @@ test('serve rejects every partial branding generation before listening despite h
       const generated = join(root, 'build/malmo/app', relative);
       const body = readFileSync(generated);
       rmSync(generated);
-      const hostile = join(root, 'app', relative);
+      const hostile = join(root, 'src/app', relative);
       mkdirSync(resolve(hostile, '..'), { recursive: true });
       writeFileSync(hostile, `hostile shared fallback for ${relative}`);
       const port = 21000 + (process.pid % 1000) + index++;
@@ -446,8 +446,8 @@ test('a synthetic city gets distinct branding without changing shared app code',
     const brandFile = join(root, 'cities/alpha/assets/brand.json');
     const brand = JSON.parse(readFileSync(brandFile, 'utf8'));
     writeFileSync(brandFile, JSON.stringify({ ...brand, colors: { ...brand.colors, background: '#123456' } }));
-    mkdirSync(join(root, 'app'), { recursive: true });
-    writeFileSync(join(root, 'app/shared.js'), 'shared application bytes');
+    mkdirSync(join(root, 'src/app'), { recursive: true });
+    writeFileSync(join(root, 'src/app/shared.js'), 'shared application bytes');
 
     execFileSync(process.execPath, [renderer, '--city', 'alpha', '--city-root', root], { cwd: tmpdir(), stdio: 'pipe' });
 
@@ -456,8 +456,8 @@ test('a synthetic city gets distinct branding without changing shared app code',
     assert.match(icon.toString(), /#123456/);
     const manifest = JSON.parse(readFileSync(join(root, 'build/alpha/app/manifest.webmanifest'), 'utf8'));
     assert.deepEqual([manifest.name, manifest.short_name, manifest.description], ['Alphadle', 'Alphadle', 'Tio platser i Alpha om dagen. Hitta dem på kartan.']);
-    assert.equal(readFileSync(join(root, 'app/shared.js'), 'utf8'), 'shared application bytes');
-    assert.equal(existsSync(join(root, 'app/icons')), false);
+    assert.equal(readFileSync(join(root, 'src/app/shared.js'), 'utf8'), 'shared application bytes');
+    assert.equal(existsSync(join(root, 'src/app/icons')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

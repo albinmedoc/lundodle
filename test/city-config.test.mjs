@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { cityContext, gameCityConfig, runtimeCityConfig } from '../scripts/lib/city.mts';
 import { cityArg } from '../scripts/lib/args.mts';
-import { MAX_SCHEDULE_DAYS, bootstrapCityIdentity, validateDisplayString, validateGameCity, validateRuntimeCity, validateScheduleDay } from '../app/city.mts';
+import { MAX_SCHEDULE_DAYS, bootstrapCityIdentity, validateDisplayString, validateGameCity, validateRuntimeCity, validateScheduleDay } from '../src/app/city.mts';
 import { assertQuizCity, quizCity } from '../scripts/lib/quiz.mts';
 
 const valid = {
@@ -132,12 +132,12 @@ test('selected quiz city comparison is exact and reports the mismatched field', 
 test('serve validates the selected quiz city before normal, fake or trickle startup', () => {
   const root = mkdtempSync(join(tmpdir(), 'serve-city-'));
   try {
-    mkdirSync(join(root, 'app'), { recursive: true });
+    mkdirSync(join(root, 'src/app'), { recursive: true });
     mkdirSync(join(root, 'build/lund/data'), { recursive: true });
     mkdirSync(join(root, 'cities/lund'), { recursive: true });
-    mkdirSync(join(root, 'worker'), { recursive: true });
-    symlinkSync(resolve('app/index.template.html'), join(root, 'app/index.template.html'));
-    symlinkSync(resolve('worker/migrations'), join(root, 'worker/migrations'));
+    mkdirSync(join(root, 'src/worker'), { recursive: true });
+    symlinkSync(resolve('src/app/index.template.html'), join(root, 'src/app/index.template.html'));
+    symlinkSync(resolve('src/worker/migrations'), join(root, 'src/worker/migrations'));
     const lund = { ...valid, id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', seedNamespace: 'lund' };
     writeFileSync(join(root, 'cities/lund/city.json'), JSON.stringify(lund));
     writeFileSync(join(root, 'build/lund/data/quiz.json'), JSON.stringify({ city: runtimeCityConfig(cityContext('malmo').config), items: [] }));

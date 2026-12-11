@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { stampWorker } from '../scripts/lib/stamp.mts';
 import { builtName, sourceFor } from '../scripts/lib/strip.mts';
-import { storageKeys } from '../app/storage.mts';
+import { storageKeys } from '../src/app/storage.mts';
 
 const ORIGIN = 'https://malmodle.se';
 const OLD = 'malmo-code-000000000000';
 const NEW = 'malmo-code-111111111111';
 const cacheName = (city, kind, hash) => city === 'malmo' ? `malmo-${kind}-${hash}` : `city:${city}:${kind}:${hash}`;
 const steadyName = (city) => city === 'malmo' ? 'malmo-steady' : `city:${city}:steady`;
-const source = (code, city = 'malmo') => stampWorker(readFileSync('app/sw.js', 'utf8'), city, code.slice(-12), '222222222222');
+const source = (code, city = 'malmo') => stampWorker(readFileSync('src/app/sw.js', 'utf8'), city, code.slice(-12), '222222222222');
 
 const PAGES = { game: '/', builder: '/bygg/', week: '/dev/week.html' };
 
@@ -304,7 +304,7 @@ test('the worker caches every module the page loads, and names the map cache as 
     if (seen.has(url)) return;
     seen.add(url);
     if (url.startsWith('/vendor/')) return;
-    const code = readFileSync(sourceFor(`app${url}`), 'utf8');
+    const code = readFileSync(sourceFor(`src/app${url}`), 'utf8');
     for (const [, path] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]\.(\/[^'"]+)['"]/g)) walk(builtName(path));
   };
   walk('/app.js');

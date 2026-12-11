@@ -1,7 +1,7 @@
-import { SET_SIZE, isQuestionType } from '../../../app/game-contract.mts';
+import { SET_SIZE, isQuestionType } from '../../../src/app/game-contract.mts';
 import { DATE, curatedOf } from './places.mts';
-import type { Item, Kind, Made, Slot } from '../../../types/game.ts';
-import type { Core, Days, Pending, PlaceEntry, Places } from '../../../types/data.ts';
+import type { Item, Kind, Made, Slot } from '../../../src/types/game.ts';
+import type { Core, Days, Pending, PlaceEntry, Places } from '../../../src/types/data.ts';
 import type { Fail } from './inputs.mts';
 
 type ByName = Map<string, Item>;

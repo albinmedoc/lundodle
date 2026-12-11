@@ -1,5 +1,5 @@
-import { sv } from '../../app/text/sv.mts';
-import type { CityConfig } from '../../types/city.ts';
+import { sv } from '../../src/app/text/sv.mts';
+import type { CityConfig } from '../../src/types/city.ts';
 
 const PLACEHOLDER = /{{([A-Za-z][A-Za-z0-9]*)}}/g;
 

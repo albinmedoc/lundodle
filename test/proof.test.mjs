@@ -12,7 +12,8 @@ const selected = runtimeCityConfig(cityContext('malmo').config);
 
 function fixtureRoot() {
   const root = mkdtempSync(join(tmpdir(), 'proof-city-'));
-  symlinkSync(resolve('app'), join(root, 'app'));
+  mkdirSync(join(root, 'src'), { recursive: true });
+  symlinkSync(resolve('src/app'), join(root, 'src/app'));
   mkdirSync(join(root, 'cities'), { recursive: true });
   cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
   mkdirSync(join(root, 'build/malmo/data'), { recursive: true });
@@ -108,6 +109,17 @@ test('proof fails closed for an invalid base revision before treating city paths
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /commit|revision|fetch it first/i);
   assert.doesNotMatch(run.stdout, /data differs/);
+});
+
+test('proof crosses the verified old app layout into the current src layout', { skip }, () => {
+  const base = '36f95536799446e3e9c272bef13b0aad6b9efba5';
+  for (const file of ['app/daily.mts', 'app/questions.mts']) {
+    const exists = spawnSync('git', ['cat-file', '-e', `${base}:${file}`], { encoding: 'utf8' });
+    assert.equal(exists.status, 0, `${base}:${file}`);
+  }
+  const run = spawnSync(process.execPath, [resolve('scripts/proof.mjs'), '--city', 'malmo', '--base', base], { encoding: 'utf8', timeout: 120000 });
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  assert.match(run.stdout, /proof: the game .* builds/);
 });
 
 test('check-dates fails closed for an invalid base revision', () => {

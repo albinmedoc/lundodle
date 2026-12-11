@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { dateKey, laterKey } from '../../app/daily.mts';
+import { dateKey, laterKey } from '../../src/app/daily.mts';
 import { chromium, clockOn, launch, playThrough, serve, underway } from '../browser.mjs';
 
 const DAYS = Number(process.env.DAYS ?? 7);

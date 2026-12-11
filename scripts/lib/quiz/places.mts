@@ -1,10 +1,10 @@
-import { contains, metersBetween } from '../../../app/geo.mjs';
+import { contains, metersBetween } from '../../../src/app/geo.mjs';
 import { interiorPoint } from '../geo.mjs';
 import { PLACE_LABEL } from '../place-categories.mts';
 import { isOsmId } from '../osm-id.mts';
 import { roundCoords, shapeOr, simplifyPolygonal } from './shapes.mts';
-import type { Geometry, Item, Position, Region } from '../../../types/game.ts';
-import type { District, Pending, PlaceEntry, Places, Shapes, Spot } from '../../../types/data.ts';
+import type { Geometry, Item, Position, Region } from '../../../src/types/game.ts';
+import type { District, Pending, PlaceEntry, Places, Shapes, Spot } from '../../../src/types/data.ts';
 import type { Fail } from './inputs.mts';
 
 export type Version = { on: string, item: Item, osm: string[] };

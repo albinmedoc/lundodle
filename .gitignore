@@ -6,9 +6,9 @@
 
 /tools/*.jar
 
-/app/vendor/
-/app/glyphs/
-/app/sprite/
+/src/app/vendor/
+/src/app/glyphs/
+/src/app/sprite/
 
 node_modules/
 

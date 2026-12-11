@@ -1,9 +1,9 @@
-import { metersBetween } from '../../../app/geo.mjs';
+import { metersBetween } from '../../../src/app/geo.mjs';
 import { bboxGap, bboxOf, distance } from '../geo.mjs';
 import { layerFeatures, tiles } from '../pmtiles.mjs';
 import { roundCoords, simplifyLine } from './shapes.mts';
-import type { Geometry, Item, Position } from '../../../types/game.ts';
-import type { IndexedStreet, Inputs, StreetEntry } from '../../../types/data.ts';
+import type { Geometry, Item, Position } from '../../../src/types/game.ts';
+import type { IndexedStreet, Inputs, StreetEntry } from '../../../src/types/data.ts';
 import type { Fail } from './inputs.mts';
 
 export type Pieces = Map<string, Position[][]>;

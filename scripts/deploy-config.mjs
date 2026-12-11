@@ -183,16 +183,16 @@ function validateConfig(root, id, context, path, config) {
     if (value !== target || resolve(directory, value) !== resolve(root, target.replace(/^\.\.\/\.\.\//, ''))) fail(`${field} must resolve to ${target}`);
   };
   expect('assets.directory', config.assets.directory, `../../build/${id}/site`);
-  expect('main', config.main, '../../worker/index.mts');
+  expect('main', config.main, '../../src/worker/index.mts');
   const databases = config.d1_databases.filter((entry) => entry.binding === 'DB');
   if (databases.length !== 1) fail('exactly one required DB binding must exist');
-  expect('DB migrations_dir', databases[0].migrations_dir, '../../worker/migrations');
+  expect('DB migrations_dir', databases[0].migrations_dir, '../../src/worker/migrations');
   const buckets = config.r2_buckets.filter((entry) => entry.binding === 'LIVE');
   if (buckets.length !== 1) fail('exactly one required LIVE binding must exist');
   const routes = config.routes.filter((route) => route.custom_domain && route.pattern === context.config.domain);
   if (routes.length !== 1 || config.routes.length !== 1) fail(`exactly one custom-domain route must match ${context.config.domain}`);
-  context.path('worker/index.mts');
-  context.path('worker/migrations');
+  context.path('src/worker/index.mts');
+  context.path('src/worker/migrations');
   context.buildPath('site');
   return { worker: config.name, database: databases[0].database_id, bucket: buckets[0].bucket_name, route: routes[0].pattern };
 }

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue, verdict } from '../app/daily.mts';
-import { recall, remember, carry, arrive, played } from '../app/saved.mts';
-import { MAX_SCORE, TYPES } from '../app/questions.mts';
-import { metersBetween } from '../app/geo.mjs';
+import { DECKS, GROUP, PRACTICE, PRACTICE_SIZE, SET_SIZE, SHOWN_GAP, SOON_DAYS, SOON_SHARE, SPLITS, dailySet, decoysOn, lasting, setId, dateKey, guestDay, hash, laterKey, plan, practiceSet, random, shareText, square, upcoming, issue, verdict } from '../src/app/daily.mts';
+import { recall, remember, carry, arrive, played } from '../src/app/saved.mts';
+import { MAX_SCORE, TYPES } from '../src/app/questions.mts';
+import { metersBetween } from '../src/app/geo.mjs';
 import { fixture } from './fixture.mjs';
 import { MALMO } from './support/city.mjs';
 

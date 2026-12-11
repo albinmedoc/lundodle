@@ -2,7 +2,7 @@ import { readJson } from '../args.mts';
 import { explicitPath, readCityJson, readGeneratedJson } from '../city.mts';
 import type { CityContext } from '../city.mts';
 import { readCityBbox } from '../bbox.mts';
-import type { Inputs } from '../../../types/data.ts';
+import type { Inputs } from '../../../src/types/data.ts';
 
 export type Fail = (problem: string) => void;
 

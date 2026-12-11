@@ -2,7 +2,7 @@
   "name": "malmodle",
   "private": true,
   "type": "module",
-  "description": "Tools for working on the site. The site itself loads app/ as written, less its types, and needs none of this.",
+  "description": "Tools for working on the site. The site itself loads src/app/ as written, less its types, and needs none of this.",
   "engines": {
     "node": ">=22.18"
   },

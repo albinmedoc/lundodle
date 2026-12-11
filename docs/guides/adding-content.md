@@ -98,7 +98,7 @@ Add a complete record to `cities/<id>/learn/pending.json` under `landmarks`. A t
 }
 ```
 
-Requirements come from `types/data.ts`, `scripts/lib/city-source-content.mts`, and `scripts/lib/quiz/places.mts`:
+Requirements come from `src/types/data.ts`, `scripts/lib/city-source-content.mts`, and `scripts/lib/quiz/places.mts`:
 
 - globally unique name across pending sections and not already core;
 - supported category from `scripts/lib/place-categories.mts`;

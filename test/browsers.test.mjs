@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { ENGINES, TEST_CITY, TEST_CONTEXT, chromium, clockOn, release, serve, underway } from './browser.mjs';
 
-const NEEDED = [TEST_CONTEXT.buildPath('style.json'), TEST_CONTEXT.buildPath('data/quiz.json'), TEST_CONTEXT.cachePath('map.pmtiles'), TEST_CONTEXT.path('app/vendor/maplibre-gl.mjs')];
+const NEEDED = [TEST_CONTEXT.buildPath('style.json'), TEST_CONTEXT.buildPath('data/quiz.json'), TEST_CONTEXT.cachePath('map.pmtiles'), TEST_CONTEXT.path('src/app/vendor/maplibre-gl.mjs')];
 const missing = NEEDED.filter((p) => !existsSync(p));
 const unready = !chromium ? 'playwright is not installed' : missing.length ? `missing: ${missing.join(', ')}` : false;
 const CODE_CACHE_PREFIX = TEST_CITY === 'malmo' ? 'malmo-code-' : `city:${TEST_CITY}:code:`;

@@ -505,9 +505,9 @@ test('every reusable map-data caller passes a city across yml and yaml', () => {
 test('production Wrangler config moved into the Malmö profile with repository-relative targets', () => {
   assert.equal(existsSync('wrangler.jsonc'), false);
   const config = JSON.parse(read('cities/malmo/wrangler.jsonc'));
-  assert.equal(config.main, '../../worker/index.mts');
+  assert.equal(config.main, '../../src/worker/index.mts');
   assert.equal(config.assets.directory, '../../build/malmo/site');
-  assert.equal(config.d1_databases[0].migrations_dir, '../../worker/migrations');
+  assert.equal(config.d1_databases[0].migrations_dir, '../../src/worker/migrations');
 });
 
 test('Deploy requires validated city selection and isolates every mutable target', () => {

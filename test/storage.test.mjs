@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playerId, rescueCacheNames, storageKeys } from '../app/storage.mts';
+import { playerId, rescueCacheNames, storageKeys } from '../src/app/storage.mts';
 
 const malmo = { id: 'malmo', storageNamespace: 'malmodle' };
 const lund = { id: 'lund', storageNamespace: 'lundodle' };

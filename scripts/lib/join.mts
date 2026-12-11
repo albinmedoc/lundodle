@@ -1,4 +1,4 @@
-import type { Core, Docs, Pending, Places, PlaceEntry, Text } from '../../types/data.ts';
+import type { Core, Docs, Pending, Places, PlaceEntry, Text } from '../../src/types/data.ts';
 
 type Section = 'areas' | 'streets' | 'bridges' | 'landmarks';
 type Picked = Partial<Record<Section, string[]>>;

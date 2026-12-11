@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith('app/vendor/'));
+const code = tracked.filter((f) => /\.(js|mjs|ts|mts)$/.test(f) && !f.startsWith('src/app/vendor/'));
 const read = (file) => readFileSync(file, 'utf8');
 
 const FILE_MOST = 600;
@@ -79,7 +79,7 @@ test('no code has a comment', () => {
 
 test('what the browser and the Worker load imports nothing from outside the repo', () => {
   const found = [];
-  for (const file of code.filter((f) => /^(app|bygg|worker)\//.test(f))) {
+  for (const file of code.filter((f) => /^src\/(?:app|day-builder|worker)\//.test(f))) {
     for (const [, from] of read(file).matchAll(/(?:^|\n)\s*(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g)) {
       if (from && !/^(\.{1,2})?\//.test(from)) found.push(`${file}: ${from}`);
     }

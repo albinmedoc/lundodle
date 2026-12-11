@@ -1,5 +1,5 @@
 import type { Item, Position } from './game.ts';
-import type { Entry, HandSlot, Note } from '../bygg/handmade.mts';
+import type { Entry, HandSlot, Note } from '../day-builder/handmade.mts';
 
 export type Tier = 'core' | 'out' | 'long';
 export type Ref = { target: string, at?: Position | null };

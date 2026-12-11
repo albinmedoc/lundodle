@@ -10,7 +10,7 @@ import { movedPage } from '../scripts/lib/site.mts';
 
 function siteFixture() {
   const root = mkdtempSync(join(tmpdir(), 'site-template-root-'));
-  for (const dir of ['app', 'bygg', 'dev', 'worker']) cpSync(resolve(dir), join(root, dir), { recursive: true });
+  for (const dir of ['src', 'dev']) cpSync(resolve(dir), join(root, dir), { recursive: true });
   cpSync(resolve('cities/malmo'), join(root, 'cities/malmo'), { recursive: true });
   const source = cityContext('malmo');
   const city = cityContext('malmo', root);
@@ -113,7 +113,7 @@ test('a Lund-like site model keeps product, domain, repository and storage ident
 });
 
 test('the Malmö template renders all current metadata, links and visible static copy', () => {
-  const template = readFileSync('app/index.template.html', 'utf8');
+  const template = readFileSync('src/app/index.template.html', 'utf8');
   const html = renderTemplate(template, siteModel(cityContext('malmo').config));
   for (const exact of [
     '<html lang="sv" data-city-id="malmo" data-storage-namespace="malmodle">',
@@ -149,7 +149,7 @@ test('default and explicit Malmö site builds keep exact HTML, map and worker id
   try {
     execFileSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city-root', root, '--out', implicit], { cwd: root });
     execFileSync(process.execPath, [resolve('scripts/build-site.mjs'), '--city', 'malmo', '--city-root', root, '--out', explicit], { cwd: root });
-    const expected = renderTemplate(readFileSync(join(root, 'app/index.template.html'), 'utf8'), siteModel(cityContext('malmo', root).config));
+    const expected = renderTemplate(readFileSync(join(root, 'src/app/index.template.html'), 'utf8'), siteModel(cityContext('malmo', root).config));
     for (const out of [implicit, explicit]) {
       assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), expected);
       assert.equal(existsSync(join(out, 'index.template.html')), false);
@@ -166,8 +166,8 @@ test('default and explicit Malmö site builds keep exact HTML, map and worker id
   }
 });
 
-test('the dev server renders GET and HEAD HTML without app/index.html', async () => {
-  assert.equal(existsSync('app/index.html'), false);
+test('the dev server renders GET and HEAD HTML without src/app/index.html', async () => {
+  assert.equal(existsSync('src/app/index.html'), false);
   const { root } = siteFixture();
   const port = 12000 + process.pid % 1000;
   const child = spawn(process.execPath, [resolve('scripts/serve.mjs'), '--city', 'malmo', '--city-root', root, '--port', String(port)], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -202,7 +202,7 @@ test('the dev server renders GET and HEAD HTML without app/index.html', async ()
     assert.ok(Number(mapHead.headers.get('content-length')) > 16);
     assert.equal((await fetch(`http://127.0.0.1:${port}/malmo.pmtiles`)).status, 404);
 
-    const template = readFileSync('app/index.template.html', 'utf8');
+    const template = readFileSync('src/app/index.template.html', 'utf8');
     for (const [path, method] of [
       ['/index.template.html', 'GET'],
       ['/index.template.html?probe=1', 'GET'],

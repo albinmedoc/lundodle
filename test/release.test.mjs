@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { laterKey } from '../app/daily.mts';
+import { laterKey } from '../src/app/daily.mts';
 import { dateProblems, newDates } from '../scripts/lib/dates.mts';
 import { coreWritten, move, pendingWritten, pick, placesWritten, undescribed } from '../scripts/lib/join.mts';
 import { SOONEST } from '../scripts/lib/made.mts';

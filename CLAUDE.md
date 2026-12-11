@@ -32,7 +32,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
 
 ## Where things are
 
-- `app/`: the game, loaded by the browser as written, less its types.
+- `src/app/`: the game, loaded by the browser as written, less its types.
   - `questions.mts`: the question types (`TYPES`): how each is built, asked, shown and graded.
   - `daily.mts`: the day's set from the date, the deal and the share text. `saved.mts`: the saved round.
   - `dom.mts`: an element by its id. `storage.mts`: every storage key, and storage that may fail.
@@ -45,13 +45,13 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   - `round.mts`: the round being played, as every screen reads it.
   - `app.ts`: asking and answering. `reveal.mts`: what an answer shows. `end.mts`: the end screen,
     with `sent.mts` for the Worker, `share.mts` and `install.mts`.
-- `types/game.ts`: the shapes everything shares: item, question, result, made day.
-- `bygg/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
+- `src/types/game.ts`: the shapes everything shares: item, question, result, made day.
+- `src/day-builder/`: the day builder at `/bygg/`. `handmade.mts` is its pure part.
   - `builder.ts`: where it starts, and the keys. `state.ts`: the day being built, undo and the draft.
   - `atlas.ts`: everything that can be asked or shown. `names.ts`: its texts and colours.
   - `layers.ts`: the map and its layers. `filters.ts`, `day.ts`, `hover.ts`: what the map shows.
   - `list.ts`, `search.ts`, `edit.ts`, `notes.ts`, `send.ts`, `preview.ts`: the side panel, one part each.
-- `worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,
+- `src/worker/`: the Cloudflare Worker behind `/api/`. `results.mts` takes a result,
   `sets.mts` works out the day's set, `live.mts` writes the day's numbers,
   `handmade.mts` stores a day sent in, `migrations/` is the schema.
 - `learn/`, `places/`, `landmarks/`, `config/`: the data. `CONTRIBUTING.md` says what each file holds.
@@ -64,7 +64,7 @@ node scripts/check-live.mjs            # that the live site deals the sets this 
   `plans/cleanup.md` is the plan under way and holds what is left to do.
 - `.claude/skills/review-days`: takes the days players sent in to a pull request.
 
-`questions.mts`, `daily.mts`, `crowd.mts`, `geo.mjs` and `bygg/handmade.mts` are
+`questions.mts`, `daily.mts`, `crowd.mts`, `geo.mjs` and `src/day-builder/handmade.mts` are
 pure and tested without a browser. To add a question type, add it to `TYPES`
 and give it slots in `plan` in `daily.mts`.
 
@@ -80,7 +80,7 @@ Each line is held by the test or script named after it.
   one, and the days before it stay as dealt. `scripts/handmade.mjs`, `scripts/lib/made.mts`.
 - A new date is `SOONEST` days ahead or more. `scripts/check-dates.mjs`, in the Check.
 - The Worker takes a result only for the set it works out for that day
-  itself, so the page and the Worker have to deal alike. `worker/sets.mts`,
+  itself, so the page and the Worker have to deal alike. `src/worker/sets.mts`,
   `test/results.test.mjs`.
 - A pull request that leaves the data alone builds the game `main` builds.
   `scripts/proof.mjs`, in the Check.
@@ -109,7 +109,7 @@ tools, how long a file or a function may be,
 and that nothing is exported or kept that nothing uses (`knip.json`).
 
 - No framework, bundler or runtime dependencies. The browser loads the modules
-  as written, less their types, and nothing under `app/` or `worker/` imports
+  as written, less their types, and nothing under `src/app/` or `src/worker/` imports
   from `node_modules`. `package.json` holds the tools only, pinned exactly:
   `playwright-core`, `wrangler`, `typescript`, `@types/node` and `knip`. A new one needs a reason the standard library cannot meet.
 - Types are TypeScript's, in `.mts` and `.ts` files, written so that taking

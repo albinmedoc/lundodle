@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { namedLines, streetNear, tileAt } from '../app/tiles.mts';
+import { namedLines, streetNear, tileAt } from '../src/app/tiles.mts';
 
 const varint = (n) => {
   const out = [];

@@ -46,29 +46,29 @@ mkdirSync(tmp, { recursive: true });
 
 console.log(`maplibre-gl ${MAPLIBRE} …`);
 await npmPackage('maplibre-gl', MAPLIBRE, [
-  ['dist/maplibre-gl.mjs', 'app/vendor/maplibre-gl.mjs'],
-  ['dist/maplibre-gl-shared.mjs', 'app/vendor/maplibre-gl-shared.mjs'],
-  ['dist/maplibre-gl-worker.mjs', 'app/vendor/maplibre-gl-worker.mjs'],
-  ['dist/maplibre-gl.css', 'app/vendor/maplibre-gl.css'],
+  ['dist/maplibre-gl.mjs', 'src/app/vendor/maplibre-gl.mjs'],
+  ['dist/maplibre-gl-shared.mjs', 'src/app/vendor/maplibre-gl-shared.mjs'],
+  ['dist/maplibre-gl-worker.mjs', 'src/app/vendor/maplibre-gl-worker.mjs'],
+  ['dist/maplibre-gl.css', 'src/app/vendor/maplibre-gl.css'],
 ]);
 
 console.log(`pmtiles ${PMTILES} …`);
-await npmPackage('pmtiles', PMTILES, [['dist/pmtiles.js', 'app/vendor/pmtiles.js']]);
+await npmPackage('pmtiles', PMTILES, [['dist/pmtiles.js', 'src/app/vendor/pmtiles.js']]);
 
 console.log(`glyphs: ${FONTS.length} fonts × ${RANGES.length} ranges …`);
 for (const font of FONTS) {
   for (const range of RANGES) {
     await download(`${GLYPH_HOST}/${encodeURIComponent(font)}/${range}.pbf`,
-      `app/glyphs/${font}/${range}.pbf`);
+      `src/app/glyphs/${font}/${range}.pbf`);
   }
 }
 
 console.log('sprite: osm-liberty …');
 for (const f of ['osm-liberty.json', 'osm-liberty.png', 'osm-liberty@2x.json', 'osm-liberty@2x.png']) {
-  await download(`${SPRITE_HOST}/${f}`, `app/sprite/${f}`);
+  await download(`${SPRITE_HOST}/${f}`, `src/app/sprite/${f}`);
 }
 
 const mb = (glob) => (statSync(glob).size / 1024 / 1024).toFixed(1);
-console.log(`\n-> app/vendor, app/glyphs, app/sprite   (${fetched} fetched, ${skipped} cached)`);
-console.log(`   maplibre-gl.mjs ${mb('app/vendor/maplibre-gl.mjs')} MB + shared ${mb('app/vendor/maplibre-gl-shared.mjs')} MB`);
+console.log(`\n-> src/app/vendor, src/app/glyphs, src/app/sprite   (${fetched} fetched, ${skipped} cached)`);
+console.log(`   maplibre-gl.mjs ${mb('src/app/vendor/maplibre-gl.mjs')} MB + shared ${mb('src/app/vendor/maplibre-gl-shared.mjs')} MB`);
 console.log('   re-run with --refresh to re-download at the pinned versions');

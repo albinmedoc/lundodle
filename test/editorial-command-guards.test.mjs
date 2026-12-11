@@ -33,7 +33,7 @@ function fixture(city = 'lund', pathWithSpaces = false) {
   `);
   const loader = join(root, 'loader.mjs');
   writeFileSync(loader, `
-    const blocked = new Set(['../app/daily.mts', '../app/geo.mjs', '../bygg/handmade.mts', './lib/d1.mts', './lib/made.mts', './lib/played.mts', './lib/rebuild.mts']);
+    const blocked = new Set(['../src/app/daily.mts', '../src/app/geo.mjs', '../src/day-builder/handmade.mts', './lib/d1.mts', './lib/made.mts', './lib/played.mts', './lib/rebuild.mts']);
     export function resolve(specifier, context, nextResolve) {
       const parent = context.parentURL ?? '';
       const collectorImport = parent.endsWith('/scripts/places-collect.mjs') && specifier === './lib/geo.mjs'

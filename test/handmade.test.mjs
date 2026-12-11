@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { existsSync } from 'node:fs';
-import { DECKS, GROUP, SPLITS, dailySet, lasting, laterKey, plan, random, settled } from '../app/daily.mts';
+import { DECKS, GROUP, SPLITS, dailySet, lasting, laterKey, plan, random, settled } from '../src/app/daily.mts';
 import { fixture } from './fixture.mjs';
-import { parseHandmade } from '../worker/handmade.mts';
+import { parseHandmade } from '../src/worker/handmade.mts';
 import { readJson } from '../scripts/lib/args.mts';
 import { MALMO } from './support/city.mjs';
 
 register('../scripts/lib/resolve.mts', import.meta.url);
-const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../bygg/handmade.mts');
+const { LIMITS, TYPES_FOR, another, assemble, flags, pack, proposals, ready, sending, typical, unpack } = await import('../src/day-builder/handmade.mts');
 
 const QUIZ = 'build/malmo/data/quiz.json';
 const skip = existsSync(QUIZ) ? false : `${QUIZ} is missing; run node scripts/build-quiz.mjs`;

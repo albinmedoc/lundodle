@@ -1,5 +1,5 @@
-import type { Position } from '../../types/game.ts';
-import type { Polygonal } from '../../types/data.ts';
+import type { Position } from '../../src/types/game.ts';
+import type { Polygonal } from '../../src/types/data.ts';
 
 type Bbox = [number, number, number, number];
 

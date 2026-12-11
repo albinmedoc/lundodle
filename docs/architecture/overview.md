@@ -1,6 +1,6 @@
 # Application architecture
 
-Lundodle is one shared map-quiz engine built separately for each city. Shared production code lives in `app/`, `bygg/`, `worker/`, `scripts/`, and `types/`; city-owned identity and content live in `cities/<city>/`; generated output is isolated under `build/<city>/` and `.cache/<city>/` (`docs/architecture/cities.md`, `scripts/lib/city.mts`).
+Lundodle is one shared map-quiz engine built separately for each city. Shared production code lives in `src/app/`, `src/day-builder/`, `src/worker/`, `scripts/`, and `src/types/`; city-owned identity and content live in `cities/<city>/`; generated output is isolated under `build/<city>/` and `.cache/<city>/` (`docs/architecture/cities.md`, `scripts/lib/city.mts`).
 
 Use [Build and runtime](current-build.md) for assembly and browser lifecycle details, [City data ownership](city-data.md) for editorial files, [Adding content](../guides/adding-content.md) for procedures, and [CI and deployment](../operations/ci-and-deployment.md) for delivery.
 
@@ -26,23 +26,23 @@ flowchart LR
     CI --> API
 ```
 
-The deployed Worker routes `/api/*` to `worker/index.mts` and sends other requests to the static `ASSETS` binding configured by `cities/<city>/wrangler.jsonc`. Malmö is currently the only released and deployable city (`cities/released.json`, `cities/malmo/wrangler.jsonc`). Lund is an unreleased empty shell with no Wrangler configuration (`cities/lund/`, `test/lund-city-profile.test.mjs`).
+The deployed Worker routes `/api/*` to `src/worker/index.mts` and sends other requests to the static `ASSETS` binding configured by `cities/<city>/wrangler.jsonc`. Malmö is currently the only released and deployable city (`cities/released.json`, `cities/malmo/wrangler.jsonc`). Lund is an unreleased empty shell with no Wrangler configuration (`cities/lund/`, `test/lund-city-profile.test.mjs`).
 
 ## Ownership boundaries
 
 | Boundary | Owned paths | Meaning |
 |---|---|---|
-| Shared engine | `app/`, `bygg/`, `worker/`, `scripts/`, `types/` | Reusable browser, builder, Worker, orchestration, validation, and type code. City identity is prohibited here except exact compatibility/migration exceptions enforced by `test/multi-city-conventions.test.mjs`. |
+| Shared engine | `src/app/`, `src/day-builder/`, `src/worker/`, `scripts/`, `src/types/` | Reusable browser, builder, Worker, orchestration, validation, and type code. City identity is prohibited here except exact compatibility/migration exceptions enforced by `test/multi-city-conventions.test.mjs`. |
 | City-owned sources | `cities/<city>/city.json`, `cities/<city>/bbox.json`, `cities/<city>/assets/brand.json`, `cities/<city>/learn/`, `cities/<city>/places/` | Reviewed identity, geography, branding, editorial content, scheduling, and historical locks. See [City data ownership](city-data.md). |
 | Generated output | `build/<city>/` | Disposable quiz JSON, style, generated branding, review data, and final `site/`. Produced by `scripts/prepare.mjs`, builders, and `scripts/build-site.mjs`. |
 | Heavy map dev-assets | `.cache/<city>/map.pmtiles`, `.cache/<city>/streets.json`, `.cache/<city>/shapes.json`, `build/<city>/data/districts.geojson` | Large city-specific outputs published together as a versioned prerelease by `.github/workflows/map-data.yml`; fetched and validated by `scripts/fetch-dev-assets.mjs`. |
 | Deployment resources | `cities/<city>/wrangler.jsonc` plus remote Worker, D1, R2, route, and GitHub Environment | Added only after unique real resources exist. These are operational identities, not editorial data (`scripts/deploy-config.mjs`). |
 
-`bygg/` is source code for the shared day-builder web application. `build/` is generated output. They are unrelated despite their similar names (`scripts/lib/site.mts`).
+`src/day-builder/` is source code for the shared day-builder web application and remains public at `/bygg/`. `build/` is generated output. They are unrelated despite their similar names (`scripts/lib/site.mts`).
 
 ## City configuration layers
 
-The three configuration shapes are deliberately different (`types/city.ts`, `app/city.mts`, `scripts/lib/city.mts`):
+The three configuration shapes are deliberately different (`src/types/city.ts`, `src/app/city.mts`, `scripts/lib/city.mts`):
 
 | Shape | Fields and audience | How it moves |
 |---|---|---|
@@ -50,7 +50,7 @@ The three configuration shapes are deliberately different (`types/city.ts`, `app
 | `RuntimeCityConfig` | Browser/Worker identity: `GameCityConfig` plus `cityName`, `domain`, `repository`, and `storageNamespace`. | Derived by `runtimeCityConfig()`, written into generated quiz JSON, validated again by browser and Worker loaders. |
 | `GameCityConfig` | Minimal deterministic engine input: `id`, `productName`, `seedNamespace`, and ordered `dates`. | Passed explicitly to `dailySet`, `targetsOn`, `practiceSet`, `setId`-related generation, and other schedule functions. |
 
-The rendered HTML contains only the bootstrap identity needed before quiz loading: `data-city-id` and `data-storage-namespace` (`app/index.template.html`, `scripts/lib/template.mts`). The browser validates those attributes, validates `quiz.city` as `RuntimeCityConfig`, and rejects a mismatch before assigning game state (`app/boot.mts`, `app/app.ts`).
+The rendered HTML contains only the bootstrap identity needed before quiz loading: `data-city-id` and `data-storage-namespace` (`src/app/index.template.html`, `scripts/lib/template.mts`). The browser validates those attributes, validates `quiz.city` as `RuntimeCityConfig`, and rejects a mismatch before assigning game state (`src/app/boot.mts`, `src/app/app.ts`).
 
 ```mermaid
 flowchart TD
@@ -72,7 +72,7 @@ flowchart TD
 
 ## Deterministic daily-set parity
 
-The browser and Worker import the same deterministic implementation from `app/daily.mts`. A set is determined by the validated city seed namespace and schedule dates, the day key, canonical item/decoy data, handmade-day overrides, and deterministic hashes. `setId()` hashes the ordered target names (`app/daily.mts`).
+The browser and Worker import the same deterministic implementation from `src/app/daily.mts`. A set is determined by the validated city seed namespace and schedule dates, the day key, canonical item/decoy data, handmade-day overrides, and deterministic hashes. `setId()` hashes the ordered target names (`src/app/daily.mts`).
 
 ```mermaid
 sequenceDiagram
@@ -95,16 +95,16 @@ sequenceDiagram
     W-->>B: you, day aggregate, optional R2 poll URL
 ```
 
-`worker/sets.mts` validates the generated runtime city before computing a day set. `worker/results.mts` accepts only near-current dates, a ten-score payload, bounded scores, a valid player identifier, and a set matching the shared engine or an already-known D1 day. This parity prevents a client from submitting arbitrary set identities.
+`src/worker/sets.mts` validates the generated runtime city before computing a day set. `src/worker/results.mts` accepts only near-current dates, a ten-score payload, bounded scores, a valid player identifier, and a set matching the shared engine or an already-known D1 day. This parity prevents a client from submitting arbitrary set identities.
 
 Historical parity is separately protected by `cities/<city>/learn/played.json`, `scripts/played.mjs`, `scripts/join.mjs`, `scripts/handmade.mjs`, `scripts/check-dates.mjs`, and `scripts/proof.mjs`; see [Adding content](../guides/adding-content.md).
 
 ## Browser, Worker, D1, and R2 responsibilities
 
-- The browser loads the static application, generated quiz, style, and `/map.pmtiles`; generates the daily set locally; stores local progress and player identity under city-derived keys; and posts completed results (`app/app.ts`, `app/storage.mts`, `app/sent.mts`).
-- The Worker serves API writes before static assets, independently regenerates the expected set, validates submissions, hashes the client player secret, and writes result state to D1 (`worker/index.mts`, `worker/results.mts`, `worker/sets.mts`).
-- D1 is the authoritative mutable store for individual results, per-day aggregates, and handmade submissions. Migrations live in `worker/migrations/`; the binding is `DB` (`types/worker.ts`, `cities/malmo/wrangler.jsonc`).
-- R2 is the public read path for periodically published aggregate JSON, not the result-write API. `worker/live.mts` writes per-day, per-set JSON objects through binding `LIVE`, and the browser polls the returned `LIVE_URL` after its `/api/result` response (`app/sent.mts`).
+- The browser loads the static application, generated quiz, style, and `/map.pmtiles`; generates the daily set locally; stores local progress and player identity under city-derived keys; and posts completed results (`src/app/app.ts`, `src/app/storage.mts`, `src/app/sent.mts`).
+- The Worker serves API writes before static assets, independently regenerates the expected set, validates submissions, hashes the client player secret, and writes result state to D1 (`src/worker/index.mts`, `src/worker/results.mts`, `src/worker/sets.mts`).
+- D1 is the authoritative mutable store for individual results, per-day aggregates, and handmade submissions. Migrations live in `src/worker/migrations/`; the binding is `DB` (`src/types/worker.ts`, `cities/malmo/wrangler.jsonc`).
+- R2 is the public read path for periodically published aggregate JSON, not the result-write API. `src/worker/live.mts` writes per-day, per-set JSON objects through binding `LIVE`, and the browser polls the returned `LIVE_URL` after its `/api/result` response (`src/app/sent.mts`).
 
 Thus `/api/` requests are validated writes or submission operations handled by the Worker, while `/live/` or the configured live-data host serves cacheable aggregate snapshots from R2. They are different trust and consistency boundaries.
 
@@ -113,9 +113,9 @@ Thus `/api/` requests are validated writes or submission operations handled by t
 1. **Repository input:** `cityContext()` strictly validates city IDs and profile shape and rejects unsafe/symlinked scoped paths (`scripts/lib/city.mts`).
 2. **Editorial input:** the city source-content preflight validates document containers, names, categories, duplicates, references, handmade invariants, and empty-shell structure before preparation can start external or generated work (`scripts/lib/city-source-content.mts`, `assertCityCoreContent()`).
 3. **Generated identity:** quiz artifacts are parsed and compared with the complete selected runtime city before building, serving, publishing, or deployment (`scripts/lib/quiz.mts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `scripts/deploy-config.mjs`).
-4. **Browser bootstrap:** HTML identity must be safe and must match validated quiz identity before `round.city` is assigned (`app/city.mts`, `app/app.ts`).
-5. **Offline state:** storage and cache names are city-owned. Exact Malmö names remain only for intentional backward compatibility; other cities use delimiter-safe names (`app/storage.mts`, stamped `app/sw.js`).
-6. **API input:** the Worker validates request method, size, JSON shape, day, set, player, and scores, then verifies set parity before D1 mutation (`worker/results.mts`).
+4. **Browser bootstrap:** HTML identity must be safe and must match validated quiz identity before `round.city` is assigned (`src/app/city.mts`, `src/app/app.ts`).
+5. **Offline state:** storage and cache names are city-owned. Exact Malmö names remain only for intentional backward compatibility; other cities use delimiter-safe names (`src/app/storage.mts`, stamped `src/app/sw.js`).
+6. **API input:** the Worker validates request method, size, JSON shape, day, set, player, and scores, then verifies set parity before D1 mutation (`src/worker/results.mts`).
 7. **Deployment:** release selection, Wrangler ownership, remote resource uniqueness, artifact identity, symlink-free paths, and service-worker identity are checked before D1 migration and again before Worker deployment (`scripts/deploy-config.mjs`, `.github/workflows/deploy.yml`).
 
 ## Where to continue

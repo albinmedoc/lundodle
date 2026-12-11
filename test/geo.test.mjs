@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { along, around, bounds, closest, contains, distanceTo, meanDistance, metersBetween, offset, radius } from '../app/geo.mjs';
+import { along, around, bounds, closest, contains, distanceTo, meanDistance, metersBetween, offset, radius } from '../src/app/geo.mjs';
 
 const square = {
   type: 'Polygon',

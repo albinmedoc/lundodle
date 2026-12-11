@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailySet, issue, setId, shareText } from '../app/daily.mts';
+import { dailySet, issue, setId, shareText } from '../src/app/daily.mts';
 import { fixture } from './fixture.mjs';
 import { MALMO } from './support/city.mjs';
 

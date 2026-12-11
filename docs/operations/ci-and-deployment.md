@@ -181,10 +181,10 @@ The workflow runs `scripts/deploy-config.mjs --require-build` immediately before
 
 ### D1 and R2 roles
 
-- D1 binding `DB` stores result rows, per-day aggregate state, and handmade submissions; migrations come from `worker/migrations/` (`worker/results.mts`, `worker/handmade.mts`).
-- R2 binding `LIVE` stores cacheable public per-day, per-set aggregate JSON snapshots written by `worker/live.mts`.
+- D1 binding `DB` stores result rows, per-day aggregate state, and handmade submissions; migrations come from `src/worker/migrations/` (`src/worker/results.mts`, `src/worker/handmade.mts`).
+- R2 binding `LIVE` stores cacheable public per-day, per-set aggregate JSON snapshots written by `src/worker/live.mts`.
 - `LIVE_URL` tells the Worker what public poll URL to return after `/api/result`.
-- Static site files are served through binding `ASSETS`; `/api/*` runs Worker code first (`worker/index.mts`, city Wrangler config).
+- Static site files are served through binding `ASSETS`; `/api/*` runs Worker code first (`src/worker/index.mts`, city Wrangler config).
 
 ### GitHub Pages is Malmö-only
 

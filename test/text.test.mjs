@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sv } from '../app/text/sv.mts';
+import { sv } from '../src/app/text/sv.mts';
 
 test('share controls keep their exact Swedish states', () => {
   assert.deepEqual(sv.share.state, {

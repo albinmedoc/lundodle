@@ -1,5 +1,5 @@
-import { dailySet, laterKey, setId } from '../../app/daily.mts';
-import type { Quiz } from '../../types/data.ts';
+import { dailySet, laterKey, setId } from '../../src/app/daily.mts';
+import type { Quiz } from '../../src/types/data.ts';
 import { quizCity } from './quiz.mts';
 
 export const AHEAD = 60;
