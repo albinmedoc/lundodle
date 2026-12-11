@@ -55,6 +55,26 @@ function assertNoSkips(text, log) {
   assert.match(text, new RegExp(`grep '# SKIP' ${log.replace('.', '\\.')}`));
 }
 
+function namedStep(text, name) {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line.match(/^\s+- name: /)?.[0] && line.trim() === `- name: ${name}`);
+  assert.notEqual(start, -1, `missing ${name} step`);
+  const indent = lines[start].search(/\S/);
+  const relativeEnd = lines.slice(start + 1).findIndex((line) => /^\s+- (?:name: |uses: )/.test(line) && line.search(/\S/) === indent);
+  const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
+  return lines.slice(start, end).join('\n');
+}
+
+function assertNonMalmoBrowserGate(text, selector) {
+  for (const name of ['Install browsers', 'Test the selected city in every browser']) {
+    const step = namedStep(text, name);
+    assert.match(step, new RegExp(`if: ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} != 'malmo'`));
+  }
+  for (const name of ['Build what the tests need', 'Assemble the site']) {
+    assert.doesNotMatch(namedStep(text, name), /if: .*malmo/);
+  }
+}
+
 test('released cities have one machine-readable source', () => {
   assert.equal(existsSync('cities/released.json'), true);
   assert.ok(Array.isArray(releasedCities) && releasedCities.length > 0);
@@ -99,6 +119,10 @@ test('PR checks split the Malmö full suite from the selected-city gate', () => 
   assert.doesNotMatch(city, /test\/\*\.test\.mjs/);
   assert.match(city, /TEST_CITY: \$\{\{ matrix\.city \}\}/);
   assertNoSkips(city, 'browser.log');
+  assertNonMalmoBrowserGate(city, 'matrix.city');
+  for (const name of ['Check new dates against main', 'The game is the one main builds']) {
+    assert.doesNotMatch(namedStep(city, name), /matrix\.city != 'malmo'/);
+  }
   assert.match(city, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'changes the game'\)/);
 });
 
@@ -135,8 +159,11 @@ test('Candidate isolates map and build work inside each reusable city invocation
   assert.doesNotMatch(build, /test\/\*\.test\.mjs/);
   assert.match(build, /TEST_CITY: \$\{\{ inputs\.city \}\}/);
   assertNoSkips(build, 'browser.log');
+  assertNonMalmoBrowserGate(build, 'inputs.city');
   assert.match(build, /name: site-\$\{\{ inputs\.city \}\}-\$\{\{ github\.sha \}\}/);
   assert.match(build, /path: build\/\$\{\{ inputs\.city \}\}\/site/);
+  const upload = build.slice(build.indexOf('- uses: actions/upload-artifact@'));
+  assert.doesNotMatch(upload, /if: .*malmo/);
 });
 
 test('Watch uses env-safe selected-city commands', () => {
