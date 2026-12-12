@@ -50,6 +50,38 @@ const firstBatchLandmarkNames = [
   'Lunds stadsteater',
 ];
 
+const firstBatchLandmarkDescriptions = {
+  'Lunds domkyrka': 'Katedralen har anor från 1100-talet och rymmer bland annat ett astronomiskt ur och den sägenomspunne jätten Finn.',
+  Stortorget: 'Torget fungerar både som vardagsrum och arena för valbodar, protester och andra arrangemang.',
+  Clemenstorget: 'Inför trafikstarten för spårvägen 2020 byggdes Clemenstorget om.',
+  Bantorget: 'Järnvägen öppnade 1856. Några år senare anlades torget med träd. Grand Hotel från 1899 präglar bebyggelsen.',
+  Lundagård: 'Kunglig makt präglade länge området. Som park blev det tillgängligt först efter att murarna tagits bort.',
+  Stadsparken: 'Parken samlar lekplats, utegym, skejtpark och parkour kring den medeltida stadsvallen.',
+  'Botaniska trädgården': 'En universitetsanknuten trädgård med växthus, utomhusväxter samt verksamhet för utbildning och forskning.',
+  Kulturen: 'Historiska byggnader möter utställningar och aktiviteter för flera åldrar på detta kulturhistoriska museum, som har tagit emot besökare sedan 1892.',
+  'Historiska museet': 'Samlingarna omfattar kyrklig konst, mynt och arkeologiska fynd. Museets historia sträcker sig tillbaka till 1700-talet.',
+  'Skissernas Museum': 'Museet visar skisser och andra förarbeten som hör till skapandet av offentlig konst.',
+  'Lund centralstation': 'Stationen har haft tågtrafik sedan 1856 och bytesmöjligheter till både stadsbussar och regionbussar.',
+  'AF-borgen': 'Sedan 1851 har huset varit studenternas mötesplats för bland annat spex, konserter, baler och fester.',
+  Universitetshuset: 'Huvudbyggnaden invigdes 1882 och ritades av Helgo Zettervall.',
+  Mejeriet: 'En kulturscen för konserter, ståuppkomik och bio som också driver musikskola.',
+  'Vattenhallen Science Center': 'Här möter besökare vetenskap genom interaktiva upplevelser, utställningar, shower och planetarievisningar.',
+  'Livets museum': 'Det medicinhistoriska museet berättar om kroppens funktioner. Lokalen är 130 meter lång och 3 meter bred.',
+  'Lunds stadsbibliotek': 'Lundasamlingen dokumenterar stadens historia med bland annat böcker, fotografier och tidningsklipp.',
+  Domkyrkoforum: 'Domkyrkans besökscenter rymmer kafé, information och konstutställningar i en byggnad ritad av Carmen Izquierdo.',
+  'Lunds konsthall': 'Konsthallen vid Mårtenstorget visar utställningar och arbetar med både offentlig konst och visningar.',
+  'Lunds Allhelgonakyrka': 'Det 72 meter höga tornet reser sig över röda och svarta tegelband samt djurformade vattenkastare.',
+  Klosterkyrkan: 'Kyrkan nära centralstationen används för gudstjänster och konserter. På kyrkogården finns en vandring för meditation.',
+  Universitetsbiblioteket: 'Universitetsbiblioteket är en gemensam resurs för universitetet och ansvarar för att bevara och tillgängliggöra flera slags samlingar.',
+  Högevallsbadet: 'Badanläggningen har äventyrsbad, hopptorn, en 50-metersbassäng och två undervisningsbassänger.',
+  Katedralskolan: 'Gymnasiet erbjuder ekonomiprogram, naturvetenskapsprogram, samhällsvetenskapsprogram, IB och spetsutbildning i historia.',
+  Rådhuset: 'Rådhuset togs i bruk 1837 och har senare använts av hotell, polis och brandkår. Byggnadsminne blev det 1973.',
+  'Lunds stadsteater': 'Stadsteatern tar emot lokala och internationella gästproduktioner inom ett brett scenkonstutbud.',
+};
+
+const reviewedDescriptionDecision = 'original Swedish description independently fact-checked and reviewed; ready for later promotion review';
+const deferredDescriptionDecision = 'selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false';
+
 const secondBatchLandmarkNames = [
   'Stadshallen',
   'Palaestra et Odeum',
@@ -80,13 +112,14 @@ const secondBatchLandmarkNames = [
 const landmarkNames = [...firstBatchLandmarkNames, ...secondBatchLandmarkNames];
 
 const firstBatchRepairedIdentitySourceUrls = {
+  Bantorget: 'https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget',
   Clemenstorget: 'https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del',
   Stadsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken',
   'Lunds stadsbibliotek': 'https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek',
   Domkyrkoforum: 'https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum',
   'Lunds Allhelgonakyrka': 'https://www.svenskakyrkan.se/lund/allhelgona/byggnaden',
   Klosterkyrkan: 'https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan',
-  Universitetsbiblioteket: 'https://www.ub.lu.se/node/180',
+  Universitetsbiblioteket: 'https://www.ub.lu.se/om-universitetsbiblioteket/organisation/styrdokument/uppdrag',
   Högevallsbadet: 'https://lund.se/hogevall',
   Rådhuset: 'https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft',
   'Lunds stadsteater': 'https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater',
@@ -210,7 +243,16 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   assert.deepEqual(pending.streets, []);
   assert.deepEqual(pending.bridges, []);
   assert.deepEqual(pending.landmarks.map(({ name }) => name), landmarkNames);
-  for (const landmark of pending.landmarks) {
+  assert.deepEqual(Object.keys(firstBatchLandmarkDescriptions), firstBatchLandmarkNames);
+  assert.deepEqual(
+    pending.landmarks.slice(0, firstBatchLandmarkNames.length).map(({ name, description }) => [name, description]),
+    Object.entries(firstBatchLandmarkDescriptions),
+  );
+  for (const landmark of pending.landmarks.slice(0, firstBatchLandmarkNames.length)) {
+    assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
+    assert.equal(landmark.verified, false, landmark.name);
+  }
+  for (const landmark of pending.landmarks.slice(firstBatchLandmarkNames.length)) {
     assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
     assert.equal(landmark.description, null, landmark.name);
     assert.equal(landmark.verified, false, landmark.name);
@@ -233,7 +275,7 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
   for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
     assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
   }
-  for (const record of review.landmarks) {
+  for (const [index, record] of review.landmarks.entries()) {
     const landmark = pendingByName.get(record.name);
     assert.ok(landmark, record.name);
     const isSecondBatch = secondBatchLandmarkNames.includes(record.name);
@@ -261,7 +303,11 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     assert.ok(record.license_reuse_basis.length > 0, record.name);
     assert.ok(record.redistribution_mode.length > 0, record.name);
     assert.ok(record.attribution_placement.length > 0, record.name);
-    assert.ok(record.editorial_decision.length > 0, record.name);
+    assert.equal(
+      record.editorial_decision,
+      index < firstBatchLandmarkNames.length ? reviewedDescriptionDecision : deferredDescriptionDecision,
+      record.name,
+    );
   }
 });
 

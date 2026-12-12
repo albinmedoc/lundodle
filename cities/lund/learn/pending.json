@@ -11,7 +11,7 @@
       ],
       "lat": 55.7040644,
       "lon": 13.1935936,
-      "description": null,
+      "description": "Katedralen har anor från 1100-talet och rymmer bland annat ett astronomiskt ur och den sägenomspunne jätten Finn.",
       "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besok-lunds-domkyrka",
       "verified": false
     },
@@ -23,7 +23,7 @@
       ],
       "lat": 55.7027119,
       "lon": 13.1931041,
-      "description": null,
+      "description": "Torget fungerar både som vardagsrum och arena för valbodar, protester och andra arrangemang.",
       "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna",
       "verified": false
     },
@@ -35,7 +35,7 @@
       ],
       "lat": 55.7071705,
       "lon": 13.1887662,
-      "description": null,
+      "description": "Inför trafikstarten för spårvägen 2020 byggdes Clemenstorget om.",
       "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
       "verified": false
     },
@@ -47,8 +47,8 @@
       ],
       "lat": 55.7037325,
       "lon": 13.1884624,
-      "description": null,
-      "source": "https://lund.se/stadsutveckling-och-trafik/gator-och-torg/offentliga-toaletter",
+      "description": "Järnvägen öppnade 1856. Några år senare anlades torget med träd. Grand Hotel från 1899 präglar bebyggelsen.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
       "verified": false
     },
     {
@@ -59,7 +59,7 @@
       ],
       "lat": 55.7052675,
       "lon": 13.1938747,
-      "description": null,
+      "description": "Kunglig makt präglade länge området. Som park blev det tillgängligt först efter att murarna tagits bort.",
       "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
       "verified": false
     },
@@ -71,7 +71,7 @@
       ],
       "lat": 55.6984204,
       "lon": 13.1850942,
-      "description": null,
+      "description": "Parken samlar lekplats, utegym, skejtpark och parkour kring den medeltida stadsvallen.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken",
       "verified": false
     },
@@ -83,7 +83,7 @@
       ],
       "lat": 55.7042584,
       "lon": 13.2031918,
-      "description": null,
+      "description": "En universitetsanknuten trädgård med växthus, utomhusväxter samt verksamhet för utbildning och forskning.",
       "source": "https://www.botan.lu.se/",
       "verified": false
     },
@@ -95,7 +95,7 @@
       ],
       "lat": 55.7048384,
       "lon": 13.1973252,
-      "description": null,
+      "description": "Historiska byggnader möter utställningar och aktiviteter för flera åldrar på detta kulturhistoriska museum, som har tagit emot besökare sedan 1892.",
       "source": "https://www.kulturen.com/",
       "verified": false
     },
@@ -107,7 +107,7 @@
       ],
       "lat": 55.7043222,
       "lon": 13.1950355,
-      "description": null,
+      "description": "Samlingarna omfattar kyrklig konst, mynt och arkeologiska fynd. Museets historia sträcker sig tillbaka till 1700-talet.",
       "source": "https://www.historiskamuseet.lu.se/",
       "verified": false
     },
@@ -119,7 +119,7 @@
       ],
       "lat": 55.7078098,
       "lon": 13.1983048,
-      "description": null,
+      "description": "Museet visar skisser och andra förarbeten som hör till skapandet av offentlig konst.",
       "source": "https://skissernasmuseum.se/",
       "verified": false
     },
@@ -131,7 +131,7 @@
       ],
       "lat": 55.7067251,
       "lon": 13.1863839,
-      "description": null,
+      "description": "Stationen har haft tågtrafik sedan 1856 och bytesmöjligheter till både stadsbussar och regionbussar.",
       "source": "https://www.jernhusen.se/hitta-din-station/lund-centralstation/",
       "verified": false
     },
@@ -143,7 +143,7 @@
       ],
       "lat": 55.7052755,
       "lon": 13.1957801,
-      "description": null,
+      "description": "Sedan 1851 har huset varit studenternas mötesplats för bland annat spex, konserter, baler och fester.",
       "source": "https://www.afborgen.se/",
       "verified": false
     },
@@ -155,7 +155,7 @@
       ],
       "lat": 55.7058225,
       "lon": 13.1933408,
-      "description": null,
+      "description": "Huvudbyggnaden invigdes 1882 och ritades av Helgo Zettervall.",
       "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
       "verified": false
     },
@@ -167,7 +167,7 @@
       ],
       "lat": 55.6961543,
       "lon": 13.1883482,
-      "description": null,
+      "description": "En kulturscen för konserter, ståuppkomik och bio som också driver musikskola.",
       "source": "https://www.kulturmejeriet.se/",
       "verified": false
     },
@@ -179,7 +179,7 @@
       ],
       "lat": 55.7121338,
       "lon": 13.2116615,
-      "description": null,
+      "description": "Här möter besökare vetenskap genom interaktiva upplevelser, utställningar, shower och planetarievisningar.",
       "source": "https://www.vattenhallen.lu.se/",
       "verified": false
     },
@@ -191,7 +191,7 @@
       ],
       "lat": 55.7089392,
       "lon": 13.1950537,
-      "description": null,
+      "description": "Det medicinhistoriska museet berättar om kroppens funktioner. Lokalen är 130 meter lång och 3 meter bred.",
       "source": "https://www.livetsmuseum.se/",
       "verified": false
     },
@@ -203,7 +203,7 @@
       ],
       "lat": 55.7067673,
       "lon": 13.1914168,
-      "description": null,
+      "description": "Lundasamlingen dokumenterar stadens historia med bland annat böcker, fotografier och tidningsklipp.",
       "source": "https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek",
       "verified": false
     },
@@ -215,7 +215,7 @@
       ],
       "lat": 55.7034767,
       "lon": 13.1931413,
-      "description": null,
+      "description": "Domkyrkans besökscenter rymmer kafé, information och konstutställningar i en byggnad ritad av Carmen Izquierdo.",
       "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum",
       "verified": false
     },
@@ -227,7 +227,7 @@
       ],
       "lat": 55.7022328,
       "lon": 13.1954569,
-      "description": null,
+      "description": "Konsthallen vid Mårtenstorget visar utställningar och arbetar med både offentlig konst och visningar.",
       "source": "https://lundskonsthall.se/",
       "verified": false
     },
@@ -239,7 +239,7 @@
       ],
       "lat": 55.7095962,
       "lon": 13.194131,
-      "description": null,
+      "description": "Det 72 meter höga tornet reser sig över röda och svarta tegelband samt djurformade vattenkastare.",
       "source": "https://www.svenskakyrkan.se/lund/allhelgona/byggnaden",
       "verified": false
     },
@@ -251,7 +251,7 @@
       ],
       "lat": 55.7042751,
       "lon": 13.1859876,
-      "description": null,
+      "description": "Kyrkan nära centralstationen används för gudstjänster och konserter. På kyrkogården finns en vandring för meditation.",
       "source": "https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan",
       "verified": false
     },
@@ -263,8 +263,8 @@
       ],
       "lat": 55.7090344,
       "lon": 13.1972957,
-      "description": null,
-      "source": "https://www.ub.lu.se/node/180",
+      "description": "Universitetsbiblioteket är en gemensam resurs för universitetet och ansvarar för att bevara och tillgängliggöra flera slags samlingar.",
+      "source": "https://www.ub.lu.se/om-universitetsbiblioteket/organisation/styrdokument/uppdrag",
       "verified": false
     },
     {
@@ -275,7 +275,7 @@
       ],
       "lat": 55.6998651,
       "lon": 13.1834271,
-      "description": null,
+      "description": "Badanläggningen har äventyrsbad, hopptorn, en 50-metersbassäng och två undervisningsbassänger.",
       "source": "https://lund.se/hogevall",
       "verified": false
     },
@@ -287,7 +287,7 @@
       ],
       "lat": 55.7004088,
       "lon": 13.1901641,
-      "description": null,
+      "description": "Gymnasiet erbjuder ekonomiprogram, naturvetenskapsprogram, samhällsvetenskapsprogram, IB och spetsutbildning i historia.",
       "source": "https://lund.se/gymnasiewebbar/katedralskolan",
       "verified": false
     },
@@ -299,7 +299,7 @@
       ],
       "lat": 55.7027337,
       "lon": 13.1935875,
-      "description": null,
+      "description": "Rådhuset togs i bruk 1837 och har senare använts av hotell, polis och brandkår. Byggnadsminne blev det 1973.",
       "source": "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft",
       "verified": false
     },
@@ -311,7 +311,7 @@
       ],
       "lat": 55.7027484,
       "lon": 13.1970391,
-      "description": null,
+      "description": "Stadsteatern tar emot lokala och internationella gästproduktioner inom ett brett scenkonstutbud.",
       "source": "https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater",
       "verified": false
     },
