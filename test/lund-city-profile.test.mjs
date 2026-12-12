@@ -21,12 +21,68 @@ const identity = {
   features: { handmadeDays: false },
 };
 
-const sources = {
+const landmarkNames = [
+  'Lunds domkyrka',
+  'Stortorget',
+  'Clemenstorget',
+  'Bantorget',
+  'Lundagård',
+  'Stadsparken',
+  'Botaniska trädgården',
+  'Kulturen',
+  'Historiska museet',
+  'Skissernas Museum',
+  'Lund centralstation',
+  'AF-borgen',
+  'Universitetshuset',
+  'Mejeriet',
+  'Vattenhallen Science Center',
+  'Livets museum',
+  'Lunds stadsbibliotek',
+  'Domkyrkoforum',
+  'Lunds konsthall',
+  'Lunds Allhelgonakyrka',
+  'Klosterkyrkan',
+  'Universitetsbiblioteket',
+  'Högevallsbadet',
+  'Katedralskolan',
+  'Rådhuset',
+  'Lunds stadsteater',
+];
+
+const expectedIdentitySourceUrls = {
+  Clemenstorget: 'https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del',
+  Stadsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken',
+  'Lunds stadsbibliotek': 'https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek',
+  Domkyrkoforum: 'https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum',
+  'Lunds Allhelgonakyrka': 'https://www.svenskakyrkan.se/lund/allhelgona/byggnaden',
+  Klosterkyrkan: 'https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan',
+  Universitetsbiblioteket: 'https://www.ub.lu.se/node/180',
+  Högevallsbadet: 'https://lund.se/hogevall',
+  Rådhuset: 'https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft',
+  'Lunds stadsteater': 'https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater',
+};
+
+const pendingLandmarkFields = ['category', 'description', 'lat', 'lon', 'name', 'osm', 'source', 'verified'];
+const reviewFields = [
+  'access_date',
+  'attribution_placement',
+  'coordinate_source',
+  'editorial_decision',
+  'identity_source',
+  'license_reuse_basis',
+  'license_reuse_status',
+  'name',
+  'odbl_attribution',
+  'redistribution_mode',
+  'source_urls',
+];
+
+const emptySources = {
   'learn/core.json': { core: { areas: [], streets: [], bridges: [], landmarks: [] } },
   'learn/about.json': { areas: {} },
   'learn/bridges.json': { bridges: [] },
   'learn/days.json': { days: {} },
-  'learn/pending.json': { areas: [], streets: [], bridges: [], landmarks: [] },
   'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
   'learn/sources.json': { sources: {}, unlinked: [] },
@@ -59,7 +115,7 @@ function treeSnapshot(path) {
   return scan(path);
 }
 
-test('Lund has an unreleased empty validated city profile with no Malmö data or deployment config', () => {
+test('Lund has exactly the first reviewed landmarks pending while all other city-shell content stays isolated', () => {
   const context = cityContext('lund');
   assert.deepEqual(context.config, identity);
   assert.deepEqual(JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8')), {
@@ -82,11 +138,66 @@ test('Lund has an unreleased empty validated city profile with no Malmö data or
   const malmoBrand = JSON.parse(readFileSync('cities/malmo/assets/brand.json', 'utf8'));
   assert.notDeepEqual(lundBrand, malmoBrand);
   assert.notEqual(lundBrand.colors.background, malmoBrand.colors.background);
-  for (const [relative, expected] of Object.entries(sources)) {
+  for (const [relative, expected] of Object.entries(emptySources)) {
     assert.deepEqual(JSON.parse(readFileSync(context.cityPath(relative), 'utf8')), expected, relative);
   }
+
+  const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
+  assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
+  assert.deepEqual(pending.areas, []);
+  assert.deepEqual(pending.streets, []);
+  assert.deepEqual(pending.bridges, []);
+  assert.deepEqual(pending.landmarks.map(({ name }) => name), landmarkNames);
+  for (const landmark of pending.landmarks) {
+    assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
+    assert.equal(landmark.description, null, landmark.name);
+    assert.equal(landmark.verified, false, landmark.name);
+  }
+
   const text = filesBelow(context.cityRoot).map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
+});
+
+test('every pending Lund landmark has a durable city-owned provenance review record', () => {
+  const context = cityContext('lund');
+  const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
+  const review = JSON.parse(readFileSync(context.cityPath('editorial/landmark-review.json'), 'utf8'));
+  assert.deepEqual(Object.keys(review).sort(), ['landmarks', 'version']);
+  assert.equal(review.version, 1);
+  assert.deepEqual(review.landmarks.map(({ name }) => name), pending.landmarks.map(({ name }) => name));
+
+  const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
+  for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
+    assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
+  }
+  for (const record of review.landmarks) {
+    const landmark = pendingByName.get(record.name);
+    assert.ok(landmark, record.name);
+    assert.deepEqual(Object.keys(record).sort(), reviewFields, record.name);
+    assert.ok(record.source_urls.includes(landmark.source), record.name);
+    assert.equal(record.access_date, '2026-12-11', record.name);
+    assert.equal(record.identity_source.url, landmark.source, record.name);
+    if (record.name in expectedIdentitySourceUrls) {
+      assert.equal(record.identity_source.url, expectedIdentitySourceUrls[record.name], record.name);
+    }
+    assert.match(record.identity_source.use, /current identity\/existence reference; no source prose copied/, record.name);
+    assert.equal(record.coordinate_source.osm_id, landmark.osm[0], record.name);
+    assert.equal(record.coordinate_source.returned_lat, landmark.lat, record.name);
+    assert.equal(record.coordinate_source.returned_lon, landmark.lon, record.name);
+    assert.ok(record.source_urls.includes(record.coordinate_source.query_url), record.name);
+    assert.ok(record.source_urls.includes(record.coordinate_source.osm_element_url), record.name);
+    assert.deepEqual(record.odbl_attribution, {
+      text: '© OpenStreetMap contributors',
+      license: 'ODbL 1.0',
+      url: 'https://www.openstreetmap.org/copyright',
+    }, record.name);
+    assert.ok(record.source_urls.includes(record.odbl_attribution.url), record.name);
+    assert.equal(record.license_reuse_status, 'confirmed', record.name);
+    assert.ok(record.license_reuse_basis.length > 0, record.name);
+    assert.ok(record.redistribution_mode.length > 0, record.name);
+    assert.ok(record.attribution_placement.length > 0, record.name);
+    assert.ok(record.editorial_decision.length > 0, record.name);
+  }
 });
 
 test('the real Lund build fails before any asset or network work when core content is empty', () => {
