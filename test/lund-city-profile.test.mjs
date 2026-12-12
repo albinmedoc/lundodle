@@ -80,7 +80,6 @@ const firstBatchLandmarkDescriptions = {
 };
 
 const reviewedDescriptionDecision = 'original Swedish description independently fact-checked and reviewed; ready for later promotion review';
-const deferredDescriptionDecision = 'selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false';
 
 const secondBatchLandmarkNames = [
   'Stadshallen',
@@ -109,6 +108,33 @@ const secondBatchLandmarkNames = [
   'Juridicum',
 ];
 
+const secondBatchLandmarkDescriptions = {
+  Stadshallen: 'Stadshallen invigdes 1968 efter att Klas Anshelm vunnit arkitekttävlingen med förslaget Lunda Torg. Den triangulära formen gav entrén ett soligt läge.',
+  'Palaestra et Odeum': 'Byggnaden uppfördes 1883 efter Helgo Zettervalls ritningar. Ursprungligen rymde den gymnastiksal och konsertsal.',
+  'Gamla Kirurgen': 'Huset tillkom under 1860-talet. Det tjänade först universitetssjukhuset och blev utbildningslokaler på 1980-talet.',
+  Kungshuset: 'Kungligt residens från 1500-talet som under 1600-talet blev universitetets första huvudbyggnad.',
+  'MAX IV': 'Anläggningen invigdes den 21 juni 2016.',
+  Polhemskolan: 'Skolan har funnits sedan 1862, flyttade till Trollebergsvägen 1961 och fick namnet Polhemskolan 1966.',
+  Spyken: 'Skolan startade 1848 som Realskolan i Lund och fick 1986 det officiella namnet Gymnasieskolan Spyken.',
+  'Gymnasieskolan Vipan': 'Skolan startade 1988, blev en egen skolenhet 1989 och fick namnet Gymnasieskolan Vipan den 1 juli 2006.',
+  'Sparbanken Skåne Arena': 'Arenan öppnade 2008.',
+  Stenkrossen: 'Området var industriellt under 1900-talets första hälft. Senare rymde byggnaderna gatukontorets fordonsservice, följt av skolverksamheten Spyken Södra.',
+  Helgeandskyrkan: 'Kyrkan invigdes 1968 för stadsdelen Klostergården. Funkisarkitekturen utfördes med tegel från Höganäs.',
+  'Sankt Hans kyrka': 'På Norra Fäladen finns kyrkan intill Fäladstorget och kännetecknas av ett leende kors.',
+  'Sankt Knuts kyrka': 'Kyrkan togs i bruk 1973. Den ritades av Sten Samuelson Arkitektkontor och kännetecknas av ett 13 meter högt tak.',
+  'Norra Nöbbelövs kyrka': 'Den nuvarande nygotiska kyrkan invigdes 1901 och ritades av arkitektfirman Lundwall & Boklund.',
+  'Stora Råby kyrka': 'De äldsta delarna härrör från 1200-talet. Kyrkan står i en oskiftad by som är känd sedan 1100-talet.',
+  Tunaparken: 'Tunaparken har sitt ursprung i Tuna slott från 1868. Slottet revs 1948, parken blev allmän 1955 och de slingrande gångarna minner om 1800-talets romantiska park.',
+  Monumentparken: 'Parken rymmer bronsåldershögen Lerbäckshög och en obelisk över den dansk-svenska striden 1676. Cementmonumentet ersattes senare av en granitkopia.',
+  Nobelparken: 'Nobelparkens ovala form omger en svagt skålad gräsyta som samlar upp dagvatten från Brunnshög.',
+  Kunskapsparken: 'Kunskapsparken omfattar 21 hektar. Parkens vattensystem med två bäckar och två dammar hanterar dagvatten från Brunnshög.',
+  'Sankt Jörgens park': 'Parken började anläggas som beredskapsarbete på 1940-talet. Åren 1948–49 införlivades lämningar efter Sankt Jörgens hospital.',
+  Eoshallen: 'Dubbelhallen byggdes för basket och invigdes 1989.',
+  Kårhuset: 'Efter teknologernas insamling tog bygget fart, och Kårhuset invigdes i maj 1994.',
+  'Forum Medicum': 'Forum Medicum stod klart för inflyttning 2023. De tre huskropparna ansluter till det äldre BMC-komplexet.',
+  Juridicum: 'Juridiska fakulteten har sedan 1990-talet funnits i Kungliga Telegrafverkets tegelbyggnad från 1915.',
+};
+
 const landmarkNames = [...firstBatchLandmarkNames, ...secondBatchLandmarkNames];
 
 const firstBatchRepairedIdentitySourceUrls = {
@@ -126,17 +152,17 @@ const firstBatchRepairedIdentitySourceUrls = {
 };
 
 const secondBatchIdentitySourceUrls = {
-  Stadshallen: 'https://lund.se/uppleva-och-gora/kultur/stadshallen',
+  Stadshallen: 'https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen',
   'Palaestra et Odeum': 'https://www.odeum.lu.se/en/about-odeum/facilities',
   'Gamla Kirurgen': 'https://www.sam.lu.se/node/3808',
   Kungshuset: 'https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset',
   'MAX IV': 'https://www.maxiv.lu.se/about-us/',
-  Polhemskolan: 'https://lund.se/gymnasiewebbar/polhemskolan',
+  Polhemskolan: 'https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia',
   Spyken: 'https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are',
-  'Gymnasieskolan Vipan': 'https://lund.se/gymnasiewebbar/vipan',
-  'Sparbanken Skåne Arena': 'https://lund.se/sparbanken-skane-arena',
-  Stenkrossen: 'https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen',
-  Helgeandskyrkan: 'https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan',
+  'Gymnasieskolan Vipan': 'https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia',
+  'Sparbanken Skåne Arena': 'https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena',
+  Stenkrossen: 'https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen',
+  Helgeandskyrkan: 'https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan',
   'Sankt Hans kyrka': 'https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor',
   'Sankt Knuts kyrka': 'https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka',
   'Norra Nöbbelövs kyrka': 'https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka',
@@ -244,17 +270,13 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   assert.deepEqual(pending.bridges, []);
   assert.deepEqual(pending.landmarks.map(({ name }) => name), landmarkNames);
   assert.deepEqual(Object.keys(firstBatchLandmarkDescriptions), firstBatchLandmarkNames);
+  assert.deepEqual(Object.keys(secondBatchLandmarkDescriptions), secondBatchLandmarkNames);
   assert.deepEqual(
-    pending.landmarks.slice(0, firstBatchLandmarkNames.length).map(({ name, description }) => [name, description]),
-    Object.entries(firstBatchLandmarkDescriptions),
+    pending.landmarks.map(({ name, description }) => [name, description]),
+    Object.entries({ ...firstBatchLandmarkDescriptions, ...secondBatchLandmarkDescriptions }),
   );
-  for (const landmark of pending.landmarks.slice(0, firstBatchLandmarkNames.length)) {
+  for (const landmark of pending.landmarks) {
     assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
-    assert.equal(landmark.verified, false, landmark.name);
-  }
-  for (const landmark of pending.landmarks.slice(firstBatchLandmarkNames.length)) {
-    assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
-    assert.equal(landmark.description, null, landmark.name);
     assert.equal(landmark.verified, false, landmark.name);
   }
 
@@ -272,10 +294,14 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
 
   const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
   assert.deepEqual(Object.keys(secondBatchIdentitySourceUrls), secondBatchLandmarkNames);
+  assert.deepEqual(
+    review.landmarks.map(({ editorial_decision }) => editorial_decision),
+    review.landmarks.map(() => reviewedDescriptionDecision),
+  );
   for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
     assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
   }
-  for (const [index, record] of review.landmarks.entries()) {
+  for (const record of review.landmarks) {
     const landmark = pendingByName.get(record.name);
     assert.ok(landmark, record.name);
     const isSecondBatch = secondBatchLandmarkNames.includes(record.name);
@@ -303,11 +329,7 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     assert.ok(record.license_reuse_basis.length > 0, record.name);
     assert.ok(record.redistribution_mode.length > 0, record.name);
     assert.ok(record.attribution_placement.length > 0, record.name);
-    assert.equal(
-      record.editorial_decision,
-      index < firstBatchLandmarkNames.length ? reviewedDescriptionDecision : deferredDescriptionDecision,
-      record.name,
-    );
+    assert.equal(record.editorial_decision, reviewedDescriptionDecision, record.name);
   }
 });
 

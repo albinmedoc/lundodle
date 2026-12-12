@@ -862,7 +862,7 @@
     {
       "name": "Stadshallen",
       "source_urls": [
-        "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+        "https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen",
         "https://nominatim.openstreetmap.org/search?q=Stadshallen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/87900299.json",
         "https://www.openstreetmap.org/way/87900299",
@@ -870,7 +870,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+        "url": "https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -891,7 +891,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Palaestra et Odeum",
@@ -925,7 +925,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Gamla Kirurgen",
@@ -959,7 +959,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Kungshuset",
@@ -993,7 +993,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "MAX IV",
@@ -1027,12 +1027,12 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Polhemskolan",
       "source_urls": [
-        "https://lund.se/gymnasiewebbar/polhemskolan",
+        "https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia",
         "https://nominatim.openstreetmap.org/search?q=Polhemskolan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/117394664.json",
         "https://www.openstreetmap.org/way/117394664",
@@ -1040,7 +1040,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://lund.se/gymnasiewebbar/polhemskolan",
+        "url": "https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -1061,7 +1061,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Spyken",
@@ -1095,12 +1095,12 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Gymnasieskolan Vipan",
       "source_urls": [
-        "https://lund.se/gymnasiewebbar/vipan",
+        "https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia",
         "https://nominatim.openstreetmap.org/search?q=Vipan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/144346592.json",
         "https://www.openstreetmap.org/way/144346592",
@@ -1108,7 +1108,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://lund.se/gymnasiewebbar/vipan",
+        "url": "https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -1129,12 +1129,12 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Sparbanken Skåne Arena",
       "source_urls": [
-        "https://lund.se/sparbanken-skane-arena",
+        "https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena",
         "https://nominatim.openstreetmap.org/search?q=Sparbanken+Sk%C3%A5ne+Arena%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/340321230.json",
         "https://www.openstreetmap.org/way/340321230",
@@ -1142,7 +1142,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://lund.se/sparbanken-skane-arena",
+        "url": "https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -1163,12 +1163,12 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Stenkrossen",
       "source_urls": [
-        "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+        "https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen",
         "https://nominatim.openstreetmap.org/search?q=Stenkrossen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/121722540.json",
         "https://www.openstreetmap.org/way/121722540",
@@ -1176,7 +1176,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+        "url": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -1197,12 +1197,12 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Helgeandskyrkan",
       "source_urls": [
-        "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+        "https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan",
         "https://nominatim.openstreetmap.org/search?q=Helgeandskyrkan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
         "https://api.openstreetmap.org/api/0.6/way/88453750.json",
         "https://www.openstreetmap.org/way/88453750",
@@ -1210,7 +1210,7 @@
       ],
       "access_date": "2026-12-12",
       "identity_source": {
-        "url": "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+        "url": "https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
       },
       "coordinate_source": {
@@ -1231,7 +1231,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Sankt Hans kyrka",
@@ -1265,7 +1265,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Sankt Knuts kyrka",
@@ -1299,7 +1299,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Norra Nöbbelövs kyrka",
@@ -1333,7 +1333,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Stora Råby kyrka",
@@ -1367,7 +1367,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Tunaparken",
@@ -1401,7 +1401,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Monumentparken",
@@ -1435,7 +1435,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Nobelparken",
@@ -1469,7 +1469,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Kunskapsparken",
@@ -1503,7 +1503,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Sankt Jörgens park",
@@ -1537,7 +1537,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Eoshallen",
@@ -1571,7 +1571,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Kårhuset",
@@ -1605,7 +1605,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Forum Medicum",
@@ -1639,7 +1639,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
       "name": "Juridicum",
@@ -1673,7 +1673,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     }
   ]
 }
