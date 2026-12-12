@@ -314,6 +314,294 @@
       "description": null,
       "source": "https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater",
       "verified": false
+    },
+    {
+      "name": "Stadshallen",
+      "category": "byggnad",
+      "osm": [
+        "way/87900299"
+      ],
+      "lat": 55.7024698,
+      "lon": 13.1937029,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+      "verified": false
+    },
+    {
+      "name": "Palaestra et Odeum",
+      "category": "scen",
+      "osm": [
+        "way/69996698"
+      ],
+      "lat": 55.7060138,
+      "lon": 13.1948324,
+      "description": null,
+      "source": "https://www.odeum.lu.se/en/about-odeum/facilities",
+      "verified": false
+    },
+    {
+      "name": "Gamla Kirurgen",
+      "category": "byggnad",
+      "osm": [
+        "way/88657315"
+      ],
+      "lat": 55.7071425,
+      "lon": 13.1954505,
+      "description": null,
+      "source": "https://www.sam.lu.se/node/3808",
+      "verified": false
+    },
+    {
+      "name": "Kungshuset",
+      "category": "byggnad",
+      "osm": [
+        "way/39440937"
+      ],
+      "lat": 55.705276,
+      "lon": 13.1940223,
+      "description": null,
+      "source": "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset",
+      "verified": false
+    },
+    {
+      "name": "MAX IV",
+      "category": "byggnad",
+      "osm": [
+        "way/137313353"
+      ],
+      "lat": 55.7277814,
+      "lon": 13.2350658,
+      "description": null,
+      "source": "https://www.maxiv.lu.se/about-us/",
+      "verified": false
+    },
+    {
+      "name": "Polhemskolan",
+      "category": "skola",
+      "osm": [
+        "way/117394664"
+      ],
+      "lat": 55.7015393,
+      "lon": 13.1783235,
+      "description": null,
+      "source": "https://lund.se/gymnasiewebbar/polhemskolan",
+      "verified": false
+    },
+    {
+      "name": "Spyken",
+      "category": "skola",
+      "osm": [
+        "way/148742974"
+      ],
+      "lat": 55.7008115,
+      "lon": 13.2007876,
+      "description": null,
+      "source": "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are",
+      "verified": false
+    },
+    {
+      "name": "Gymnasieskolan Vipan",
+      "category": "skola",
+      "osm": [
+        "way/144346592"
+      ],
+      "lat": 55.7027761,
+      "lon": 13.2230173,
+      "description": null,
+      "source": "https://lund.se/gymnasiewebbar/vipan",
+      "verified": false
+    },
+    {
+      "name": "Sparbanken Skåne Arena",
+      "category": "idrott",
+      "osm": [
+        "way/340321230"
+      ],
+      "lat": 55.6975372,
+      "lon": 13.1801333,
+      "description": null,
+      "source": "https://lund.se/sparbanken-skane-arena",
+      "verified": false
+    },
+    {
+      "name": "Stenkrossen",
+      "category": "scen",
+      "osm": [
+        "way/121722540"
+      ],
+      "lat": 55.6967557,
+      "lon": 13.1991635,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+      "verified": false
+    },
+    {
+      "name": "Helgeandskyrkan",
+      "category": "kyrka",
+      "osm": [
+        "way/88453750"
+      ],
+      "lat": 55.6936402,
+      "lon": 13.1794793,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+      "verified": false
+    },
+    {
+      "name": "Sankt Hans kyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/88293036"
+      ],
+      "lat": 55.7232721,
+      "lon": 13.2045049,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+      "verified": false
+    },
+    {
+      "name": "Sankt Knuts kyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/87887696"
+      ],
+      "lat": 55.6949069,
+      "lon": 13.2417092,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka",
+      "verified": false
+    },
+    {
+      "name": "Norra Nöbbelövs kyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/90382177"
+      ],
+      "lat": 55.7320738,
+      "lon": 13.1665928,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka",
+      "verified": false
+    },
+    {
+      "name": "Stora Råby kyrka",
+      "category": "kyrka",
+      "osm": [
+        "way/94055591"
+      ],
+      "lat": 55.6859043,
+      "lon": 13.2251665,
+      "description": null,
+      "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+      "verified": false
+    },
+    {
+      "name": "Tunaparken",
+      "category": "park",
+      "osm": [
+        "way/148817416"
+      ],
+      "lat": 55.7071368,
+      "lon": 13.2102657,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken",
+      "verified": false
+    },
+    {
+      "name": "Monumentparken",
+      "category": "park",
+      "osm": [
+        "way/23772453"
+      ],
+      "lat": 55.7184226,
+      "lon": 13.1848785,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken",
+      "verified": false
+    },
+    {
+      "name": "Nobelparken",
+      "category": "park",
+      "osm": [
+        "way/837225599"
+      ],
+      "lat": 55.7215394,
+      "lon": 13.2361641,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken",
+      "verified": false
+    },
+    {
+      "name": "Kunskapsparken",
+      "category": "park",
+      "osm": [
+        "way/899412880"
+      ],
+      "lat": 55.7273849,
+      "lon": 13.2467668,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken",
+      "verified": false
+    },
+    {
+      "name": "Sankt Jörgens park",
+      "category": "park",
+      "osm": [
+        "way/148738189"
+      ],
+      "lat": 55.7030894,
+      "lon": 13.2098107,
+      "description": null,
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park",
+      "verified": false
+    },
+    {
+      "name": "Eoshallen",
+      "category": "idrott",
+      "osm": [
+        "way/93688306"
+      ],
+      "lat": 55.6963414,
+      "lon": 13.2013607,
+      "description": null,
+      "source": "https://www.eoslund.se/om-eoshallen",
+      "verified": false
+    },
+    {
+      "name": "Kårhuset",
+      "category": "byggnad",
+      "osm": [
+        "way/89202474"
+      ],
+      "lat": 55.7126343,
+      "lon": 13.2091174,
+      "description": null,
+      "source": "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/",
+      "verified": false
+    },
+    {
+      "name": "Forum Medicum",
+      "category": "byggnad",
+      "osm": [
+        "way/1098663477"
+      ],
+      "lat": 55.7113111,
+      "lon": 13.2028703,
+      "description": null,
+      "source": "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/",
+      "verified": false
+    },
+    {
+      "name": "Juridicum",
+      "category": "byggnad",
+      "osm": [
+        "way/123593566"
+      ],
+      "lat": 55.7052577,
+      "lon": 13.1912031,
+      "description": null,
+      "source": "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten",
+      "verified": false
     }
   ]
 }
