@@ -323,8 +323,8 @@
       ],
       "lat": 55.7024698,
       "lon": 13.1937029,
-      "description": null,
-      "source": "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+      "description": "Stadshallen invigdes 1968 efter att Klas Anshelm vunnit arkitekttävlingen med förslaget Lunda Torg. Den triangulära formen gav entrén ett soligt läge.",
+      "source": "https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen",
       "verified": false
     },
     {
@@ -335,7 +335,7 @@
       ],
       "lat": 55.7060138,
       "lon": 13.1948324,
-      "description": null,
+      "description": "Byggnaden uppfördes 1883 efter Helgo Zettervalls ritningar. Ursprungligen rymde den gymnastiksal och konsertsal.",
       "source": "https://www.odeum.lu.se/en/about-odeum/facilities",
       "verified": false
     },
@@ -347,7 +347,7 @@
       ],
       "lat": 55.7071425,
       "lon": 13.1954505,
-      "description": null,
+      "description": "Huset tillkom under 1860-talet. Det tjänade först universitetssjukhuset och blev utbildningslokaler på 1980-talet.",
       "source": "https://www.sam.lu.se/node/3808",
       "verified": false
     },
@@ -359,7 +359,7 @@
       ],
       "lat": 55.705276,
       "lon": 13.1940223,
-      "description": null,
+      "description": "Kungligt residens från 1500-talet som under 1600-talet blev universitetets första huvudbyggnad.",
       "source": "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset",
       "verified": false
     },
@@ -371,7 +371,7 @@
       ],
       "lat": 55.7277814,
       "lon": 13.2350658,
-      "description": null,
+      "description": "Anläggningen invigdes den 21 juni 2016.",
       "source": "https://www.maxiv.lu.se/about-us/",
       "verified": false
     },
@@ -383,8 +383,8 @@
       ],
       "lat": 55.7015393,
       "lon": 13.1783235,
-      "description": null,
-      "source": "https://lund.se/gymnasiewebbar/polhemskolan",
+      "description": "Skolan har funnits sedan 1862, flyttade till Trollebergsvägen 1961 och fick namnet Polhemskolan 1966.",
+      "source": "https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia",
       "verified": false
     },
     {
@@ -395,7 +395,7 @@
       ],
       "lat": 55.7008115,
       "lon": 13.2007876,
-      "description": null,
+      "description": "Skolan startade 1848 som Realskolan i Lund och fick 1986 det officiella namnet Gymnasieskolan Spyken.",
       "source": "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are",
       "verified": false
     },
@@ -407,8 +407,8 @@
       ],
       "lat": 55.7027761,
       "lon": 13.2230173,
-      "description": null,
-      "source": "https://lund.se/gymnasiewebbar/vipan",
+      "description": "Skolan startade 1988, blev en egen skolenhet 1989 och fick namnet Gymnasieskolan Vipan den 1 juli 2006.",
+      "source": "https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia",
       "verified": false
     },
     {
@@ -419,8 +419,8 @@
       ],
       "lat": 55.6975372,
       "lon": 13.1801333,
-      "description": null,
-      "source": "https://lund.se/sparbanken-skane-arena",
+      "description": "Arenan öppnade 2008.",
+      "source": "https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena",
       "verified": false
     },
     {
@@ -431,8 +431,8 @@
       ],
       "lat": 55.6967557,
       "lon": 13.1991635,
-      "description": null,
-      "source": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+      "description": "Området var industriellt under 1900-talets första hälft. Senare rymde byggnaderna gatukontorets fordonsservice, följt av skolverksamheten Spyken Södra.",
+      "source": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen",
       "verified": false
     },
     {
@@ -443,8 +443,8 @@
       ],
       "lat": 55.6936402,
       "lon": 13.1794793,
-      "description": null,
-      "source": "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+      "description": "Kyrkan invigdes 1968 för stadsdelen Klostergården. Funkisarkitekturen utfördes med tegel från Höganäs.",
+      "source": "https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan",
       "verified": false
     },
     {
@@ -455,7 +455,7 @@
       ],
       "lat": 55.7232721,
       "lon": 13.2045049,
-      "description": null,
+      "description": "På Norra Fäladen finns kyrkan intill Fäladstorget och kännetecknas av ett leende kors.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
       "verified": false
     },
@@ -467,7 +467,7 @@
       ],
       "lat": 55.6949069,
       "lon": 13.2417092,
-      "description": null,
+      "description": "Kyrkan togs i bruk 1973. Den ritades av Sten Samuelson Arkitektkontor och kännetecknas av ett 13 meter högt tak.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka",
       "verified": false
     },
@@ -479,7 +479,7 @@
       ],
       "lat": 55.7320738,
       "lon": 13.1665928,
-      "description": null,
+      "description": "Den nuvarande nygotiska kyrkan invigdes 1901 och ritades av arkitektfirman Lundwall & Boklund.",
       "source": "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka",
       "verified": false
     },
@@ -491,7 +491,7 @@
       ],
       "lat": 55.6859043,
       "lon": 13.2251665,
-      "description": null,
+      "description": "De äldsta delarna härrör från 1200-talet. Kyrkan står i en oskiftad by som är känd sedan 1100-talet.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
       "verified": false
     },
@@ -503,7 +503,7 @@
       ],
       "lat": 55.7071368,
       "lon": 13.2102657,
-      "description": null,
+      "description": "Tunaparken har sitt ursprung i Tuna slott från 1868. Slottet revs 1948, parken blev allmän 1955 och de slingrande gångarna minner om 1800-talets romantiska park.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken",
       "verified": false
     },
@@ -515,7 +515,7 @@
       ],
       "lat": 55.7184226,
       "lon": 13.1848785,
-      "description": null,
+      "description": "Parken rymmer bronsåldershögen Lerbäckshög och en obelisk över den dansk-svenska striden 1676. Cementmonumentet ersattes senare av en granitkopia.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken",
       "verified": false
     },
@@ -527,7 +527,7 @@
       ],
       "lat": 55.7215394,
       "lon": 13.2361641,
-      "description": null,
+      "description": "Nobelparkens ovala form omger en svagt skålad gräsyta som samlar upp dagvatten från Brunnshög.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken",
       "verified": false
     },
@@ -539,7 +539,7 @@
       ],
       "lat": 55.7273849,
       "lon": 13.2467668,
-      "description": null,
+      "description": "Kunskapsparken omfattar 21 hektar. Parkens vattensystem med två bäckar och två dammar hanterar dagvatten från Brunnshög.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken",
       "verified": false
     },
@@ -551,7 +551,7 @@
       ],
       "lat": 55.7030894,
       "lon": 13.2098107,
-      "description": null,
+      "description": "Parken började anläggas som beredskapsarbete på 1940-talet. Åren 1948–49 införlivades lämningar efter Sankt Jörgens hospital.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park",
       "verified": false
     },
@@ -563,7 +563,7 @@
       ],
       "lat": 55.6963414,
       "lon": 13.2013607,
-      "description": null,
+      "description": "Dubbelhallen byggdes för basket och invigdes 1989.",
       "source": "https://www.eoslund.se/om-eoshallen",
       "verified": false
     },
@@ -575,7 +575,7 @@
       ],
       "lat": 55.7126343,
       "lon": 13.2091174,
-      "description": null,
+      "description": "Efter teknologernas insamling tog bygget fart, och Kårhuset invigdes i maj 1994.",
       "source": "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/",
       "verified": false
     },
@@ -587,7 +587,7 @@
       ],
       "lat": 55.7113111,
       "lon": 13.2028703,
-      "description": null,
+      "description": "Forum Medicum stod klart för inflyttning 2023. De tre huskropparna ansluter till det äldre BMC-komplexet.",
       "source": "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/",
       "verified": false
     },
@@ -599,7 +599,7 @@
       ],
       "lat": 55.7052577,
       "lon": 13.1912031,
-      "description": null,
+      "description": "Juridiska fakulteten har sedan 1990-talet funnits i Kungliga Telegrafverkets tegelbyggnad från 1915.",
       "source": "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten",
       "verified": false
     }
