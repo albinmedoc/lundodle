@@ -858,6 +858,822 @@
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
       "editorial_decision": "selected: durable, named Lund landmark; supported category; unambiguous current OSM match; excluded from first import prose by setting description null and verified false"
+    },
+    {
+      "name": "Stadshallen",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+        "https://nominatim.openstreetmap.org/search?q=Stadshallen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/87900299.json",
+        "https://www.openstreetmap.org/way/87900299",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/kultur/stadshallen",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Stadshallen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/87900299",
+        "osm_id": "way/87900299",
+        "returned_lat": 55.7024698,
+        "returned_lon": 13.1937029,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Palaestra et Odeum",
+      "source_urls": [
+        "https://www.odeum.lu.se/en/about-odeum/facilities",
+        "https://nominatim.openstreetmap.org/search?q=Palaestra+et+Odeum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/69996698.json",
+        "https://www.openstreetmap.org/way/69996698",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.odeum.lu.se/en/about-odeum/facilities",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Palaestra+et+Odeum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/69996698",
+        "osm_id": "way/69996698",
+        "returned_lat": 55.7060138,
+        "returned_lon": 13.1948324,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Gamla Kirurgen",
+      "source_urls": [
+        "https://www.sam.lu.se/node/3808",
+        "https://nominatim.openstreetmap.org/search?q=Gamla+kirurgen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/88657315.json",
+        "https://www.openstreetmap.org/way/88657315",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.sam.lu.se/node/3808",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Gamla+kirurgen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/88657315",
+        "osm_id": "way/88657315",
+        "returned_lat": 55.7071425,
+        "returned_lon": 13.1954505,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Kungshuset",
+      "source_urls": [
+        "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset",
+        "https://nominatim.openstreetmap.org/search?q=Kungshuset%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/39440937.json",
+        "https://www.openstreetmap.org/way/39440937",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Kungshuset%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/39440937",
+        "osm_id": "way/39440937",
+        "returned_lat": 55.705276,
+        "returned_lon": 13.1940223,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "MAX IV",
+      "source_urls": [
+        "https://www.maxiv.lu.se/about-us/",
+        "https://nominatim.openstreetmap.org/search?q=MAX+IV%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/137313353.json",
+        "https://www.openstreetmap.org/way/137313353",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.maxiv.lu.se/about-us/",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=MAX+IV%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/137313353",
+        "osm_id": "way/137313353",
+        "returned_lat": 55.7277814,
+        "returned_lon": 13.2350658,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Polhemskolan",
+      "source_urls": [
+        "https://lund.se/gymnasiewebbar/polhemskolan",
+        "https://nominatim.openstreetmap.org/search?q=Polhemskolan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/117394664.json",
+        "https://www.openstreetmap.org/way/117394664",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/gymnasiewebbar/polhemskolan",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Polhemskolan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/117394664",
+        "osm_id": "way/117394664",
+        "returned_lat": 55.7015393,
+        "returned_lon": 13.1783235,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Spyken",
+      "source_urls": [
+        "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are",
+        "https://nominatim.openstreetmap.org/search?q=Spyken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/148742974.json",
+        "https://www.openstreetmap.org/way/148742974",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Spyken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/148742974",
+        "osm_id": "way/148742974",
+        "returned_lat": 55.7008115,
+        "returned_lon": 13.2007876,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Gymnasieskolan Vipan",
+      "source_urls": [
+        "https://lund.se/gymnasiewebbar/vipan",
+        "https://nominatim.openstreetmap.org/search?q=Vipan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/144346592.json",
+        "https://www.openstreetmap.org/way/144346592",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/gymnasiewebbar/vipan",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Vipan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/144346592",
+        "osm_id": "way/144346592",
+        "returned_lat": 55.7027761,
+        "returned_lon": 13.2230173,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Sparbanken Skåne Arena",
+      "source_urls": [
+        "https://lund.se/sparbanken-skane-arena",
+        "https://nominatim.openstreetmap.org/search?q=Sparbanken+Sk%C3%A5ne+Arena%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/340321230.json",
+        "https://www.openstreetmap.org/way/340321230",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/sparbanken-skane-arena",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Sparbanken+Sk%C3%A5ne+Arena%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/340321230",
+        "osm_id": "way/340321230",
+        "returned_lat": 55.6975372,
+        "returned_lon": 13.1801333,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Stenkrossen",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+        "https://nominatim.openstreetmap.org/search?q=Stenkrossen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/121722540.json",
+        "https://www.openstreetmap.org/way/121722540",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Stenkrossen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/121722540",
+        "osm_id": "way/121722540",
+        "returned_lat": 55.6967557,
+        "returned_lon": 13.1991635,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Helgeandskyrkan",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+        "https://nominatim.openstreetmap.org/search?q=Helgeandskyrkan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/88453750.json",
+        "https://www.openstreetmap.org/way/88453750",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Helgeandskyrkan%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/88453750",
+        "osm_id": "way/88453750",
+        "returned_lat": 55.6936402,
+        "returned_lon": 13.1794793,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Sankt Hans kyrka",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+        "https://nominatim.openstreetmap.org/search?q=Sankt+Hans+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/88293036.json",
+        "https://www.openstreetmap.org/way/88293036",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Sankt+Hans+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/88293036",
+        "osm_id": "way/88293036",
+        "returned_lat": 55.7232721,
+        "returned_lon": 13.2045049,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Sankt Knuts kyrka",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka",
+        "https://nominatim.openstreetmap.org/search?q=Sankt+Knuts+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/87887696.json",
+        "https://www.openstreetmap.org/way/87887696",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Sankt+Knuts+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/87887696",
+        "osm_id": "way/87887696",
+        "returned_lat": 55.6949069,
+        "returned_lon": 13.2417092,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Norra Nöbbelövs kyrka",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka",
+        "https://nominatim.openstreetmap.org/search?q=Norra+N%C3%B6bbel%C3%B6vs+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/90382177.json",
+        "https://www.openstreetmap.org/way/90382177",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Norra+N%C3%B6bbel%C3%B6vs+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/90382177",
+        "osm_id": "way/90382177",
+        "returned_lat": 55.7320738,
+        "returned_lon": 13.1665928,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Stora Råby kyrka",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+        "https://nominatim.openstreetmap.org/search?q=Stora+R%C3%A5by+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/94055591.json",
+        "https://www.openstreetmap.org/way/94055591",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Stora+R%C3%A5by+kyrka%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/94055591",
+        "osm_id": "way/94055591",
+        "returned_lat": 55.6859043,
+        "returned_lon": 13.2251665,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Tunaparken",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken",
+        "https://nominatim.openstreetmap.org/search?q=Tunaparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/148817416.json",
+        "https://www.openstreetmap.org/way/148817416",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Tunaparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/148817416",
+        "osm_id": "way/148817416",
+        "returned_lat": 55.7071368,
+        "returned_lon": 13.2102657,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Monumentparken",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken",
+        "https://nominatim.openstreetmap.org/search?q=Monumentparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/23772453.json",
+        "https://www.openstreetmap.org/way/23772453",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Monumentparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/23772453",
+        "osm_id": "way/23772453",
+        "returned_lat": 55.7184226,
+        "returned_lon": 13.1848785,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Nobelparken",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken",
+        "https://nominatim.openstreetmap.org/search?q=Nobelparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/837225599.json",
+        "https://www.openstreetmap.org/way/837225599",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Nobelparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/837225599",
+        "osm_id": "way/837225599",
+        "returned_lat": 55.7215394,
+        "returned_lon": 13.2361641,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Kunskapsparken",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken",
+        "https://nominatim.openstreetmap.org/search?q=Kunskapsparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/899412880.json",
+        "https://www.openstreetmap.org/way/899412880",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Kunskapsparken%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/899412880",
+        "osm_id": "way/899412880",
+        "returned_lat": 55.7273849,
+        "returned_lon": 13.2467668,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Sankt Jörgens park",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park",
+        "https://nominatim.openstreetmap.org/search?q=Sankt+J%C3%B6rgens+park%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/148738189.json",
+        "https://www.openstreetmap.org/way/148738189",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Sankt+J%C3%B6rgens+park%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/148738189",
+        "osm_id": "way/148738189",
+        "returned_lat": 55.7030894,
+        "returned_lon": 13.2098107,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Eoshallen",
+      "source_urls": [
+        "https://www.eoslund.se/om-eoshallen",
+        "https://nominatim.openstreetmap.org/search?q=Eoshallen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/93688306.json",
+        "https://www.openstreetmap.org/way/93688306",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.eoslund.se/om-eoshallen",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Eoshallen%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/93688306",
+        "osm_id": "way/93688306",
+        "returned_lat": 55.6963414,
+        "returned_lon": 13.2013607,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Kårhuset",
+      "source_urls": [
+        "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/",
+        "https://nominatim.openstreetmap.org/search?q=K%C3%A5rhuset%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/89202474.json",
+        "https://www.openstreetmap.org/way/89202474",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=K%C3%A5rhuset%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/89202474",
+        "osm_id": "way/89202474",
+        "returned_lat": 55.7126343,
+        "returned_lon": 13.2091174,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Forum Medicum",
+      "source_urls": [
+        "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/",
+        "https://nominatim.openstreetmap.org/search?q=Forum+Medicum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/1098663477.json",
+        "https://www.openstreetmap.org/way/1098663477",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Forum+Medicum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/1098663477",
+        "osm_id": "way/1098663477",
+        "returned_lat": 55.7113111,
+        "returned_lon": 13.2028703,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
+    },
+    {
+      "name": "Juridicum",
+      "source_urls": [
+        "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten",
+        "https://nominatim.openstreetmap.org/search?q=Juridicum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "https://api.openstreetmap.org/api/0.6/way/123593566.json",
+        "https://www.openstreetmap.org/way/123593566",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-12",
+      "identity_source": {
+        "url": "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten",
+        "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim plus OSM API verification",
+        "query_url": "https://nominatim.openstreetmap.org/search?q=Juridicum%2C+Lund&format=jsonv2&limit=5&addressdetails=1&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1",
+        "osm_element_url": "https://www.openstreetmap.org/way/123593566",
+        "osm_id": "way/123593566",
+        "returned_lat": 55.7052577,
+        "returned_lon": 13.1912031,
+        "method": "representative coordinate returned by Nominatim for the selected exact OSM element; element existence, visibility, current name tag and version checked through OSM API"
+      },
+      "odbl_attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
+      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "selected for second pending-only batch: recognizable, durable named Lund landmark; supported category; authoritative live identity page; exact live OSM match; description null and verified false"
     }
   ]
 }

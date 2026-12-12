@@ -21,7 +21,7 @@ const identity = {
   features: { handmadeDays: false },
 };
 
-const landmarkNames = [
+const firstBatchLandmarkNames = [
   'Lunds domkyrka',
   'Stortorget',
   'Clemenstorget',
@@ -50,7 +50,36 @@ const landmarkNames = [
   'Lunds stadsteater',
 ];
 
-const expectedIdentitySourceUrls = {
+const secondBatchLandmarkNames = [
+  'Stadshallen',
+  'Palaestra et Odeum',
+  'Gamla Kirurgen',
+  'Kungshuset',
+  'MAX IV',
+  'Polhemskolan',
+  'Spyken',
+  'Gymnasieskolan Vipan',
+  'Sparbanken Skåne Arena',
+  'Stenkrossen',
+  'Helgeandskyrkan',
+  'Sankt Hans kyrka',
+  'Sankt Knuts kyrka',
+  'Norra Nöbbelövs kyrka',
+  'Stora Råby kyrka',
+  'Tunaparken',
+  'Monumentparken',
+  'Nobelparken',
+  'Kunskapsparken',
+  'Sankt Jörgens park',
+  'Eoshallen',
+  'Kårhuset',
+  'Forum Medicum',
+  'Juridicum',
+];
+
+const landmarkNames = [...firstBatchLandmarkNames, ...secondBatchLandmarkNames];
+
+const firstBatchRepairedIdentitySourceUrls = {
   Clemenstorget: 'https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del',
   Stadsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken',
   'Lunds stadsbibliotek': 'https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek',
@@ -63,7 +92,40 @@ const expectedIdentitySourceUrls = {
   'Lunds stadsteater': 'https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater',
 };
 
+const secondBatchIdentitySourceUrls = {
+  Stadshallen: 'https://lund.se/uppleva-och-gora/kultur/stadshallen',
+  'Palaestra et Odeum': 'https://www.odeum.lu.se/en/about-odeum/facilities',
+  'Gamla Kirurgen': 'https://www.sam.lu.se/node/3808',
+  Kungshuset: 'https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset',
+  'MAX IV': 'https://www.maxiv.lu.se/about-us/',
+  Polhemskolan: 'https://lund.se/gymnasiewebbar/polhemskolan',
+  Spyken: 'https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are',
+  'Gymnasieskolan Vipan': 'https://lund.se/gymnasiewebbar/vipan',
+  'Sparbanken Skåne Arena': 'https://lund.se/sparbanken-skane-arena',
+  Stenkrossen: 'https://lund.se/uppleva-och-gora/kultur/stenkrossen/besok-stenkrossen',
+  Helgeandskyrkan: 'https://www.svenskakyrkan.se/platser/2377-helgeands-forsamling-helgeandskyrkan',
+  'Sankt Hans kyrka': 'https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor',
+  'Sankt Knuts kyrka': 'https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka',
+  'Norra Nöbbelövs kyrka': 'https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka',
+  'Stora Råby kyrka': 'https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor',
+  Tunaparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken',
+  Monumentparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken',
+  Nobelparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken',
+  Kunskapsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken',
+  'Sankt Jörgens park': 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park',
+  Eoshallen: 'https://www.eoslund.se/om-eoshallen',
+  Kårhuset: 'https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/',
+  'Forum Medicum': 'https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/',
+  Juridicum: 'https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten',
+};
+
+const expectedIdentitySourceUrls = {
+  ...firstBatchRepairedIdentitySourceUrls,
+  ...secondBatchIdentitySourceUrls,
+};
+
 const pendingLandmarkFields = ['category', 'description', 'lat', 'lon', 'name', 'osm', 'source', 'verified'];
+const coordinateSourceFields = ['method', 'osm_element_url', 'osm_id', 'provider', 'query_url', 'returned_lat', 'returned_lon'];
 const reviewFields = [
   'access_date',
   'attribution_placement',
@@ -115,7 +177,7 @@ function treeSnapshot(path) {
   return scan(path);
 }
 
-test('Lund has exactly the first reviewed landmarks pending while all other city-shell content stays isolated', () => {
+test('Lund has exactly the first and second reviewed landmarks pending while all other city-shell content stays isolated', () => {
   const context = cityContext('lund');
   assert.deepEqual(context.config, identity);
   assert.deepEqual(JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8')), {
@@ -167,20 +229,23 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
   assert.deepEqual(review.landmarks.map(({ name }) => name), pending.landmarks.map(({ name }) => name));
 
   const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
+  assert.deepEqual(Object.keys(secondBatchIdentitySourceUrls), secondBatchLandmarkNames);
   for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
     assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
   }
   for (const record of review.landmarks) {
     const landmark = pendingByName.get(record.name);
     assert.ok(landmark, record.name);
+    const isSecondBatch = secondBatchLandmarkNames.includes(record.name);
     assert.deepEqual(Object.keys(record).sort(), reviewFields, record.name);
     assert.ok(record.source_urls.includes(landmark.source), record.name);
-    assert.equal(record.access_date, '2026-12-11', record.name);
+    assert.equal(record.access_date, isSecondBatch ? '2026-12-12' : '2026-12-11', record.name);
     assert.equal(record.identity_source.url, landmark.source, record.name);
     if (record.name in expectedIdentitySourceUrls) {
       assert.equal(record.identity_source.url, expectedIdentitySourceUrls[record.name], record.name);
     }
-    assert.match(record.identity_source.use, /current identity\/existence reference; no source prose copied/, record.name);
+    assert.match(record.identity_source.use, /current identity(?:\/existence)? reference;.*no source prose copied/, record.name);
+    assert.deepEqual(Object.keys(record.coordinate_source).sort(), coordinateSourceFields, record.name);
     assert.equal(record.coordinate_source.osm_id, landmark.osm[0], record.name);
     assert.equal(record.coordinate_source.returned_lat, landmark.lat, record.name);
     assert.equal(record.coordinate_source.returned_lon, landmark.lon, record.name);
