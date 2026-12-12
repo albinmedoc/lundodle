@@ -76,6 +76,19 @@ The similarly named files have different jobs:
 
 In short: `places.json` is canonical place content, `pending.json` is production-shaped content awaiting promotion, landmark discovery and research propose candidates, `longlist.json` is a reproducible consumed intermediate, and `core.json` controls normal gameplay membership. Pending landmarks must be moved to `places.json` before joining core.
 
+### Pending landmark verification
+
+For every city, `verified: true` on a pending landmark means an editor has declared the record promotion-ready after completing the city's durable evidence workflow. It requires all of the following:
+
+- an authoritative identity source still directly identifies the landmark;
+- the configured OSM objects represent the intended feature;
+- the representative coordinate or geometry is correctly placed within finalized city coverage;
+- the name and category are not confused with adjacent or similarly named features;
+- the selected-city all-content preview has been inspected on that city's map at useful zooms;
+- description, source and provenance review is complete, and durable evidence is recorded by the city editorial workflow.
+
+The flag is manual. Description merge, description fact-checking, landmark resolution and join do not set it automatically. Fact-checking changed pending-landmark prose or sources resets the flag to `false`; join only rejects promotion unless the pending record has both a nonempty description and `verified: true`. Identity, OSM and coordinate review can proceed before the selected city's map preview exists, but the flag remains `false` until that preview and every other requirement are complete.
+
 ## Contributor checks
 
 Before committing city data changes:

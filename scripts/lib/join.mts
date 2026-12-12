@@ -26,7 +26,7 @@ const TEXTS: Record<Section, { file: string, of: (docs: Docs, name: string) => T
   areas: { file: 'learn/about.json', of: (docs, name) => docs.about.areas[name], checked: true },
   streets: { file: 'learn/streets.json', of: (docs, name) => docs.streets.streets.find((s) => s.name === name), checked: true },
   bridges: { file: 'learn/bridges.json', of: (docs, name) => docs.bridges.bridges.find((b) => b.name === name), checked: true },
-  landmarks: { file: 'learn/pending.json', of: (docs, name) => docs.pending.landmarks!.find((p) => p.name === name), checked: false },
+  landmarks: { file: 'learn/pending.json', of: (docs, name) => docs.pending.landmarks!.find((p) => p.name === name), checked: true },
 };
 
 export function undescribed(picked: Picked, docs: Docs): string[] {
