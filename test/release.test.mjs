@@ -65,9 +65,34 @@ test('a name joins only with a verified description', () => {
   ]);
 });
 
-test('a place joins with a description, which it keeps in its own entry', () => {
-  const docs = { pending: { landmarks: [{ name: 'U3', description: 'En ubåt.' }, { name: 'Tanken', description: null }] } };
-  assert.deepEqual(undescribed({ landmarks: ['U3', 'Tanken'] }, docs), ['Tanken has no description in learn/pending.json']);
+test('a verified landmark joins with a description, which it keeps in its own entry', () => {
+  const docs = { pending: { landmarks: [{ name: 'U3', description: 'En ubåt.', verified: true }] } };
+  assert.deepEqual(undescribed({ landmarks: ['U3'] }, docs), []);
+});
+
+test('an unverified landmark description is refused whether verified is false or absent', () => {
+  const unverified = { pending: { landmarks: [{ name: 'U3', description: 'En ubåt.', verified: false }] } };
+  const unspecified = { pending: { landmarks: [{ name: 'U3', description: 'En ubåt.' }] } };
+  const diagnostic = ["U3's description in learn/pending.json is not verified"];
+  assert.deepEqual(undescribed({ landmarks: ['U3'] }, unverified), diagnostic);
+  assert.deepEqual(undescribed({ landmarks: ['U3'] }, unspecified), diagnostic);
+});
+
+test('missing landmark descriptions take precedence and mixed diagnostics keep input order', () => {
+  const docs = {
+    pending: {
+      landmarks: [
+        { name: 'U3', description: 'En ubåt.', verified: false },
+        { name: 'Tanken', description: null, verified: false },
+        { name: 'Fyren', verified: true },
+      ],
+    },
+  };
+  assert.deepEqual(undescribed({ landmarks: ['Tanken', 'U3', 'Fyren'] }, docs), [
+    'Tanken has no description in learn/pending.json',
+    "U3's description in learn/pending.json is not verified",
+    'Fyren has no description in learn/pending.json',
+  ]);
 });
 
 test('a batch leaves pending.json for the end of its section in core.json and its date in since', () => {

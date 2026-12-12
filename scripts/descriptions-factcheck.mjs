@@ -53,17 +53,17 @@ function main() {
     counts[r.verdict] = (counts[r.verdict] ?? 0) + 1;
     return { text, source, verified: r.verdict !== 'remove' };
   };
-  const set = (kind) => (entry) => {
+  const set = (kind, resetVerification = false) => (entry) => {
     const r = result(entry.name, kind);
     if (!r) return;
     entry.description = r.text;
     entry.source = r.source;
-    if ('verified' in entry) entry.verified = r.verified;
+    if ('verified' in entry) entry.verified = resetVerification ? false : r.verified;
   };
 
   const updates = [
     ['places/places.json', (doc) => { doc.places.forEach(set('landmark')); }],
-    ['learn/pending.json', (doc) => { doc.landmarks.forEach(set('landmark')); }],
+    ['learn/pending.json', (doc) => { doc.landmarks.forEach(set('landmark', true)); }],
     [STREETS, (doc) => { doc.streets.forEach(set('street')); }],
     ['learn/bridges.json', (doc) => { doc.bridges.forEach(set('bridge')); }],
     ['learn/about.json', (doc) => {

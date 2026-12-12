@@ -70,7 +70,7 @@ node scripts/resolve-landmarks.mjs --city <id>
 node scripts/resolve-landmarks.mjs --city <id> --refresh
 ```
 
-Inspect coordinates and the resolved OSM object manually. Resolver output such as `_resolved` and `verified: false` is editorial state; set `verified: true` only after review (`scripts/resolve-landmarks.mjs`).
+Inspect coordinates and the resolved OSM object manually. Resolver output such as `_resolved` is research/editorial state; resolving a candidate never makes a pending landmark promotion-ready (`scripts/resolve-landmarks.mjs`).
 
 For Malmö only, the external-source collector can regenerate the longlist:
 
@@ -94,7 +94,8 @@ Add a complete record to `cities/<id>/learn/pending.json` under `landmarks`. A t
   "lat": 55.0,
   "lon": 13.0,
   "description": "A short factual description.",
-  "source": "https://example.invalid/source"
+  "source": "https://example.invalid/source",
+  "verified": false
 }
 ```
 
@@ -105,7 +106,7 @@ Requirements come from `src/types/data.ts`, `scripts/lib/city-source-content.mts
 - an `osm` array for canonical place form, even when empty;
 - paired finite `lat`/`lon`, two or more `branches`, a valid generated `district`, or usable generated OSM shape;
 - factual description and source or a deliberate source fallback in `learn/sources.json`;
-- optional current metadata such as `why`, `apart`, `asked`, `changes`, or reviewed verification fields.
+- optional current metadata such as `why`, `apart`, `asked`, or `changes`; `verified: true` is required before landmark promotion.
 
 A pending landmark must not also exist in `places/places.json`. Promotion performs that move.
 
@@ -123,6 +124,17 @@ node scripts/prepare.mjs --city <id>
 node scripts/serve.mjs --city <id>
 ```
 
+For a pending landmark, `verified: true` is the manual promotion-ready state. Set it only after all of the following are true:
+
+- an authoritative identity source still directly identifies the landmark;
+- the configured OSM objects represent the intended feature;
+- the representative coordinate or geometry is correctly placed within the finalized city coverage;
+- the name and category are not confused with adjacent or similarly named features;
+- the selected-city all-content preview has been inspected on that city's map at useful zooms;
+- description, source and provenance review is complete, with durable evidence recorded by the city editorial workflow.
+
+Description merge, description fact-checking, landmark resolution and `join.mjs` never set `verified: true` automatically. Fact-checking a pending landmark resets the flag to `false` because changed prose or source must not preserve promotion readiness. `join.mjs` only enforces the flag. Identity, OSM and coordinate review may proceed before a usable selected-city map preview exists, but the pending landmark's flag must remain `false` until the complete checklist, including map inspection, is finished.
+
 ### 4. Preview and promote
 
 ```sh
@@ -130,7 +142,7 @@ node scripts/join.mjs landmarks --city <id> --dry
 node scripts/join.mjs landmarks --city <id> --on YYYY-MM-DD
 ```
 
-Use `--names "Name A, Name B"` to select specific pending entries. `join.mjs` pins history through today, verifies descriptions and lead time, creates temporary before/after quizzes, proves every pinned day and every day before the join date is unchanged, and transactionally writes city files (`scripts/join.mjs`, `scripts/lib/join.mts`, `scripts/lib/rebuild.mts`). For landmarks it:
+Use `--names "Name A, Name B"` to select specific pending entries. `join.mjs` pins history through today, requires each selected landmark to have a nonempty description and `verified: true`, verifies lead time, creates temporary before/after quizzes, proves every pinned day and every day before the join date is unchanged, and transactionally writes city files (`scripts/join.mjs`, `scripts/lib/join.mts`, `scripts/lib/rebuild.mts`). For landmarks it:
 
 1. removes the complete record from `pending.landmarks`;
 2. writes it into `places/places.json`;
@@ -266,7 +278,7 @@ node scripts/descriptions-merge.mjs --city <id>
 - `descriptions-merge.mjs` writes only descriptions that passed both automated and editorial checks into canonical/pending sources.
 - `descriptions-factcheck.mjs` applies reviewed fact-check output and can remove or fix descriptions.
 
-After merging, inspect every source diff. For areas, streets, and bridges, promotion requires `verified: true`; landmark verification remains an editorial responsibility even though `join.mjs` does not enforce the same flag.
+After merging, inspect every source diff. Description merge does not establish promotion readiness or set verification automatically. Promotion requires `verified: true` for areas, streets, bridges and landmarks; pending landmarks must satisfy the full manual evidence contract above before an editor sets the flag.
 
 ## Handmade days
 

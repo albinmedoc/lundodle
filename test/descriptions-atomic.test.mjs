@@ -62,6 +62,25 @@ test('descriptions factcheck validates every selected output before the first wr
   }
 });
 
+test('descriptions factcheck resets pending landmark promotion verification', () => {
+  const { root } = fixture();
+  try {
+    const pendingFile = join(root, 'cities/malmo/learn/pending.json');
+    const pending = JSON.parse(readFileSync(pendingFile, 'utf8'));
+    pending.landmarks.push({ name: 'Kontrollplatsen', category: 'torg', description: 'Gammal.', source: null, verified: true });
+    writeFileSync(pendingFile, `${JSON.stringify(pending, null, 2)}\n`);
+    const factcheck = join(root, 'cities/malmo/places/factcheck');
+    mkdirSync(factcheck, { recursive: true });
+    writeFileSync(join(factcheck, 'batch-1.json'), JSON.stringify([{ name: 'Kontrollplatsen', kind: 'landmark', text: 'Gammal.', source: null }]));
+    writeFileSync(join(factcheck, 'out-1.json'), JSON.stringify([{ name: 'Kontrollplatsen', verdict: 'fix', text: 'Faktagranskad.', source: 'https://example.test' }]));
+    run(root, {}, 'scripts/descriptions-factcheck.mjs');
+    const updated = JSON.parse(readFileSync(pendingFile, 'utf8')).landmarks.find((entry) => entry.name === 'Kontrollplatsen');
+    assert.deepEqual(updated, { name: 'Kontrollplatsen', category: 'torg', description: 'Faktagranskad.', source: 'https://example.test', verified: false });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('descriptions merge rolls back all outputs when publication fails', () => {
   const { root, placeFile } = fixture();
   try {
