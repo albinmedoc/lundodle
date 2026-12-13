@@ -29,6 +29,21 @@ npm run quiz -- --city <id>
 
 An unreleased empty shell such as Lund intentionally fails `prepare.mjs` and `build.mjs` before child commands, downloads, caches, or generated output because `learn/core.json` has no content (`scripts/lib/city.mts`, `test/lund-city-profile.test.mjs`).
 
+## Unreleased city preview
+
+Use the isolated `unreleased-local-preview` mode only when an unreleased city has reviewed pending content that needs a local end-to-end check:
+
+The supported local toolchain is Node.js 22.18 or newer with npm 10. A full preview needs network access for npm and map downloads, `tar`, `curl`, Java 21+, `osmium`, an approximately 4 GB Java heap, and enough free disk space for dependencies and the downloaded OpenStreetMap extract.
+
+```sh
+npm run preview -- --city <id> --workspace /absolute/path
+npm run preview:serve -- --city <id> --workspace /absolute/path --port 8080
+```
+
+The build command requires a nonexistent absolute workspace outside this checkout. It copies a tracked self-contained tree, installs dependencies with lifecycle scripts disabled, promotes pending content only in the copy, builds and validates the preview, and writes a matching marker. It does not publish, call Wrangler, create a release, or change controller source, build, cache, vendor, glyph, or sprite state. Success leaves the workspace for inspection and serving; failure removes the owned workspace. The standard `prepare.mjs` and `build.mjs` empty core gate is unchanged. Serve accepts only an optional port and fixes the host to `127.0.0.1` and the database to `:memory:`.
+
+After serving, remove the successful workspace with the exact printed command: `rm -rf -- /absolute/path`.
+
 ## Source-to-site pipeline
 
 ```mermaid
