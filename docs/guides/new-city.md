@@ -231,6 +231,19 @@ node scripts/build.mjs --city <id>
 
 Both should report that the city has no core content before child processes, network access, cache creation, or output mutation (`scripts/prepare.mjs`, `scripts/build.mjs`, `test/lund-city-profile.test.mjs`).
 
+For an isolated unreleased city preview, use a new disposable path outside the controller checkout:
+
+Use Node.js 22.18 or newer with npm 10. The full pipeline requires network access for npm and map downloads, `tar`, `curl`, Java 21+, `osmium`, an approximately 4 GB Java heap, and enough free disk space for dependencies and the downloaded OpenStreetMap extract.
+
+```sh
+npm run preview -- --city <id> --workspace /absolute/path
+npm run preview:serve -- --city <id> --workspace /absolute/path --port 8080
+```
+
+The `unreleased-local-preview` command promotes pending records only inside its copy and does not publish artifacts, invoke Wrangler, or enroll the city in releases. Success leaves the workspace for inspection; failure removes the owned workspace. This preview is not a readiness exception: the standard `prepare.mjs` and `build.mjs` empty core failure remains unchanged until content is deliberately promoted through the normal editorial process.
+
+After stopping the preview server, remove the successful workspace using the exact path printed by the build: `rm -rf -- /absolute/path`.
+
 ## 2. Make the city content-ready
 
 Research and import city-owned content without using root-level fallbacks, copies, or symlinks. Follow [Adding content](adding-content.md) for exact schemas and workflows.

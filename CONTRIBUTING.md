@@ -24,6 +24,19 @@ is enough for a local rebuild. Geometry or other map-input changes need the exac
 dev-assets release described in [Adding and releasing content](docs/guides/adding-content.md#when-a-map-dev-assets-release-is-required).
 The Check, the deploy, the Watch and the web session's hook run `prepare.mjs` too.
 
+For an isolated unreleased city preview, provide a new absolute workspace outside the checkout:
+
+Prerequisites are Node.js 22.18 or newer with npm 10, network access for npm and map downloads, `tar` and `curl`, Java 21+, `osmium`, an approximately 4 GB Java heap, and enough free disk space for dependencies and the downloaded OpenStreetMap extract.
+
+```
+npm run preview -- --city <id> --workspace /absolute/path
+npm run preview:serve -- --city <id> --workspace /absolute/path --port 8080
+```
+
+The `unreleased-local-preview` build copies only tracked inputs and promotes pending content only in that copy. It does not publish, run Wrangler, create releases, or mutate this controller checkout. Success leaves the workspace for inspection and serving; failure removes the owned workspace. The standard `prepare.mjs` and `build.mjs` empty core failure remains unchanged and is still the release-readiness gate.
+
+After stopping the server, remove a successful preview explicitly with `rm -rf -- /absolute/path`. The path must be the exact workspace printed by the build.
+
 `serve.mjs` also answers the API, from an SQLite database in memory (or
 `--db file`), and the day's numbers under `/live/` in place of the R2 bucket.
 `--fake 200` fills today with 200 made-up players and `--trickle 10` adds one

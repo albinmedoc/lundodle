@@ -12,6 +12,8 @@
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/npm-prepare.mjs",
     "prepare:city": "node scripts/prepare.mjs",
+    "preview": "node scripts/preview-unreleased.mjs build",
+    "preview:serve": "node scripts/preview-unreleased.mjs serve",
     "serve": "node scripts/serve.mjs",
     "quiz": "node scripts/build-quiz.mjs"
   },

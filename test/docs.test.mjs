@@ -312,6 +312,31 @@ test('README and CONTRIBUTING identify the current product and contributor entry
   assert.doesNotMatch(contributing, /artifact named `site-` and the commit/);
 });
 
+test('unreleased preview docs preserve isolation and empty-core release gates', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.scripts.preview, 'node scripts/preview-unreleased.mjs build');
+  assert.equal(pkg.scripts['preview:serve'], 'node scripts/preview-unreleased.mjs serve');
+  const files = ['CONTRIBUTING.md', 'docs/architecture/current-build.md', 'docs/guides/new-city.md'];
+  for (const file of files) {
+    const text = read(file);
+    assert.match(text, /npm run preview -- --city <id> --workspace \/absolute\/path/i, file);
+    assert.match(text, /npm run preview:serve -- --city <id> --workspace \/absolute\/path/i, file);
+    assert.match(text, /unreleased-local-preview|unreleased city preview/i, file);
+    assert.match(text, /does not publish|no publication/i, file);
+    assert.match(text, /success.*leaves.*workspace|workspace.*left.*success/is, file);
+    assert.match(text, /failure.*removes.*workspace|workspace.*removed.*failure/is, file);
+    assert.match(text, /prepare\.mjs.*build\.mjs.*empty core|empty core.*prepare\.mjs.*build\.mjs/is, file);
+    assert.match(text, /Node(?:\.js)?\s*(?:22|v22).*npm\s*(?:10|v10)/is, file);
+    assert.match(text, /network.*(?:download|access)|(?:download|access).*network/is, file);
+    assert.match(text, /tar.*curl|curl.*tar/is, file);
+    assert.match(text, /Java\s*21\+|Java.*21 or newer/i, file);
+    assert.match(text, /osmium/i, file);
+    assert.match(text, /4\s*GB.*heap|heap.*4\s*GB/is, file);
+    assert.match(text, /disk.*download|download.*disk/is, file);
+    assert.match(text, /rm -rf -- \/absolute\/path/i, file);
+  }
+});
+
 test('CONTRIBUTING operational examples select Malmö explicitly', () => {
   const contributing = read('CONTRIBUTING.md');
   const failures = [];
