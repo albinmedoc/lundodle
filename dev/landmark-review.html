@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Granska Lunds landmärken</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #24211f; background: #f4f0e9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 1rem 1.4rem; color: white; background: #6f1d2c; }
+    header h1 { margin: 0 0 .25rem; font-size: 1.45rem; }
+    header p { margin: 0; max-width: 80rem; }
+    main { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(25rem, 1fr); min-height: calc(100vh - 5.3rem); }
+    #panel { padding: 1rem; overflow: auto; max-height: calc(100vh - 5.3rem); }
+    #map { position: sticky; top: 0; min-height: calc(100vh - 5.3rem); background: #d8d5cf; }
+    .meta, article { background: white; border: 1px solid #d5cec2; border-radius: .65rem; padding: 1rem; margin-bottom: .8rem; box-shadow: 0 1px 2px #0001; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    label { display: block; font-weight: 650; }
+    input[type=text], input[type=date], textarea { width: 100%; padding: .55rem; margin-top: .25rem; border: 1px solid #9c9488; border-radius: .35rem; font: inherit; }
+    article h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+    article:focus-within { outline: 3px solid #6f1d2c55; }
+    .facts { margin: .55rem 0; display: grid; gap: .25rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .7rem; }
+    a { color: #671a29; }
+    fieldset { border: 0; padding: 0; margin: .8rem 0; }
+    legend { font-weight: 750; margin-bottom: .35rem; }
+    .check { display: flex; gap: .5rem; align-items: flex-start; font-weight: 450; margin: .35rem 0; }
+    .decision { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .decision label { font-weight: 500; }
+    .status { font-size: .9rem; min-height: 1.2rem; color: #8a1f2e; }
+    footer { position: sticky; bottom: 0; background: #f4f0e9ee; backdrop-filter: blur(4px); padding: .8rem 0 0; }
+    button { border: 0; border-radius: .4rem; padding: .7rem 1rem; background: #6f1d2c; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #847d76; cursor: not-allowed; }
+    #progress { margin-left: .7rem; font-weight: 650; }
+    .map-error { margin: 1rem; padding: 1rem; background: #fff; border-radius: .5rem; }
+    @media (max-width: 850px) { main { display: block; } #panel { max-height: none; } #map { min-height: 48vh; position: relative; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Manuell granskning av Lunds landmärken</h1>
+    <p>Lokalt, skrivskyddat underlag. Exporten är separat granskningsbevis och ändrar aldrig pending, proveniens eller <code>verified</code>.</p>
+  </header>
+  <main>
+    <section id="panel">
+      <div class="meta">
+        <label>Granskare<input id="reviewer" type="text" autocomplete="name"></label>
+        <label>Granskningsdatum<input id="review-date" type="date"></label>
+      </div>
+      <div id="records" aria-live="polite"></div>
+      <footer>
+        <button id="export" disabled>Ladda ner granskningsbevis</button><span id="progress"></span>
+      </footer>
+    </section>
+    <div id="map" aria-label="Karta över valda landmärken"></div>
+  </main>
+  <script src="/vendor/pmtiles.js"></script>
+  <script type="module" src="/landmark-review.js"></script>
+</body>
+</html>

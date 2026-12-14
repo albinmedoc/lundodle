@@ -14,6 +14,7 @@
     "prepare:city": "node scripts/prepare.mjs",
     "preview": "node scripts/preview-unreleased.mjs build",
     "preview:serve": "node scripts/preview-unreleased.mjs serve",
+    "review:landmarks": "node scripts/landmark-review.mjs serve",
     "serve": "node scripts/serve.mjs",
     "quiz": "node scripts/build-quiz.mjs"
   },
