@@ -106,7 +106,7 @@ function symlinkFreeAbsolutePath(path: string): string {
 }
 
 const TOP = ['id', 'productName', 'cityName', 'domain', 'repository', 'storageNamespace', 'locale', 'seedNamespace', 'ogImageAlt', 'dates', 'map', 'features'];
-const MAP = ['minZoom', 'maxZoom'];
+const MAP = ['minZoom', 'maxZoom', 'builderCenter'];
 const FEATURES = ['handmadeDays'];
 
 function object(value: unknown, field: string): Record<string, unknown> {
@@ -123,6 +123,16 @@ function exact(value: unknown, field: string, fields: string[]): Record<string, 
 
 function validLocale(value: string): boolean {
   try { return new Intl.Locale(value).toString() === value; } catch { return false; }
+}
+
+function validateBuilderCenter(value: unknown): [number, number] {
+  if (!Array.isArray(value) || value.length !== 2) throw new Error('map.builderCenter must be a longitude-latitude pair');
+  const [longitude, latitude] = value;
+  if (typeof longitude !== 'number' || !Number.isFinite(longitude)) throw new Error('map.builderCenter longitude must be a finite number');
+  if (typeof latitude !== 'number' || !Number.isFinite(latitude)) throw new Error('map.builderCenter latitude must be a finite number');
+  if (longitude < -180 || longitude > 180) throw new Error('map.builderCenter longitude must be between -180 and 180');
+  if (latitude < -90 || latitude > 90) throw new Error('map.builderCenter latitude must be between -90 and 90');
+  return [longitude, latitude];
 }
 
 function validateCity(value: unknown): CityConfig {
@@ -144,8 +154,12 @@ function validateCity(value: unknown): CityConfig {
   if (!Number.isInteger(minZoom) || !Number.isInteger(maxZoom) || (minZoom as number) < 0 || (maxZoom as number) > 24 || (minZoom as number) > (maxZoom as number)) {
     throw new Error('map zoom must be ordered integers from 0 to 24');
   }
+  const builderCenter = validateBuilderCenter(map.builderCenter);
   if (typeof features.handmadeDays !== 'boolean') throw new Error('features.handmadeDays must be a boolean');
-  return { ...(value as CityConfig), ...game, domain, repository, storageNamespace, cityName, ogImageAlt, dates: game.dates };
+  return {
+    ...(value as CityConfig), ...game, domain, repository, storageNamespace, cityName, ogImageAlt, dates: game.dates,
+    map: { minZoom: minZoom as number, maxZoom: maxZoom as number, builderCenter },
+  };
 }
 
 export type CityContext = {

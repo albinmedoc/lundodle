@@ -4,6 +4,7 @@ import { applyPalette, setupLayers } from '/map.ts';
 import { several } from '/questions.mts';
 import { decoyItems, known, pool, style } from '/bygg/atlas.ts';
 import { BROKEN, COLOR, FAINT, INK, PAPER, POINTED, POOL_COLOR, WHITE } from '/bygg/names.ts';
+import { builderCenter } from '/bygg/style-metadata.ts';
 import type { Flags, Tier } from '../types/builder.ts';
 import type { Item, Position } from '../types/game.ts';
 
@@ -20,7 +21,7 @@ style.glyphs = location.origin + style.glyphs;
 export const map: any = new Map({
   container: 'buildmap',
   style,
-  center: [13.0, 55.59],
+  center: builderCenter(style),
   zoom: 12,
   dragRotate: false,
   pitchWithRotate: false,

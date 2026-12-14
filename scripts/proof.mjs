@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { dateKey } from '../src/app/daily.mts';
 import { differs, proofOf, proofOfHistoricalAppLayout } from './lib/proof.mts';
 import { gitDataChangesAtCommit, resolveGitCommit } from './lib/git-city.mts';
@@ -47,6 +47,13 @@ try {
   const map = resolve(there, `.cache/${city}/map.pmtiles`);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--out', resolve(there, `build/${city}/data/quiz.json`), '--pmtiles', map);
   node(resolve(there, 'scripts/build-quiz.mjs'), '--city', city, '--city-root', there, '--all', '--out', resolve(there, `build/${city}/data/quiz-all.json`), '--pmtiles', map);
+  const historicalCityFile = resolve(there, relative(context.root, context.cityPath('city.json')));
+  const historicalCity = JSON.parse(readFileSync(historicalCityFile, 'utf8'));
+  if (historicalCity?.map && !Object.hasOwn(historicalCity.map, 'builderCenter')
+      && JSON.stringify(Object.keys(historicalCity.map).sort()) === JSON.stringify(['maxZoom', 'minZoom'])) {
+    historicalCity.map.builderCenter = context.config.map.builderCenter;
+    writeFileSync(historicalCityFile, `${JSON.stringify(historicalCity, null, 2)}\n`);
+  }
   const historicalProof = oldSources ? proofOfHistoricalAppLayout : proofOf;
   before = await historicalProof(there, today, selected, { allowLegacyMissingCityName: true });
 } finally {

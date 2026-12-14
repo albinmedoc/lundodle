@@ -112,6 +112,7 @@ if (behavior.gold) {
     }
   }
 }
+if (behavior.styleCenter && spec.stage === 'build-style') { const file = join(spec.cwd, 'build', spec.city, 'style.json'), style = JSON.parse(readFileSync(file)); behavior.styleCenter === 'missing' ? delete style.metadata['lundodle:builder-center'] : style.metadata['lundodle:builder-center'] = behavior.styleCenter; writeFileSync(file, JSON.stringify(style)); }
 if (behavior.replaceBaseline === spec.stage) {
   const target = join(spec.cwd, behavior.baselinePath);
   rmSync(target, { recursive: true, force: true });
@@ -384,9 +385,8 @@ ${result.stderr}`), assert.match(result.stderr, /fetch-app-assets.*status 23/i),
     rmSync(temp, { recursive: !0, force: !0 });
   }
 }), test("build runs the isolated stages in order and leaves a playable Lund preview", async () => {
-  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-build-")), workspace = join(temp, "preview"), controller = treeSnapshot(controllerPaths());
-  try {
-    const captured = recorder(temp, { outputs: !0 }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
+  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-build-")), workspace = join(temp, "preview"), controller = treeSnapshot(controllerPaths()); try {
+    for (const [name, styleCenter] of [["missing", "missing"], ["wrong", [0, 0]]]) { const caseRoot = join(temp, name); mkdirSync(caseRoot); const rejectedWorkspace = join(caseRoot, "preview"), rejectedRunner = recorder(caseRoot, { outputs: !0, styleCenter }), rejected = run(["build", "--city", "lund", "--workspace", rejectedWorkspace], rejectedRunner.env); assert.notEqual(rejected.status, 0, `${name}: ${rejected.stdout}\n${rejected.stderr}`), assert.match(rejected.stderr, /builder.center/i), assert.equal(existsSync(rejectedWorkspace), !1); } const captured = recorder(temp, { outputs: !0 }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
     assert.equal(result.status, 0, `${result.stdout}
 ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: ${workspace.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)), assert.match(result.stdout, new RegExp(`Preview site: ${join(workspace, "build/lund/site").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)), assert.ok(result.stdout.includes(`npm run preview:serve -- --city lund --workspace ${workspace}`)), assert.ok(result.stdout.includes(`rm -rf -- ${workspace}`)), assert.match(result.stdout, /local-only.*non-releasable.*no publication/is), assert.doesNotMatch(result.stdout, /upload as-is/i), assert.equal(existsSync(workspace), !0);
     const records = captured.records();
@@ -418,7 +418,7 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
     const { dailySet } = await import(`${pathToFileURL(join(workspace, "src/app/daily.mts")).href}?preview=${Date.now()}`);
     assert.equal(dailySet(normal.city, normal.items, normal.city.dates.launch, normal.decoys, normal.made).length, 10);
     const style = JSON.parse(readFileSync(join(workspace, "build/lund/style.json"), "utf8")), manifest = JSON.parse(readFileSync(join(workspace, "build/lund/app/manifest.webmanifest"), "utf8")), brand = JSON.parse(readFileSync(join(workspace, "cities/lund/assets/brand.json"), "utf8")), icon = readFileSync(join(workspace, "build/lund/app/icons/icon.svg"), "utf8"), site = readFileSync(join(workspace, "build/lund/site/index.html"), "utf8");
-    assert.equal(style.name, "Lund"), assert.equal(style.sources.openmaptiles.url, "pmtiles://map.pmtiles"), assert.equal(manifest.name, "Lundodle"), assert.match(site, /Lundodle/);
+    assert.equal(style.name, "Lund"), assert.equal(style.sources.openmaptiles.url, "pmtiles://map.pmtiles"), assert.deepEqual(style.metadata["lundodle:builder-center"], [13.2, 55.71]), assert.equal(manifest.name, "Lundodle"), assert.match(site, /Lundodle/);
     for (const color of Object.values(brand.colors)) assert.ok(icon.includes(color));
     assert.equal(existsSync(join(workspace, "build/lund/site/map.pmtiles")), !0), assert.equal(existsSync(join(workspace, "build/malmo")), !1), assert.equal(existsSync(join(workspace, ".cache/malmo")), !1), assert.equal(existsSync(join(workspace, ".wrangler")), !1);
     const marker = JSON.parse(readFileSync(join(workspace, ".lundodle-unreleased-preview.json"), "utf8"));
