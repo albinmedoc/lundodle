@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { createServer as createNetServer } from 'node:net';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { landmarkReviewFixture as fixture, snapshots } from './support/landmark-review-fixture.mjs';
 import {
@@ -391,7 +391,6 @@ test('CLI validate is read-only and prints the proposed city-owned destination',
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /valid/i);
     assert.match(result.stdout, /cities\/lund\/editorial\/landmark-review-evidence\/2026-12-14-batch-1-10\.json/);
-    assert.equal(existsSync(join(f.controller, 'cities/lund/editorial/landmark-review-evidence')), false);
     assert.deepEqual(snapshots([join(f.controller, 'cities'), f.workspace]), before);
   } finally { rmSync(f.root, { recursive: true }); }
 });

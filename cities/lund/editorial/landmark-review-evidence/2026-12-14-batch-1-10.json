@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "city": {
+    "id": "lund",
+    "name": "Lund",
+    "productName": "Lundodle"
+  },
+  "batch": {
+    "start": 1,
+    "limit": 10,
+    "total": 50,
+    "names": [
+      "Lunds domkyrka",
+      "Stortorget",
+      "Clemenstorget",
+      "Bantorget",
+      "Lundagård",
+      "Stadsparken",
+      "Botaniska trädgården",
+      "Kulturen",
+      "Historiska museet",
+      "Skissernas Museum"
+    ]
+  },
+  "reviewer": "Albin",
+  "reviewDate": "2026-12-14",
+  "inputs": {
+    "bboxSha256": "c8fbcc5a05b91ba37ca414f00c0917fad8f4cca674f77931dca8e100d13f0578",
+    "pendingSha256": "0c3a73d16aef789869fee6993cf8661da4b1c6fb23bcbc17b7b5a37362488800",
+    "provenanceSha256": "b92f43fb6402381c77b44aa22d6d84f0396460949e206f15626f1b3265c84039"
+  },
+  "preview": {
+    "marker": {
+      "city": "lund",
+      "controllerRevision": "c7fd3839490c6fc674cefd06e114549d063f393d",
+      "mode": "unreleased-local-preview"
+    },
+    "coverageBounds": [
+      13.15,
+      55.675,
+      13.265,
+      55.745
+    ],
+    "artifacts": {
+      "quizSha256": "76ee31120922d7fb2586edbc3c04428aee09291507bd3461f48c3725c01f2532",
+      "styleSha256": "07e863c892a3791768e753e5103a2e94536665366475cdd9c7802d7369c60695",
+      "mapSha256": "e69d59a262301fd74c3ec051c9b0b09580612f30b08f7770fd027fdd1ffb37c1"
+    }
+  },
+  "decisions": [
+    {
+      "name": "Lunds domkyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besok-lunds-domkyrka"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148133843",
+          "url": "https://www.openstreetmap.org/way/148133843"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds domkyrka",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds domkyrka",
+          "sha256": "a25188c9951a1afe3b0d370c64be5e2d28bdacaa9244235a53b0298272c22245"
+        }
+      ]
+    },
+    {
+      "name": "Stortorget",
+      "status": "rejected",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": false,
+        "attribution": true
+      },
+      "notes": "Märklig beskrivning",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/2531171",
+          "url": "https://www.openstreetmap.org/relation/2531171"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stortorget",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stortorget",
+          "sha256": "a7b1b7ec3d1bc1b5795b1919b1710d9476e6b169448debc5372dc2417a96e666"
+        }
+      ]
+    },
+    {
+      "name": "Clemenstorget",
+      "status": "rejected",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": false,
+        "attribution": true
+      },
+      "notes": "Beskrivning behöver mer historia",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/1858421",
+          "url": "https://www.openstreetmap.org/relation/1858421"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Clemenstorget",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Clemenstorget",
+          "sha256": "def49514abfa5ffa346274b08e4b50eda89e1bc951a24e69b1108d9eaec6013b"
+        }
+      ]
+    },
+    {
+      "name": "Bantorget",
+      "status": "rejected",
+      "checks": {
+        "identity_source": true,
+        "osm_object": false,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "OSM-Objektet ska inte ha massa hål",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/2531627",
+          "url": "https://www.openstreetmap.org/relation/2531627"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bantorget",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bantorget",
+          "sha256": "c701b266ae2c7416a123641ed92219015cfdd40ec4c36dab35b6a5dc1b354695"
+        }
+      ]
+    },
+    {
+      "name": "Lundagård",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/43320367",
+          "url": "https://www.openstreetmap.org/way/43320367"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lundagård",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lundagård",
+          "sha256": "19f8d2728ccf3ee9f2c2ed30ea1d69fdb1bf3d711a38a6c53d8e65050977098f"
+        }
+      ]
+    },
+    {
+      "name": "Stadsparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148817393",
+          "url": "https://www.openstreetmap.org/way/148817393"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stadsparken",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stadsparken",
+          "sha256": "60bec2b03a2ba69a5343b7e310f1244fed975591f01c5331c4f48a15b89c5a99"
+        }
+      ]
+    },
+    {
+      "name": "Botaniska trädgården",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.botan.lu.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/13713494",
+          "url": "https://www.openstreetmap.org/way/13713494"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Botaniska trädgården",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Botaniska trädgården",
+          "sha256": "9606838180c0fd59915908cee95968c83784f531848618317043430c42d71c61"
+        }
+      ]
+    },
+    {
+      "name": "Kulturen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.kulturen.com/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/93473493",
+          "url": "https://www.openstreetmap.org/way/93473493"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kulturen",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kulturen",
+          "sha256": "04f7347565d59ef8c904df1b63aa2bd2e01e8feb3c73c9f12b1ca28b7bc29a25"
+        }
+      ]
+    },
+    {
+      "name": "Historiska museet",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.historiskamuseet.lu.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/39440935",
+          "url": "https://www.openstreetmap.org/way/39440935"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Historiska museet",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Historiska museet",
+          "sha256": "92c5fa673d164ebacc261c747c4e937a1481c56641f03e3771554a77c1ebccce"
+        }
+      ]
+    },
+    {
+      "name": "Skissernas Museum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://skissernasmuseum.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88300237",
+          "url": "https://www.openstreetmap.org/way/88300237"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Skissernas Museum",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Skissernas Museum",
+          "sha256": "1c46a5b461dff66db1d75cbaf7c3be60b82a6dbd4caa5a1bd47f00c115355f82"
+        }
+      ]
+    }
+  ]
+}
