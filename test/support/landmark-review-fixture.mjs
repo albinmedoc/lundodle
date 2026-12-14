@@ -64,7 +64,11 @@ export function landmarkReviewFixture(options = {}) {
   const root = mkdtempSync(join(tmpdir(), 'landmark-review-'));
   const controller = join(root, 'controller');
   const workspace = join(root, 'preview');
+  const revision = options.revision ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
   cpSync(join(ROOT, 'cities/lund'), join(controller, 'cities/lund'), { recursive: true });
+  for (const relative of ['city.json', 'bbox.json', 'learn/pending.json', 'editorial/landmark-review.json']) {
+    writeFileSync(join(controller, 'cities/lund', relative), execFileSync('git', ['show', `${revision}:cities/lund/${relative}`], { cwd: ROOT }));
+  }
   cpSync(join(ROOT, 'cities/released.json'), join(controller, 'cities/released.json'));
   mkdirSync(join(controller, 'dev'), { recursive: true });
   for (const file of ['landmark-review.html', 'landmark-review.js', 'landmark-review-model.js']) cpSync(join(ROOT, 'dev', file), join(controller, 'dev', file));
@@ -73,8 +77,9 @@ export function landmarkReviewFixture(options = {}) {
   mkdirSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular'), { recursive: true });
   const pending = JSON.parse(readFileSync(join(controller, 'cities/lund/learn/pending.json')));
   const city = JSON.parse(readFileSync(join(controller, 'cities/lund/city.json')));
+  const cityBbox = JSON.parse(readFileSync(join(controller, 'cities/lund/bbox.json'))).bbox;
   const quiz = { city: { id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates, cityName: city.cityName, domain: city.domain, repository: city.repository, storageNamespace: city.storageNamespace }, items: pending.landmarks.map(previewItem), decoys: [], made: {} };
-  const style = { version: 8, name: 'Lund', sources: { openmaptiles: { type: 'vector', url: 'pmtiles://map.pmtiles', bounds: [13, 55, 14, 56] } }, sprite: '/sprite/osm-liberty', glyphs: '/glyphs/{fontstack}/{range}.pbf', layers: [] };
+  const style = { version: 8, name: 'Lund', sources: { openmaptiles: { type: 'vector', url: 'pmtiles://map.pmtiles', bounds: [cityBbox.west, cityBbox.south, cityBbox.east, cityBbox.north] } }, sprite: '/sprite/osm-liberty', glyphs: '/glyphs/{fontstack}/{range}.pbf', layers: [] };
   writeFileSync(join(workspace, 'build/lund/data-quiz-all.json'), JSON.stringify(quiz));
   mkdirSync(join(workspace, 'build/lund/data'), { recursive: true });
   writeFileSync(join(workspace, 'build/lund/data/quiz-all.json'), JSON.stringify(quiz));
@@ -86,7 +91,6 @@ export function landmarkReviewFixture(options = {}) {
   writeFileSync(join(workspace, 'build/lund/site/sprite/osm-liberty.json'), '{}');
   writeFileSync(join(workspace, 'build/lund/site/sprite/osm-liberty.png'), 'png');
   writeFileSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular/0-255.pbf'), 'glyph');
-  const revision = options.revision ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
   writeFileSync(join(workspace, '.lundodle-unreleased-preview.json'), JSON.stringify({ version: 1, city: 'lund', workspace, controllerRevision: revision, mode: 'unreleased-local-preview' }));
   return { root, controller, workspace, pending, quiz, style };
 }

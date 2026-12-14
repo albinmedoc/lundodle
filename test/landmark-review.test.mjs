@@ -18,8 +18,6 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '..');
 const CLI = join(ROOT, 'scripts/landmark-review.mjs');
-const PENDING = join(ROOT, 'cities/lund/learn/pending.json');
-const PROVENANCE = join(ROOT, 'cities/lund/editorial/landmark-review.json');
 const NAMES = ['Lunds domkyrka', 'Stortorget', 'Clemenstorget', 'Bantorget', 'Lundagård', 'Stadsparken', 'Botaniska trädgården', 'Kulturen', 'Historiska museet', 'Skissernas Museum'];
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -63,7 +61,32 @@ test('composes the first ten pending landmarks in repository order with exact le
     assert.equal(JSON.parse(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))).landmarks.every(({ verified }) => verified === false), true);
     assert.equal(payload.inputs.pendingSha256, sha256(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))));
     assert.equal(payload.inputs.provenanceSha256, sha256(readFileSync(join(f.controller, 'cities/lund/editorial/landmark-review.json'))));
+    assert.equal(payload.inputs.bboxSha256, sha256(readFileSync(join(f.controller, 'cities/lund/bbox.json'))));
   } finally { rmSync(f.root, { recursive: true }); }
+});
+
+test('captures bbox hash and coverage from one immutable byte snapshot', async () => {
+  const f = fixture();
+  const require = createRequire(import.meta.url);
+  const fs = require('node:fs');
+  const original = fs.readFileSync;
+  let bboxReads = 0;
+  fs.readFileSync = (path, ...args) => {
+    if (String(path) === join(f.controller, 'cities/lund/bbox.json')) bboxReads++;
+    return original(path, ...args);
+  };
+  syncBuiltinESMExports();
+  try {
+    const guarded = await import(`../scripts/lib/landmark-review.mts?bbox-snapshot=${Date.now()}`);
+    const payload = guarded.composeLandmarkReview({ root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 });
+    assert.equal(bboxReads, 1);
+    assert.equal(payload.inputs.bboxSha256, sha256(original(join(f.controller, 'cities/lund/bbox.json'))));
+    assert.deepEqual(payload.preview.coverageBounds, f.style.sources.openmaptiles.bounds);
+  } finally {
+    fs.readFileSync = original;
+    syncBuiltinESMExports();
+    rmSync(f.root, { recursive: true });
+  }
 });
 
 test('projects a path-free browser DTO and hashes each exact selected preview item', () => {
@@ -143,6 +166,13 @@ test('strictly validates pending points, preview geometry, and selected preview 
     assert.throws(() => composeLandmarkReview({ root: coverage.controller, city: 'lund', workspace: coverage.workspace, start: 1, limit: 10 }), /bounds|coverage|outside/i);
   } finally { rmSync(coverage.root, { recursive: true }); }
 
+  const staleBounds = fixture();
+  try {
+    staleBounds.style.sources.openmaptiles.bounds = [13.14, 55.67, 13.27, 55.75];
+    writeFileSync(join(staleBounds.workspace, 'build/lund/site/style.json'), JSON.stringify(staleBounds.style));
+    assert.throws(() => composeLandmarkReview({ root: staleBounds.controller, city: 'lund', workspace: staleBounds.workspace, start: 1, limit: 10 }), /bbox|bounds|stale/i);
+  } finally { rmSync(staleBounds.root, { recursive: true }); }
+
   const pending = fixture();
   try {
     const document = JSON.parse(readFileSync(join(pending.controller, 'cities/lund/learn/pending.json')));
@@ -152,16 +182,16 @@ test('strictly validates pending points, preview geometry, and selected preview 
   } finally { rmSync(pending.root, { recursive: true }); }
 });
 
-test('accepts an older marker only when its pending and provenance blobs match current bytes', () => {
+test('rejects an older preview marker when the current city bbox changed', () => {
   const old = '243eca0ddb38f050764c6d9a301908584d60c9b3';
   const available = spawnSync('git', ['cat-file', '-e', `${old}^{commit}`], { cwd: ROOT }).status === 0;
   if (!available) return;
   const f = fixture({ revision: old });
   try {
-    assert.doesNotThrow(() => composeLandmarkReview({ root: ROOT, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }));
-    const pending = JSON.parse(readFileSync(PENDING)); pending.landmarks[0].description += ' stale';
-    writeFileSync(join(f.controller, 'cities/lund/learn/pending.json'), JSON.stringify(pending));
-    assert.throws(() => composeLandmarkReview({ root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /revision|stale|bytes|hash/i);
+    const cityBlob = spawnSync('git', ['show', `${old}:cities/lund/city.json`], { cwd: ROOT });
+    assert.equal(cityBlob.status, 0);
+    assert.deepEqual(readFileSync(join(f.controller, 'cities/lund/city.json')), cityBlob.stdout);
+    assert.throws(() => composeLandmarkReview({ root: ROOT, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /bbox|revision|stale|bytes|hash/i);
   } finally { rmSync(f.root, { recursive: true }); }
 });
 
@@ -390,6 +420,7 @@ test('package command and content guide document the local evidence-only workflo
   for (const required of ['npm run review:landmarks -- --city lund', 'landmark-review.mjs validate', '--start 1 --limit 10', '127.0.0.1', 'localStorage', 'verified: true']) assert.ok(guide.includes(required), required);
   assert.match(guide, /does not|never|inte.*(?:write|skriv|ändra)/i);
   assert.match(guide, /preview coverage|förhandsvisningens täckning/i);
-  assert.match(guide, /Lund.*bbox.*preliminary|Lunds.*bbox.*preliminär/i);
-  assert.match(guide, /human.*content gate|mänsklig.*innehållsgrind/i);
+  assert.match(guide, /bbox\.json.*pinned review input/i);
+  assert.match(guide, /SHA-256/);
+  assert.match(guide, /older preview fail closed/i);
 });

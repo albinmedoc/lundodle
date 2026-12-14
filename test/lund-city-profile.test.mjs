@@ -239,10 +239,11 @@ function treeSnapshot(path) {
 test('Lund has exactly the first and second reviewed landmarks pending while all other city-shell content stays isolated', () => {
   const context = cityContext('lund');
   assert.deepEqual(context.config, identity);
-  assert.deepEqual(JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8')), {
+  const cityBbox = JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8'));
+  assert.deepEqual(cityBbox, {
     name: 'lund',
-    description: 'Lund med marginal; preliminär avgränsning för framtida innehåll, inte fastställd produktionsyta.',
-    bbox: { west: 13.12, south: 55.665, east: 13.28, north: 55.755 },
+    description: 'Fastställd cityyta för Lund med marginal runt nuvarande innehåll; används för kartklippning och innehållsvalidering.',
+    bbox: { west: 13.15, south: 55.675, east: 13.265, north: 55.745 },
   });
   assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
   assert.equal(existsSync(context.cityPath('wrangler.jsonc')), false);
@@ -264,6 +265,10 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   }
 
   const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
+  for (const landmark of pending.landmarks) {
+    assert.ok(landmark.lon >= cityBbox.bbox.west && landmark.lon <= cityBbox.bbox.east, `${landmark.name} longitude`);
+    assert.ok(landmark.lat >= cityBbox.bbox.south && landmark.lat <= cityBbox.bbox.north, `${landmark.name} latitude`);
+  }
   assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
   assert.deepEqual(pending.areas, []);
   assert.deepEqual(pending.streets, []);
