@@ -45,7 +45,13 @@ test('the source move preserves every exact tracked base mapping', () => {
     const before = execFileSync('git', ['show', `${BASE}:${file}`]);
     const expected = file === 'types/builder.ts'
       ? Buffer.from(before.toString().replace('../bygg/handmade.mts', '../day-builder/handmade.mts'))
-      : before;
+      : file === 'bygg/layers.ts'
+        ? Buffer.from(before.toString()
+          .replace("import { BROKEN, COLOR, FAINT, INK, PAPER, POINTED, POOL_COLOR, WHITE } from '/bygg/names.ts';", "import { BROKEN, COLOR, FAINT, INK, PAPER, POINTED, POOL_COLOR, WHITE } from '/bygg/names.ts';\nimport { builderCenter } from '/bygg/style-metadata.ts';")
+          .replace('center: [13.0, 55.59],', 'center: builderCenter(style),'))
+        : file === 'types/city.ts'
+          ? Buffer.from(before.toString().replace('    maxZoom: number;\n', '    maxZoom: number;\n    builderCenter: [number, number];\n'))
+          : before;
     assert.deepEqual(readFileSync(mapped), expected, mapped);
   }
 });

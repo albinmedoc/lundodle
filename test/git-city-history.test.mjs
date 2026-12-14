@@ -101,3 +101,48 @@ test('Malmö legacy fallback does not expose legacy files to another city', () =
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('city history ignores only the exact builder-center schema addition', () => {
+  const root = mkdtempSync(join(tmpdir(), 'git-city-builder-center-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    execFileSync('git', ['config', 'user.email', 'test@example.test'], { cwd: root });
+    execFileSync('git', ['config', 'user.name', 'Test'], { cwd: root });
+    mkdirSync(join(root, 'cities/fixture'), { recursive: true });
+    const current = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
+    const profile = { ...current, id: 'fixture', seedNamespace: 'fixture', storageNamespace: 'fixturedle', domain: 'fixture.example', repository: 'owner/fixture' };
+    const file = join(root, 'cities/fixture/city.json');
+    const write = (value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+    const commit = (message) => {
+      execFileSync('git', ['add', 'cities/fixture/city.json'], { cwd: root });
+      execFileSync('git', ['commit', '-qm', message], { cwd: root });
+      return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    };
+    const { builderCenter, ...legacyMap } = profile.map;
+    write({ ...profile, map: legacyMap });
+    const legacy = commit('legacy map schema');
+    write(profile);
+    const context = cityContext('fixture', root);
+    assert.deepEqual(gitDataChanges(context, legacy), []);
+
+    write({ ...profile, map: { ...profile.map, builderCenter: ['13.2', 55.71] } });
+    assert.deepEqual(gitDataChanges(context, legacy), ['cities/fixture/city.json']);
+    write({ ...profile, productName: 'Changed product' });
+    assert.deepEqual(gitDataChanges(context, legacy), ['cities/fixture/city.json']);
+    write(profile);
+    const migrated = commit('builder center migration');
+
+    write({ ...profile, map: { ...profile.map, builderCenter: [13.21, 55.72] } });
+    assert.deepEqual(gitDataChanges(context, migrated), ['cities/fixture/city.json']);
+
+    write({ ...profile, map: { ...legacyMap, unexpected: true } });
+    const extraMap = commit('extra map shape');
+    write(profile);
+    assert.deepEqual(gitDataChanges(context, extraMap), ['cities/fixture/city.json']);
+
+    write({ ...profile, map: null });
+    assert.deepEqual(gitDataChanges(context, migrated), ['cities/fixture/city.json']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

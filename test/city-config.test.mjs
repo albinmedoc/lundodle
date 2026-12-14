@@ -12,7 +12,7 @@ import { assertQuizCity, quizCity } from '../scripts/lib/quiz.mts';
 const valid = {
   id: 'test', productName: 'Testdle', cityName: 'Teststad', domain: 'test.example', repository: 'owner/repo', storageNamespace: 'testdle', locale: 'sv-SE', seedNamespace: 'test', ogImageAlt: 'Teststad från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-  map: { minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16, builderCenter: [13, 55.6] },
   features: { handmadeDays: true },
 };
 const game = ({ id = 'test', productName = 'Testdle', seedNamespace = 'test', dates = valid.dates } = {}) => ({ id, productName, seedNamespace, dates });
@@ -38,7 +38,7 @@ test('Malmö has a validated city profile and current path roots', () => {
     seedNamespace: 'malmo',
     ogImageAlt: 'Turning Torso, vitt mot blått',
     dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-    map: { minZoom: 6, maxZoom: 16 },
+    map: { minZoom: 6, maxZoom: 16, builderCenter: [13, 55.59] },
     features: { handmadeDays: true },
   });
   assert.equal(city.root, resolve('.'));
@@ -379,6 +379,25 @@ test('city profiles reject invalid map zoom ranges', () => {
   for (const map of cases) {
     const city = configured({ ...valid, map: { ...valid.map, ...map } });
     try { assert.throws(city.load, /map zoom/); } finally { city.remove(); }
+  }
+});
+
+test('city profiles require a finite in-range builder center pair', () => {
+  const cases = [
+    [undefined, /map.builderCenter/],
+    [null, /longitude-latitude pair/],
+    [[13], /longitude-latitude pair/],
+    [[13, 55.6, 1], /longitude-latitude pair/],
+    [['13', 55.6], /longitude.*finite number/],
+    [[13, Number.NaN], /latitude.*finite number/],
+    [[-180.01, 55.6], /longitude.*between -180 and 180/],
+    [[180.01, 55.6], /longitude.*between -180 and 180/],
+    [[13, -90.01], /latitude.*between -90 and 90/],
+    [[13, 90.01], /latitude.*between -90 and 90/],
+  ];
+  for (const [builderCenter, message] of cases) {
+    const city = configured({ ...valid, map: { ...valid.map, builderCenter } });
+    try { assert.throws(city.load, message); } finally { city.remove(); }
   }
 });
 

@@ -25,6 +25,7 @@ export type CityConfig = RuntimeCityConfig & {
   map: {
     minZoom: number;
     maxZoom: number;
+    builderCenter: [number, number];
   };
   features: {
     handmadeDays: boolean;

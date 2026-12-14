@@ -10,7 +10,7 @@ import { mountsFor } from '../scripts/lib/site.mts';
 
 const profile = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
 
-function rootWith({ map = { minZoom: 7, maxZoom: 17 }, bbox = {
+function rootWith({ map = { minZoom: 7, maxZoom: 17, builderCenter: [13.2, 55.71] }, bbox = {
   name: 'fixture',
   description: 'Map configuration fixture.',
   bbox: { west: 12.8, south: 55.49, east: 13.16, north: 55.66 },
@@ -37,7 +37,7 @@ test('city map configuration rejects the obsolete filename and keeps fixed map p
   const root = rootWith();
   try {
     const context = cityContext('fixture', root);
-    assert.deepEqual(context.config.map, { minZoom: 7, maxZoom: 17 });
+    assert.deepEqual(context.config.map, { minZoom: 7, maxZoom: 17, builderCenter: [13.2, 55.71] });
     assert.equal(context.cachePath('map.pmtiles'), join(root, '.cache/fixture/map.pmtiles'));
     assert.equal(mapAssets(context).map, '.cache/fixture/map.pmtiles');
     assert.deepEqual(mountsFor(context).find(({ url }) => url === '/map.pmtiles'), {
@@ -51,6 +51,37 @@ test('city map configuration rejects the obsolete filename and keeps fixed map p
     assert.throws(() => cityContext('fixture', root), /unknown field: map\.file/);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('city profiles preserve the exact Malmö builder center and own the Lund center', () => {
+  assert.deepEqual(cityContext('malmo').config.map.builderCenter, [13.0, 55.59]);
+  assert.deepEqual(cityContext('lund').config.map.builderCenter, [13.2, 55.71]);
+});
+
+test('city map configuration rejects missing or malformed builder centers', () => {
+  const cases = [
+    [undefined, /missing field: map\.builderCenter/],
+    [null, /map\.builderCenter must be a longitude-latitude pair/],
+    [[13.2], /map\.builderCenter must be a longitude-latitude pair/],
+    [[13.2, 55.71, 12], /map\.builderCenter must be a longitude-latitude pair/],
+    [['13.2', 55.71], /map\.builderCenter longitude must be a finite number/],
+    [[13.2, Number.POSITIVE_INFINITY], /map\.builderCenter latitude must be a finite number/],
+    [[-180.0001, 55.71], /map\.builderCenter longitude must be between -180 and 180/],
+    [[13.2, 90.0001], /map\.builderCenter latitude must be between -90 and 90/],
+  ];
+  for (const [builderCenter, problem] of cases) {
+    const root = rootWith();
+    try {
+      const file = join(root, 'cities/fixture/city.json');
+      const city = JSON.parse(readFileSync(file, 'utf8'));
+      if (builderCenter === undefined) delete city.map.builderCenter;
+      else city.map.builderCenter = builderCenter;
+      writeFileSync(file, JSON.stringify(city));
+      assert.throws(() => cityContext('fixture', root), problem);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   }
 });
 
@@ -145,10 +176,12 @@ test('style source uses city zooms and the fixed public PMTiles URL', () => {
     const out = join(root, 'style');
     const run = spawnSync(process.execPath, [resolve('scripts/build-style.mjs'), '--city', 'fixture', '--city-root', root, '--out', out], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stdout + run.stderr);
-    const source = JSON.parse(readFileSync(join(out, 'style.json'), 'utf8')).sources.openmaptiles;
+    const style = JSON.parse(readFileSync(join(out, 'style.json'), 'utf8'));
+    const source = style.sources.openmaptiles;
     assert.equal(source.minzoom, 7);
     assert.equal(source.maxzoom, 17);
     assert.equal(source.url, 'pmtiles://map.pmtiles');
+    assert.deepEqual(style.metadata['lundodle:builder-center'], [13.2, 55.71]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

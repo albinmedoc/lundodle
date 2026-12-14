@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { relative, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type { CityContext } from './city.mts';
 import { cityFileExists, readCityDir, readCityText } from './city.mts';
 
@@ -91,13 +92,46 @@ function baseFiles(context: CityContext, oid: string): string[] {
   return [...found];
 }
 
+function exactObject(value: unknown, fields: string[]): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+    && isDeepStrictEqual(Object.keys(value as Record<string, unknown>).sort(), fields.toSorted());
+}
+
+function validZooms(map: Record<string, unknown>): boolean {
+  return Number.isInteger(map.minZoom) && Number.isInteger(map.maxZoom)
+    && (map.minZoom as number) >= 0 && (map.maxZoom as number) <= 24 && (map.minZoom as number) <= (map.maxZoom as number);
+}
+
+function validCenter(value: unknown): boolean {
+  return Array.isArray(value) && value.length === 2
+    && value.every((coordinate) => typeof coordinate === 'number' && Number.isFinite(coordinate))
+    && value[0] >= -180 && value[0] <= 180 && value[1] >= -90 && value[1] <= 90;
+}
+
+function exactBuilderCenterMigration(before: string | null, now: string | null): boolean {
+  if (before === null || now === null) return false;
+  let base;
+  let current;
+  try {
+    base = JSON.parse(before);
+    current = JSON.parse(now);
+  } catch {
+    return false;
+  }
+  if (!exactObject(base, Object.keys(current ?? {})) || !exactObject(current, Object.keys(base))) return false;
+  if (!exactObject(base.map, ['minZoom', 'maxZoom']) || !exactObject(current.map, ['minZoom', 'maxZoom', 'builderCenter'])) return false;
+  if (!validZooms(base.map) || !validZooms(current.map) || !validCenter(current.map.builderCenter)) return false;
+  const map = { minZoom: current.map.minZoom, maxZoom: current.map.maxZoom };
+  return isDeepStrictEqual(base, { ...current, map });
+}
+
 export function gitDataChangesAtCommit(context: CityContext, oid: string): string[] {
   const files = new Set([...ROOTS.flatMap((root) => currentFiles(context, root)), ...baseFiles(context, oid)]);
   const changed: string[] = [];
   for (const cityRelative of [...files].sort()) {
     const before = gitCityTextAtCommit(context, oid, cityRelative);
     const now = cityFileExists(context, cityRelative) ? readCityText(context, cityRelative) : null;
-    if (before !== now) changed.push(selectedPath(context, cityRelative));
+    if (before !== now && !(cityRelative === 'city.json' && exactBuilderCenterMigration(before, now))) changed.push(selectedPath(context, cityRelative));
   }
   return changed;
 }

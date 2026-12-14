@@ -11,7 +11,7 @@ import { devMountsFor, mountsFor } from '../scripts/lib/site.mts';
 const fixture = {
   id: 'lund', productName: 'Lundödle', cityName: 'Lund', domain: 'lundodle.se', repository: 'owner/lundodle', storageNamespace: 'lundodle', locale: 'sv-SE', seedNamespace: 'lund', ogImageAlt: 'Lund från ovan',
   dates: { epoch: '2026-01-01', launch: '2026-10-10', spaced: '2026-10-21' },
-  map: { minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16, builderCenter: [13.2, 55.71] },
   features: { handmadeDays: true },
 };
 

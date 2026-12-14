@@ -2,6 +2,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { assertCitySourceContent } from './city-source-content.mts';
 import { cityContext, runtimeCityConfig } from './city.mts';
 import { validateDevAsset } from './map-asset-validation.mts';
@@ -305,8 +306,10 @@ function validateAssets(workspace: string, city: string): void {
 function validatePlayability(workspace: string, city: string): void {
   const context = cityContext(city, workspace);
   const selected = runtimeCityConfig(context.config);
+  const style = JSON.parse(readFileSync(context.buildPath('style.json'), 'utf8'));
   const normal = JSON.parse(readFileSync(context.buildPath('data/quiz.json'), 'utf8'));
   const all = JSON.parse(readFileSync(context.buildPath('data/quiz-all.json'), 'utf8'));
+  if (!isDeepStrictEqual(style?.metadata?.['lundodle:builder-center'], context.config.map.builderCenter)) throw new Error('preview builder center metadata does not match city profile');
   assertQuizCity(normal, selected);
   assertQuizCity(all, selected);
   if (!Array.isArray(normal.items) || normal.items.length === 0) throw new Error('preview normal quiz must contain items');
