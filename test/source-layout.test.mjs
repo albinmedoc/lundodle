@@ -51,7 +51,9 @@ test('the source move preserves every exact tracked base mapping', () => {
           .replace('center: [13.0, 55.59],', 'center: builderCenter(style),'))
         : file === 'types/city.ts'
           ? Buffer.from(before.toString().replace('    maxZoom: number;\n', '    maxZoom: number;\n    builderCenter: [number, number];\n'))
-          : before;
+          : file === 'types/data.ts'
+            ? Buffer.from(before.toString().replace('  branches?: Spot[],\n', '  branches?: Spot[],\n  outlineOnly?: boolean,\n'))
+            : before;
     assert.deepEqual(readFileSync(mapped), expected, mapped);
   }
 });
