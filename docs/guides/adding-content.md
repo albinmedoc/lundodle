@@ -135,6 +135,32 @@ For a pending landmark, `verified: true` is the manual promotion-ready state. Se
 
 Description merge, description fact-checking, landmark resolution and `join.mjs` never set `verified: true` automatically. Fact-checking a pending landmark resets the flag to `false` because changed prose or source must not preserve promotion readiness. `join.mjs` only enforces the flag. Identity, OSM and coordinate review may proceed before a usable selected-city map preview exists, but the pending landmark's flag must remain `false` until the complete checklist, including map inspection, is finished.
 
+#### Local landmark review and evidence
+
+Use the dedicated review server after building an isolated unreleased preview workspace. It binds only to `127.0.0.1`, accepts only GET/HEAD requests, and serves a purpose-built review payload plus the preview's local map assets. The browser never receives `city.json`, `learn/pending.json`, or the provenance ledger directly.
+
+```sh
+npm run review:landmarks -- --city lund \
+  --workspace /absolute/path/to/preview/workspace \
+  --start 1 --limit 10
+```
+
+The default batch is `--start 1 --limit 10`. For each record, inspect the identity source, OSM object, representative location, name/category, selected-city preview placement, description/provenance, and attribution. Choose approve, reject, or needs-investigation. Approval requires all seven checks. Reject and needs-investigation require a note and at least one failed check. The download remains disabled until the reviewer, date, and every record are valid.
+
+The style source bounds are **preview coverage evidence only**: they prove that the selected points and geometries fit inside the exact local map being reviewed. They do not approve or redefine product coverage. Lund's current `bbox.json` remains preliminary, this workflow does not make Lund promotion-ready, and final city-coverage approval remains a human/content gate in a separate reviewed change.
+
+Draft state is stored only in digest-keyed `localStorage`; it is not durable evidence. Download the completed JSON, then validate it read-only against the same current pending/provenance bytes and preview artifacts:
+
+```sh
+node scripts/landmark-review.mjs validate \
+  --city lund \
+  --workspace /absolute/path/to/preview/workspace \
+  --file /path/to/downloaded-evidence.json \
+  --start 1 --limit 10
+```
+
+Validation does not write city data. It prints the proposed city-owned destination under `cities/lund/editorial/landmark-review-evidence/`; move an accepted file there only in a separate reviewed editorial change. Evidence cannot contain a `verified` key and does not set `verified: true`. A separate controlled promotion step may change that flag only after the complete, current manual evidence is accepted.
+
 ### 4. Preview and promote
 
 ```sh
