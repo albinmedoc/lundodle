@@ -15,6 +15,11 @@
     main { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(25rem, 1fr); min-height: calc(100vh - 5.3rem); }
     #panel { padding: 1rem; overflow: auto; max-height: calc(100vh - 5.3rem); }
     #map { position: sticky; top: 0; min-height: calc(100vh - 5.3rem); background: #d8d5cf; }
+    #map-key { position: absolute; z-index: 1; left: .7rem; bottom: 1.8rem; padding: .45rem .6rem; border-radius: .35rem; background: #fffffff0; box-shadow: 0 1px 3px #0003; font-size: .85rem; }
+    #map-key span { display: inline-flex; align-items: center; gap: .3rem; margin-right: .7rem; }
+    .geometry-key, .point-key { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; }
+    .geometry-key { background: #6f1d2c59; border: 2px solid #6f1d2c; }
+    .point-key { background: #ffbd2e; border: 2px solid #111; }
     .meta, article { background: white; border: 1px solid #d5cec2; border-radius: .65rem; padding: 1rem; margin-bottom: .8rem; box-shadow: 0 1px 2px #0001; }
     .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
     label { display: block; font-weight: 650; }
@@ -41,7 +46,7 @@
 <body>
   <header>
     <h1>Manuell granskning av Lunds landmärken</h1>
-    <p>Lokalt, skrivskyddat underlag. Exporten är separat granskningsbevis och ändrar aldrig pending, proveniens eller <code>verified</code>.</p>
+    <p>Lokalt, skrivskyddat underlag. Kartans gränser visar bara förhandsvisningens täckning; slutlig stadstäckning är fortfarande en mänsklig innehållsgrind. Exporten ändrar aldrig pending, proveniens eller <code>verified</code>.</p>
   </header>
   <main>
     <section id="panel">
@@ -54,7 +59,7 @@
         <button id="export" disabled>Ladda ner granskningsbevis</button><span id="progress"></span>
       </footer>
     </section>
-    <div id="map" aria-label="Karta över valda landmärken"></div>
+    <div id="map" aria-label="Karta över valda landmärken"><div id="map-key"><span><i class="geometry-key"></i>Geometri</span><span><i class="point-key"></i>Representativ punkt</span></div></div>
   </main>
   <script src="/vendor/pmtiles.js"></script>
   <script type="module" src="/landmark-review.js"></script>

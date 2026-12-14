@@ -1,5 +1,5 @@
 import { Map, NavigationControl, addProtocol } from '/vendor/maplibre-gl.mjs';
-import { CHECK_LABELS, createDraft, decisionValid, exportReady, makeEvidence } from './landmark-review-model.js';
+import { CHECK_LABELS, createDraft, decisionValid, exportReady, makeEvidence, restoreDraft } from './landmark-review-model.js';
 
 const payload = await fetch('/api/review', { cache: 'no-store' }).then((response) => {
   if (!response.ok) throw new Error(`Underlaget kunde inte läsas (${response.status}).`);
@@ -17,9 +17,7 @@ let map;
 function restore() {
   try {
     const value = JSON.parse(localStorage.getItem(storageKey));
-    if (!value || value.decisions?.length !== payload.records.length) return null;
-    if (value.decisions.some((decision, index) => decision.name !== payload.records[index].name)) return null;
-    return value;
+    return restoreDraft(payload, value);
   } catch { return null; }
 }
 function save() {
@@ -53,9 +51,11 @@ function refresh() {
   }
 }
 function focusRecord(record) {
-  if (!map?.getSource('selected')) return;
+  if (!map?.getSource('selected-geometry') || !map.getSource('representative-point')) return;
   const feature = { type: 'Feature', geometry: record.preview.geometry, properties: { name: record.name } };
-  map.getSource('selected').setData({ type: 'FeatureCollection', features: [feature] });
+  const point = { type: 'Feature', geometry: { type: 'Point', coordinates: record.preview.point }, properties: { name: record.name } };
+  map.getSource('selected-geometry').setData({ type: 'FeatureCollection', features: [feature] });
+  map.getSource('representative-point').setData({ type: 'FeatureCollection', features: [point] });
   map.easeTo({ center: record.preview.point, zoom: 16, duration: 0 });
 }
 
@@ -74,14 +74,20 @@ payload.records.forEach((record, index) => {
   const facts = document.createElement('div'); facts.className = 'facts';
   row(facts, 'Kategori', record.pending.category);
   row(facts, 'Koordinat', `${record.pending.lat}, ${record.pending.lon}`);
+  row(facts, 'Förhandsvisningspunkt', `${record.preview.point[1]}, ${record.preview.point[0]}`);
   row(facts, 'Beskrivning', record.pending.description);
-  row(facts, 'Proveniensdatum', record.provenance.access_date);
-  row(facts, 'Återanvändning', record.provenance.license_reuse_status);
+  row(facts, 'Proveniensdatum', record.provenance.accessDate);
+  row(facts, 'Återanvändning', record.provenance.reuseStatus);
+  row(facts, 'Återanvändningsgrund', record.provenance.reuseBasis);
+  row(facts, 'Attributionstext', record.provenance.attribution.text);
+  row(facts, 'Licens', record.provenance.attribution.license);
+  row(facts, 'Placering', record.provenance.attribution.placement);
+  row(facts, 'Redaktionellt beslut', record.provenance.editorialDecision);
   article.append(facts);
   const links = document.createElement('div'); links.className = 'links';
   link(links, 'Identitetskälla', record.pending.source);
   for (const id of record.pending.osm) link(links, `OSM ${id}`, `https://www.openstreetmap.org/${id}`);
-  link(links, 'OSM-attribution', record.provenance.odbl_attribution.url);
+  link(links, 'Attributionslänk', record.provenance.attribution.url);
   article.append(links);
   const checks = document.createElement('fieldset');
   const legend = document.createElement('legend'); legend.textContent = 'Sju kontroller'; checks.append(legend);
@@ -125,10 +131,12 @@ try {
   map = new Map({ container: 'map', style: '/style.json', center: payload.records[0].preview.point, zoom: 14, attributionControl: true });
   map.addControl(new NavigationControl(), 'top-right');
   map.on('load', () => {
-    map.addSource('selected', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ffbd2e', 'fill-opacity': .35 } });
-    map.addLayer({ id: 'selected-line', type: 'line', source: 'selected', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#6f1d2c', 'line-width': 4 } });
-    map.addLayer({ id: 'selected-point', type: 'circle', source: 'selected', paint: { 'circle-radius': 8, 'circle-color': '#6f1d2c', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    map.addSource('selected-geometry', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addSource('representative-point', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'selected-fill', type: 'fill', source: 'selected-geometry', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ffbd2e', 'fill-opacity': .35 } });
+    map.addLayer({ id: 'selected-line', type: 'line', source: 'selected-geometry', filter: ['!=', ['geometry-type'], 'Point'], paint: { 'line-color': '#6f1d2c', 'line-width': 4 } });
+    map.addLayer({ id: 'selected-geometry-point', type: 'circle', source: 'selected-geometry', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 10, 'circle-color': '#6f1d2c', 'circle-opacity': .35, 'circle-stroke-color': '#6f1d2c', 'circle-stroke-width': 3 } });
+    map.addLayer({ id: 'representative-point', type: 'circle', source: 'representative-point', paint: { 'circle-radius': 5, 'circle-color': '#ffbd2e', 'circle-stroke-color': '#111', 'circle-stroke-width': 2 } });
     focusRecord(payload.records[0]);
   });
 } catch (error) {

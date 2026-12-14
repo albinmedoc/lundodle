@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHECK_LABELS, createDraft, decisionValid, exportReady, makeEvidence } from '../dev/landmark-review-model.js';
+import { CHECK_LABELS, createDraft, decisionValid, exportReady, makeEvidence, restoreDraft } from '../dev/landmark-review-model.js';
 
 const checks = ['identity_source', 'osm_object', 'representative_location', 'name_and_category', 'preview_placement', 'description_and_provenance', 'attribution'];
 const payload = {
@@ -74,4 +74,38 @@ test('model creates the exact evidence envelope without a verified key', () => {
   assert.equal(JSON.stringify(evidence).includes('verified'), false);
   assert.notStrictEqual(evidence.decisions, draft.decisions);
   assert.deepEqual(evidence.decisions[0].evidenceRefs, payload.records[0].evidenceRefs);
+});
+
+test('draft restoration accepts only the exact safe model shape', () => {
+  const draft = createDraft(payload);
+  draft.reviewer = 'Albin';
+  draft.reviewDate = '2026-12-14';
+  approve(draft.decisions[0]);
+  assert.deepEqual(restoreDraft(payload, draft), draft);
+  assert.notStrictEqual(restoreDraft(payload, draft), draft);
+
+  const malformed = [
+    null,
+    [],
+    { reviewer: 'Albin', reviewDate: '2026-12-14', decisions: null },
+    { ...draft, reviewer: 7 },
+    { ...draft, extra: true },
+    { ...draft, decisions: draft.decisions.slice(0, 1) },
+    { ...draft, decisions: [{ ...draft.decisions[0], name: 'Wrong' }, draft.decisions[1]] },
+    { ...draft, decisions: [{ ...draft.decisions[0], checks: null }, draft.decisions[1]] },
+    { ...draft, decisions: [{ ...draft.decisions[0], notes: {} }, draft.decisions[1]] },
+    { ...draft, decisions: [{ ...draft.decisions[0], evidenceRefs: [] }, draft.decisions[1]] },
+  ];
+  for (const value of malformed) assert.equal(restoreDraft(payload, value), null);
+});
+
+test('model validation is total for malformed same-key storage values', () => {
+  for (const value of [null, {}, { status: 'approved' }, { status: 'approved', checks: null, notes: '' }]) {
+    assert.doesNotThrow(() => decisionValid(value));
+    assert.equal(decisionValid(value), false);
+  }
+  for (const value of [null, {}, { reviewer: {}, reviewDate: [], decisions: {} }]) {
+    assert.doesNotThrow(() => exportReady(value));
+    assert.equal(exportReady(value), false);
+  }
 });

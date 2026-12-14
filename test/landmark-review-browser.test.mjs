@@ -51,6 +51,10 @@ test('browser reviews the first ten Lund landmarks locally and downloads evidenc
   assert.deepEqual(await page.locator('[data-record-name]').evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/^\d+\.\s*/, ''))), ['Lunds domkyrka', 'Stortorget', 'Clemenstorget', 'Bantorget', 'Lundagård', 'Stadsparken', 'Botaniska trädgården', 'Kulturen', 'Historiska museet', 'Skissernas Museum']);
   assert.equal(await page.locator('#export').isDisabled(), true);
   assert.equal(await page.locator('#map canvas').count() > 0, true);
+  const firstFacts = await page.locator('[data-record-index="0"] .facts').innerText();
+  for (const text of ['Koordinat', 'Förhandsvisningspunkt', 'Attributionstext', 'Licens', 'Placering']) assert.match(firstFacts, new RegExp(text));
+  assert.equal(await page.locator('[data-record-index="0"] .links a').filter({ hasText: 'Attributionslänk' }).count(), 1);
+  assert.match(await page.locator('#map-key').innerText(), /Geometri.*Representativ punkt/s);
   assert.equal(requests.every((url) => new URL(url).origin === base), true, requests.join('\n'));
   assert.equal(requests.some((url) => /city\.json|pending\.json|landmark-review\.json|quiz-all\.json/.test(url)), false, requests.join('\n'));
 
@@ -75,6 +79,17 @@ test('browser reviews the first ten Lund landmarks locally and downloads evidenc
   assert.equal(await page.locator('[data-record-index="0"] input[value=rejected]').isChecked(), true);
   assert.equal(await page.locator('[data-record-index="0"] textarea').inputValue(), 'Identitetskällan behöver följas upp.');
   assert.equal(await page.locator('#export').isEnabled(), true);
+  await page.evaluate((storageKey) => localStorage.setItem(storageKey, JSON.stringify({ reviewer: {}, reviewDate: [], decisions: [{ checks: null }] })), key);
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#reviewer').inputValue(), '');
+  assert.equal(await page.locator('#export').isDisabled(), true);
+  await page.locator('#reviewer').fill('Albin');
+  await page.locator('#review-date').fill('2026-12-14');
+  for (let index = 0; index < 10; index++) {
+    const checkboxes = page.locator(`[data-record-index="${index}"] input[type=checkbox]`);
+    for (let check = 0; check < 7; check++) await checkboxes.nth(check).check();
+    await page.locator(`[data-record-index="${index}"] input[value=approved]`).check();
+  }
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#export').click();
   const download = await downloadPromise;

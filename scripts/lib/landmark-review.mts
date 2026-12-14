@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { closeSync, createReadStream, lstatSync, openSync, readFileSync, readSync, realpathSync, statSync, type Stats } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { spawnSync } from 'node:child_process';
 import { extname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
@@ -18,6 +18,7 @@ const PROVENANCE_FIELDS = ['name', 'source_urls', 'access_date', 'identity_sourc
 const COORDINATE_FIELDS = ['provider', 'query_url', 'osm_element_url', 'osm_id', 'returned_lat', 'returned_lon', 'method'];
 const REVIEW_FIELDS = ['version', 'city', 'batch', 'reviewer', 'reviewDate', 'inputs', 'preview', 'decisions'];
 const DECISION_FIELDS = ['name', 'status', 'checks', 'notes', 'evidenceRefs'];
+const PREVIEW_FIELDS = ['name', 'kind', 'category', 'osm', 'point', 'geometry', 'about', 'source'];
 
 export const CHECK_IDS = [
   'identity_source',
@@ -60,6 +61,15 @@ function finite(value: unknown, label: string): number {
   return value;
 }
 function sha(bytes: string | Buffer): string { return createHash('sha256').update(bytes).digest('hex'); }
+function shaFile(path: string): string {
+  const hash = createHash('sha256');
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const descriptor = openSync(path, 'r');
+  try {
+    for (let count = readSync(descriptor, buffer, 0, buffer.length, null); count > 0; count = readSync(descriptor, buffer, 0, buffer.length, null)) hash.update(buffer.subarray(0, count));
+  } finally { closeSync(descriptor); }
+  return hash.digest('hex');
+}
 function readJson(path: string, label: string): any {
   try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return fail(`${label} must be valid JSON`); }
 }
@@ -95,12 +105,69 @@ function noVerified(value: unknown, path = 'evidence'): void {
   else for (const [key, item] of Object.entries(value)) noVerified(item, `${path}.${key}`);
 }
 
+type Bounds = [number, number, number, number];
+type Position = [number, number];
+
+function longitude(value: unknown, label: string): number {
+  const number = finite(value, label);
+  if (number < -180 || number > 180) fail(`${label} longitude is outside range`);
+  return number;
+}
+function latitude(value: unknown, label: string): number {
+  const number = finite(value, label);
+  if (number < -90 || number > 90) fail(`${label} latitude is outside range`);
+  return number;
+}
+function previewBounds(value: unknown): Bounds {
+  if (!Array.isArray(value) || value.length !== 4) fail('preview style source bounds must contain west, south, east, north');
+  const bounds: Bounds = [longitude(value[0], 'preview bounds west'), latitude(value[1], 'preview bounds south'), longitude(value[2], 'preview bounds east'), latitude(value[3], 'preview bounds north')];
+  if (bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) fail('preview style source bounds are invalid');
+  return bounds;
+}
+function position(value: unknown, label: string, bounds?: Bounds): Position {
+  if (!Array.isArray(value) || value.length !== 2) fail(`${label} must be a longitude/latitude pair`);
+  const result: Position = [longitude(value[0], `${label}[0]`), latitude(value[1], `${label}[1]`)];
+  if (bounds && (result[0] < bounds[0] || result[0] > bounds[2] || result[1] < bounds[1] || result[1] > bounds[3])) fail(`${label} is outside preview coverage bounds`);
+  return result;
+}
+function positions(value: unknown, label: string, minimum: number, bounds: Bounds): Position[] {
+  if (!Array.isArray(value) || value.length < minimum) fail(`${label} must contain at least ${minimum} positions`);
+  return value.map((entry, index) => position(entry, `${label}[${index}]`, bounds));
+}
+function line(value: unknown, label: string, bounds: Bounds): Position[] { return positions(value, label, 2, bounds); }
+function ring(value: unknown, label: string, bounds: Bounds): Position[] {
+  const result = positions(value, label, 4, bounds);
+  if (!isDeepStrictEqual(result[0], result[result.length - 1])) fail(`${label} polygon ring must be closed`);
+  return result;
+}
+function polygon(value: unknown, label: string, bounds: Bounds): Position[][] {
+  if (!Array.isArray(value) || value.length === 0) fail(`${label} polygon must contain at least one ring`);
+  return value.map((entry, index) => ring(entry, `${label}[${index}]`, bounds));
+}
+function geometry(value: unknown, label: string, bounds: Bounds): JsonObject {
+  const found = exact(value, label, ['type', 'coordinates']);
+  const type = string(found.type, `${label}.type`);
+  let coordinates;
+  if (type === 'Point') coordinates = position(found.coordinates, `${label}.coordinates`, bounds);
+  else if (type === 'MultiPoint') coordinates = positions(found.coordinates, `${label}.coordinates`, 1, bounds);
+  else if (type === 'LineString') coordinates = line(found.coordinates, `${label}.coordinates`, bounds);
+  else if (type === 'MultiLineString') {
+    if (!Array.isArray(found.coordinates) || found.coordinates.length === 0) fail(`${label}.coordinates must contain at least one line`);
+    coordinates = found.coordinates.map((entry: unknown, index: number) => line(entry, `${label}.coordinates[${index}]`, bounds));
+  } else if (type === 'Polygon') coordinates = polygon(found.coordinates, `${label}.coordinates`, bounds);
+  else if (type === 'MultiPolygon') {
+    if (!Array.isArray(found.coordinates) || found.coordinates.length === 0) fail(`${label}.coordinates must contain at least one polygon`);
+    coordinates = found.coordinates.map((entry: unknown, index: number) => polygon(entry, `${label}.coordinates[${index}]`, bounds));
+  } else fail(`${label}.type is not an accepted geometry type`);
+  return { type, coordinates };
+}
+
 function pendingLandmark(value: unknown, index: number): JsonObject {
   const item = exact(value, `pending.landmarks[${index}]`, PENDING_FIELDS);
   string(item.name, `pending.landmarks[${index}].name`);
   string(item.category, `${item.name}.category`);
   if (!Array.isArray(item.osm) || item.osm.length === 0 || item.osm.some((id: unknown) => typeof id !== 'string' || !OSM.test(id))) fail(`${item.name}.osm is invalid`);
-  finite(item.lat, `${item.name}.lat`); finite(item.lon, `${item.name}.lon`);
+  latitude(item.lat, `${item.name}.lat`); longitude(item.lon, `${item.name}.lon`);
   string(item.description, `${item.name}.description`); url(item.source, `${item.name}.source`);
   if (item.verified !== false) fail(`${item.name} must remain verified false for review`);
   return item;
@@ -158,44 +225,72 @@ function marker(workspace: string, city: string, pendingBytes: Buffer, provenanc
   const prefix = relative(REPOSITORY, cityContext(city, REPOSITORY).cityRoot).split(sep).join('/');
   if (!gitBlob(value.controllerRevision, `${prefix}/learn/pending.json`).equals(pendingBytes)) fail('preview marker revision pending bytes are stale');
   if (!gitBlob(value.controllerRevision, `${prefix}/editorial/landmark-review.json`).equals(provenanceBytes)) fail('preview marker revision provenance bytes are stale');
-  return value;
+  return { city: value.city, controllerRevision: value.controllerRevision, mode: value.mode };
 }
-function previewItem(item: JsonObject, landmark: JsonObject): void {
+function previewItem(item: JsonObject, landmark: JsonObject, bounds: Bounds): JsonObject {
   if (item.kind !== 'landmark') fail(`${landmark.name} preview kind mismatch`);
   if (item.name !== landmark.name || item.category !== landmark.category) fail(`${landmark.name} preview name/category mismatch`);
+  string(item.label, `${landmark.name} preview label`);
   if (!isDeepStrictEqual(item.osm, landmark.osm)) fail(`${landmark.name} preview OSM mismatch`);
   if (item.about !== landmark.description) fail(`${landmark.name} preview description mismatch`);
   if (item.source !== landmark.source) fail(`${landmark.name} preview source mismatch`);
+  position([landmark.lon, landmark.lat], `${landmark.name} pending point`, bounds);
   const expected = [Number(landmark.lon.toFixed(5)), Number(landmark.lat.toFixed(5))];
   if (!isDeepStrictEqual(item.point, expected)) fail(`${landmark.name} preview coordinate point mismatch`);
-  if (!item.geometry || typeof item.geometry !== 'object') fail(`${landmark.name} preview geometry is missing`);
+  const projection = {
+    name: item.name,
+    kind: item.kind,
+    category: item.category,
+    osm: [...item.osm],
+    point: position(item.point, `${landmark.name} preview point`, bounds),
+    geometry: geometry(item.geometry, `${landmark.name} preview geometry`, bounds),
+    about: item.about,
+    source: item.source,
+  };
+  exact(projection, `${landmark.name} preview projection`, PREVIEW_FIELDS);
+  return projection;
 }
 function artifacts(workspace: string, context: ReturnType<typeof cityContext>, pending: JsonObject[]): { preview: JsonObject, items: JsonObject[] } {
   const site = resolve(workspace, `build/${context.config.id}/site`);
   const quizFile = regular(resolve(workspace, `build/${context.config.id}/data/quiz-all.json`), 'preview all-content quiz');
   const styleFile = regular(join(site, 'style.json'), 'preview style');
   const mapFile = regular(join(site, 'map.pmtiles'), 'preview map');
-  const quizBytes = readFileSync(quizFile); const styleBytes = readFileSync(styleFile); const mapBytes = readFileSync(mapFile);
+  const quizBytes = readFileSync(quizFile); const styleBytes = readFileSync(styleFile);
   const quiz = JSON.parse(quizBytes.toString());
   assertQuizCity(quiz, runtimeCityConfig(context.config));
   if (!Array.isArray(quiz.items)) fail('preview quiz items must be an array');
+  const style = JSON.parse(styleBytes.toString());
+  if (style?.name !== context.config.cityName || style?.sources?.openmaptiles?.url !== 'pmtiles://map.pmtiles') fail('preview style city/map identity mismatch');
+  const bounds = previewBounds(style.sources.openmaptiles.bounds);
   const items = pending.map((landmark) => {
     const matches = quiz.items.filter((item: JsonObject) => item?.name === landmark.name);
     if (matches.length !== 1) fail(`${landmark.name} preview item must be unique`);
-    previewItem(matches[0], landmark);
-    return matches[0];
+    return previewItem(matches[0], landmark, bounds);
   });
-  const style = JSON.parse(styleBytes.toString());
-  if (style?.name !== context.config.cityName || style?.sources?.openmaptiles?.url !== 'pmtiles://map.pmtiles') fail('preview style city/map identity mismatch');
-  return { preview: { artifacts: { quizSha256: sha(quizBytes), styleSha256: sha(styleBytes), mapSha256: sha(mapBytes) } }, items };
+  return { preview: { coverageBounds: bounds, artifacts: { quizSha256: sha(quizBytes), styleSha256: sha(styleBytes), mapSha256: shaFile(mapFile) } }, items };
 }
-function evidenceRefs(item: JsonObject, proof: JsonObject): JsonObject[] {
+function evidenceRefs(item: JsonObject, preview: JsonObject, proof: JsonObject): JsonObject[] {
   return [
     { type: 'identity-source', url: proof.identity_source.url },
     ...item.osm.map((id: string) => ({ type: 'osm-object', id, url: `https://www.openstreetmap.org/${id}` })),
     { type: 'provenance-record', name: proof.name, accessDate: proof.access_date },
-    { type: 'preview-item', name: item.name },
+    { type: 'preview-item', name: item.name, sha256: sha(JSON.stringify(preview)) },
   ];
+}
+
+function provenanceDto(proof: JsonObject): JsonObject {
+  return {
+    accessDate: proof.access_date,
+    reuseStatus: proof.license_reuse_status,
+    reuseBasis: proof.license_reuse_basis,
+    attribution: {
+      text: proof.odbl_attribution.text,
+      license: proof.odbl_attribution.license,
+      url: proof.odbl_attribution.url,
+      placement: proof.attribution_placement,
+    },
+    editorialDecision: proof.editorial_decision,
+  };
 }
 
 export function composeLandmarkReview(options: ComposeOptions): JsonObject {
@@ -213,7 +308,7 @@ export function composeLandmarkReview(options: ComposeOptions): JsonObject {
   const records = selectedPending.map((item, index) => {
     const proof = selectedProof[index]; const preview = generated.items[start - 1 + index];
     const { verified: _verified, ...safePending } = item;
-    return { name: item.name, pending: safePending, provenance: proof, preview, evidenceRefs: evidenceRefs(item, proof) };
+    return { name: item.name, pending: safePending, provenance: provenanceDto(proof), preview, evidenceRefs: evidenceRefs(item, preview, proof) };
   });
   const payload: JsonObject = {
     version: 1,
@@ -271,6 +366,8 @@ export function validateEvidence(payload: JsonObject, evidenceValue: unknown): J
     validateChecks(decision.checks, decision.status, decision.name);
     if (typeof decision.notes !== 'string') fail(`${decision.name} notes must be a string`);
     if (decision.status !== 'approved' && !decision.notes.trim()) fail(`${decision.name} notes are required`);
+    const previewReference = expected.evidenceRefs.find((reference: JsonObject) => reference.type === 'preview-item');
+    if (!previewReference || previewReference.sha256 !== sha(JSON.stringify(exact(expected.preview, `${decision.name} preview projection`, PREVIEW_FIELDS)))) fail(`${decision.name} preview item hash is stale`);
     if (!isDeepStrictEqual(decision.evidenceRefs, expected.evidenceRefs)) fail(`${decision.name} evidence references are invalid`);
   });
   return evidence;
@@ -298,39 +395,96 @@ function send(req: any, res: any, body: Buffer, type: string, range = false): vo
   res.writeHead(200, headers); res.end(req.method === 'HEAD' ? undefined : body);
 }
 function notFound(res: any): void { res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain; charset=utf-8' }); res.end('404\n'); }
-function allowedFile(base: string, relativePath: string): string | null {
+type DirectoryPin = { path: string, dev: number | bigint, ino: number | bigint };
+function safeExisting(path: string, label: string, directory: boolean): Stats {
+  const absolute = resolve(path);
+  let current = parse(absolute).root;
+  const parts = relative(current, absolute).split(sep).filter(Boolean);
+  for (let index = 0; index < parts.length; index++) {
+    current = resolve(current, parts[index]);
+    let stat: Stats;
+    try { stat = lstatSync(current); } catch { fail(`${label} is missing`); }
+    if (stat.isSymbolicLink()) fail(`${label} contains a symlink component`);
+    if (index < parts.length - 1 && !stat.isDirectory()) fail(`${label} contains a non-directory component`);
+  }
+  const stat = lstatSync(absolute);
+  if (directory ? !stat.isDirectory() : !stat.isFile()) fail(`${label} has the wrong filesystem type`);
+  return stat;
+}
+function pinDirectory(path: string, label: string): DirectoryPin {
+  const absolute = resolve(path); const stat = safeExisting(absolute, label, true);
+  return { path: absolute, dev: stat.dev, ino: stat.ino };
+}
+function pinCurrent(pin: DirectoryPin): boolean {
+  try {
+    const stat = lstatSync(pin.path);
+    return stat.isDirectory() && !stat.isSymbolicLink() && stat.dev === pin.dev && stat.ino === pin.ino;
+  } catch { return false; }
+}
+function pinnedFile(pin: DirectoryPin, relativePath: string): string | null {
+  if (!pinCurrent(pin)) return null;
   let decoded: string;
   try { decoded = decodeURIComponent(relativePath); } catch { return null; }
-  if (!decoded || decoded.includes('\\') || decoded.split('/').includes('..')) return null;
-  const file = resolve(base, decoded);
-  if (!file.startsWith(`${resolve(base)}${sep}`) || !existsSync(file)) return null;
-  const stat = lstatSync(file);
-  return stat.isFile() && !stat.isSymbolicLink() ? file : null;
+  const parts = decoded.split('/');
+  if (!decoded || decoded.includes('\\') || parts.some((part) => !part || part === '.' || part === '..')) return null;
+  let current = pin.path;
+  for (let index = 0; index < parts.length; index++) {
+    current = join(current, parts[index]);
+    let stat;
+    try { stat = lstatSync(current); } catch { return null; }
+    if (stat.isSymbolicLink()) return null;
+    if (index < parts.length - 1 ? !stat.isDirectory() : !stat.isFile()) return null;
+  }
+  return pinCurrent(pin) ? current : null;
+}
+function sendRangeFile(req: any, res: any, file: string, type: string): void {
+  let size: number;
+  try { size = statSync(file).size; } catch { return notFound(res); }
+  const headers: JsonObject = { ...SECURITY, 'content-type': type, 'accept-ranges': 'bytes' };
+  const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  let start = 0; let end = size - 1; let status = 200;
+  if (match) {
+    start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+    end = match[2] && match[1] ? Math.min(Number(match[2]), size - 1) : size - 1;
+    if (start >= size || end < start) { res.writeHead(416, { ...SECURITY, 'content-range': `bytes */${size}` }); res.end(); return; }
+    status = 206; headers['content-range'] = `bytes ${start}-${end}/${size}`;
+  }
+  headers['content-length'] = end - start + 1;
+  res.writeHead(status, headers);
+  if (req.method === 'HEAD') { res.end(); return; }
+  createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
 }
 
 export function createLandmarkReviewServer(options: { root?: string, workspace: string, payload: JsonObject }): Server {
   const root = resolve(options.root ?? REPOSITORY); const workspace = existingWorkspace(options.workspace);
   const site = resolve(workspace, `build/${options.payload.city.id}/site`);
-  const fixed = new Map<string, string>([
-    ['/', join(root, 'dev/landmark-review.html')],
-    ['/index.html', join(root, 'dev/landmark-review.html')],
-    ['/landmark-review.js', join(root, 'dev/landmark-review.js')],
-    ['/landmark-review-model.js', join(root, 'dev/landmark-review-model.js')],
-    ['/style.json', join(site, 'style.json')],
-    ['/map.pmtiles', join(site, 'map.pmtiles')],
+  const dev = pinDirectory(join(root, 'dev'), 'review UI directory');
+  const sitePin = pinDirectory(site, 'preview site directory');
+  const vendor = pinDirectory(join(site, 'vendor'), 'preview vendor directory');
+  const sprite = pinDirectory(join(site, 'sprite'), 'preview sprite directory');
+  const glyphs = pinDirectory(join(site, 'glyphs'), 'preview glyph directory');
+  const fixed = new Map<string, { pin: DirectoryPin, path: string }>([
+    ['/', { pin: dev, path: 'landmark-review.html' }],
+    ['/index.html', { pin: dev, path: 'landmark-review.html' }],
+    ['/landmark-review.js', { pin: dev, path: 'landmark-review.js' }],
+    ['/landmark-review-model.js', { pin: dev, path: 'landmark-review-model.js' }],
+    ['/style.json', { pin: sitePin, path: 'style.json' }],
+    ['/map.pmtiles', { pin: sitePin, path: 'map.pmtiles' }],
   ]);
   return createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.writeHead(405, { ...SECURITY, allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' }); res.end('405\n'); return; }
     let pathname: string;
     try { pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname; } catch { return notFound(res); }
     if (pathname === '/api/review') return send(req, res, Buffer.from(`${JSON.stringify(options.payload)}\n`), MIME['.json']);
-    let file = fixed.get(pathname) ?? null;
-    if (!file && pathname.startsWith('/vendor/')) file = allowedFile(join(site, 'vendor'), pathname.slice('/vendor/'.length));
-    if (!file && pathname.startsWith('/sprite/')) file = allowedFile(join(site, 'sprite'), pathname.slice('/sprite/'.length));
-    if (!file && pathname.startsWith('/glyphs/')) file = allowedFile(join(site, 'glyphs'), pathname.slice('/glyphs/'.length));
-    if (!file) return notFound(res);
-    try { regular(file, 'served asset'); } catch { return notFound(res); }
-    const body = readFileSync(file); send(req, res, body, MIME[extname(file)] ?? 'application/octet-stream', pathname === '/map.pmtiles');
+    const selected = fixed.get(pathname);
+    let pin = selected?.pin ?? null;
+    let file = selected ? pinnedFile(selected.pin, selected.path) : null;
+    if (!file && pathname.startsWith('/vendor/')) { pin = vendor; file = pinnedFile(vendor, pathname.slice('/vendor/'.length)); }
+    if (!file && pathname.startsWith('/sprite/')) { pin = sprite; file = pinnedFile(sprite, pathname.slice('/sprite/'.length)); }
+    if (!file && pathname.startsWith('/glyphs/')) { pin = glyphs; file = pinnedFile(glyphs, pathname.slice('/glyphs/'.length)); }
+    if (!file || !pin || !pinCurrent(pin)) return notFound(res);
+    if (pathname === '/map.pmtiles') return sendRangeFile(req, res, file, MIME['.pmtiles']);
+    try { return send(req, res, readFileSync(file), MIME[extname(file)] ?? 'application/octet-stream'); } catch { return notFound(res); }
   });
 }
 
