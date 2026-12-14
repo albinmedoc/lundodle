@@ -60,6 +60,17 @@ function finite(value: unknown, label: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${label} must be finite`);
   return value;
 }
+function bboxSnapshot(value: unknown): Bounds {
+  const document = exact(value, 'bbox', ['name', 'description', 'bbox']);
+  string(document.name, 'bbox.name');
+  string(document.description, 'bbox.description');
+  const bbox = exact(document.bbox, 'bbox.bbox', ['west', 'south', 'east', 'north']);
+  const bounds: Bounds = [finite(bbox.west, 'bbox.bbox.west'), finite(bbox.south, 'bbox.bbox.south'), finite(bbox.east, 'bbox.bbox.east'), finite(bbox.north, 'bbox.bbox.north')];
+  if (bounds[0] < -180 || bounds[2] > 180 || bounds[1] < -90 || bounds[3] > 90) fail('bbox coordinates are outside valid longitude/latitude ranges');
+  if (bounds[0] >= bounds[2]) fail('bbox.bbox.west must be less than bbox.bbox.east');
+  if (bounds[1] >= bounds[3]) fail('bbox.bbox.south must be less than bbox.bbox.north');
+  return bounds;
+}
 function sha(bytes: string | Buffer): string { return createHash('sha256').update(bytes).digest('hex'); }
 function shaFile(path: string): string {
   const hash = createHash('sha256');
@@ -191,11 +202,13 @@ function provenanceRecord(value: unknown, index: number): JsonObject {
   for (const field of ['license_reuse_status', 'license_reuse_basis', 'redistribution_mode', 'attribution_placement', 'editorial_decision']) string(item[field], `${item.name}.${field}`);
   return item;
 }
-function sources(root: string, city: string): { context: ReturnType<typeof cityContext>, pendingBytes: Buffer, provenanceBytes: Buffer, pending: JsonObject[], provenance: JsonObject[] } {
+function sources(root: string, city: string): { context: ReturnType<typeof cityContext>, bboxBytes: Buffer, bounds: Bounds, pendingBytes: Buffer, provenanceBytes: Buffer, pending: JsonObject[], provenance: JsonObject[] } {
   const context = cityContext(city, root);
+  const bboxFile = regular(context.cityPath('bbox.json'), 'city bbox');
   const pendingFile = regular(context.cityPath('learn/pending.json'), 'pending source');
   const provenanceFile = regular(context.cityPath('editorial/landmark-review.json'), 'provenance ledger');
-  const pendingBytes = readFileSync(pendingFile); const provenanceBytes = readFileSync(provenanceFile);
+  const bboxBytes = readFileSync(bboxFile); const pendingBytes = readFileSync(pendingFile); const provenanceBytes = readFileSync(provenanceFile);
+  const bounds = bboxSnapshot(JSON.parse(bboxBytes.toString()));
   const pendingDocument = exact(JSON.parse(pendingBytes.toString()), 'pending', ['areas', 'streets', 'bridges', 'landmarks']);
   for (const section of ['areas', 'streets', 'bridges']) if (!Array.isArray(pendingDocument[section]) || pendingDocument[section].length !== 0) fail(`pending ${section} must be empty for landmark review`);
   if (!Array.isArray(pendingDocument.landmarks)) fail('pending.landmarks must be an array');
@@ -211,7 +224,7 @@ function sources(root: string, city: string): { context: ReturnType<typeof cityC
     if (!item.osm.includes(proof.coordinate_source.osm_id)) fail(`${item.name} pending/provenance OSM mismatch`);
     if (item.lat !== proof.coordinate_source.returned_lat || item.lon !== proof.coordinate_source.returned_lon) fail(`${item.name} pending/provenance coordinate mismatch`);
   }
-  return { context, pendingBytes, provenanceBytes, pending, provenance };
+  return { context, bboxBytes, bounds, pendingBytes, provenanceBytes, pending, provenance };
 }
 
 function gitBlob(revision: string, path: string): Buffer {
@@ -219,10 +232,11 @@ function gitBlob(revision: string, path: string): Buffer {
   if (result.status !== 0 || !Buffer.isBuffer(result.stdout)) fail(`preview marker revision cannot provide ${path}`);
   return result.stdout;
 }
-function marker(workspace: string, city: string, pendingBytes: Buffer, provenanceBytes: Buffer): JsonObject {
+function marker(workspace: string, city: string, bboxBytes: Buffer, pendingBytes: Buffer, provenanceBytes: Buffer): JsonObject {
   const value = exact(readJson(regular(join(workspace, MARKER), 'preview marker'), 'preview marker'), 'preview marker', ['version', 'city', 'workspace', 'controllerRevision', 'mode']);
   if (value.version !== 1 || value.city !== city || value.workspace !== workspace || value.mode !== 'unreleased-local-preview' || !/^[0-9a-f]{40}$/.test(value.controllerRevision)) fail('preview marker identity is invalid');
   const prefix = relative(REPOSITORY, cityContext(city, REPOSITORY).cityRoot).split(sep).join('/');
+  if (!gitBlob(value.controllerRevision, `${prefix}/bbox.json`).equals(bboxBytes)) fail('preview marker revision bbox bytes are stale');
   if (!gitBlob(value.controllerRevision, `${prefix}/learn/pending.json`).equals(pendingBytes)) fail('preview marker revision pending bytes are stale');
   if (!gitBlob(value.controllerRevision, `${prefix}/editorial/landmark-review.json`).equals(provenanceBytes)) fail('preview marker revision provenance bytes are stale');
   return { city: value.city, controllerRevision: value.controllerRevision, mode: value.mode };
@@ -250,7 +264,7 @@ function previewItem(item: JsonObject, landmark: JsonObject, bounds: Bounds): Js
   exact(projection, `${landmark.name} preview projection`, PREVIEW_FIELDS);
   return projection;
 }
-function artifacts(workspace: string, context: ReturnType<typeof cityContext>, pending: JsonObject[]): { preview: JsonObject, items: JsonObject[] } {
+function artifacts(workspace: string, context: ReturnType<typeof cityContext>, pending: JsonObject[], expectedBounds: Bounds): { preview: JsonObject, items: JsonObject[] } {
   const site = resolve(workspace, `build/${context.config.id}/site`);
   const quizFile = regular(resolve(workspace, `build/${context.config.id}/data/quiz-all.json`), 'preview all-content quiz');
   const styleFile = regular(join(site, 'style.json'), 'preview style');
@@ -262,6 +276,7 @@ function artifacts(workspace: string, context: ReturnType<typeof cityContext>, p
   const style = JSON.parse(styleBytes.toString());
   if (style?.name !== context.config.cityName || style?.sources?.openmaptiles?.url !== 'pmtiles://map.pmtiles') fail('preview style city/map identity mismatch');
   const bounds = previewBounds(style.sources.openmaptiles.bounds);
+  if (!isDeepStrictEqual(bounds, expectedBounds)) fail('preview style bounds do not match the current city bbox');
   const items = pending.map((landmark) => {
     const matches = quiz.items.filter((item: JsonObject) => item?.name === landmark.name);
     if (matches.length !== 1) fail(`${landmark.name} preview item must be unique`);
@@ -301,8 +316,8 @@ export function composeLandmarkReview(options: ComposeOptions): JsonObject {
   if (!Number.isInteger(limit) || limit < 1) fail('--limit must be a positive integer');
   const input = sources(root, options.city);
   if (start + limit - 1 > input.pending.length) fail('selected batch exceeds pending landmarks');
-  const previewMarker = marker(workspace, options.city, input.pendingBytes, input.provenanceBytes);
-  const generated = artifacts(workspace, input.context, input.pending);
+  const previewMarker = marker(workspace, options.city, input.bboxBytes, input.pendingBytes, input.provenanceBytes);
+  const generated = artifacts(workspace, input.context, input.pending, input.bounds);
   const selectedPending = input.pending.slice(start - 1, start - 1 + limit);
   const selectedProof = input.provenance.slice(start - 1, start - 1 + limit);
   const records = selectedPending.map((item, index) => {
@@ -314,8 +329,8 @@ export function composeLandmarkReview(options: ComposeOptions): JsonObject {
     version: 1,
     city: { id: input.context.config.id, name: input.context.config.cityName, productName: input.context.config.productName },
     batch: { start, limit, total: input.pending.length, names: selectedPending.map(({ name }) => name) },
-    inputs: { pendingSha256: sha(input.pendingBytes), provenanceSha256: sha(input.provenanceBytes) },
-    preview: { marker: previewMarker, artifacts: generated.preview.artifacts },
+    inputs: { bboxSha256: sha(input.bboxBytes), pendingSha256: sha(input.pendingBytes), provenanceSha256: sha(input.provenanceBytes) },
+    preview: { marker: previewMarker, coverageBounds: generated.preview.coverageBounds, artifacts: generated.preview.artifacts },
     checks: [...CHECK_IDS],
     records,
   };

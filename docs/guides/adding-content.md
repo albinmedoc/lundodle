@@ -147,9 +147,9 @@ npm run review:landmarks -- --city lund \
 
 The default batch is `--start 1 --limit 10`. For each record, inspect the identity source, OSM object, representative location, name/category, selected-city preview placement, description/provenance, and attribution. Choose approve, reject, or needs-investigation. Approval requires all seven checks. Reject and needs-investigation require a note and at least one failed check. The download remains disabled until the reviewer, date, and every record are valid.
 
-The style source bounds are **preview coverage evidence only**: they prove that the selected points and geometries fit inside the exact local map being reviewed. They do not approve or redefine product coverage. Lund's current `bbox.json` remains preliminary, this workflow does not make Lund promotion-ready, and final city-coverage approval remains a human/content gate in a separate reviewed change.
+The style source bounds are **preview coverage evidence only**: they prove that the selected points and geometries fit inside the exact local map being reviewed. They do not independently approve or redefine product coverage. The reviewed city `bbox.json` is a pinned review input: its SHA-256 is included in every payload and evidence export, the preview style bounds must match it exactly, and changing the bbox makes an older preview fail closed until a new isolated preview is built.
 
-Draft state is stored only in digest-keyed `localStorage`; it is not durable evidence. Download the completed JSON, then validate it read-only against the same current pending/provenance bytes and preview artifacts:
+Draft state is stored only in digest-keyed `localStorage`; it is not durable evidence. Download the completed JSON, then validate it read-only against the same current bbox, pending/provenance bytes and preview artifacts:
 
 ```sh
 node scripts/landmark-review.mjs validate \

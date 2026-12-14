@@ -8,7 +8,7 @@ const payload = {
   digest: 'a'.repeat(64),
   city: { id: 'lund', name: 'Lund', productName: 'Lundodle' },
   batch: { start: 1, limit: 2, total: 50, names: ['A', 'B'] },
-  inputs: { pendingSha256: 'b'.repeat(64), provenanceSha256: 'c'.repeat(64) },
+  inputs: { bboxSha256: 'a'.repeat(64), pendingSha256: 'b'.repeat(64), provenanceSha256: 'c'.repeat(64) },
   preview: { marker: { version: 1 }, artifacts: { quizSha256: 'd'.repeat(64), styleSha256: 'e'.repeat(64), mapSha256: 'f'.repeat(64) } },
   checks,
   records: [
