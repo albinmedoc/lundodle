@@ -45,9 +45,23 @@ after(async () => {
 
 test('browser reviews the first ten Lund landmarks locally and downloads evidence', { skip, timeout: 60000 }, async () => {
   const page = await browser.newPage();
-  page.on('request', (request) => requests.push(request.url()));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  page.on('request', (request) => requests.push({ url: request.url(), range: request.headers().range ?? null }));
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-record-name]');
+  requests.length = 0;
+  await page.locator('[data-record-index="9"]').focus();
+  assert.equal(await page.locator('[data-record-index="9"]').evaluate((node) => node === document.activeElement), true);
+  const deadline = Date.now() + 5000;
+  let mapRanges = [];
+  do {
+    mapRanges = requests.filter(({ url, range }) => new URL(url).pathname === '/map.pmtiles' && range).map(({ range }) => range);
+    if (new Set(mapRanges).size > 1) break;
+    await page.waitForTimeout(50);
+  } while (Date.now() < deadline);
+  assert.equal(new Set(mapRanges).size > 1, true, `expected PMTiles tile ranges beyond the header, received: ${mapRanges.join(', ')}`);
+  const mapImage = await page.locator('#map canvas').screenshot();
+  assert.equal(mapImage.length > 500000, true, `expected rendered basemap pixels, screenshot was ${mapImage.length} bytes`);
   assert.deepEqual(await page.locator('[data-record-name]').evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/^\d+\.\s*/, ''))), ['Lunds domkyrka', 'Stortorget', 'Clemenstorget', 'Bantorget', 'Lundagård', 'Stadsparken', 'Botaniska trädgården', 'Kulturen', 'Historiska museet', 'Skissernas Museum']);
   assert.equal(await page.locator('#export').isDisabled(), true);
   assert.equal(await page.locator('#map canvas').count() > 0, true);
@@ -55,8 +69,8 @@ test('browser reviews the first ten Lund landmarks locally and downloads evidenc
   for (const text of ['Koordinat', 'Förhandsvisningspunkt', 'Attributionstext', 'Licens', 'Placering']) assert.match(firstFacts, new RegExp(text));
   assert.equal(await page.locator('[data-record-index="0"] .links a').filter({ hasText: 'Attributionslänk' }).count(), 1);
   assert.match(await page.locator('#map-key').innerText(), /Geometri.*Representativ punkt/s);
-  assert.equal(requests.every((url) => new URL(url).origin === base), true, requests.join('\n'));
-  assert.equal(requests.some((url) => /city\.json|pending\.json|landmark-review\.json|quiz-all\.json/.test(url)), false, requests.join('\n'));
+  assert.equal(requests.every(({ url }) => new URL(url).origin === base), true, requests.map(({ url }) => url).join('\n'));
+  assert.equal(requests.some(({ url }) => /city\.json|pending\.json|landmark-review\.json|quiz-all\.json/.test(url)), false, requests.map(({ url }) => url).join('\n'));
 
   await page.locator('#reviewer').fill('Albin');
   await page.locator('#review-date').fill('2026-12-14');

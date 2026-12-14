@@ -56,7 +56,7 @@ function focusRecord(record) {
   const point = { type: 'Feature', geometry: { type: 'Point', coordinates: record.preview.point }, properties: { name: record.name } };
   map.getSource('selected-geometry').setData({ type: 'FeatureCollection', features: [feature] });
   map.getSource('representative-point').setData({ type: 'FeatureCollection', features: [point] });
-  map.easeTo({ center: record.preview.point, zoom: 16, duration: 0 });
+  map.easeTo({ center: record.preview.point, zoom: 15, duration: 0 });
 }
 
 reviewer.value = draft.reviewer;
