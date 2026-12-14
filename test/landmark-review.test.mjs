@@ -1,12 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { createServer as createNetServer } from 'node:net';
-import { cpSync, existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { landmarkReviewFixture as fixture, snapshots } from './support/landmark-review-fixture.mjs';
 import {
   CHECK_IDS,
   composeLandmarkReview,
@@ -23,64 +23,6 @@ const PROVENANCE = join(ROOT, 'cities/lund/editorial/landmark-review.json');
 const NAMES = ['Lunds domkyrka', 'Stortorget', 'Clemenstorget', 'Bantorget', 'Lundagård', 'Stadsparken', 'Botaniska trädgården', 'Kulturen', 'Historiska museet', 'Skissernas Museum'];
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-function previewItem(landmark) {
-  return {
-    name: landmark.name,
-    kind: 'landmark',
-    label: landmark.category,
-    category: landmark.category,
-    osm: landmark.osm,
-    point: [Number(landmark.lon.toFixed(5)), Number(landmark.lat.toFixed(5))],
-    geometry: { type: 'Point', coordinates: [landmark.lon, landmark.lat] },
-    about: landmark.description,
-    source: landmark.source,
-  };
-}
-
-function fixture(options = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'landmark-review-'));
-  const controller = join(root, 'controller');
-  const workspace = join(root, 'preview');
-  cpSync(join(ROOT, 'cities/lund'), join(controller, 'cities/lund'), { recursive: true });
-  cpSync(join(ROOT, 'cities/released.json'), join(controller, 'cities/released.json'));
-  mkdirSync(join(controller, 'dev'), { recursive: true });
-  for (const file of ['landmark-review.html', 'landmark-review.js', 'landmark-review-model.js']) {
-    if (existsSync(join(ROOT, 'dev', file))) cpSync(join(ROOT, 'dev', file), join(controller, 'dev', file));
-    else writeFileSync(join(controller, 'dev', file), file.endsWith('.html') ? '<!doctype html><title>Granska landmärken</title>' : '');
-  }
-  mkdirSync(join(workspace, 'build/lund/site/vendor'), { recursive: true });
-  mkdirSync(join(workspace, 'build/lund/site/sprite'), { recursive: true });
-  mkdirSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular'), { recursive: true });
-  const pending = JSON.parse(readFileSync(join(controller, 'cities/lund/learn/pending.json')));
-  const city = JSON.parse(readFileSync(join(controller, 'cities/lund/city.json')));
-  const quiz = { city: { id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates, cityName: city.cityName, domain: city.domain, repository: city.repository, storageNamespace: city.storageNamespace }, items: pending.landmarks.map(previewItem), decoys: [], made: {} };
-  const style = { version: 8, name: 'Lund', sources: { openmaptiles: { type: 'vector', url: 'pmtiles://map.pmtiles', bounds: [13, 55, 14, 56] } }, sprite: '/sprite/osm-liberty', glyphs: '/glyphs/{fontstack}/{range}.pbf', layers: [] };
-  writeFileSync(join(workspace, 'build/lund/data-quiz-all.json'), JSON.stringify(quiz));
-  mkdirSync(join(workspace, 'build/lund/data'), { recursive: true });
-  writeFileSync(join(workspace, 'build/lund/data/quiz-all.json'), JSON.stringify(quiz));
-  writeFileSync(join(workspace, 'build/lund/site/style.json'), JSON.stringify(style));
-  writeFileSync(join(workspace, 'build/lund/site/map.pmtiles'), 'local map');
-  writeFileSync(join(workspace, 'build/lund/site/vendor/maplibre-gl.mjs'), 'export class Map {}');
-  writeFileSync(join(workspace, 'build/lund/site/vendor/maplibre-gl.css'), '');
-  writeFileSync(join(workspace, 'build/lund/site/vendor/pmtiles.js'), 'export class Protocol {}');
-  writeFileSync(join(workspace, 'build/lund/site/sprite/osm-liberty.json'), '{}');
-  writeFileSync(join(workspace, 'build/lund/site/sprite/osm-liberty.png'), 'png');
-  writeFileSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular/0-255.pbf'), 'glyph');
-  const revision = options.revision ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
-  writeFileSync(join(workspace, '.lundodle-unreleased-preview.json'), JSON.stringify({ version: 1, city: 'lund', workspace, controllerRevision: revision, mode: 'unreleased-local-preview' }));
-  return { root, controller, workspace, pending, quiz, style };
-}
-
-function snapshots(paths) {
-  const visit = (path, out = []) => {
-    if (!existsSync(path)) return out.concat({ path, missing: true });
-    const stat = lstatSync(path, { bigint: true });
-    out.push({ path, mode: stat.mode, mtimeNs: stat.mtimeNs, bytes: stat.isFile() ? readFileSync(path).toString('base64') : null });
-    if (stat.isDirectory()) for (const name of readdirSync(path)) visit(join(path, name), out);
-    return out;
-  };
-  return paths.flatMap((path) => visit(path));
-}
 
 function validDecisions(payload) {
   return payload.records.map((record) => ({
