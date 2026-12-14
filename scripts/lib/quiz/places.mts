@@ -35,6 +35,14 @@ function regionsFor(regions: Region[], geometry: Extract<Geometry, { type: 'Mult
 }
 
 function placeGeometry(p: PlaceEntry, { shapes, districtByName, fail }: World): Where | null {
+  if (p.outlineOnly !== undefined && typeof p.outlineOnly !== 'boolean') {
+    fail(`${p.name}: outlineOnly must be boolean`);
+    return null;
+  }
+  if (p.outlineOnly && (p.branches || p.district)) {
+    fail(`${p.name}: outlineOnly requires cached polygonal geometry, not branches or a district`);
+    return null;
+  }
   if (p.branches) return branchGeometry(p.name, p.branches, fail);
   if (p.district) {
     const f = districtByName.get(p.district);
@@ -47,8 +55,12 @@ function placeGeometry(p: PlaceEntry, { shapes, districtByName, fail }: World): 
     : shape?.type === 'Point' ? shape.coordinates
     : shape?.type === 'MultiLineString' ? middle(shape.coordinates.reduce((a, b) => (b.length > a.length ? b : a)))
     : shape ? interiorPoint(shape) : null;
+  if (p.outlineOnly && shape?.type !== 'Polygon' && shape?.type !== 'MultiPolygon') {
+    fail(`${p.name}: outlineOnly requires polygonal geometry`);
+    return null;
+  }
   if (!point) { fail(`${p.name}: no point or shape`); return null; }
-  return { geometry: shapeOr(shapes, 'place', p.name, point), point };
+  return { geometry: shapeOr(shapes, 'place', p.name, point, p.outlineOnly), point };
 }
 
 function placeItem(p: PlaceEntry, world: World): Item | null {

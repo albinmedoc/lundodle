@@ -255,6 +255,7 @@ test('dev-assets guidance matches the consumed geometry projection', () => {
   assert.match(section, /places?.*non-empty `osm`/i);
   assert.match(section, /bridges?.*non-empty `osm`.*`lat`/i);
   assert.match(section, /projection includes `lon`/i);
+  assert.match(section, /`outlineOnly`.*quiz-only.*no new release/is);
   assert.match(section, /enters or leaves eligibility/i);
   for (const field of ['`branches`', '`district`', 'dated `changes`', 'prose']) assert.ok(section.includes(field), field);
   assert.match(section, /discarded records/i);

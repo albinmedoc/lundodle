@@ -23,6 +23,7 @@ export type PlaceEntry = Named & Partial<Spot> & {
   asked?: string,
   district?: string,
   branches?: Spot[],
+  outlineOnly?: boolean,
   changes?: Record<string, PlaceChange>,
 };
 export type StreetEntry = Named & { near?: Position };
