@@ -17,7 +17,7 @@ const identity = {
   seedNamespace: 'lund',
   ogImageAlt: 'Stiliserat vitt torn mot mörkröd bakgrund',
   dates: { epoch: '2027-01-01', launch: '2027-01-15', spaced: '2027-01-26' },
-  map: { minZoom: 6, maxZoom: 16 },
+  map: { minZoom: 6, maxZoom: 16, builderCenter: [13.2, 55.71] },
   features: { handmadeDays: false },
 };
 
