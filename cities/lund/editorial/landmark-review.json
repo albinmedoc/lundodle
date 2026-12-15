@@ -37,14 +37,14 @@
     {
       "name": "Stortorget",
       "source_urls": [
-        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna",
+        "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
         "https://nominatim.openstreetmap.org/search?q=Stortorget%2C+Lund&format=jsonv2&limit=5&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1&addressdetails=1",
         "https://www.openstreetmap.org/relation/2531171",
         "https://www.openstreetmap.org/copyright"
       ],
-      "access_date": "2026-12-11",
+      "access_date": "2026-12-15",
       "identity_source": {
-        "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna",
+        "url": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
         "use": "current identity/existence reference; no source prose copied"
       },
       "coordinate_source": {
@@ -65,19 +65,19 @@
       "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
+      "editorial_decision": "description revised after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Clemenstorget",
       "source_urls": [
-        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
+        "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf",
         "https://nominatim.openstreetmap.org/search?q=Clemenstorget&format=jsonv2&limit=5&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1&addressdetails=1",
         "https://www.openstreetmap.org/relation/1858421",
         "https://www.openstreetmap.org/copyright"
       ],
-      "access_date": "2026-12-11",
+      "access_date": "2026-12-15",
       "identity_source": {
-        "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
+        "url": "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf",
         "use": "current identity/existence reference; no source prose copied"
       },
       "coordinate_source": {
@@ -98,7 +98,7 @@
       "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
+      "editorial_decision": "description revised after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Bantorget",
@@ -108,7 +108,7 @@
         "https://www.openstreetmap.org/relation/2531627",
         "https://www.openstreetmap.org/copyright"
       ],
-      "access_date": "2026-12-11",
+      "access_date": "2026-12-15",
       "identity_source": {
         "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
         "use": "current identity/existence reference; no source prose copied"
@@ -129,9 +129,9 @@
       },
       "license_reuse_status": "confirmed",
       "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
-      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate; generated quiz geometry retains the relation's outer rings and omits its interior rings",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
+      "editorial_decision": "OSM relation retained; generated quiz geometry uses explicit outer-ring projection after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Lundagård",

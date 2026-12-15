@@ -52,8 +52,8 @@ const firstBatchLandmarkNames = [
 
 const firstBatchLandmarkDescriptions = {
   'Lunds domkyrka': 'Katedralen har anor från 1100-talet och rymmer bland annat ett astronomiskt ur och den sägenomspunne jätten Finn.',
-  Stortorget: 'Torget fungerar både som vardagsrum och arena för valbodar, protester och andra arrangemang.',
-  Clemenstorget: 'Inför trafikstarten för spårvägen 2020 byggdes Clemenstorget om.',
+  Stortorget: 'Lunds stadsbild växte under 1000-talet fram kring stråket mellan Stora Södergatan och Stortorget, där torget senare blev centrum för både handel och förvaltning.',
+  Clemenstorget: 'Torget växte fram nordväst om den tidigare stadsvallen under 1890-talet. Stenläggningen tillkom 1913, medan dagens karaktär med plataner har rötter i 1940-talet.',
   Bantorget: 'Järnvägen öppnade 1856. Några år senare anlades torget med träd. Grand Hotel från 1899 präglar bebyggelsen.',
   Lundagård: 'Kunglig makt präglade länge området. Som park blev det tillgängligt först efter att murarna tagits bort.',
   Stadsparken: 'Parken samlar lekplats, utegym, skejtpark och parkour kring den medeltida stadsvallen.',
@@ -80,6 +80,8 @@ const firstBatchLandmarkDescriptions = {
 };
 
 const reviewedDescriptionDecision = 'original Swedish description independently fact-checked and reviewed; ready for later promotion review';
+const revisedDescriptionDecision = 'description revised after manual rejection; pending fresh preview and evidence review';
+const outlineGeometryDecision = 'OSM relation retained; generated quiz geometry uses explicit outer-ring projection after manual rejection; pending fresh preview and evidence review';
 
 const secondBatchLandmarkNames = [
   'Stadshallen',
@@ -139,7 +141,8 @@ const landmarkNames = [...firstBatchLandmarkNames, ...secondBatchLandmarkNames];
 
 const firstBatchRepairedIdentitySourceUrls = {
   Bantorget: 'https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget',
-  Clemenstorget: 'https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del',
+  Clemenstorget: 'https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf',
+  Stortorget: 'https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan',
   Stadsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken',
   'Lunds stadsbibliotek': 'https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek',
   Domkyrkoforum: 'https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum',
@@ -281,7 +284,9 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     Object.entries({ ...firstBatchLandmarkDescriptions, ...secondBatchLandmarkDescriptions }),
   );
   for (const landmark of pending.landmarks) {
-    assert.deepEqual(Object.keys(landmark).sort(), pendingLandmarkFields, landmark.name);
+    const expectedFields = landmark.name === 'Bantorget' ? [...pendingLandmarkFields, 'outlineOnly'].sort() : pendingLandmarkFields;
+    assert.deepEqual(Object.keys(landmark).sort(), expectedFields, landmark.name);
+    assert.equal(landmark.outlineOnly, landmark.name === 'Bantorget' ? true : undefined, landmark.name);
     assert.equal(landmark.verified, false, landmark.name);
   }
 
@@ -299,10 +304,9 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
 
   const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
   assert.deepEqual(Object.keys(secondBatchIdentitySourceUrls), secondBatchLandmarkNames);
-  assert.deepEqual(
-    review.landmarks.map(({ editorial_decision }) => editorial_decision),
-    review.landmarks.map(() => reviewedDescriptionDecision),
-  );
+  const expectedDecision = (name) => name === 'Bantorget' ? outlineGeometryDecision
+    : ['Stortorget', 'Clemenstorget'].includes(name) ? revisedDescriptionDecision
+      : reviewedDescriptionDecision;
   for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
     assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
   }
@@ -312,7 +316,8 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     const isSecondBatch = secondBatchLandmarkNames.includes(record.name);
     assert.deepEqual(Object.keys(record).sort(), reviewFields, record.name);
     assert.ok(record.source_urls.includes(landmark.source), record.name);
-    assert.equal(record.access_date, isSecondBatch ? '2026-12-12' : '2026-12-11', record.name);
+    const revised = ['Stortorget', 'Clemenstorget', 'Bantorget'].includes(record.name);
+    assert.equal(record.access_date, revised ? '2026-12-15' : isSecondBatch ? '2026-12-12' : '2026-12-11', record.name);
     assert.equal(record.identity_source.url, landmark.source, record.name);
     if (record.name in expectedIdentitySourceUrls) {
       assert.equal(record.identity_source.url, expectedIdentitySourceUrls[record.name], record.name);
@@ -333,8 +338,9 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     assert.equal(record.license_reuse_status, 'confirmed', record.name);
     assert.ok(record.license_reuse_basis.length > 0, record.name);
     assert.ok(record.redistribution_mode.length > 0, record.name);
+    if (record.name === 'Bantorget') assert.match(record.redistribution_mode, /outer rings.*interior rings/i);
     assert.ok(record.attribution_placement.length > 0, record.name);
-    assert.equal(record.editorial_decision, reviewedDescriptionDecision, record.name);
+    assert.equal(record.editorial_decision, expectedDecision(record.name), record.name);
   }
 });
 
