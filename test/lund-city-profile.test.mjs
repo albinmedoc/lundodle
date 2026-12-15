@@ -39,7 +39,6 @@ const firstBatchLandmarkNames = [
   'Vattenhallen Science Center',
   'Livets museum',
   'Lunds stadsbibliotek',
-  'Domkyrkoforum',
   'Lunds konsthall',
   'Lunds Allhelgonakyrka',
   'Klosterkyrkan',
@@ -68,7 +67,6 @@ const firstBatchLandmarkDescriptions = {
   'Vattenhallen Science Center': 'Här möter besökare vetenskap genom interaktiva upplevelser, utställningar, shower och planetarievisningar.',
   'Livets museum': 'Det medicinhistoriska museet berättar om kroppens funktioner. Lokalen är 130 meter lång och 3 meter bred.',
   'Lunds stadsbibliotek': 'Lundasamlingen dokumenterar stadens historia med bland annat böcker, fotografier och tidningsklipp.',
-  Domkyrkoforum: 'Domkyrkans besökscenter rymmer kafé, information och konstutställningar i en byggnad ritad av Carmen Izquierdo.',
   'Lunds konsthall': 'Konsthallen vid Mårtenstorget visar utställningar och arbetar med både offentlig konst och visningar.',
   'Lunds Allhelgonakyrka': 'Det 72 meter höga tornet reser sig över röda och svarta tegelband samt djurformade vattenkastare.',
   Klosterkyrkan: 'Kyrkan nära centralstationen används för gudstjänster och konserter. På kyrkogården finns en vandring för meditation.',
@@ -115,7 +113,7 @@ const secondBatchLandmarkDescriptions = {
   'Palaestra et Odeum': 'Byggnaden uppfördes 1883 efter Helgo Zettervalls ritningar. Ursprungligen rymde den gymnastiksal och konsertsal.',
   'Gamla Kirurgen': 'Huset tillkom under 1860-talet. Det tjänade först universitetssjukhuset och blev utbildningslokaler på 1980-talet.',
   Kungshuset: 'Kungligt residens från 1500-talet som under 1600-talet blev universitetets första huvudbyggnad.',
-  'MAX IV': 'Anläggningen invigdes den 21 juni 2016.',
+  'MAX IV': 'MAX IV är ett nationellt synkrotronlaboratorium där intensivt röntgenljus används för forskning om material och livsvetenskap.',
   Polhemskolan: 'Skolan har funnits sedan 1862, flyttade till Trollebergsvägen 1961 och fick namnet Polhemskolan 1966.',
   Spyken: 'Skolan startade 1848 som Realskolan i Lund och fick 1986 det officiella namnet Gymnasieskolan Spyken.',
   'Gymnasieskolan Vipan': 'Skolan startade 1988, blev en egen skolenhet 1989 och fick namnet Gymnasieskolan Vipan den 1 juli 2006.',
@@ -145,7 +143,6 @@ const firstBatchRepairedIdentitySourceUrls = {
   Stortorget: 'https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan',
   Stadsparken: 'https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken',
   'Lunds stadsbibliotek': 'https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek',
-  Domkyrkoforum: 'https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum',
   'Lunds Allhelgonakyrka': 'https://www.svenskakyrkan.se/lund/allhelgona/byggnaden',
   Klosterkyrkan: 'https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan',
   Universitetsbiblioteket: 'https://www.ub.lu.se/om-universitetsbiblioteket/organisation/styrdokument/uppdrag',
@@ -187,6 +184,7 @@ const expectedIdentitySourceUrls = {
 };
 
 const pendingLandmarkFields = ['category', 'description', 'lat', 'lon', 'name', 'osm', 'source', 'verified'];
+const outlineOnlyNames = new Set(['Stortorget', 'Clemenstorget', 'Bantorget']);
 const coordinateSourceFields = ['method', 'osm_element_url', 'osm_id', 'provider', 'query_url', 'returned_lat', 'returned_lon'];
 const reviewFields = [
   'access_date',
@@ -276,6 +274,8 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   assert.deepEqual(pending.areas, []);
   assert.deepEqual(pending.streets, []);
   assert.deepEqual(pending.bridges, []);
+  assert.equal(pending.landmarks.length, 49);
+  assert.equal(pending.landmarks.some(({ name }) => name === 'Domkyrkoforum'), false);
   assert.deepEqual(pending.landmarks.map(({ name }) => name), landmarkNames);
   assert.deepEqual(Object.keys(firstBatchLandmarkDescriptions), firstBatchLandmarkNames);
   assert.deepEqual(Object.keys(secondBatchLandmarkDescriptions), secondBatchLandmarkNames);
@@ -284,11 +284,23 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     Object.entries({ ...firstBatchLandmarkDescriptions, ...secondBatchLandmarkDescriptions }),
   );
   for (const landmark of pending.landmarks) {
-    const expectedFields = landmark.name === 'Bantorget' ? [...pendingLandmarkFields, 'outlineOnly'].sort() : pendingLandmarkFields;
+    const expectsOutline = outlineOnlyNames.has(landmark.name);
+    const expectedFields = expectsOutline ? [...pendingLandmarkFields, 'outlineOnly'].sort() : pendingLandmarkFields;
     assert.deepEqual(Object.keys(landmark).sort(), expectedFields, landmark.name);
-    assert.equal(landmark.outlineOnly, landmark.name === 'Bantorget' ? true : undefined, landmark.name);
+    assert.equal(landmark.outlineOnly, expectsOutline ? true : undefined, landmark.name);
     assert.equal(landmark.verified, false, landmark.name);
   }
+  assert.deepEqual(
+    Object.fromEntries(
+      pending.landmarks
+        .filter(({ name }) => ['Stortorget', 'Clemenstorget'].includes(name))
+        .map(({ name, osm }) => [name, osm]),
+    ),
+    {
+      Stortorget: ['relation/2531171'],
+      Clemenstorget: ['relation/1858421'],
+    },
+  );
 
   const text = filesBelow(context.cityRoot).map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
@@ -300,12 +312,14 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
   const review = JSON.parse(readFileSync(context.cityPath('editorial/landmark-review.json'), 'utf8'));
   assert.deepEqual(Object.keys(review).sort(), ['landmarks', 'version']);
   assert.equal(review.version, 1);
+  assert.equal(review.landmarks.length, 49);
+  assert.equal(review.landmarks.some(({ name }) => name === 'Domkyrkoforum'), false);
   assert.deepEqual(review.landmarks.map(({ name }) => name), pending.landmarks.map(({ name }) => name));
 
   const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
   assert.deepEqual(Object.keys(secondBatchIdentitySourceUrls), secondBatchLandmarkNames);
-  const expectedDecision = (name) => name === 'Bantorget' ? outlineGeometryDecision
-    : ['Stortorget', 'Clemenstorget'].includes(name) ? revisedDescriptionDecision
+  const expectedDecision = (name) => outlineOnlyNames.has(name) ? outlineGeometryDecision
+    : name === 'MAX IV' ? revisedDescriptionDecision
       : reviewedDescriptionDecision;
   for (const [name, expectedUrl] of Object.entries(expectedIdentitySourceUrls)) {
     assert.equal(pendingByName.get(name)?.source, expectedUrl, name);
@@ -316,7 +330,7 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     const isSecondBatch = secondBatchLandmarkNames.includes(record.name);
     assert.deepEqual(Object.keys(record).sort(), reviewFields, record.name);
     assert.ok(record.source_urls.includes(landmark.source), record.name);
-    const revised = ['Stortorget', 'Clemenstorget', 'Bantorget'].includes(record.name);
+    const revised = ['Stortorget', 'Clemenstorget', 'Bantorget', 'MAX IV'].includes(record.name);
     assert.equal(record.access_date, revised ? '2026-12-15' : isSecondBatch ? '2026-12-12' : '2026-12-11', record.name);
     assert.equal(record.identity_source.url, landmark.source, record.name);
     if (record.name in expectedIdentitySourceUrls) {
@@ -338,7 +352,7 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
     assert.equal(record.license_reuse_status, 'confirmed', record.name);
     assert.ok(record.license_reuse_basis.length > 0, record.name);
     assert.ok(record.redistribution_mode.length > 0, record.name);
-    if (record.name === 'Bantorget') assert.match(record.redistribution_mode, /outer rings.*interior rings/i);
+    if (outlineOnlyNames.has(record.name)) assert.match(record.redistribution_mode, /outer rings.*interior rings/i);
     assert.ok(record.attribution_placement.length > 0, record.name);
     assert.equal(record.editorial_decision, expectedDecision(record.name), record.name);
   }

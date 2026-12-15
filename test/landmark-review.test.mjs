@@ -56,7 +56,7 @@ test('composes the first ten pending landmarks in repository order with exact le
   const f = fixture();
   try {
     const payload = composeLandmarkReview({ root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 });
-    assert.deepEqual(payload.batch, { start: 1, limit: 10, total: 50, names: NAMES });
+    assert.deepEqual(payload.batch, { start: 1, limit: 10, total: 49, names: NAMES });
     assert.deepEqual(payload.records.map(({ name }) => name), NAMES);
     assert.deepEqual(payload.checks, CHECK_IDS);
     assert.equal(payload.records.every(({ pending, provenance }) => !Object.hasOwn(pending, 'verified') && /^\d{4}-\d{2}-\d{2}$/.test(provenance.accessDate)), true);

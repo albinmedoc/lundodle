@@ -371,7 +371,7 @@ ${result.stderr}`), assert.equal(lstatSync(join(workspace, "node_modules/.bin/re
   }));
   try {
     const sourcePending = JSON.parse(readFileSync(join(ROOT, relative[1]), "utf8"));
-    assert.equal(sourcePending.landmarks.length, 50);
+    assert.equal(sourcePending.landmarks.length, 49);
     const captured = recorder(temp, { capture: "fetch-app-assets", fail: "fetch-app-assets" }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
     assert.equal(result.status, 1, `${result.stdout}
 ${result.stderr}`), assert.match(result.stderr, /fetch-app-assets.*status 23/i), assert.equal(existsSync(workspace), !1);
@@ -413,8 +413,8 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
     for (const forbidden of ["fetch-dev-assets", "wrangler", "cloudflare", "archive-dev-assets", "gh", "deploy"]) assert.doesNotMatch(commandText, new RegExp(forbidden, "i"));
     const normal = JSON.parse(readFileSync(join(workspace, "build/lund/data/quiz.json"), "utf8")), all = JSON.parse(readFileSync(join(workspace, "build/lund/data/quiz-all.json"), "utf8"));
     assert.equal(normal.city.id, "lund"), assert.equal(normal.city.productName, "Lundodle"), assert.ok(normal.items.length > 0);
-    const allNames = new Set(all.items.map(({ name }) => name));
-    assert.equal(normal.items.every(({ name }) => allNames.has(name)), !0);
+    const allNames = new Set(all.items.map(({ name }) => name)); assert.equal(normal.items.every(({ name }) => allNames.has(name)), !0);
+    for (const name of ["Stortorget", "Clemenstorget", "Bantorget"]) { const item = all.items.find((candidate) => candidate.name === name); assert.ok(item, name); assert.ok(["Polygon", "MultiPolygon"].includes(item.geometry.type), name); const polygons = item.geometry.type === "Polygon" ? [item.geometry.coordinates] : item.geometry.coordinates; assert.equal(polygons.every((polygon) => polygon.length === 1), true, name); }
     const { dailySet } = await import(`${pathToFileURL(join(workspace, "src/app/daily.mts")).href}?preview=${Date.now()}`);
     assert.equal(dailySet(normal.city, normal.items, normal.city.dates.launch, normal.decoys, normal.made).length, 10);
     const style = JSON.parse(readFileSync(join(workspace, "build/lund/style.json"), "utf8")), manifest = JSON.parse(readFileSync(join(workspace, "build/lund/app/manifest.webmanifest"), "utf8")), brand = JSON.parse(readFileSync(join(workspace, "cities/lund/assets/brand.json"), "utf8")), icon = readFileSync(join(workspace, "build/lund/app/icons/icon.svg"), "utf8"), site = readFileSync(join(workspace, "build/lund/site/index.html"), "utf8");

@@ -63,9 +63,9 @@
       },
       "license_reuse_status": "confirmed",
       "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
-      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate; generated quiz geometry retains the relation's outer rings and omits its interior rings",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "description revised after manual rejection; pending fresh preview and evidence review"
+      "editorial_decision": "OSM relation retained; generated quiz geometry uses explicit outer-ring projection after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Clemenstorget",
@@ -96,9 +96,9 @@
       },
       "license_reuse_status": "confirmed",
       "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
-      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate; generated quiz geometry retains the relation's outer rings and omits its interior rings",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "description revised after manual rejection; pending fresh preview and evidence review"
+      "editorial_decision": "OSM relation retained; generated quiz geometry uses explicit outer-ring projection after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Bantorget",
@@ -563,39 +563,6 @@
       "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
     },
     {
-      "name": "Domkyrkoforum",
-      "source_urls": [
-        "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum",
-        "https://nominatim.openstreetmap.org/search?q=Domkyrkoforum&format=jsonv2&limit=5&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1&addressdetails=1",
-        "https://www.openstreetmap.org/way/148135314",
-        "https://www.openstreetmap.org/copyright"
-      ],
-      "access_date": "2026-12-11",
-      "identity_source": {
-        "url": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum",
-        "use": "current identity/existence reference; no source prose copied"
-      },
-      "coordinate_source": {
-        "provider": "OpenStreetMap Nominatim",
-        "query_url": "https://nominatim.openstreetmap.org/search?q=Domkyrkoforum&format=jsonv2&limit=5&viewbox=13.12%2C55.755%2C13.28%2C55.665&bounded=1&addressdetails=1",
-        "osm_element_url": "https://www.openstreetmap.org/way/148135314",
-        "osm_id": "way/148135314",
-        "returned_lat": 55.7034767,
-        "returned_lon": 13.1931413,
-        "method": "representative coordinate returned by Nominatim for the selected OSM element"
-      },
-      "odbl_attribution": {
-        "text": "© OpenStreetMap contributors",
-        "license": "ODbL 1.0",
-        "url": "https://www.openstreetmap.org/copyright"
-      },
-      "license_reuse_status": "confirmed",
-      "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are reused with ODbL attribution.",
-      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
-      "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
-    },
-    {
       "name": "Lunds konsthall",
       "source_urls": [
         "https://lundskonsthall.se/",
@@ -1004,7 +971,7 @@
         "https://www.openstreetmap.org/way/137313353",
         "https://www.openstreetmap.org/copyright"
       ],
-      "access_date": "2026-12-12",
+      "access_date": "2026-12-15",
       "identity_source": {
         "url": "https://www.maxiv.lu.se/about-us/",
         "use": "live authoritative/current identity reference; expected landmark name present; no source prose copied"
@@ -1027,7 +994,7 @@
       "license_reuse_basis": "Official page is linked only as a factual identity reference; no page prose or media is redistributed. OSM identifier and coordinate are reused with ODbL attribution.",
       "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and representative coordinate",
       "attribution_placement": "Per-record provenance in this batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
-      "editorial_decision": "original Swedish description independently fact-checked and reviewed; ready for later promotion review"
+      "editorial_decision": "description revised after manual rejection; pending fresh preview and evidence review"
     },
     {
       "name": "Polhemskolan",

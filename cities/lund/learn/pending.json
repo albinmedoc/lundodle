@@ -23,6 +23,7 @@
       ],
       "lat": 55.7027119,
       "lon": 13.1931041,
+      "outlineOnly": true,
       "description": "Lunds stadsbild växte under 1000-talet fram kring stråket mellan Stora Södergatan och Stortorget, där torget senare blev centrum för både handel och förvaltning.",
       "source": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
       "verified": false
@@ -35,6 +36,7 @@
       ],
       "lat": 55.7071705,
       "lon": 13.1887662,
+      "outlineOnly": true,
       "description": "Torget växte fram nordväst om den tidigare stadsvallen under 1890-talet. Stenläggningen tillkom 1913, medan dagens karaktär med plataner har rötter i 1940-talet.",
       "source": "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf",
       "verified": false
@@ -209,18 +211,6 @@
       "verified": false
     },
     {
-      "name": "Domkyrkoforum",
-      "category": "byggnad",
-      "osm": [
-        "way/148135314"
-      ],
-      "lat": 55.7034767,
-      "lon": 13.1931413,
-      "description": "Domkyrkans besökscenter rymmer kafé, information och konstutställningar i en byggnad ritad av Carmen Izquierdo.",
-      "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besokscenter-domkyrkoforum",
-      "verified": false
-    },
-    {
       "name": "Lunds konsthall",
       "category": "museum",
       "osm": [
@@ -372,7 +362,7 @@
       ],
       "lat": 55.7277814,
       "lon": 13.2350658,
-      "description": "Anläggningen invigdes den 21 juni 2016.",
+      "description": "MAX IV är ett nationellt synkrotronlaboratorium där intensivt röntgenljus används för forskning om material och livsvetenskap.",
       "source": "https://www.maxiv.lu.se/about-us/",
       "verified": false
     },
