@@ -35,6 +35,8 @@ The optional `places/longlist.md` human-readable report is generated only when t
 
 Discovery data proposes candidates. A not-yet-live landmark may first become a production-shaped record in `learn/pending.json`. Promotion to core moves that complete record into `places/places.json` before its name is added to `core.landmarks`.
 
+Place records may opt into `outlineOnly: true` when a polygonal OSM-derived shape has interior rings that the game deliberately treats as part of the landmark's complete outer footprint. This is a local product projection, not a claim that the source OSM geometry lacks holes: generation keeps the OSM identity and each outer ring while omitting interior rings only from quiz geometry. The city provenance must document that derivation, and the changed preview must be reviewed before promotion.
+
 ### Editorial and research state
 
 - `places/research/*.json` stores category research, rationale and review material used by editorial tooling. It is not read as the playable place collection.

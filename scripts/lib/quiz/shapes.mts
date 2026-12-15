@@ -56,14 +56,18 @@ export function simplifyPolygonal(geometry: Polygonal, tolerance = 4): Polygonal
   return { type: 'MultiPolygon', coordinates: roundCoords(geometry.coordinates.map((p) => p.map(ring))) };
 }
 
-export function shapeOr(shapes: Record<string, Shape>, kind: 'place' | 'bridge', name: string, point: Position): Shape {
+export function shapeOr(shapes: Record<string, Shape>, kind: 'place' | 'bridge', name: string, point: Position, outlineOnly = false): Shape {
   const shape = shapes[`${kind}:${name}`];
   if (!shape) return { type: 'Point', coordinates: roundCoords(point) };
   if (shape.type === 'Point') return { type: 'Point', coordinates: roundCoords(shape.coordinates) };
   if (shape.type === 'MultiLineString') {
     return { type: 'MultiLineString', coordinates: shape.coordinates.map((line) => roundCoords(simplifyLine(line, 3))) };
   }
-  return simplifyPolygonal(shape);
+  const polygonal = simplifyPolygonal(shape);
+  if (!outlineOnly) return polygonal;
+  return polygonal.type === 'Polygon'
+    ? { type: 'Polygon', coordinates: [polygonal.coordinates[0]] }
+    : { type: 'MultiPolygon', coordinates: polygonal.coordinates.map((polygon) => [polygon[0]]) };
 }
 
 export function onShape(geometry: Geometry, point: Position): Position {

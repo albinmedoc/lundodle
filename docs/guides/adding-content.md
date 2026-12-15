@@ -381,7 +381,9 @@ A new exact `dev-assets-<id>-<hash>` release is required when the selected city'
 
 `scripts/lib/map-geometry.mts` defines eligibility before projection. Eligible places require non-empty `osm`. Eligible bridges require non-empty `osm` plus a present `lat`; the projection includes `lon` when the record has it. A release is required whenever a projected field changes or a record enters or leaves eligibility.
 
-Fields outside that projection do not affect dev-assets by themselves: `branches`, `district`, dated `changes`, and prose are discarded, as are changes confined to records that remain ineligible (discarded records). They can still affect quiz behavior and require the corresponding editorial/history checks.
+`outlineOnly: true` is a narrowly scoped place-geometry projection. It is valid only when the referenced generated shape is a Polygon or MultiPolygon. Quiz generation retains every outer ring and removes interior rings from the generated game geometry without changing the source OSM object, its identifier, or the generated shape cache. Use it only when the product intentionally needs the complete outer footprint; record the derivation in city provenance and review the resulting preview again.
+
+Fields outside that projection do not affect dev-assets by themselves: `branches`, `district`, `outlineOnly`, dated `changes`, and prose are discarded, as are changes confined to records that remain ineligible (discarded records). `outlineOnly` is quiz-only geometry processing and requires no new release by itself because the generated source shape is unchanged. These fields can still affect quiz behavior and require the corresponding editorial/history checks.
 
 Typical examples:
 
