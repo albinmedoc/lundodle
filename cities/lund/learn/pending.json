@@ -23,8 +23,8 @@
       ],
       "lat": 55.7027119,
       "lon": 13.1931041,
-      "description": "Torget fungerar både som vardagsrum och arena för valbodar, protester och andra arrangemang.",
-      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna",
+      "description": "Lunds stadsbild växte under 1000-talet fram kring stråket mellan Stora Södergatan och Stortorget, där torget senare blev centrum för både handel och förvaltning.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
       "verified": false
     },
     {
@@ -35,8 +35,8 @@
       ],
       "lat": 55.7071705,
       "lon": 13.1887662,
-      "description": "Inför trafikstarten för spårvägen 2020 byggdes Clemenstorget om.",
-      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
+      "description": "Torget växte fram nordväst om den tidigare stadsvallen under 1890-talet. Stenläggningen tillkom 1913, medan dagens karaktär med plataner har rötter i 1940-talet.",
+      "source": "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf",
       "verified": false
     },
     {
@@ -47,6 +47,7 @@
       ],
       "lat": 55.7037325,
       "lon": 13.1884624,
+      "outlineOnly": true,
       "description": "Järnvägen öppnade 1856. Några år senare anlades torget med träd. Grand Hotel från 1899 präglar bebyggelsen.",
       "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
       "verified": false
