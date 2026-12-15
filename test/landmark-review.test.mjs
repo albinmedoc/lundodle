@@ -13,6 +13,8 @@ import {
   createLandmarkReviewServer,
   draftStorageKey,
   evidenceDocument,
+  parsePendingLandmark,
+  pendingDto,
   validateEvidence,
 } from '../scripts/lib/landmark-review.mts';
 
@@ -97,7 +99,7 @@ test('projects a path-free browser DTO and hashes each exact selected preview it
     assert.deepEqual(Object.keys(payload.records[0].provenance), ['accessDate', 'reuseStatus', 'reuseBasis', 'attribution', 'editorialDecision']);
     assert.deepEqual(Object.keys(payload.records[0].provenance.attribution), ['text', 'license', 'url', 'placement']);
     const serialized = JSON.stringify(payload);
-    for (const forbidden of ['/home/', '"workspace"', '"verified"', '"source_urls"', '"coordinate_source"', '"odbl_attribution"']) assert.equal(serialized.includes(forbidden), false, forbidden);
+    for (const forbidden of ['/home/', '"workspace"', '"verified"', '"outlineOnly"', '"source_urls"', '"coordinate_source"', '"odbl_attribution"']) assert.equal(serialized.includes(forbidden), false, forbidden);
     for (const record of payload.records) {
       const ref = record.evidenceRefs.find(({ type }) => type === 'preview-item');
       assert.match(ref.sha256, /^[0-9a-f]{64}$/);
@@ -106,15 +108,24 @@ test('projects a path-free browser DTO and hashes each exact selected preview it
   } finally { rmSync(f.root, { recursive: true }); }
 });
 
+test('accepts a boolean outline-only source flag without exposing it in the browser DTO', () => {
+  const raw = JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json'))).landmarks[0];
+  const item = parsePendingLandmark({ ...raw, outlineOnly: true }, 0);
+  assert.equal(item.outlineOnly, true);
+  assert.deepEqual(pendingDto(item), Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'verified')));
+  assert.throws(() => parsePendingLandmark({ ...raw, outlineOnly: 'yes' }, 0), /outlineOnly must be boolean/);
+});
+
 test('rejects ledger drift, reordered parity, verified pending records, and invalid batch selection', () => {
   const cases = [
     (f) => { const review = JSON.parse(readFileSync(join(f.controller, 'cities/lund/editorial/landmark-review.json'))); review.landmarks[0].name = 'Wrong'; writeFileSync(join(f.controller, 'cities/lund/editorial/landmark-review.json'), JSON.stringify(review)); },
     (f) => { const review = JSON.parse(readFileSync(join(f.controller, 'cities/lund/editorial/landmark-review.json'))); review.landmarks.reverse(); writeFileSync(join(f.controller, 'cities/lund/editorial/landmark-review.json'), JSON.stringify(review)); },
     (f) => { const pending = JSON.parse(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))); pending.landmarks[0].verified = true; writeFileSync(join(f.controller, 'cities/lund/learn/pending.json'), JSON.stringify(pending)); },
+    (f) => { const pending = JSON.parse(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))); pending.landmarks[0].outlineOnly = 'yes'; writeFileSync(join(f.controller, 'cities/lund/learn/pending.json'), JSON.stringify(pending)); },
   ];
   for (const mutate of cases) {
     const f = fixture();
-    try { mutate(f); assert.throws(() => composeLandmarkReview({ root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /pending|provenance|verified|parity|order/i); }
+    try { mutate(f); assert.throws(() => composeLandmarkReview({ root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /pending|provenance|verified|outlineOnly|parity|order/i); }
     finally { rmSync(f.root, { recursive: true }); }
   }
   const f = fixture();
