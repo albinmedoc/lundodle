@@ -14,6 +14,7 @@ const MARKER = '.lundodle-unreleased-preview.json';
 
 const OSM = /^(node|way|relation)\/([1-9]\d*)$/;
 const PENDING_FIELDS = ['name', 'category', 'osm', 'lat', 'lon', 'description', 'source', 'verified'];
+const PENDING_OPTIONAL_FIELDS = ['outlineOnly'];
 const PROVENANCE_FIELDS = ['name', 'source_urls', 'access_date', 'identity_source', 'coordinate_source', 'odbl_attribution', 'license_reuse_status', 'license_reuse_basis', 'redistribution_mode', 'attribution_placement', 'editorial_decision'];
 const COORDINATE_FIELDS = ['provider', 'query_url', 'osm_element_url', 'osm_id', 'returned_lat', 'returned_lon', 'method'];
 const REVIEW_FIELDS = ['version', 'city', 'batch', 'reviewer', 'reviewDate', 'inputs', 'preview', 'decisions'];
@@ -38,10 +39,10 @@ function object(value: unknown, label: string): JsonObject {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} must be an object`);
   return value as JsonObject;
 }
-function exact(value: unknown, label: string, fields: readonly string[]): JsonObject {
+function exact(value: unknown, label: string, fields: readonly string[], optional: readonly string[] = []): JsonObject {
   const found = object(value, label);
   const keys = Object.keys(found);
-  for (const key of keys) if (!fields.includes(key)) fail(`unknown field: ${label}.${key}`);
+  for (const key of keys) if (![...fields, ...optional].includes(key)) fail(`unknown field: ${label}.${key}`);
   for (const field of fields) if (!Object.hasOwn(found, field)) fail(`missing field: ${label}.${field}`);
   return found;
 }
@@ -173,12 +174,13 @@ function geometry(value: unknown, label: string, bounds: Bounds): JsonObject {
   return { type, coordinates };
 }
 
-function pendingLandmark(value: unknown, index: number): JsonObject {
-  const item = exact(value, `pending.landmarks[${index}]`, PENDING_FIELDS);
+export function parsePendingLandmark(value: unknown, index: number): JsonObject {
+  const item = exact(value, `pending.landmarks[${index}]`, PENDING_FIELDS, PENDING_OPTIONAL_FIELDS);
   string(item.name, `pending.landmarks[${index}].name`);
   string(item.category, `${item.name}.category`);
   if (!Array.isArray(item.osm) || item.osm.length === 0 || item.osm.some((id: unknown) => typeof id !== 'string' || !OSM.test(id))) fail(`${item.name}.osm is invalid`);
   latitude(item.lat, `${item.name}.lat`); longitude(item.lon, `${item.name}.lon`);
+  if (item.outlineOnly !== undefined && typeof item.outlineOnly !== 'boolean') fail(`${item.name}.outlineOnly must be boolean`);
   string(item.description, `${item.name}.description`); url(item.source, `${item.name}.source`);
   if (item.verified !== false) fail(`${item.name} must remain verified false for review`);
   return item;
@@ -212,7 +214,7 @@ function sources(root: string, city: string): { context: ReturnType<typeof cityC
   const pendingDocument = exact(JSON.parse(pendingBytes.toString()), 'pending', ['areas', 'streets', 'bridges', 'landmarks']);
   for (const section of ['areas', 'streets', 'bridges']) if (!Array.isArray(pendingDocument[section]) || pendingDocument[section].length !== 0) fail(`pending ${section} must be empty for landmark review`);
   if (!Array.isArray(pendingDocument.landmarks)) fail('pending.landmarks must be an array');
-  const pending = pendingDocument.landmarks.map(pendingLandmark);
+  const pending = pendingDocument.landmarks.map(parsePendingLandmark);
   const ledger = exact(JSON.parse(provenanceBytes.toString()), 'provenance', ['version', 'landmarks']);
   if (ledger.version !== 1 || !Array.isArray(ledger.landmarks)) fail('provenance ledger must retain exact version 1 schema');
   const provenance = ledger.landmarks.map(provenanceRecord);
@@ -308,6 +310,11 @@ function provenanceDto(proof: JsonObject): JsonObject {
   };
 }
 
+export function pendingDto(item: JsonObject): JsonObject {
+  const { verified: _verified, outlineOnly: _outlineOnly, ...safePending } = item;
+  return safePending;
+}
+
 export function composeLandmarkReview(options: ComposeOptions): JsonObject {
   const root = resolve(options.root ?? REPOSITORY);
   const workspace = existingWorkspace(options.workspace);
@@ -322,8 +329,7 @@ export function composeLandmarkReview(options: ComposeOptions): JsonObject {
   const selectedProof = input.provenance.slice(start - 1, start - 1 + limit);
   const records = selectedPending.map((item, index) => {
     const proof = selectedProof[index]; const preview = generated.items[start - 1 + index];
-    const { verified: _verified, ...safePending } = item;
-    return { name: item.name, pending: safePending, provenance: provenanceDto(proof), preview, evidenceRefs: evidenceRefs(item, preview, proof) };
+    return { name: item.name, pending: pendingDto(item), provenance: provenanceDto(proof), preview, evidenceRefs: evidenceRefs(item, preview, proof) };
   });
   const payload: JsonObject = {
     version: 1,
