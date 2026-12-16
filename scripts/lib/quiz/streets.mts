@@ -63,7 +63,7 @@ function streetGeometry(lines: Position[][], near: Position): Geometry | null {
   return { type: 'MultiLineString', coordinates: kept };
 }
 
-function streetFor(named: IndexedStreet[], s: StreetEntry, fail: Fail): IndexedStreet | undefined {
+export function selectStreet(named: IndexedStreet[], s: StreetEntry, fail: Fail): IndexedStreet | undefined {
   const best = Math.min(...named.map((st) => st.rank));
   const top = named.filter((st) => st.rank === best);
   if (top.length < 2) return top[0];
@@ -75,7 +75,7 @@ function streetFor(named: IndexedStreet[], s: StreetEntry, fail: Fail): IndexedS
 export function streetItems(streetsDoc: Inputs['streets'], streetIndex: IndexedStreet[], pieces: Pieces, fail: Fail): Item[] {
   const streetsNamed = Map.groupBy(streetIndex, (st) => st.name);
   return streetsDoc.streets.map((s): Item | null => {
-    const hit = streetFor(streetsNamed.get(s.name) ?? [], s, fail);
+    const hit = selectStreet(streetsNamed.get(s.name) ?? [], s, fail);
     if (!hit) { fail(`${s.name}: street not in the street index`); return null; }
     const geometry = streetGeometry(pieces.get(s.name) ?? [], hit.point);
     if (!geometry) { fail(`${s.name}: no geometry in the basemap`); return null; }

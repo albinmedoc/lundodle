@@ -59,6 +59,8 @@ test('composes the first ten pending landmarks in repository order with exact le
     assert.deepEqual(payload.batch, { start: 1, limit: 10, total: 49, names: NAMES });
     assert.deepEqual(payload.records.map(({ name }) => name), NAMES);
     assert.deepEqual(payload.checks, CHECK_IDS);
+    assert.equal(Object.hasOwn(payload, 'contentType'), false);
+    assert.deepEqual(Object.keys(payload), ['version', 'city', 'batch', 'inputs', 'preview', 'checks', 'records', 'digest']);
     assert.equal(payload.records.every(({ pending, provenance }) => !Object.hasOwn(pending, 'verified') && /^\d{4}-\d{2}-\d{2}$/.test(provenance.accessDate)), true);
     assert.equal(JSON.parse(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))).landmarks.every(({ verified }) => verified === false), true);
     assert.equal(payload.inputs.pendingSha256, sha256(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))));

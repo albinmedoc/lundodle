@@ -8,6 +8,7 @@ import { cityContext, runtimeCityConfig } from './city.mts';
 import { validateDevAsset } from './map-asset-validation.mts';
 import { assertQuizCity } from './quiz.mts';
 import { assertBrandingArtifacts } from './site.mts';
+import { CONTENT_REVIEW_MANIFEST, clearContentReviewAttestation, createContentReviewTrust, writeContentReviewAttestation } from './content-review-attestation.mts';
 import { dailySet } from '../../src/app/daily.mts';
 
 const CONTROLLER_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -410,8 +411,10 @@ function success(city: string, workspace: string): void {
 
 async function buildPreview(city: string, workspace: string): Promise<void> {
   const { retained, tree } = retainRevision(city);
+  clearContentReviewAttestation(CONTROLLER_ROOT, workspace, city, retained);
   const signals = buildSignals();
   let identity: Identity | undefined;
+  let attested = false;
   let terminalSignal: NodeJS.Signals | undefined;
   try {
     mkdirSync(workspace);
@@ -438,10 +441,16 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     await child({ ...nodeStep('build-site', 'build-site.mjs', city, workspace), quiet: true });
     ownedStep(identity, 'site and contamination validation', () => validateSite(workspace, city, baseline!));
     ownedStep(identity, 'controller revision recheck', () => { if (revision('head-recheck') !== retained) throw new Error(`controller revision changed during preview build from ${retained}`); });
-    ownedStep(identity, 'marker write', () => writeFileSync(resolve(workspace, MARKER), `${JSON.stringify({ version: 1, city, workspace, controllerRevision: retained, mode: 'unreleased-local-preview' }, null, 2)}\n`));
-    requireOwned(identity, 'before success output');
+    const trust = ownedStep(identity, 'review trust creation', () => createContentReviewTrust(workspace, city, retained));
+    ownedStep(identity, 'marker write', () => {
+      writeFileSync(resolve(workspace, MARKER), `${JSON.stringify({ version: 1, city, workspace, controllerRevision: retained, mode: 'unreleased-local-preview' }, null, 2)}\n`);
+      writeFileSync(resolve(workspace, CONTENT_REVIEW_MANIFEST), trust.manifestBytes);
+    });
+    requireOwned(identity, 'before attestation write');
+    writeContentReviewAttestation(CONTROLLER_ROOT, workspace, city, retained, trust.attestation); attested = true;
     success(city, workspace);
   } catch (error) {
+    if (attested) clearContentReviewAttestation(CONTROLLER_ROOT, workspace, city, retained);
     if (!identity) {
       if (signals.forwarded) terminalSignal = signals.forwarded;
       else throw error;

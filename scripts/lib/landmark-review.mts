@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
-import { closeSync, createReadStream, lstatSync, openSync, readFileSync, readSync, realpathSync, statSync, type Stats } from 'node:fs';
-import { createServer, type Server } from 'node:http';
+import { closeSync, lstatSync, openSync, readFileSync, readSync, realpathSync } from 'node:fs';
+import type { Server } from 'node:http';
 import { spawnSync } from 'node:child_process';
-import { extname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { cityContext, runtimeCityConfig } from './city.mts';
+import { createReadOnlyReviewServer } from './content-review.mts';
 import { assertQuizCity } from './quiz.mts';
-import { MIME } from './site.mts';
 
 const REPOSITORY = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const MARKER = '.lundodle-unreleased-preview.json';
@@ -394,119 +394,8 @@ export function validateEvidence(payload: JsonObject, evidenceValue: unknown): J
   return evidence;
 }
 
-const SECURITY = {
-  'cache-control': 'no-store',
-  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-  'cross-origin-opener-policy': 'same-origin',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-  'x-frame-options': 'DENY',
-};
-function send(req: any, res: any, body: Buffer, type: string, range = false): void {
-  const headers: JsonObject = { ...SECURITY, 'content-type': type, 'content-length': body.length };
-  if (range) headers['accept-ranges'] = 'bytes';
-  const match = range ? /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '') : null;
-  if (match) {
-    const start = match[1] ? Number(match[1]) : Math.max(0, body.length - Number(match[2]));
-    const end = match[2] && match[1] ? Math.min(Number(match[2]), body.length - 1) : body.length - 1;
-    if (start >= body.length || end < start) { res.writeHead(416, { ...SECURITY, 'content-range': `bytes */${body.length}` }); res.end(); return; }
-    res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1 });
-    res.end(req.method === 'HEAD' ? undefined : body.subarray(start, end + 1)); return;
-  }
-  res.writeHead(200, headers); res.end(req.method === 'HEAD' ? undefined : body);
-}
-function notFound(res: any): void { res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain; charset=utf-8' }); res.end('404\n'); }
-type DirectoryPin = { path: string, dev: number | bigint, ino: number | bigint };
-function safeExisting(path: string, label: string, directory: boolean): Stats {
-  const absolute = resolve(path);
-  let current = parse(absolute).root;
-  const parts = relative(current, absolute).split(sep).filter(Boolean);
-  for (let index = 0; index < parts.length; index++) {
-    current = resolve(current, parts[index]);
-    let stat: Stats;
-    try { stat = lstatSync(current); } catch { fail(`${label} is missing`); }
-    if (stat.isSymbolicLink()) fail(`${label} contains a symlink component`);
-    if (index < parts.length - 1 && !stat.isDirectory()) fail(`${label} contains a non-directory component`);
-  }
-  const stat = lstatSync(absolute);
-  if (directory ? !stat.isDirectory() : !stat.isFile()) fail(`${label} has the wrong filesystem type`);
-  return stat;
-}
-function pinDirectory(path: string, label: string): DirectoryPin {
-  const absolute = resolve(path); const stat = safeExisting(absolute, label, true);
-  return { path: absolute, dev: stat.dev, ino: stat.ino };
-}
-function pinCurrent(pin: DirectoryPin): boolean {
-  try {
-    const stat = lstatSync(pin.path);
-    return stat.isDirectory() && !stat.isSymbolicLink() && stat.dev === pin.dev && stat.ino === pin.ino;
-  } catch { return false; }
-}
-function pinnedFile(pin: DirectoryPin, relativePath: string): string | null {
-  if (!pinCurrent(pin)) return null;
-  let decoded: string;
-  try { decoded = decodeURIComponent(relativePath); } catch { return null; }
-  const parts = decoded.split('/');
-  if (!decoded || decoded.includes('\\') || parts.some((part) => !part || part === '.' || part === '..')) return null;
-  let current = pin.path;
-  for (let index = 0; index < parts.length; index++) {
-    current = join(current, parts[index]);
-    let stat;
-    try { stat = lstatSync(current); } catch { return null; }
-    if (stat.isSymbolicLink()) return null;
-    if (index < parts.length - 1 ? !stat.isDirectory() : !stat.isFile()) return null;
-  }
-  return pinCurrent(pin) ? current : null;
-}
-function sendRangeFile(req: any, res: any, file: string, type: string): void {
-  let size: number;
-  try { size = statSync(file).size; } catch { return notFound(res); }
-  const headers: JsonObject = { ...SECURITY, 'content-type': type, 'accept-ranges': 'bytes' };
-  const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
-  let start = 0; let end = size - 1; let status = 200;
-  if (match) {
-    start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-    end = match[2] && match[1] ? Math.min(Number(match[2]), size - 1) : size - 1;
-    if (start >= size || end < start) { res.writeHead(416, { ...SECURITY, 'content-range': `bytes */${size}` }); res.end(); return; }
-    status = 206; headers['content-range'] = `bytes ${start}-${end}/${size}`;
-  }
-  headers['content-length'] = end - start + 1;
-  res.writeHead(status, headers);
-  if (req.method === 'HEAD') { res.end(); return; }
-  createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
-}
-
 export function createLandmarkReviewServer(options: { root?: string, workspace: string, payload: JsonObject }): Server {
-  const root = resolve(options.root ?? REPOSITORY); const workspace = existingWorkspace(options.workspace);
-  const site = resolve(workspace, `build/${options.payload.city.id}/site`);
-  const dev = pinDirectory(join(root, 'dev'), 'review UI directory');
-  const sitePin = pinDirectory(site, 'preview site directory');
-  const vendor = pinDirectory(join(site, 'vendor'), 'preview vendor directory');
-  const sprite = pinDirectory(join(site, 'sprite'), 'preview sprite directory');
-  const glyphs = pinDirectory(join(site, 'glyphs'), 'preview glyph directory');
-  const fixed = new Map<string, { pin: DirectoryPin, path: string }>([
-    ['/', { pin: dev, path: 'landmark-review.html' }],
-    ['/index.html', { pin: dev, path: 'landmark-review.html' }],
-    ['/landmark-review.js', { pin: dev, path: 'landmark-review.js' }],
-    ['/landmark-review-model.js', { pin: dev, path: 'landmark-review-model.js' }],
-    ['/style.json', { pin: sitePin, path: 'style.json' }],
-    ['/map.pmtiles', { pin: sitePin, path: 'map.pmtiles' }],
-  ]);
-  return createServer((req, res) => {
-    if (!['GET', 'HEAD'].includes(req.method ?? '')) { res.writeHead(405, { ...SECURITY, allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' }); res.end('405\n'); return; }
-    let pathname: string;
-    try { pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname; } catch { return notFound(res); }
-    if (pathname === '/api/review') return send(req, res, Buffer.from(`${JSON.stringify(options.payload)}\n`), MIME['.json']);
-    const selected = fixed.get(pathname);
-    let pin = selected?.pin ?? null;
-    let file = selected ? pinnedFile(selected.pin, selected.path) : null;
-    if (!file && pathname.startsWith('/vendor/')) { pin = vendor; file = pinnedFile(vendor, pathname.slice('/vendor/'.length)); }
-    if (!file && pathname.startsWith('/sprite/')) { pin = sprite; file = pinnedFile(sprite, pathname.slice('/sprite/'.length)); }
-    if (!file && pathname.startsWith('/glyphs/')) { pin = glyphs; file = pinnedFile(glyphs, pathname.slice('/glyphs/'.length)); }
-    if (!file || !pin || !pinCurrent(pin)) return notFound(res);
-    if (pathname === '/map.pmtiles') return sendRangeFile(req, res, file, MIME['.pmtiles']);
-    try { return send(req, res, readFileSync(file), MIME[extname(file)] ?? 'application/octet-stream'); } catch { return notFound(res); }
-  });
+  return createReadOnlyReviewServer({ ...options, ui: { html: 'landmark-review.html', script: 'landmark-review.js', model: 'landmark-review-model.js' } });
 }
 
 export function proposedEvidencePath(payload: JsonObject, root = REPOSITORY): string {
