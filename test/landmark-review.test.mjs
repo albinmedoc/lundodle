@@ -13,6 +13,7 @@ import {
   createLandmarkReviewServer,
   draftStorageKey,
   evidenceDocument,
+  parsePendingDocument,
   parsePendingLandmark,
   pendingDto,
   validateEvidence,
@@ -51,6 +52,17 @@ async function freePort() {
 async function request(port, path, init) {
   return await fetch(`http://127.0.0.1:${port}${path}`, init);
 }
+
+test('landmark review ignores valid sibling pending sections while retaining strict landmark parsing', () => {
+  const pending = JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json')));
+  pending.areas = ['Brunnshög'];
+  pending.streets = ['Bredgatan'];
+  pending.bridges = ['Lundabron'];
+  assert.deepEqual(parsePendingDocument(pending), pending.landmarks.map(parsePendingLandmark));
+  for (const section of ['areas', 'streets', 'bridges']) {
+    assert.throws(() => parsePendingDocument({ ...pending, [section]: {} }), new RegExp(`pending\\.${section} must be an array`));
+  }
+});
 
 test('composes the first ten pending landmarks in repository order with exact ledger parity', () => {
   const f = fixture();
