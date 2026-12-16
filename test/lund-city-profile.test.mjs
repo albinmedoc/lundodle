@@ -202,7 +202,6 @@ const reviewFields = [
 
 const emptySources = {
   'learn/core.json': { core: { areas: [], streets: [], bridges: [], landmarks: [] } },
-  'learn/about.json': { areas: {} },
   'learn/bridges.json': { bridges: [] },
   'learn/days.json': { days: {} },
   'learn/played.json': { days: {} },
@@ -271,7 +270,8 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     assert.ok(landmark.lat >= cityBbox.bbox.south && landmark.lat <= cityBbox.bbox.north, `${landmark.name} latitude`);
   }
   assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
-  assert.deepEqual(pending.areas, []);
+  assert.equal(pending.areas.length, 29);
+  assert.equal(pending.areas.includes('Norränga'), false);
   assert.deepEqual(pending.streets, []);
   assert.deepEqual(pending.bridges, []);
   assert.equal(pending.landmarks.length, 49);
@@ -302,7 +302,8 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     },
   );
 
-  const text = filesBelow(context.cityRoot).map((file) => readFileSync(file, 'utf8')).join('\n');
+  const identityFiles = filesBelow(context.cityRoot).filter((file) => file !== context.cityPath('learn/about.json'));
+  const text = identityFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
 });
 
