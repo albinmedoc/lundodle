@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Granska innehåll</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #24211f; background: #f4f0e9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 1rem 1.4rem; color: white; background: #6f1d2c; }
+    header h1 { margin: 0 0 .25rem; font-size: 1.45rem; }
+    header p { margin: 0; }
+    main { display: grid; grid-template-columns: minmax(22rem, 34rem) minmax(25rem, 1fr); min-height: calc(100vh - 5.3rem); }
+    #panel { padding: 1rem; overflow: auto; max-height: calc(100vh - 5.3rem); }
+    #map { position: sticky; top: 0; min-height: calc(100vh - 5.3rem); background: #d8d5cf; }
+    .meta, article { background: white; border: 1px solid #d5cec2; border-radius: .65rem; padding: 1rem; margin-bottom: .8rem; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    label { display: block; font-weight: 650; }
+    input[type=text], input[type=date], textarea { width: 100%; padding: .55rem; margin-top: .25rem; font: inherit; }
+    .check { display: flex; gap: .5rem; font-weight: 450; margin: .35rem 0; }
+    .decision { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .facts p { margin: .35rem 0; overflow-wrap: anywhere; }
+    .validity[data-valid="true"] { color: #17662d; }
+    .validity[data-valid="false"] { color: #8a1f2d; }
+    fieldset { border: 0; padding: 0; margin: .8rem 0; }
+    footer { position: sticky; bottom: 0; background: #f4f0e9ee; padding: .8rem 0 0; }
+    button { border: 0; border-radius: .4rem; padding: .7rem 1rem; background: #6f1d2c; color: white; font: inherit; font-weight: 700; }
+    button:disabled { background: #847d76; }
+    @media (max-width: 850px) { main { display: block; } #panel { max-height: none; } #map { min-height: 48vh; position: relative; } }
+  </style>
+</head>
+<body>
+  <header><h1 id="title">Manuell innehållsgranskning</h1><p>Lokalt, skrivskyddat underlag. Exporten ändrar aldrig källmaterial eller verifieringsstatus.</p></header>
+  <main><section id="panel"><div class="meta"><label>Granskare<input id="reviewer" type="text"></label><label>Granskningsdatum<input id="review-date" type="date"></label></div><div id="records"></div><footer><button id="export" disabled>Ladda ner granskningsbevis</button> <span id="progress"></span></footer></section><div id="map" aria-label="Karta över valt innehåll"></div></main>
+  <script src="/vendor/pmtiles.js"></script>
+  <script type="module" src="/content-review.js"></script>
+</body>
+</html>

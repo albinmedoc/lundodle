@@ -161,6 +161,28 @@ node scripts/landmark-review.mjs validate \
 
 Validation does not write city data. It prints the proposed city-owned destination under `cities/lund/editorial/landmark-review-evidence/`; move an accepted file there only in a separate reviewed editorial change. Evidence cannot contain a `verified` key and does not set `verified: true`. A separate controlled promotion step may change that flag only after the complete, current manual evidence is accepted.
 
+### Area and street evidence review
+
+Build the isolated unreleased preview first. The build writes the unchanged landmark-compatible .lundodle-unreleased-preview.json marker and a separate .lundodle-content-review.json manifest. Only after every build and validation stage succeeds, it atomically writes a controller-owned attestation under the Git common directory at .git/lundodle-content-review-attestations. The deterministic attestation key binds the canonical workspace path, city and `controllerRevision`; its exact schema also binds the workspace directory identity, exact manifest SHA-256, every artifact path/hash, map size and fixed-size chunk hashes. A failed or interrupted build cannot publish a new attestation, stale attestations are removed before rebuilding, and replacing the workspace directory invalidates the directory identity. The content-review manifest pins `controllerRevision`, city and absolute workspace identity plus SHA-256 hashes for `quiz-all.json`, the served style and map, `districts.geojson`, and `.cache/<city>/streets.json`. Area and street review fails closed if any tracked city source differs from `controllerRevision`, if the workspace identity differs, if the manifest lacks the controller-owned attestation, or if any generated preview artifact changed after attestation. Generated district and street assets are read only from the isolated workspace, never from the controller checkout.
+
+The content-review server retains the authenticated style bytes in memory and opens the authenticated PMTiles file once. It verifies every requested PMTiles chunk against the controller attestation before sending bytes, including full and Range responses. Path replacement therefore continues to serve only the retained authenticated bytes, while in-place map mutation fails closed. Landmark review keeps its existing version-1 server behavior.
+
+Serve one evidence batch on loopback only:
+
+```sh
+npm run review:content -- --kind area --city lund --workspace /absolute/path/to/preview/workspace --start 1 --limit 10
+npm run review:content -- --kind street --city lund --workspace /absolute/path/to/preview/workspace --start 1 --limit 10
+```
+
+Download the completed evidence JSON and validate it against the same revision-built workspace:
+
+```sh
+node scripts/content-review.mjs validate --kind area --city lund --workspace /absolute/path/to/preview/workspace --file /path/to/area-evidence.json --start 1 --limit 10
+node scripts/content-review.mjs validate --kind street --city lund --workspace /absolute/path/to/preview/workspace --file /path/to/street-evidence.json --start 1 --limit 10
+```
+
+This is an evidence-only workflow. Serve and validate are read-only: they do not promote pending content, set `verified`, rewrite provenance, install evidence, or alter source/generated files. Validation only prints the proposed `area-review-evidence` or `street-review-evidence` destination. Promotion remains a separate reviewed operation.
+
 ### 4. Preview and promote
 
 ```sh

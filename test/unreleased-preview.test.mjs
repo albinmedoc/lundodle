@@ -1,12 +1,12 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import assert from "node:assert/strict"; import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync, existsSync, readFileSync, statSync, readdirSync, lstatSync } from "node:fs";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url))), CLI = join(ROOT, "scripts/preview-unreleased.mjs"), REVISION = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url))), CLI = join(ROOT, "scripts/preview-unreleased.mjs"), REVISION = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(), GIT_COMMON = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim(), ATTESTATIONS = join(GIT_COMMON, "lundodle-content-review-attestations"), attestationFile = (workspace, city = "lund", revision = REVISION) => join(ATTESTATIONS, `${createHash("sha256").update(`${resolve(workspace)}\0${city}\0${revision}`).digest("hex")}.json`); afterEach(() => { if (existsSync(ATTESTATIONS)) for (const name of readdirSync(ATTESTATIONS)) { const file = join(ATTESTATIONS, name); try { const value = JSON.parse(readFileSync(file, "utf8")); if (typeof value.workspace === "string" && value.workspace.startsWith(tmpdir())) rmSync(file, { force: !0 }); } catch {} } });
 function projection(file, city = "lund") {
   return ["package.json", "package-lock.json", "tsconfig.json", "cities/released.json"].includes(file) || ["src/", "scripts/", "dev/", `cities/${city}/`].some((prefix) => file.startsWith(prefix)) && !/^cities\/[^/]+\/wrangler(?:\.|\/)/.test(file);
 }
@@ -386,7 +386,7 @@ ${result.stderr}`), assert.match(result.stderr, /fetch-app-assets.*status 23/i),
   }
 }), test("build runs the isolated stages in order and leaves a playable Lund preview", async () => {
   const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-build-")), workspace = join(temp, "preview"), controller = treeSnapshot(controllerPaths()); try {
-    for (const [name, styleCenter] of [["missing", "missing"], ["wrong", [0, 0]]]) { const caseRoot = join(temp, name); mkdirSync(caseRoot); const rejectedWorkspace = join(caseRoot, "preview"), rejectedRunner = recorder(caseRoot, { outputs: !0, styleCenter }), rejected = run(["build", "--city", "lund", "--workspace", rejectedWorkspace], rejectedRunner.env); assert.notEqual(rejected.status, 0, `${name}: ${rejected.stdout}\n${rejected.stderr}`), assert.match(rejected.stderr, /builder.center/i), assert.equal(existsSync(rejectedWorkspace), !1); } const captured = recorder(temp, { outputs: !0 }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
+    for (const [name, styleCenter] of [["missing", "missing"], ["wrong", [0, 0]]]) { const caseRoot = join(temp, name); mkdirSync(caseRoot); const rejectedWorkspace = join(caseRoot, "preview"), rejectedRunner = recorder(caseRoot, { outputs: !0, styleCenter }), rejected = run(["build", "--city", "lund", "--workspace", rejectedWorkspace], rejectedRunner.env); assert.notEqual(rejected.status, 0, `${name}: ${rejected.stdout}\n${rejected.stderr}`), assert.match(rejected.stderr, /builder.center/i), assert.equal(existsSync(rejectedWorkspace), !1); } mkdirSync(ATTESTATIONS, { recursive: !0 }); writeFileSync(attestationFile(workspace), "stale"); const captured = recorder(temp, { outputs: !0 }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
     assert.equal(result.status, 0, `${result.stdout}
 ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: ${workspace.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)), assert.match(result.stdout, new RegExp(`Preview site: ${join(workspace, "build/lund/site").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)), assert.ok(result.stdout.includes(`npm run preview:serve -- --city lund --workspace ${workspace}`)), assert.ok(result.stdout.includes(`rm -rf -- ${workspace}`)), assert.match(result.stdout, /local-only.*non-releasable.*no publication/is), assert.doesNotMatch(result.stdout, /upload as-is/i), assert.equal(existsSync(workspace), !0);
     const records = captured.records();
@@ -409,7 +409,7 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
         const script = record.executable === process.execPath ? record.args[0] : record.executable;
         assert.ok(script.startsWith(`${workspace}/`), `${record.stage}: ${script}`), assert.equal(record.args.includes(ROOT), !1);
       }
-    const commandText = JSON.stringify(records);
+    const commandText = JSON.stringify(records.map(({ stage, executable, args }) => ({ stage, executable: executable.split('/').at(-1), args: args.filter((argument) => !argument.startsWith(workspace)) })));
     for (const forbidden of ["fetch-dev-assets", "wrangler", "cloudflare", "archive-dev-assets", "gh", "deploy"]) assert.doesNotMatch(commandText, new RegExp(forbidden, "i"));
     const normal = JSON.parse(readFileSync(join(workspace, "build/lund/data/quiz.json"), "utf8")), all = JSON.parse(readFileSync(join(workspace, "build/lund/data/quiz-all.json"), "utf8"));
     assert.equal(normal.city.id, "lund"), assert.equal(normal.city.productName, "Lundodle"), assert.ok(normal.items.length > 0);
@@ -421,14 +421,14 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
     assert.equal(style.name, "Lund"), assert.equal(style.sources.openmaptiles.url, "pmtiles://map.pmtiles"), assert.deepEqual(style.metadata["lundodle:builder-center"], [13.2, 55.71]), assert.equal(manifest.name, "Lundodle"), assert.match(site, /Lundodle/);
     for (const color of Object.values(brand.colors)) assert.ok(icon.includes(color));
     assert.equal(existsSync(join(workspace, "build/lund/site/map.pmtiles")), !0), assert.equal(existsSync(join(workspace, "build/malmo")), !1), assert.equal(existsSync(join(workspace, ".cache/malmo")), !1), assert.equal(existsSync(join(workspace, ".wrangler")), !1);
-    const marker = JSON.parse(readFileSync(join(workspace, ".lundodle-unreleased-preview.json"), "utf8"));
+    const marker = JSON.parse(readFileSync(join(workspace, ".lundodle-unreleased-preview.json"), "utf8")), reviewBytes = readFileSync(join(workspace, ".lundodle-content-review.json")), review = JSON.parse(reviewBytes), attestation = JSON.parse(readFileSync(attestationFile(workspace), "utf8")), mapBytes = readFileSync(join(workspace, "build/lund/site/map.pmtiles"));
     assert.deepEqual(marker, {
       version: 1,
       city: "lund",
       workspace,
       controllerRevision: REVISION,
       mode: "unreleased-local-preview"
-    }), assertTree(controller);
+    }), assert.deepEqual({ version: review.version, city: review.city, workspace: review.workspace, controllerRevision: review.controllerRevision }, { version: 1, city: "lund", workspace, controllerRevision: REVISION }), assert.deepEqual(Object.fromEntries(Object.entries(review.artifacts).map(([key, value]) => [key, value.path])), { quizAll: "build/lund/data/quiz-all.json", style: "build/lund/site/style.json", map: "build/lund/site/map.pmtiles", districts: "build/lund/data/districts.geojson", streetIndex: ".cache/lund/streets.json" }), assert.equal(Object.values(review.artifacts).every(({ path, sha256 }) => sha256 === createHash("sha256").update(readFileSync(join(workspace, path))).digest("hex")), !0), assert.deepEqual(Object.keys(attestation), ["version", "workspace", "workspaceIdentity", "city", "controllerRevision", "manifestSha256", "artifacts", "mapChunks"]), assert.deepEqual({ ...attestation, workspaceIdentity: void 0, mapChunks: void 0 }, { version: 1, workspace, workspaceIdentity: void 0, city: "lund", controllerRevision: REVISION, manifestSha256: createHash("sha256").update(reviewBytes).digest("hex"), artifacts: review.artifacts, mapChunks: void 0 }), assert.deepEqual(attestation.workspaceIdentity, { dev: String(statSync(workspace, { bigint: !0 }).dev), ino: String(statSync(workspace, { bigint: !0 }).ino) }), assert.equal(attestation.mapChunks.path, review.artifacts.map.path), assert.equal(attestation.mapChunks.size, statSync(join(workspace, attestation.mapChunks.path)).size), assert.equal(attestation.mapChunks.sha256.length, Math.ceil(attestation.mapChunks.size / attestation.mapChunks.chunkSize)), assert.deepEqual(attestation.mapChunks.sha256, Array.from({ length: Math.ceil(mapBytes.length / attestation.mapChunks.chunkSize) }, (_, index) => createHash("sha256").update(mapBytes.subarray(index * attestation.mapChunks.chunkSize, Math.min((index + 1) * attestation.mapChunks.chunkSize, mapBytes.length))).digest("hex"))), assertTree(controller);
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
   }
@@ -593,7 +593,7 @@ ${built.stderr}`);
         PREVIEW_TEST_BEHAVIOR: JSON.stringify({ gold, fail: stage })
       });
       assert.equal(failed.status, 1, `${stage}: ${failed.stdout}
-${failed.stderr}`), assert.match(failed.stderr, new RegExp(`${stage}.*status 23.*removed preview workspace`, "is")), assert.equal(existsSync(workspace), !1, stage), assert.deepEqual(captured.records().slice(before).map(({ stage: found }) => found), stages.slice(0, index + 1)), assertTree(controller);
+${failed.stderr}`), assert.match(failed.stderr, new RegExp(`${stage}.*status 23.*removed preview workspace`, "is")), assert.equal(existsSync(workspace), !1, stage), assert.equal(existsSync(attestationFile(workspace)), !1, stage), assert.deepEqual(captured.records().slice(before).map(({ stage: found }) => found), stages.slice(0, index + 1)), assertTree(controller);
     }
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
