@@ -204,6 +204,11 @@ function provenanceRecord(value: unknown, index: number): JsonObject {
   for (const field of ['license_reuse_status', 'license_reuse_basis', 'redistribution_mode', 'attribution_placement', 'editorial_decision']) string(item[field], `${item.name}.${field}`);
   return item;
 }
+export function parsePendingDocument(value: unknown): JsonObject[] {
+  const pendingDocument = exact(value, 'pending', ['areas', 'streets', 'bridges', 'landmarks']);
+  for (const section of ['areas', 'streets', 'bridges', 'landmarks']) if (!Array.isArray(pendingDocument[section])) fail(`pending.${section} must be an array`);
+  return pendingDocument.landmarks.map(parsePendingLandmark);
+}
 function sources(root: string, city: string): { context: ReturnType<typeof cityContext>, bboxBytes: Buffer, bounds: Bounds, pendingBytes: Buffer, provenanceBytes: Buffer, pending: JsonObject[], provenance: JsonObject[] } {
   const context = cityContext(city, root);
   const bboxFile = regular(context.cityPath('bbox.json'), 'city bbox');
@@ -211,10 +216,7 @@ function sources(root: string, city: string): { context: ReturnType<typeof cityC
   const provenanceFile = regular(context.cityPath('editorial/landmark-review.json'), 'provenance ledger');
   const bboxBytes = readFileSync(bboxFile); const pendingBytes = readFileSync(pendingFile); const provenanceBytes = readFileSync(provenanceFile);
   const bounds = bboxSnapshot(JSON.parse(bboxBytes.toString()));
-  const pendingDocument = exact(JSON.parse(pendingBytes.toString()), 'pending', ['areas', 'streets', 'bridges', 'landmarks']);
-  for (const section of ['areas', 'streets', 'bridges']) if (!Array.isArray(pendingDocument[section]) || pendingDocument[section].length !== 0) fail(`pending ${section} must be empty for landmark review`);
-  if (!Array.isArray(pendingDocument.landmarks)) fail('pending.landmarks must be an array');
-  const pending = pendingDocument.landmarks.map(parsePendingLandmark);
+  const pending = parsePendingDocument(JSON.parse(pendingBytes.toString()));
   const ledger = exact(JSON.parse(provenanceBytes.toString()), 'provenance', ['version', 'landmarks']);
   if (ledger.version !== 1 || !Array.isArray(ledger.landmarks)) fail('provenance ledger must retain exact version 1 schema');
   const provenance = ledger.landmarks.map(provenanceRecord);
