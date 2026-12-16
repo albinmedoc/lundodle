@@ -270,8 +270,8 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     assert.ok(landmark.lat >= cityBbox.bbox.south && landmark.lat <= cityBbox.bbox.north, `${landmark.name} latitude`);
   }
   assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
-  assert.equal(pending.areas.length, 29);
-  assert.equal(pending.areas.includes('Norränga'), false);
+  assert.equal(pending.areas.length, 25);
+  for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(pending.areas.includes(name), false, name);
   assert.deepEqual(pending.streets, []);
   assert.deepEqual(pending.bridges, []);
   assert.equal(pending.landmarks.length, 49);

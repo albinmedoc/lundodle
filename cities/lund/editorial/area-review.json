@@ -46,28 +46,6 @@
       }
     },
     {
-      "name": "Gunnesbo",
-      "source_urls": [
-        "https://bevaringsprogram.lund.se/wiki/Gunnesbo_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005",
-        "https://lundanamn.lund.se/wiki/Omr%C3%A5desindelning",
-        "https://www.openstreetmap.org/copyright"
-      ],
-      "access_date": "2026-12-16",
-      "license_reuse_status": "confirmed",
-      "license_reuse_basis": "Official source is linked only as factual reference; no source prose or media is redistributed. Generated district geometry is OSM-derived and retained with ODbL attribution.",
-      "attribution": {
-        "text": "© OpenStreetMap contributors",
-        "license": "ODbL 1.0",
-        "url": "https://www.openstreetmap.org/copyright",
-        "placement": "Per-record provenance; retain visible OpenStreetMap contributor attribution wherever OSM-derived district geometry is redistributed."
-      },
-      "editorial_decision": "current-area status checked against Lund municipality classification; Norränga excluded as withdrawn; original Swedish description independently researched; pending fresh preview and manual evidence review",
-      "geometry_source": {
-        "kind": "generated-district",
-        "name": "Gunnesbo"
-      }
-    },
-    {
       "name": "Ideon Pålsjö",
       "source_urls": [
         "https://bevaringsprogram.lund.se/wiki/Ideon_-_P%C3%A5lsj%C3%B6_-_Industrimilj%C3%B6er_i_Lunds_kommun",
@@ -332,28 +310,6 @@
       }
     },
     {
-      "name": "Pilsåker",
-      "source_urls": [
-        "https://bevaringsprogram.lund.se/wiki/Pils%C3%A5ker_-_Industrimilj%C3%B6er_i_Lunds_kommun",
-        "https://lundanamn.lund.se/wiki/Omr%C3%A5desindelning",
-        "https://www.openstreetmap.org/copyright"
-      ],
-      "access_date": "2026-12-16",
-      "license_reuse_status": "confirmed",
-      "license_reuse_basis": "Official source is linked only as factual reference; no source prose or media is redistributed. Generated district geometry is OSM-derived and retained with ODbL attribution.",
-      "attribution": {
-        "text": "© OpenStreetMap contributors",
-        "license": "ODbL 1.0",
-        "url": "https://www.openstreetmap.org/copyright",
-        "placement": "Per-record provenance; retain visible OpenStreetMap contributor attribution wherever OSM-derived district geometry is redistributed."
-      },
-      "editorial_decision": "current-area status checked against Lund municipality classification; Norränga excluded as withdrawn; original Swedish description independently researched; pending fresh preview and manual evidence review",
-      "geometry_source": {
-        "kind": "generated-district",
-        "name": "Pilsåker"
-      }
-    },
-    {
       "name": "Professorsstaden",
       "source_urls": [
         "https://lundanamn.lund.se/wiki/Professorsstaden",
@@ -508,28 +464,6 @@
       }
     },
     {
-      "name": "Stångby",
-      "source_urls": [
-        "https://bevaringsprogram.lund.se/wiki/St%C3%A5ngby_stationssamh%C3%A4lle",
-        "https://lundanamn.lund.se/wiki/Omr%C3%A5desindelning",
-        "https://www.openstreetmap.org/copyright"
-      ],
-      "access_date": "2026-12-16",
-      "license_reuse_status": "confirmed",
-      "license_reuse_basis": "Official source is linked only as factual reference; no source prose or media is redistributed. Generated district geometry is OSM-derived and retained with ODbL attribution.",
-      "attribution": {
-        "text": "© OpenStreetMap contributors",
-        "license": "ODbL 1.0",
-        "url": "https://www.openstreetmap.org/copyright",
-        "placement": "Per-record provenance; retain visible OpenStreetMap contributor attribution wherever OSM-derived district geometry is redistributed."
-      },
-      "editorial_decision": "current-area status checked against Lund municipality classification; Norränga excluded as withdrawn; original Swedish description independently researched; pending fresh preview and manual evidence review",
-      "geometry_source": {
-        "kind": "generated-district",
-        "name": "Stångby"
-      }
-    },
-    {
       "name": "Södra innerstaden",
       "source_urls": [
         "https://lundanamn.lund.se/wiki/S%C3%B6dra_innerstaden",
@@ -571,28 +505,6 @@
       "geometry_source": {
         "kind": "generated-district",
         "name": "Tuna"
-      }
-    },
-    {
-      "name": "Vallkärra",
-      "source_urls": [
-        "https://bevaringsprogram.lund.se/wiki/Vallk%C3%A4rra_%26_Vallk%C3%A4rratorn",
-        "https://lundanamn.lund.se/wiki/Omr%C3%A5desindelning",
-        "https://www.openstreetmap.org/copyright"
-      ],
-      "access_date": "2026-12-16",
-      "license_reuse_status": "confirmed",
-      "license_reuse_basis": "Official source is linked only as factual reference; no source prose or media is redistributed. Generated district geometry is OSM-derived and retained with ODbL attribution.",
-      "attribution": {
-        "text": "© OpenStreetMap contributors",
-        "license": "ODbL 1.0",
-        "url": "https://www.openstreetmap.org/copyright",
-        "placement": "Per-record provenance; retain visible OpenStreetMap contributor attribution wherever OSM-derived district geometry is redistributed."
-      },
-      "editorial_decision": "current-area status checked against Lund municipality classification; Norränga excluded as withdrawn; original Swedish description independently researched; pending fresh preview and manual evidence review",
-      "geometry_source": {
-        "kind": "generated-district",
-        "name": "Vallkärra"
       }
     },
     {
