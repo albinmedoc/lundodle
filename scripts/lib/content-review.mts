@@ -260,7 +260,7 @@ function areaRecords(base: ReturnType<typeof common>, root: string): { inputs: S
     const feature = exact(entry, `generated districts.features[${index}]`, ['type', 'properties', 'geometry']);
     if (feature.type !== 'Feature') fail(`generated district ${index} must be a Feature`);
     const properties = exact(feature.properties, `generated district ${index}.properties`, ['name']); const name = text(properties.name, `generated district ${index}.name`);
-    return { type: 'Feature', properties: { name }, geometry: geometry(feature.geometry, `${name} district geometry`, base.bounds, ['Polygon', 'MultiPolygon']) };
+    return { type: 'Feature', properties: { name }, geometry: feature.geometry };
   });
   const featureNames = features.map((entry) => entry.properties.name);
   if (new Set(featureNames).size !== featureNames.length) fail('generated district names must be unique');
@@ -274,10 +274,11 @@ function areaRecords(base: ReturnType<typeof common>, root: string): { inputs: S
     const identity = exact(proofs[index].geometry_source, `${name}.geometry_source`, ['kind', 'name']);
     if (identity.kind !== 'generated-district' || identity.name !== name) fail(`${name} area generated identity mismatch`);
     const matches = features.filter((feature) => feature.properties.name === name); if (matches.length !== 1) fail(`${name} generated district must be unique`);
+    const selected = { ...matches[0], geometry: geometry(matches[0].geometry, `${name} district geometry`, base.bounds, ['Polygon', 'MultiPolygon']) };
     const preview = uniquePreview(base.quiz, 'area', name, base.bounds);
-    const expectedPreview = areaItems({ type: 'FeatureCollection', features: matches } as any, { areas: { [name]: canonicalRecord } } as any)[0];
+    const expectedPreview = areaItems({ type: 'FeatureCollection', features: [selected] } as any, { areas: { [name]: canonicalRecord } } as any)[0];
     if (!isDeepStrictEqual(preview, expectedPreview)) fail(`${name} area preview projection mismatch`);
-    const featureHash = sha(JSON.stringify(matches[0]));
+    const featureHash = sha(JSON.stringify(selected));
     return { name, canonical: safeCanonical, provenance: provenanceDto(proofs[index]), generatedIdentity: { name, sha256: featureHash }, preview, evidenceRefs: [{ type: 'identity-source', url: safeCanonical.source }, { type: 'generated-district', name, sha256: featureHash }, { type: 'provenance-record', name, accessDate: proofs[index].access_date }, { type: 'preview-item', name, sha256: sha(JSON.stringify(preview)) }] };
   });
   return { inputs: [canonical, provenance], generated, records };

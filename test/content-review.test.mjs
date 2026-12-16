@@ -64,6 +64,17 @@ test('area compose tolerates mixed pending sections and projects exact safe v1 d
   } finally { rmSync(f.root, { recursive: true }); }
 });
 
+test('area compose ignores out-of-bounds geometry for districts that are not pending', () => {
+  const f = fixture();
+  try {
+    f.districts.features.push({ type: 'Feature', properties: { name: 'Outside' }, geometry: { type: 'Polygon', coordinates: [[[12, 54], [12.1, 54], [12.1, 54.1], [12, 54.1], [12, 54]]] } });
+    writeFileSync(join(f.workspace, 'build/lund/data/districts.geojson'), JSON.stringify(f.districts));
+    refreshManifest(f); refreshAttestation(f);
+    const payload = composeContentReview({ kind: 'area', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 });
+    assert.deepEqual(payload.batch.names, ['Centrum']);
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
 test('compose leaves a clean controller without generated assets', () => {
   const f = fixture();
   try {
