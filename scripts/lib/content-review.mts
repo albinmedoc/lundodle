@@ -15,6 +15,7 @@ import { CONTENT_REVIEW_CHUNK_SIZE, CONTENT_REVIEW_MANIFEST, contentReviewArtifa
 
 const REPOSITORY = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const MARKER = '.lundodle-unreleased-preview.json';
+const WORLD_BOUNDS: Bounds = [-180, -90, 180, 90];
 
 const REVIEW_FIELDS = ['version', 'contentType', 'city', 'batch', 'reviewer', 'reviewDate', 'inputs', 'preview', 'decisions'];
 const DECISION_FIELDS = ['name', 'status', 'checks', 'notes', 'evidenceRefs'];
@@ -115,10 +116,14 @@ function bbox(value: unknown): Bounds {
   if (result[0] < -180 || result[2] > 180 || result[1] < -90 || result[3] > 90 || result[0] >= result[2] || result[1] >= result[3]) fail('bbox coordinates are invalid');
   return result;
 }
-function position(value: unknown, label: string, bounds: Bounds): Position {
+function coordinate(value: unknown, label: string): Position {
   if (!Array.isArray(value) || value.length !== 2) fail(`${label} must be a longitude/latitude pair`);
   const result: Position = [finite(value[0], `${label}[0]`), finite(value[1], `${label}[1]`)];
   if (result[0] < -180 || result[0] > 180 || result[1] < -90 || result[1] > 90) fail(`${label} is outside longitude/latitude range`);
+  return result;
+}
+function position(value: unknown, label: string, bounds: Bounds): Position {
+  const result = coordinate(value, label);
   if (result[0] < bounds[0] || result[0] > bounds[2] || result[1] < bounds[1] || result[1] > bounds[3]) fail(`${label} is outside preview coverage bounds`);
   return result;
 }
@@ -237,7 +242,7 @@ function previewProjection(raw: unknown, kind: Kind, name: string, bounds: Bound
   if (item.name !== name || item.kind !== kind) fail(`${name} preview name or kind mismatch`);
   text(item.label, `${name} preview label`); position(item.point, `${name} preview point`, bounds);
   const accepted = kind === 'area' ? ['Polygon', 'MultiPolygon'] : ['MultiLineString'];
-  return { name: item.name, kind: item.kind, label: item.label, point: item.point, geometry: geometry(item.geometry, `${name} preview geometry`, bounds, accepted), about: text(item.about, `${name} preview about`), source: httpUrl(item.source, `${name} preview source`) };
+  return { name: item.name, kind: item.kind, label: item.label, point: item.point, geometry: geometry(item.geometry, `${name} preview geometry`, kind === 'street' ? WORLD_BOUNDS : bounds, accepted), about: text(item.about, `${name} preview about`), source: httpUrl(item.source, `${name} preview source`) };
 }
 function uniquePreview(quiz: JsonObject, kind: Kind, name: string, bounds: Bounds): JsonObject {
   const matches = quiz.items.filter((item: JsonObject) => item?.name === name && item?.kind === kind);
@@ -305,7 +310,7 @@ function streetRecords(base: ReturnType<typeof common>, root: string): { inputs:
   const index = generated.value.map((entry: unknown, itemIndex: number) => {
     const item = exact(entry, `street index[${itemIndex}]`, ['name', 'point', 'rank']); const rank = finite(item.rank, `street index[${itemIndex}].rank`);
     if (!Number.isInteger(rank) || rank < 1 || rank > 8) fail(`street index[${itemIndex}].rank is invalid`);
-    return { name: text(item.name, `street index[${itemIndex}].name`), point: position(item.point, `street index[${itemIndex}].point`, base.bounds), rank };
+    return { name: text(item.name, `street index[${itemIndex}].name`), point: coordinate(item.point, `street index[${itemIndex}].point`), rank };
   });
   const pieces = streetPieces(base.artifacts.map.path);
   if (shaFile(base.artifacts.map.path) !== base.artifacts.map.sha256) fail('content review manifest hash is stale: preview map');
@@ -323,6 +328,7 @@ function streetRecords(base: ReturnType<typeof common>, root: string): { inputs:
     }
     const selectionFailures: string[] = []; const selected = selectStreet(candidates as any, record as any, (message) => selectionFailures.push(message));
     if (!selected || selectionFailures.length) fail(selectionFailures[0] ?? `${name} generated street selection failed`);
+    position(selected.point, `${name} selected street point`, base.bounds);
     if (record.near && candidates.some((entry) => entry.rank > bestRank && metersBetween(entry.point, record.near) < metersBetween(selected.point, record.near))) fail(`${name} near is closer to a lower-priority same-name cluster`);
     const selection = exact(proofs[recordIndex].selection_source, `${name}.selection_source`, ['kind', 'name', 'point', 'rank']);
     if (selection.kind !== 'generated-street-index' || !isDeepStrictEqual({ name: selection.name, point: selection.point, rank: selection.rank }, selected)) fail(`${name} street selection provenance mismatch`);
