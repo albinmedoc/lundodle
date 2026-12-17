@@ -1,0 +1,945 @@
+{
+  "version": 1,
+  "contentType": "area",
+  "city": {
+    "id": "lund",
+    "name": "Lund",
+    "productName": "Lundodle"
+  },
+  "batch": {
+    "start": 1,
+    "limit": 25,
+    "total": 25,
+    "names": [
+      "Brunnshög",
+      "Gastelyckan",
+      "Ideon Pålsjö",
+      "Klostergården",
+      "Kobjer",
+      "Linero",
+      "Mårtens fälad",
+      "Möllevången",
+      "Nilstorp",
+      "Norra Fäladen",
+      "Norra innerstaden",
+      "Norra universitetsområdet",
+      "Nöbbelöv",
+      "Papegojelyckan",
+      "Professorsstaden",
+      "Råbyholm",
+      "Råbylund",
+      "Rådmansvången",
+      "Sankt Lars",
+      "Stadskärnan",
+      "Stampelyckan",
+      "Södra innerstaden",
+      "Tuna",
+      "Västra innerstaden",
+      "Östra Torn"
+    ]
+  },
+  "reviewer": "Hermes Agent",
+  "reviewDate": "2026-12-16",
+  "inputs": {
+    "bboxSha256": "c8fbcc5a05b91ba37ca414f00c0917fad8f4cca674f77931dca8e100d13f0578",
+    "pendingSha256": "42c5a5c7ad14941b2b2b3d72312a3abdaf10443b8eb6f7530054ec3cbd000bf3",
+    "canonicalSha256": "2ae8ce63642dc33340971124080b69f98bd8baad4d4dbb1499afb1313e9fc0e3",
+    "provenanceSha256": "0bb1c209c8152d4bc9a600e3642e5cdbac8322bd9579b17f2a4c6a1757e5020b",
+    "generatedSha256": "ffc6a518caad5ee753a67ff99e660c1150f7a15f60c2378c6c5cad869322f43d"
+  },
+  "preview": {
+    "marker": {
+      "city": "lund",
+      "controllerRevision": "6e9c221ea550298fcf8e7e38727cc2ce4b8b4226",
+      "mode": "unreleased-local-preview"
+    },
+    "coverageBounds": [
+      13.15,
+      55.675,
+      13.265,
+      55.745
+    ],
+    "artifacts": {
+      "quizSha256": "4ac07c53c260fdb9b9b2a09c84d61b36aaa5f9034d7fc40d0636b7044e10df09",
+      "styleSha256": "07e863c892a3791768e753e5103a2e94536665366475cdd9c7802d7369c60695",
+      "mapSha256": "018efe96df99c7f5d525e6f3dd6afacf4b468420f422fe95d6b16e264bb9f379"
+    }
+  },
+  "decisions": [
+    {
+      "name": "Brunnshög",
+      "status": "needs-investigation",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": false,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "Basunderlaget saknar tillräcklig karttäckning över större delen av polygonen; punktens läge är innanför men områdets fulla geografiska passning kan inte verifieras.",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/brunnshog"
+        },
+        {
+          "type": "generated-district",
+          "name": "Brunnshög",
+          "sha256": "c61f7dec0b4384a55a225461677d48c3d6f95f8da9b983904a3b7f48538ff752"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Brunnshög",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Brunnshög",
+          "sha256": "21e51c3c630d81e23d94babcb59076d5b23e1d4e6e5a9f50ad274e79e2ce3c41"
+        }
+      ]
+    },
+    {
+      "name": "Gastelyckan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Gastelyckan_-_Industrimilj%C3%B6er_i_Lunds_kommun"
+        },
+        {
+          "type": "generated-district",
+          "name": "Gastelyckan",
+          "sha256": "dfe3ca23b463b454f744bd5c4c8e84efb538cb96ba183b21b99f7750d94f5306"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Gastelyckan",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Gastelyckan",
+          "sha256": "05598e5be486aaecd45162748e812d99ca7d4e72f8e56a0b58ba20eee0bb31a9"
+        }
+      ]
+    },
+    {
+      "name": "Ideon Pålsjö",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Ideon_-_P%C3%A5lsj%C3%B6_-_Industrimilj%C3%B6er_i_Lunds_kommun"
+        },
+        {
+          "type": "generated-district",
+          "name": "Ideon Pålsjö",
+          "sha256": "ce5d687d16eba524887837d006152deea23c675411d0c328d2e83a0dc181d8fc"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Ideon Pålsjö",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Ideon Pålsjö",
+          "sha256": "cecf1e7b9e510c2476d8dec5c5e2b4f3d3d52d770193b6043a131dde397dc912"
+        }
+      ]
+    },
+    {
+      "name": "Klostergården",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Klosterg%C3%A5rden_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Klostergården",
+          "sha256": "acc66d79083f3cb6fa08c03aa4b166d616fd0b9db7c3dc4237af037601b83169"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Klostergården",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Klostergården",
+          "sha256": "ac07cf6921e90ddfd72c89f5551c7f2e768a061a8cf477018d934974d67dc2d1"
+        }
+      ]
+    },
+    {
+      "name": "Kobjer",
+      "status": "needs-investigation",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": false,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "Basunderlaget saknar kartdetaljer över nästan hela polygonen; punkten är innanför men områdets väg- och kvartersgränser kan inte verifieras.",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kobjer_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Kobjer",
+          "sha256": "ff6f490c5c490a8eac32c65a5d96968cbb7ea51d8d16651eee5a65e9ba025b1a"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kobjer",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kobjer",
+          "sha256": "f18330c59fdc45a66fa45291474fcd6925215e14dbf21707a1ca6970fba85299"
+        }
+      ]
+    },
+    {
+      "name": "Linero",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Linero_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Linero",
+          "sha256": "e15ad6fd76611234f175e10a73b78e6c81b886826b352675f2e4b44097684c4f"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Linero",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Linero",
+          "sha256": "24b338b1d2b4317718e1ac0c9fdba7f61b90b591b48171cbe65a3b32075f6d80"
+        }
+      ]
+    },
+    {
+      "name": "Mårtens fälad",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/M%C3%A5rtens_F%C3%A4lad_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Mårtens fälad",
+          "sha256": "de9bc9b2654728fe8aab314170ed6807468651ff4bfb034fec62fcdae23d6577"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Mårtens fälad",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Mårtens fälad",
+          "sha256": "3a924ad9364c91f454c93b4089634844b57c5d0bd1a1cab26c55839889c2b957"
+        }
+      ]
+    },
+    {
+      "name": "Möllevången",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/M%C3%B6llev%C3%A5ngen_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Möllevången",
+          "sha256": "9a73780c4e69913b946e290345aaf8318e970adc6d661a0e8b8bd356dc927486"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Möllevången",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Möllevången",
+          "sha256": "bbe06a4ba65e2f64e21a6cbfe01d42e082a3418c2c7e1f3882ca446644c085dd"
+        }
+      ]
+    },
+    {
+      "name": "Nilstorp",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Nilstorp_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Nilstorp",
+          "sha256": "999716f38fe46e547fda75303ee7ead81eb92bce911b51d634c4fc273a0e4285"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Nilstorp",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Nilstorp",
+          "sha256": "12acddaa21ad70e12a7220a451bd30fb2b6a020be82495465cee6e6fe0e3946c"
+        }
+      ]
+    },
+    {
+      "name": "Norra Fäladen",
+      "status": "needs-investigation",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": false,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "Endast en mindre del av områdesgränsen kan jämföras med basunderlaget; punkten är innanför men full geometri behöver utredas.",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Norra_F%C3%A4laden_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Norra Fäladen",
+          "sha256": "67654a96175d6cc2c800c08cb4e78a72f88d99333d06d2eb6cd05f43e0c81156"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Norra Fäladen",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Norra Fäladen",
+          "sha256": "69ed8e21c93d5dc467d164efaed92e5780b7e031c9bbc72d70f9af528f90890a"
+        }
+      ]
+    },
+    {
+      "name": "Norra innerstaden",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Kategori:Norra_innerstaden"
+        },
+        {
+          "type": "generated-district",
+          "name": "Norra innerstaden",
+          "sha256": "27ad1962de18b57608de4e68728f76791060d6e13d0ab8962ceda43c69c14e54"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Norra innerstaden",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Norra innerstaden",
+          "sha256": "ced2f757555958b7e40359f89cf87d2096390b5c348c0131c7a3c0de242a3b72"
+        }
+      ]
+    },
+    {
+      "name": "Norra universitetsområdet",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Kategori%3ANorra_universitetsomr%C3%A5det"
+        },
+        {
+          "type": "generated-district",
+          "name": "Norra universitetsområdet",
+          "sha256": "c92119f6ac1ecf9e2ab6d1d8fb63cf06964c245a85b40978a112560fd07ef1e7"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Norra universitetsområdet",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Norra universitetsområdet",
+          "sha256": "9a92a1f8764ee1c4273b4274053e21537dab7038e56b9ed021055be061d2e9f4"
+        }
+      ]
+    },
+    {
+      "name": "Nöbbelöv",
+      "status": "needs-investigation",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": false,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "Basunderlaget visar för lite av vägnät och bebyggelse inom polygonen; punkten är innanför men områdets geografiska passning kan inte verifieras.",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/N%C3%B6bbel%C3%B6v_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Nöbbelöv",
+          "sha256": "4b381ed51fdf708a184bfc3e03d1a86148682dc131bc8f91f7e0cd3ed65a2b99"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Nöbbelöv",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Nöbbelöv",
+          "sha256": "806715a25230e6f73e5708c8802694500dd1dc4acdb72ddf6351806296ad2a3a"
+        }
+      ]
+    },
+    {
+      "name": "Papegojelyckan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Papegojelyckan"
+        },
+        {
+          "type": "generated-district",
+          "name": "Papegojelyckan",
+          "sha256": "a2e344554440da5c8b4ed7edf5b292b9c0bbd7fd3b69f521b24712b6469232b4"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Papegojelyckan",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Papegojelyckan",
+          "sha256": "11cd49933610cdec834b5d8101276a8d902ff270f717f159a136f3237e9f3a2a"
+        }
+      ]
+    },
+    {
+      "name": "Professorsstaden",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Professorsstaden"
+        },
+        {
+          "type": "generated-district",
+          "name": "Professorsstaden",
+          "sha256": "99efc4bd28c5c72c383d3b81f7f435fed95c8f6405e79cb4e51befbe69c12c8e"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Professorsstaden",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Professorsstaden",
+          "sha256": "8c300ee26e2bb14de62df379d67884ee55a66015d199a0734cad6aa6316ec8f7"
+        }
+      ]
+    },
+    {
+      "name": "Råbyholm",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/R%C3%A5byholm_-_Norrakn%C3%A4storpsv%C3%A4gen_-_Industrimilj%C3%B6er_i_Lunds_kommun"
+        },
+        {
+          "type": "generated-district",
+          "name": "Råbyholm",
+          "sha256": "5ccdc67c07779709d4c11c4775d9bffdb72c69208aca330391703bb96598766a"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Råbyholm",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Råbyholm",
+          "sha256": "0d0484863831bbccd489af9805d062927ae7b4ac5b96eb240d432aff9425172c"
+        }
+      ]
+    },
+    {
+      "name": "Råbylund",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/R%C3%A5bylund"
+        },
+        {
+          "type": "generated-district",
+          "name": "Råbylund",
+          "sha256": "019f68ebf5c574b566e8b6f007781380b5f988ba9ac148deb6660f43678a0d46"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Råbylund",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Råbylund",
+          "sha256": "164a778aaf9e7cc79067435ce3d0a8c1f04a220e59fc5e44c840aaef09c35c82"
+        }
+      ]
+    },
+    {
+      "name": "Rådmansvången",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/R%C3%A5dmansv%C3%A5ngen_och_Pilelyckan"
+        },
+        {
+          "type": "generated-district",
+          "name": "Rådmansvången",
+          "sha256": "44fd79f123b85d6f13ceb2d0f1485192d240669cebe0db2c6a350ef6cbb13194"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Rådmansvången",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Rådmansvången",
+          "sha256": "4edc90fbb0703584481b0b87408ea2dc834c409a192162c0080090e06fb43146"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Lars",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sankt_Lars_sjukhus"
+        },
+        {
+          "type": "generated-district",
+          "name": "Sankt Lars",
+          "sha256": "f1895dd7786c70a8c3948428cb4dd88bacb8840f1de33cfa284756bb2364e8fa"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Lars",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Lars",
+          "sha256": "13bd4dd0d96c9a7fa85c15be47be2dba13436caff306e07f23aa5a9d9dfa2fc6"
+        }
+      ]
+    },
+    {
+      "name": "Stadskärnan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Inledning_%28innanf%C3%B6r_vallarna%29"
+        },
+        {
+          "type": "generated-district",
+          "name": "Stadskärnan",
+          "sha256": "063d506addb4791c9b6a7fe138863c47cdd826235f349c4fd3eaa5b0e0ab6a69"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stadskärnan",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stadskärnan",
+          "sha256": "87896261a2e0544dbfc781644b5207f16db041a8be2150ef7405e34106d19cb8"
+        }
+      ]
+    },
+    {
+      "name": "Stampelyckan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stampelyckan"
+        },
+        {
+          "type": "generated-district",
+          "name": "Stampelyckan",
+          "sha256": "0635adf1b6fdc56e9b48e4107caadcddf27f0effb60bfc5f6797092986d340d1"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stampelyckan",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stampelyckan",
+          "sha256": "eeabf4fedddbb3665fdbb7e245e4984abbb26163a4322222fb7344fb91b1d25c"
+        }
+      ]
+    },
+    {
+      "name": "Södra innerstaden",
+      "status": "rejected",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": false,
+        "name_and_kind": true,
+        "preview_placement": false,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "Representativ punkt ligger på eller omedelbart intill polygonens diagonalgräns, och polygonen har en stor östlig lob utan tydligt stöd i synliga vägar eller landmärken. Geometrin behöver korrigeras eller området uteslutas.",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/S%C3%B6dra_innerstaden"
+        },
+        {
+          "type": "generated-district",
+          "name": "Södra innerstaden",
+          "sha256": "64e3e22a03ec63c51abaa317ac324ddd9f03613c4b98d700536693fb31f4c815"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Södra innerstaden",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Södra innerstaden",
+          "sha256": "2037bf95d793f1150d7582922a4d0e4614dc2166e86603f84ef35a6a468268f9"
+        }
+      ]
+    },
+    {
+      "name": "Tuna",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Tuna_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Tuna",
+          "sha256": "5b26aa19e855332cc3b2601c2ac523febc887c37132505d650646e8f13f0db35"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Tuna",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Tuna",
+          "sha256": "18466709444228b06e5a4d65390f72f18e7ccafe29f571c92bad087b7e27984b"
+        }
+      ]
+    },
+    {
+      "name": "Västra innerstaden",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/V%C3%A4stra_innerstaden"
+        },
+        {
+          "type": "generated-district",
+          "name": "Västra innerstaden",
+          "sha256": "6c8957db57e0c2113f79c9e7dfcf0eddeb992d49a48b5a934c4abb13db8e6c0d"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Västra innerstaden",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Västra innerstaden",
+          "sha256": "d828e3ab797f41f9887250b372000074beb6c82d39502615ac9bc2604768c909"
+        }
+      ]
+    },
+    {
+      "name": "Östra Torn",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_district": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_Torn_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-district",
+          "name": "Östra Torn",
+          "sha256": "89c735a8e67ac1ee22d4645f72be06588e2a448840f0ea031bb8d07f918d8fcd"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Östra Torn",
+          "accessDate": "2026-12-16"
+        },
+        {
+          "type": "preview-item",
+          "name": "Östra Torn",
+          "sha256": "a0a8b8ff8a7b97d150c14c509396c17d22ba4e76c80ba622c006b2010a9a60bd"
+        }
+      ]
+    }
+  ]
+}
