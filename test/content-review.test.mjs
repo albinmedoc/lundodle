@@ -75,6 +75,49 @@ test('area compose ignores out-of-bounds geometry for districts that are not pen
   } finally { rmSync(f.root, { recursive: true }); }
 });
 
+test('street compose ignores out-of-bounds points for index entries that are not pending', () => {
+  const f = fixture();
+  try {
+    f.streetIndex.push({ name: 'Outside', point: [13.2, 55.8], rank: 4 });
+    writeFileSync(join(f.workspace, '.cache/lund/streets.json'), JSON.stringify(f.streetIndex));
+    refreshManifest(f); refreshAttestation(f);
+    const payload = composeContentReview({ kind: 'street', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 });
+    assert.deepEqual(payload.batch.names, ['Testgatan']);
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
+test('street compose still rejects malformed unselected index entries globally', () => {
+  const mutations = [
+    { name: 'Outside', point: [181, 55.8], rank: 4 },
+    { name: 'Outside', point: [13.2, 55.8], rank: 4.5 },
+    { name: 'Outside', point: [13.2, 55.8], rank: 4, extra: true },
+  ];
+  for (const entry of mutations) {
+    const f = fixture();
+    try {
+      f.streetIndex.push(entry);
+      writeFileSync(join(f.workspace, '.cache/lund/streets.json'), JSON.stringify(f.streetIndex));
+      refreshManifest(f); refreshAttestation(f);
+      assert.throws(() => composeContentReview({ kind: 'street', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 }), /street index|longitude|rank|unknown field/i);
+    } finally { rmSync(f.root, { recursive: true }); }
+  }
+});
+
+test('street compose rejects a selected representative point outside preview coverage', () => {
+  const f = fixture();
+  try {
+    const point = [13.2, 55.8];
+    f.streetIndex[0].point = point;
+    f.streets.streets[0].near = point;
+    f.streetLedger.streets[0].selection_source.point = point;
+    writeFileSync(join(f.controller, 'cities/lund/learn/streets.json'), JSON.stringify(f.streets));
+    writeFileSync(join(f.controller, 'cities/lund/editorial/street-review.json'), JSON.stringify(f.streetLedger));
+    writeFileSync(join(f.workspace, '.cache/lund/streets.json'), JSON.stringify(f.streetIndex));
+    refreshRevision(f);
+    assert.throws(() => composeContentReview({ kind: 'street', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 }), /(?:selected|near).*outside preview coverage bounds/i);
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
 test('compose leaves a clean controller without generated assets', () => {
   const f = fixture();
   try {
@@ -109,6 +152,37 @@ test('street compose pins deterministic selected index identity and exact previe
     assert.equal(payload.records[0].preview.kind, 'street');
     assert.equal(payload.records[0].preview.geometry.type, 'MultiLineString');
     assert.equal(payload.records[0].preview.label, 'Huvudgata');
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
+test('street compose accepts selected road geometry that extends beyond preview coverage', () => {
+  const f = fixture({ streetGeometryOutside: true });
+  try {
+    const payload = composeContentReview({ kind: 'street', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 });
+    const coordinates = payload.records[0].preview.geometry.coordinates.flat();
+    assert.equal(coordinates.some(([longitude]) => longitude > f.style.sources.openmaptiles.bounds[2]), true);
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
+test('street compose rejects projected line coordinates outside global longitude bounds', () => {
+  const f = fixture();
+  try {
+    f.quiz.items[1].geometry.coordinates[0][0] = [181, 55.7];
+    writeFileSync(join(f.workspace, 'build/lund/data/quiz-all.json'), JSON.stringify(f.quiz));
+    refreshManifest(f); refreshAttestation(f);
+    assert.throws(() => composeContentReview({ kind: 'street', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 }), /longitude|geometry/i);
+  } finally { rmSync(f.root, { recursive: true }); }
+});
+
+test('area compose keeps selected polygon geometry bounded by preview coverage', () => {
+  const f = fixture();
+  try {
+    const geometry = structuredClone(f.districts.features[0].geometry);
+    geometry.coordinates[0][1] = [13.3, 55.7];
+    f.districts.features[0].geometry = geometry;
+    writeFileSync(join(f.workspace, 'build/lund/data/districts.geojson'), JSON.stringify(f.districts));
+    refreshManifest(f); refreshAttestation(f);
+    assert.throws(() => composeContentReview({ kind: 'area', root: f.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 1 }), /district.*outside preview coverage bounds/i);
   } finally { rmSync(f.root, { recursive: true }); }
 });
 

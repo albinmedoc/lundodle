@@ -301,11 +301,22 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     },
   );
 
+  const streetEvidenceRelative = 'editorial/street-review-evidence/2026-12-17-batch-1-72.json';
   const identityFiles = filesBelow(context.cityRoot).filter((file) => ![
-    'learn/about.json', 'learn/pending.json', 'learn/streets.json', 'editorial/street-review.json',
+    'learn/about.json', 'learn/pending.json', 'learn/streets.json', 'editorial/street-review.json', streetEvidenceRelative,
   ].some((relative) => file === context.cityPath(relative)));
   const text = identityFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
+
+  const streetEvidence = JSON.parse(readFileSync(context.cityPath(streetEvidenceRelative), 'utf8'));
+  assert.equal(streetEvidence.batch.names[7], 'Malmövägen');
+  assert.equal(streetEvidence.decisions[7].name, 'Malmövägen');
+  assert.deepEqual(streetEvidence.decisions[7].evidenceRefs.filter(({ name }) => name).map(({ name }) => name), [
+    'Malmövägen', 'Malmövägen', 'Malmövägen',
+  ]);
+  assert.equal(JSON.stringify(streetEvidence).match(/Malmövägen/g)?.length, 5);
+  const evidenceWithoutExpectedStreet = JSON.stringify(streetEvidence, (_key, value) => value === 'Malmövägen' ? '' : value);
+  assert.doesNotMatch(evidenceWithoutExpectedStreet.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
 });
 
 test('every pending Lund landmark has a durable city-owned provenance review record', () => {

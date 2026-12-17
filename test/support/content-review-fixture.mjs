@@ -40,19 +40,19 @@ function tileId(z, x, y) {
   return (4 ** z - 1) / 3 + d;
 }
 
-function vectorTile(name) {
+function vectorTile(name, extendsOutside = false) {
   const encodeFeature = (points, valueIndex) => {
     const [first, ...rest] = points; let [x, y] = first; const commands = [9, zig(x), zig(y), 2 + 8 * rest.length];
     for (const [nextX, nextY] of rest) { commands.push(zig(nextX - x), zig(nextY - y)); [x, y] = [nextX, nextY]; }
     return bytes(2, [...bytes(2, [0, valueIndex]), ...number(3, 2), ...bytes(4, commands.flatMap(varint))]);
   };
-  const features = [encodeFeature([[1200, 800], [2200, 750], [3200, 700]], 0), encodeFeature([[1200, 3400], [2200, 3350], [3200, 3300]], 1)];
+  const features = [encodeFeature([[1200, 800], [2200, 750], [extendsOutside ? 50000 : 3200, 700]], 0), encodeFeature([[1200, 3400], [2200, 3350], [3200, 3300]], 1)];
   const layer = [...bytes(1, [...new TextEncoder().encode('transportation_name')]), ...features.flat(), ...bytes(3, [...new TextEncoder().encode('name')]), ...bytes(4, bytes(1, [...new TextEncoder().encode(name)])), ...bytes(4, bytes(1, [...new TextEncoder().encode(name)])), ...number(5, 4096)];
   return Buffer.from(bytes(3, layer));
 }
 
-function pmtiles(name, z = 14, x = 8792, y = 5125) {
-  const tile = vectorTile(name); const directory = Buffer.from([...varint(1), ...varint(tileId(z, x, y)), ...varint(1), ...varint(tile.length), ...varint(1)]); const header = Buffer.alloc(127); header.write('PMTiles'); header[7] = 3;
+function pmtiles(name, z = 14, x = 8792, y = 5125, extendsOutside = false) {
+  const tile = vectorTile(name, extendsOutside); const directory = Buffer.from([...varint(1), ...varint(tileId(z, x, y)), ...varint(1), ...varint(tile.length), ...varint(1)]); const header = Buffer.alloc(127); header.write('PMTiles'); header[7] = 3;
   const rootOffset = 127; const tileOffset = rootOffset + directory.length;
   for (const [offset, value] of [[8, rootOffset], [16, directory.length], [24, tileOffset], [32, 0], [40, tileOffset], [48, 0], [56, tileOffset], [64, tile.length]]) header.writeBigUInt64LE(BigInt(value), offset);
   header[97] = 1; header[98] = 1; header[99] = 1; header[100] = z; header[101] = z;
@@ -98,7 +98,7 @@ export function contentReviewFixture(options = {}) {
   writeFileSync(join(controller, 'cities/lund/learn/pending.json'), JSON.stringify(pending)); writeFileSync(join(controller, 'cities/lund/learn/about.json'), JSON.stringify(about)); writeFileSync(join(controller, 'cities/lund/learn/streets.json'), JSON.stringify(streets)); writeFileSync(join(controller, 'cities/lund/editorial/area-review.json'), JSON.stringify(areaLedger));
   mkdirSync(join(workspace, 'build/lund/data'), { recursive: true }); mkdirSync(join(workspace, 'build/lund/site/vendor'), { recursive: true }); mkdirSync(join(workspace, 'build/lund/site/sprite'), { recursive: true }); mkdirSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular'), { recursive: true }); mkdirSync(join(workspace, '.cache/lund'), { recursive: true });
   const districts = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Centrum' }, geometry: areaGeometry }] }; writeFileSync(join(workspace, 'build/lund/data/districts.geojson'), JSON.stringify(districts));
-  const map = Buffer.concat([pmtiles('Testgatan'), Buffer.alloc(150000, 7)]); writeFileSync(join(workspace, 'build/lund/site/map.pmtiles'), map); writeFileSync(join(workspace, '.cache/lund/map.pmtiles'), map); const pieces = streetPieces(join(workspace, 'build/lund/site/map.pmtiles')); const lines = pieces.get('Testgatan'); const point = lines[0][Math.floor(lines[0].length / 2)]; const otherPoint = lines[1][Math.floor(lines[1].length / 2)]; streets.streets[0].near = point; writeFileSync(join(controller, 'cities/lund/learn/streets.json'), JSON.stringify(streets));
+  const map = Buffer.concat([pmtiles('Testgatan', 14, 8792, 5125, options.streetGeometryOutside === true), Buffer.alloc(150000, 7)]); writeFileSync(join(workspace, 'build/lund/site/map.pmtiles'), map); writeFileSync(join(workspace, '.cache/lund/map.pmtiles'), map); const pieces = streetPieces(join(workspace, 'build/lund/site/map.pmtiles')); const lines = pieces.get('Testgatan'); const point = lines[0][Math.floor(lines[0].length / 2)]; const otherPoint = lines[1][Math.floor(lines[1].length / 2)]; streets.streets[0].near = point; writeFileSync(join(controller, 'cities/lund/learn/streets.json'), JSON.stringify(streets));
   const streetIndex = [{ name: 'Testgatan', point, rank: 2 }, { name: 'Testgatan', point: otherPoint, rank: 3 }]; writeFileSync(join(workspace, '.cache/lund/streets.json'), JSON.stringify(streetIndex)); const streetLedger = { version: 1, streets: [{ name: 'Testgatan', source_urls: ['https://example.com/street'], access_date: '2026-12-14', selection_source: { kind: 'generated-street-index', ...streetIndex[0] }, license_reuse_status: 'confirmed', license_reuse_basis: 'fixture', attribution: { text: 'Fixture', license: 'ODbL', url: 'https://www.openstreetmap.org/copyright', placement: 'review' }, editorial_decision: 'review' }] }; writeFileSync(join(controller, 'cities/lund/editorial/street-review.json'), JSON.stringify(streetLedger));
   const revision = commit(controller); const areaItem = { ...areaItems(districts, about)[0], streetview: { heading: 120 }, neighbours: ['Norr'], beside: ['Park'] }; const failures = []; const streetItem = { ...streetItems(streets, streetIndex, pieces, (message) => failures.push(message))[0], streetview: { heading: 30 } }; if (failures.length) throw new Error(failures.join('\n'));
   const city = JSON.parse(readFileSync(join(controller, 'cities/lund/city.json'))); const bbox = JSON.parse(readFileSync(join(controller, 'cities/lund/bbox.json'))).bbox; const quiz = { city: { id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates, cityName: city.cityName, domain: city.domain, repository: city.repository, storageNamespace: city.storageNamespace }, items: [areaItem, streetItem], decoys: [], made: {} }; const style = { version: 8, name: city.cityName, sources: { openmaptiles: { type: 'vector', url: 'pmtiles://map.pmtiles', bounds: [bbox.west, bbox.south, bbox.east, bbox.north] } }, sprite: '/sprite/osm-liberty', glyphs: '/glyphs/{fontstack}/{range}.pbf', layers: [] };
