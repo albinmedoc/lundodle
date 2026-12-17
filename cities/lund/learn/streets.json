@@ -1,3 +1,436 @@
 {
-  "streets": []
+  "streets": [
+    {
+      "name": "Autostradan",
+      "description": "Kommunen fastställde gatunamnet Autostradan genom ett beslut 1992.",
+      "source": "https://lundanamn.lund.se/wiki/Autostradan",
+      "verified": false
+    },
+    {
+      "name": "Dalbyvägen",
+      "description": "Dalbyvägen är den äldre landsvägsförbindelsen österut från Lund mot Dalby, med en sträckning genom Stora Råby.",
+      "source": "https://lundanamn.lund.se/wiki/Dalbyv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Norra Ringen",
+      "description": "Norra Ringen är väg E6.02 och en regional genomfartsled längs Lunds norra och nordvästra delar, med viktiga anslutningar till Västerbro och Norra Fäladen.",
+      "source": "https://lund.se/download/18.4b5b55ee1812607e5eb54ca/1654692704513/Lunds%20kommun%20V%C3%A4sterbroprogrammet.pdf",
+      "verified": false
+    },
+    {
+      "name": "Fjelievägen",
+      "description": "Fjelievägen är en västlig infart och regional trafikled, uppkallad efter vägens riktning mot Fjelie.",
+      "source": "https://lundanamn.lund.se/wiki/Fjeliev%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Getingevägen",
+      "description": "Getingevägen lades om genom ett beslut 1955, och namnet anknyter till orten Getinge.",
+      "source": "https://lundanamn.lund.se/wiki/Getingev%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Kung Oskars väg",
+      "description": "Kung Oskars väg löper norr om centrala Lund och utgör tillsammans med Getingevägen en del av miljözonens norra gräns.",
+      "source": "https://lund.se/foretag-och-naringsliv/for-dig-som-har-verksamhet-eller-foretag/offentlig-plats-och-gator/varutransporter-miljozon",
+      "verified": false
+    },
+    {
+      "name": "Kävlingevägen",
+      "description": "När järnvägen byggdes drogs Kävlingevägen om 1864, medan den äldre sträckan finns kvar som Sliparebacken.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Sliparebacken",
+      "verified": false
+    },
+    {
+      "name": "Malmövägen",
+      "description": "Malmövägen är en av Lunds södra infarter och går genom stadens södra delar mot trafikplats Lund Södra.",
+      "source": "https://lund.se/download/18.524ceef019ed44a7dc31e91e/1786434890289/Stadelsprogram%20f%C3%B6r%20Klosterg%C3%A5rden.pdf",
+      "verified": false
+    },
+    {
+      "name": "Odarslövsvägen",
+      "description": "Odarslövsvägen löper genom Brunnshög och avgränsar verksamhetsområdet Västra Brunnshög mot öster.",
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/brunnshog/delomraden-och-byggnader-i-brunnshog/vastra-brunnshog",
+      "verified": false
+    },
+    {
+      "name": "Ruben Rausings gata",
+      "description": "Ruben Rausing gav namn åt gatan genom ett beslut 1988. År 2009 fick vägen en längre sträckning.",
+      "source": "https://lundanamn.lund.se/wiki/Ruben_Rausings_gata",
+      "verified": false
+    },
+    {
+      "name": "Sandbyvägen",
+      "description": "Sandbyvägen går genom östra Lund, bildar delar av Lineros norra och västra gräns och möter Dalbyvägen vid Solhällan.",
+      "source": "https://lundanamn.lund.se/wiki/Linero",
+      "verified": false
+    },
+    {
+      "name": "Solbjersvägen",
+      "description": "Solbjersvägen har fått sitt namn efter höjden Solbjer, som är utmärkt på äldre lantmäterikartor över Östra Torn.",
+      "source": "https://lundanamn.lund.se/wiki/Solbjersv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Solvägen",
+      "description": "Solvägen fick sitt namn inom Stampelyckans astronomiska gatunamnstema och namnet fastställdes 1947.",
+      "source": "https://lundanamn.lund.se/wiki/Solv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Spelmansvägen",
+      "description": "Namnet Spelmansvägen fastställdes 1968. Den nuvarande sträckningen utökades genom ett beslut 1992.",
+      "source": "https://lundanamn.lund.se/wiki/Spelmansv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Svenshögsvägen",
+      "description": "Svenshögsvägen är ett huvudstråk genom Norra Fäladen och utformades som matarled för stadsdelens biltrafik.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Norra_F%C3%A4laden_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005",
+      "verified": false
+    },
+    {
+      "name": "Södra vägen",
+      "description": "Södra vägen ligger söder om kvarteren Stenkrossen/Råbykungen och Margretedal; gatunamnet beslutades 1953.",
+      "source": "https://lundanamn.lund.se/wiki/S%C3%B6dra_v%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Tornavägen",
+      "description": "Tornavägen är uppkallad efter Torna härad och har förlängts i flera etapper sedan namnet fastställdes 1923.",
+      "source": "https://lundanamn.lund.se/wiki/Tornav%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Tunavägen",
+      "description": "Gatunamnet Tunavägen beslutades 1923, och vägens sträckning ändrades senast 1979.",
+      "source": "https://lundanamn.lund.se/wiki/Tunav%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Västra Ringen",
+      "description": "Västra Ringen är en gata i Pilsåker vars namn beslutades av byggnadsnämnden 1986.",
+      "source": "https://lundanamn.lund.se/wiki/V%C3%A4stra_ringen",
+      "verified": false
+    },
+    {
+      "name": "Bangatan",
+      "description": "Stationsgata på östra sidan av Lund C, mellan stationsmiljön och Clemenstorget. Kommunens planering prioriterar bussar, gång, cykel och stadsliv framför privat biltrafik.",
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del",
+      "verified": false
+    },
+    {
+      "name": "Bankgatan",
+      "description": "Kort innerstadsgata som fick sitt nuvarande namn 1878, när Norra råttegränden döptes om.",
+      "source": "https://lundanamn.lund.se/wiki/Bankgatan",
+      "verified": false
+    },
+    {
+      "name": "Biskopsgatan",
+      "description": "Del av det historiska vallgatestråket kring stadskärnan. Gatan följer den medeltida stadsvallens läge och markerade tidigare övergången mellan stad och land.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna",
+      "verified": false
+    },
+    {
+      "name": "Brunnsgatan",
+      "description": "År 1961 fick Brunnsgatan sin förbindelse fram till Dalbyvägen. Namnet erinrar om en äldre brunn i närheten.",
+      "source": "https://lundanamn.lund.se/wiki/Brunnsgatan",
+      "verified": false
+    },
+    {
+      "name": "Ideongatan",
+      "description": "Öst–västligt stråk genom Ideon som fortsätter österut från Ideontorget och länkar centrala Lund med Brunnshög, MAX IV och ESS.",
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/ideon-och-medicon-village/aktuella-projekt",
+      "verified": false
+    },
+    {
+      "name": "Klostergårdsvägen",
+      "description": "Gata med anknytning till Klostergården, Nilstorp och Sankt Lars. Namnet beslutades 1943 efter det närbelägna Klostergårdsområdet.",
+      "source": "https://lundanamn.lund.se/wiki/Klosterg%C3%A5rdsv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Linerovägen",
+      "description": "Stadsfullmäktige fastställde Linerovägen som gatunamn 1969.",
+      "source": "https://lundanamn.lund.se/wiki/Linerov%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Magistratsvägen",
+      "description": "Norra Fäladens planprogram behandlar Magistratsvägen som ett stråk för framtida förändringar av trafikmiljö, grönska och bebyggelse.",
+      "source": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/norra-faladen",
+      "verified": false
+    },
+    {
+      "name": "Nöbbelövsvägen",
+      "description": "Gata genom Nöbbelöv, namngiven efter området 1972. I kommunens omvandlingsplaner utvecklas den med trädallé, gång- och cykelbana samt ny bebyggelse på båda sidor.",
+      "source": "https://lundanamn.lund.se/wiki/N%C3%B6bbel%C3%B6vsv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Scheelevägen",
+      "description": "Stråk genom Tuna, Ideon och norra universitetsområdet, uppkallat efter kemisten och apotekaren Carl Wilhelm Scheele. Södra delen knyts samman med Scheeletorget och Forskarparken.",
+      "source": "https://lundanamn.lund.se/wiki/Scheelev%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Södra Esplanaden",
+      "description": "Södra Esplanaden följer den tidigare stadsvallens läge; på 1890-talet anlades där en promenad med dubbla lindrader.",
+      "source": "https://lundanamn.lund.se/wiki/S%C3%B6dra_Esplanaden",
+      "verified": false
+    },
+    {
+      "name": "Trollebergsvägen",
+      "description": "Namnet Trollebergsvägen fastställdes 1923 och anknyter till godset Trolleberg.",
+      "source": "https://lundanamn.lund.se/wiki/Trollebergsv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Öresundsvägen",
+      "description": "Öresundsvägens namn fastställdes 1923, och det omgivande verksamhetsområdet omvandlas stegvis till stadsdelen Västerbro.",
+      "source": "https://lundanamn.lund.se/wiki/%C3%96resundsv%C3%A4gen",
+      "verified": false
+    },
+    {
+      "name": "Östra Vallgatan",
+      "description": "Böjt gatustråk längs den tidigare medeltida stadsvallen. Gatan markerar fortfarande övergången mellan den äldre stadskärnan och senare stadsutvidgningar.",
+      "source": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_Vallgatan_och_S%C3%B6dra_Esplanaden",
+      "verified": false
+    },
+    {
+      "name": "Allhelgona kyrkogata",
+      "description": "Norra del av det historiska vallgatestråket kring stadskärnan. Gatan motsvarar en äldre väg utanför vallgraven och markerade övergången från stad till land.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna",
+      "verified": false
+    },
+    {
+      "name": "Gyllenkroks allé",
+      "description": "Gyllenkroks allé fick sitt nuvarande namn 1923 och hette tidigare Gösta Gyllenkroksgatan.",
+      "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken",
+      "verified": false
+    },
+    {
+      "name": "Sölvegatan",
+      "description": "Universitetspräglat stråk från norra innerstaden genom norra universitetsområdet. Namnet ändrades från Sölvesgatan till Sölvegatan 1923 och anknyter till Esaias Tegnérs diktgestalt Sölve.",
+      "source": "https://lundanamn.lund.se/wiki/S%C3%B6lvegatan",
+      "verified": false
+    },
+    {
+      "name": "Stora Råby byaväg",
+      "description": "Stora Råby byaväg går genom det tidigare byläget, som förändrades när enskiftet genomfördes 1805–1810.",
+      "source": "https://lundanamn.lund.se/wiki/Stora_R%C3%A5by_byav%C3%A4g",
+      "verified": false
+    },
+    {
+      "name": "Stora Södergatan",
+      "description": "Medeltida huvudstråk som slingrar sig från Södertull mot Stortorget och ännu visar spåren av Lunds gamla torg- och handelsgata.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
+      "verified": false
+    },
+    {
+      "name": "Lilla Fiskaregatan",
+      "description": "Historisk butiksgata mellan centrum och Bantorget, där låga 1800-talshus möter järnvägstidens rikt dekorerade stadsbebyggelse.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
+      "verified": false
+    },
+    {
+      "name": "Bredgatan",
+      "description": "Lunds gamla infart från norr, kantad av äldre köpmans- och hantverksgårdar som minner om gatans tid som viktigt handelsstråk.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Bredgatan",
+      "verified": false
+    },
+    {
+      "name": "Kyrkogatan",
+      "description": "Gatan framför domkyrkan förenar Stortorget med Bredgatan och bildar mittpartiet i Lunds historiska nord–sydliga huvudaxel.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Fr%C3%A5n_S%C3%B6dertull_till_Norrtull",
+      "verified": false
+    },
+    {
+      "name": "Sankt Petri kyrkogata",
+      "description": "Ålderdomligt öst–västligt stråk med namn efter en försvunnen kyrka och en ovanligt sammanhållen rad klassicerande 1800-talsfasader.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan",
+      "verified": false
+    },
+    {
+      "name": "Klostergatan",
+      "description": "Tät affärsgata som kring sekelskiftet 1900 förvandlades från enkel hantverkargata till Lunds småskaliga storstadsstråk.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
+      "verified": false
+    },
+    {
+      "name": "Kiliansgatan",
+      "description": "Historisk förbindelse genom den östra stadskärnan, mellan miljöerna kring Krafts torg och Mårtenstorget.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Sankt_Mikael",
+      "verified": false
+    },
+    {
+      "name": "Skomakaregatan",
+      "description": "Gammal handelsförbindelse mellan stadens torg, med rötter i den täta bebyggelsen kring Mårtenstorget och kvarteret Svartbröder.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_M%C3%A5rtenstorget",
+      "verified": false
+    },
+    {
+      "name": "Stora Algatan",
+      "description": "På en karta från 1784 kallas dagens Stora Algatan norr om kvarteret Sankt Mikael för Lilla Kungsgatan.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    },
+    {
+      "name": "Tomegapsgatan",
+      "description": "Svagt böjd medeltida utfartsgata mot det forna Tomegapet, känd för sina skiftande perspektiv och sin centrala roll i Lunds tidiga bevarandearbete.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    },
+    {
+      "name": "Adelgatan",
+      "description": "Gammal infart från Tomegapet, präglad av småskalig putsbebyggelse och en ovanligt sammanhållen rad låga 1800-talshus.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    },
+    {
+      "name": "Hjortgatan",
+      "description": "Tidigare Kosträtet, en gammal bakgata där boskap drevs mot utmarkerna och som först under 1800-talets senare del blev fullt bebyggd.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    },
+    {
+      "name": "Winstrupsgatan",
+      "description": "Medeltida gata i den oregelbundna nordvästra stadskärnan, uppkallad efter 1600-talsbiskopen Peder Winstrup.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan",
+      "verified": false
+    },
+    {
+      "name": "Sankt Annegatan",
+      "description": "Sankt Annegatan utgör kvarteret Kulturens västra gräns; hela kvarterssidan mot gatan var bebyggd 1784.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    },
+    {
+      "name": "Lilla Algatan",
+      "description": "Kort medeltida gata i den gamla studentstaden, omgiven av små tomter och äldre hus nära universitetets historiska kärna.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Studenten",
+      "verified": false
+    },
+    {
+      "name": "Paradisgatan",
+      "description": "Tidigmedeltida gata längs universitetets norra sida, mellan Lundagård och det historiska Paradiskvarterets gröna institutionsmiljöer.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Paradis",
+      "verified": false
+    },
+    {
+      "name": "Sandgatan",
+      "description": "Universitetsgata längs Lundagård, formad av 1700-talets murar och 1800-talets utbyggnad kring domkyrkan och universitetet.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Lundag%C3%A5rd",
+      "verified": false
+    },
+    {
+      "name": "Arkivgatan",
+      "description": "Gatan fick sitt namn av Lunds landsarkiv, som låg utmed den ursprungliga sträckningen. Senare förlängdes den söderut mot Södra vägen.",
+      "source": "https://lundanamn.lund.se/wiki/Arkivgatan",
+      "verified": false
+    },
+    {
+      "name": "Östra Mårtensgatan",
+      "description": "En medeltida infartsgata vars södra sida ännu präglas av låga stadsgårdar, portvalv och bevarade gårdsmiljöer från 1800-talets Lund.",
+      "source": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan",
+      "verified": false
+    },
+    {
+      "name": "Västra Mårtensgatan",
+      "description": "Den västra delen av det gamla Mårtensstråket kantas av småskalig bebyggelse och bevarade hantverkargårdar från den förindustriella staden.",
+      "source": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan",
+      "verified": false
+    },
+    {
+      "name": "Stora Tvärgatan",
+      "description": "Ett tidigmedeltida stråk som löper mot Råbygatan. Under 1800-talet växte här ett tätt småfolkskvarter med enkel småhusbebyggelse fram.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan",
+      "verified": false
+    },
+    {
+      "name": "Lilla Tvärgatan",
+      "description": "Den mindre av de två medeltida Tvärgatorna löper genom kvarter där rester av Lunds enkla och täta 1800-talsbebyggelse ännu finns kvar.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan",
+      "verified": false
+    },
+    {
+      "name": "Prennegatan",
+      "description": "Gatan har namn efter Prennelyckan, troligen knuten till en Lundasläkt med namnet Pren. På 1800-talet låg stråket ännu i stadens lantliga utkant.",
+      "source": "https://lundanamn.lund.se/wiki/Prennegatan",
+      "verified": false
+    },
+    {
+      "name": "Råbygatan",
+      "description": "Råbygatan var under tidig medeltid Lunds infart från sydost, innan Mårtensgatan övertog rollen på 1300-talet.",
+      "source": "https://bevaringsprogram.lund.se/wiki/%C3%96stertull",
+      "verified": false
+    },
+    {
+      "name": "Sankt Laurentiigatan",
+      "description": "Den trädkantade gatan följer den gamla stadsvallen mellan Lund C och Allhelgonakyrkan och markerar mötet mellan den medeltida staden och det modernare Lund.",
+      "source": "https://lund.se/download/18.2dc8efe186a19b9d4a2e42/1677857795109/Del%201%20Riktlinjer%20f%C3%B6r%20gestaltning%20Sp%C3%A5rv%C3%A4g%20Lund%20C%20ESS%20-%20Bakgrund%20och%20analys.pdf",
+      "verified": false
+    },
+    {
+      "name": "Botulfsgatan",
+      "description": "Gatan har namn efter den medeltida Sankt Botulfs kyrka. Namnet infördes 1935 och utsträcktes 1962 till stråket söder om kvarteret Sankt Botulf.",
+      "source": "https://lundanamn.lund.se/wiki/Botulfsgatan",
+      "verified": false
+    },
+    {
+      "name": "Bytaregatan",
+      "description": "En äldre bakgata som efter järnvägens ankomst bebyggdes med hantverkargårdar och representativa bostadshus i 1800-talets klassicistiska stil.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan",
+      "verified": false
+    },
+    {
+      "name": "Stora Gråbrödersgatan",
+      "description": "Gatan var förr en viktig nord–sydlig passage genom Lund. Längs den finns ännu hus från tiden före 1850 och spår av äldre korsvirkesgårdar.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
+      "verified": false
+    },
+    {
+      "name": "Lilla Gråbrödersgatan",
+      "description": "Gatan har namn efter gråbrödraklostret som låg i kvarteret. Förbindelsen mot Bytaregatan fick sitt nuvarande gatunamn genom en förlängning 1962.",
+      "source": "https://lundanamn.lund.se/wiki/Lilla_Gr%C3%A5br%C3%B6dersgatan",
+      "verified": false
+    },
+    {
+      "name": "Kattesund",
+      "description": "En smal gata mellan Stortorget och Grönegatan. Namnet syftar troligen på ett så trångt sund att bara en katt kunde ta sig igenom.",
+      "source": "https://lundanamn.lund.se/wiki/Kattesund",
+      "verified": false
+    },
+    {
+      "name": "Drottensgatan",
+      "description": "En medeltida gata i sydvästra stadskärnan, kantad av miljöer som berättar om 1800-talets bostäder, hantverk och Borgska färgeriindustri.",
+      "source": "https://bevaringsprogram.lund.se/wiki/F%C3%A4rgaren",
+      "verified": false
+    },
+    {
+      "name": "Nygatan",
+      "description": "Den raka och tio meter breda gatan anlades 1862 mellan järnvägsområdet och Svanegatan och öppnade tidigare obebyggd mark för bostäder.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Gr%C3%B6negatan_och_Nygatan",
+      "verified": false
+    },
+    {
+      "name": "Stålbrogatan",
+      "description": "Namnet betyder ungefär ”stallbacken” och minner om den ridskola med stall som fanns här på 1600-talet. Omkring 1700 kallades stråket Ridbanegatan.",
+      "source": "https://lundanamn.lund.se/wiki/St%C3%A5lbrogatan",
+      "verified": false
+    },
+    {
+      "name": "Lilla Södergatan",
+      "description": "Mellan Stora och Lilla Tvärgatan löper Lilla Södergatan som en äldre nord–sydlig förbindelse.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan",
+      "verified": false
+    },
+    {
+      "name": "Stora Tomegatan",
+      "description": "En medeltida gata mot den gamla nordöstra stadsporten Sankt Thomas gap. Under 1800-talet blev området ett livligt hantverkar- och bostadsstråk.",
+      "source": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+      "verified": false
+    }
+  ]
 }
