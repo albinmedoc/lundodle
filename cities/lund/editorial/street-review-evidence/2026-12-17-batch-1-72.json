@@ -1,0 +1,2997 @@
+{
+  "version": 1,
+  "contentType": "street",
+  "city": {
+    "id": "lund",
+    "name": "Lund",
+    "productName": "Lundodle"
+  },
+  "batch": {
+    "start": 1,
+    "limit": 72,
+    "total": 72,
+    "names": [
+      "Autostradan",
+      "Dalbyvägen",
+      "Norra Ringen",
+      "Fjelievägen",
+      "Getingevägen",
+      "Kung Oskars väg",
+      "Kävlingevägen",
+      "Malmövägen",
+      "Odarslövsvägen",
+      "Ruben Rausings gata",
+      "Sandbyvägen",
+      "Solbjersvägen",
+      "Solvägen",
+      "Spelmansvägen",
+      "Svenshögsvägen",
+      "Södra vägen",
+      "Tornavägen",
+      "Tunavägen",
+      "Västra Ringen",
+      "Bangatan",
+      "Bankgatan",
+      "Biskopsgatan",
+      "Brunnsgatan",
+      "Ideongatan",
+      "Klostergårdsvägen",
+      "Linerovägen",
+      "Magistratsvägen",
+      "Nöbbelövsvägen",
+      "Scheelevägen",
+      "Södra Esplanaden",
+      "Trollebergsvägen",
+      "Öresundsvägen",
+      "Östra Vallgatan",
+      "Allhelgona kyrkogata",
+      "Gyllenkroks allé",
+      "Sölvegatan",
+      "Stora Råby byaväg",
+      "Stora Södergatan",
+      "Lilla Fiskaregatan",
+      "Bredgatan",
+      "Kyrkogatan",
+      "Sankt Petri kyrkogata",
+      "Klostergatan",
+      "Kiliansgatan",
+      "Skomakaregatan",
+      "Stora Algatan",
+      "Tomegapsgatan",
+      "Adelgatan",
+      "Hjortgatan",
+      "Winstrupsgatan",
+      "Sankt Annegatan",
+      "Lilla Algatan",
+      "Paradisgatan",
+      "Sandgatan",
+      "Arkivgatan",
+      "Östra Mårtensgatan",
+      "Västra Mårtensgatan",
+      "Stora Tvärgatan",
+      "Lilla Tvärgatan",
+      "Prennegatan",
+      "Råbygatan",
+      "Sankt Laurentiigatan",
+      "Botulfsgatan",
+      "Bytaregatan",
+      "Stora Gråbrödersgatan",
+      "Lilla Gråbrödersgatan",
+      "Kattesund",
+      "Drottensgatan",
+      "Nygatan",
+      "Stålbrogatan",
+      "Lilla Södergatan",
+      "Stora Tomegatan"
+    ]
+  },
+  "reviewer": "Hermes Agent",
+  "reviewDate": "2026-12-17",
+  "inputs": {
+    "bboxSha256": "c8fbcc5a05b91ba37ca414f00c0917fad8f4cca674f77931dca8e100d13f0578",
+    "pendingSha256": "45db0c8b7bc40fa99ed5b1b158d616bbfd3ced31f7dcb38627dce9c4b9375ba8",
+    "canonicalSha256": "ff5922f10affec38841702c11d5990f9769654f019a79e72a8ef5402b7797f49",
+    "provenanceSha256": "f2fefedb60328f80acb68f2dc989029f0761d033dda34bf8a72ce0bc72883cea",
+    "generatedSha256": "f1dbbd87f420883d308d0d436a1d3bd19e4f41714dc15ddbaace2156899bc30a"
+  },
+  "preview": {
+    "marker": {
+      "city": "lund",
+      "controllerRevision": "d2ac1fd961ca6a046ef2a1be395bc402478205a1",
+      "mode": "unreleased-local-preview"
+    },
+    "coverageBounds": [
+      13.15,
+      55.675,
+      13.265,
+      55.745
+    ],
+    "artifacts": {
+      "quizSha256": "57c65d1629a6bc903ae6124d2ecedad76804f8c0b22226bbd467622f26aa9095",
+      "styleSha256": "07e863c892a3791768e753e5103a2e94536665366475cdd9c7802d7369c60695",
+      "mapSha256": "b5862bddf23e2b4b75a0cc6c8796603dabc24e4252570a18a6bfe6a203a9f224"
+    }
+  },
+  "decisions": [
+    {
+      "name": "Autostradan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Autostradan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Autostradan",
+          "point": [
+            13.21173,
+            55.6934
+          ],
+          "rank": 1,
+          "sha256": "2cf6041355db9b0005befb43e8a6654a4b01f77750019458390947f785d65d99"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Autostradan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Autostradan",
+          "sha256": "6d5fbfbc7aa5fe8829b8695e5a6bb96aa41d6e5ba5fea8096a8b0f3f7f37e938"
+        }
+      ]
+    },
+    {
+      "name": "Dalbyvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Dalbyv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Dalbyvägen",
+          "point": [
+            13.22484,
+            55.69657
+          ],
+          "rank": 2,
+          "sha256": "a3b32dd8413f3ecfa2ffbf3983861ca4930d77f0dd13d58baea4c568e8696ead"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Dalbyvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Dalbyvägen",
+          "sha256": "3d0f64a36195dda72f850e6162d3f2bf5501536c5750707c9de06755cb1e58d4"
+        }
+      ]
+    },
+    {
+      "name": "Norra Ringen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/download/18.4b5b55ee1812607e5eb54ca/1654692704513/Lunds%20kommun%20V%C3%A4sterbroprogrammet.pdf"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Norra Ringen",
+          "point": [
+            13.19282,
+            55.72095
+          ],
+          "rank": 2,
+          "sha256": "5ff58fef05a41097dfd83a3d7c5d33fcc88e5f605f3cf1ba70c968bab020c5d3"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Norra Ringen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Norra Ringen",
+          "sha256": "aa05036a0980d9e58320bf59992fdd6c4ab0f68e7b83ada2f7068b04206b5829"
+        }
+      ]
+    },
+    {
+      "name": "Fjelievägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Fjeliev%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Fjelievägen",
+          "point": [
+            13.1663,
+            55.71314
+          ],
+          "rank": 3,
+          "sha256": "09f458f334aec1d687d2f42206a2fb53aea3ad05cc2e2a9295418ef391d282c9"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Fjelievägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Fjelievägen",
+          "sha256": "356f81183ebdb45dc2fcd8fc862865ec9009f0336f19066fa5543b112289add4"
+        }
+      ]
+    },
+    {
+      "name": "Getingevägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Getingev%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Getingevägen",
+          "point": [
+            13.20337,
+            55.71579
+          ],
+          "rank": 3,
+          "sha256": "0ee02401f8b6e9ec08911da49d24cf9b585b8bf7056bcc378b256b550ae95c95"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Getingevägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Getingevägen",
+          "sha256": "132481dea2b35e31cab4168cda9931839eb9518bdb85e0c3ad44176dacce67e5"
+        }
+      ]
+    },
+    {
+      "name": "Kung Oskars väg",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/foretag-och-naringsliv/for-dig-som-har-verksamhet-eller-foretag/offentlig-plats-och-gator/varutransporter-miljozon"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Kung Oskars väg",
+          "point": [
+            13.18776,
+            55.71153
+          ],
+          "rank": 3,
+          "sha256": "fe483d1f97cfe2f4909767d874f4ce5dbddb241238cb53f259be94edf94e37c7"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kung Oskars väg",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kung Oskars väg",
+          "sha256": "ee5f039e46646bb4448bc68a0015e75f9eca9f9b7ea3d6cc13ae247092cc9569"
+        }
+      ]
+    },
+    {
+      "name": "Kävlingevägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sliparebacken"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Kävlingevägen",
+          "point": [
+            13.18182,
+            55.72528
+          ],
+          "rank": 3,
+          "sha256": "77bbe6b344443d54a805eb02e1aaf789487d190f90660d96a254fe4bf67a2b26"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kävlingevägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kävlingevägen",
+          "sha256": "fbdd19d8fdba073e82c0c68f4f8b20c076aa5be520d6266f6c706c162b3e91f1"
+        }
+      ]
+    },
+    {
+      "name": "Malmövägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/download/18.524ceef019ed44a7dc31e91e/1786434890289/Stadelsprogram%20f%C3%B6r%20Klosterg%C3%A5rden.pdf"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Malmövägen",
+          "point": [
+            13.18711,
+            55.68781
+          ],
+          "rank": 3,
+          "sha256": "5e4df3902c907feeb43fd10ab44c64bccb6206594f50cadd1a3452c627c0262d"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Malmövägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Malmövägen",
+          "sha256": "fc190bbe438d67657b77ea0b28761cef32b5ad0158f5e73086edb9d6f4e48b9f"
+        }
+      ]
+    },
+    {
+      "name": "Odarslövsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/brunnshog/delomraden-och-byggnader-i-brunnshog/vastra-brunnshog"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Odarslövsvägen",
+          "point": [
+            13.23532,
+            55.72577
+          ],
+          "rank": 3,
+          "sha256": "6ba3333b09eb92b7ec7a805a0f6d2096dee89548ee1af64d37fe921d06f4b154"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Odarslövsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Odarslövsvägen",
+          "sha256": "4b165d1630560e9a59abc17c7298f661987915d5d4308207f66dd1a136453765"
+        }
+      ]
+    },
+    {
+      "name": "Ruben Rausings gata",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Ruben_Rausings_gata"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Ruben Rausings gata",
+          "point": [
+            13.19411,
+            55.68951
+          ],
+          "rank": 3,
+          "sha256": "5af401fdaaf0bbaac9299d01ee9fe67117ac034fdb1bf8650024d9ad16a09b3c"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Ruben Rausings gata",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Ruben Rausings gata",
+          "sha256": "b735f2f42a2e75a3d5a78bb9e2b7e3c579fe271afa2e78b266bc5df07f6a884a"
+        }
+      ]
+    },
+    {
+      "name": "Sandbyvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Linero"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sandbyvägen",
+          "point": [
+            13.24062,
+            55.70339
+          ],
+          "rank": 3,
+          "sha256": "fc87d33a381b852866a6317851c345473b40d2b77082b7a7a085a679dab288ed"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sandbyvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sandbyvägen",
+          "sha256": "f3d35cd7497a4ce1691bd5d464becb4975d91ac4f4dec105c0a27582bc3b8cf4"
+        }
+      ]
+    },
+    {
+      "name": "Solbjersvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Solbjersv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Solbjersvägen",
+          "point": [
+            13.23322,
+            55.71906
+          ],
+          "rank": 3,
+          "sha256": "65954dfe95e91fc789413efaa2778320f5c482465783e54f5d9ff84fd71664a8"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Solbjersvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Solbjersvägen",
+          "sha256": "85a93b8503ba1cba7c48c21ac0698bbc7610d403227b74e800be4f393da2f089"
+        }
+      ]
+    },
+    {
+      "name": "Solvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Solv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Solvägen",
+          "point": [
+            13.20594,
+            55.69659
+          ],
+          "rank": 3,
+          "sha256": "6791ed96d3524f99e0b5a95e5a5025e6331b588a6ce58b663cf2cc35cd1f4836"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Solvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Solvägen",
+          "sha256": "d14d877ba398ed4e2bc557d0bcf6b318fcc2b243a1b3ff4c0f0a7c995479f0f7"
+        }
+      ]
+    },
+    {
+      "name": "Spelmansvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Spelmansv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Spelmansvägen",
+          "point": [
+            13.23454,
+            55.71204
+          ],
+          "rank": 3,
+          "sha256": "aec920428f0a55b2cd2970121cebf3d1594089667792f82a4b857346b944a671"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Spelmansvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Spelmansvägen",
+          "sha256": "7516b940c194b6a1643ba7ebc62b5a7f64f4b6047c90e0811787d62a00b52e3f"
+        }
+      ]
+    },
+    {
+      "name": "Svenshögsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Norra_F%C3%A4laden_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Svenshögsvägen",
+          "point": [
+            13.20225,
+            55.72326
+          ],
+          "rank": 3,
+          "sha256": "6dcecfe9577eec762bbc61f0639a53ceaeaed8b1509d3864c4cbfd2a586228f4"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Svenshögsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Svenshögsvägen",
+          "sha256": "3db55f2c35450d521f5c6c9d0f8ff7600d64f8961c03c7a2174048a24d67ab63"
+        }
+      ]
+    },
+    {
+      "name": "Södra vägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/S%C3%B6dra_v%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Södra vägen",
+          "point": [
+            13.19563,
+            55.69509
+          ],
+          "rank": 3,
+          "sha256": "cf8f1d0bcf80474e4cda1f6150fc75d6c30621e9d268c0f468ea4497c438faa0"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Södra vägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Södra vägen",
+          "sha256": "df3ed2db67593191822741927189e873bae4b7b98aec980e7e71b7a263db66fc"
+        }
+      ]
+    },
+    {
+      "name": "Tornavägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Tornav%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Tornavägen",
+          "point": [
+            13.20935,
+            55.70616
+          ],
+          "rank": 3,
+          "sha256": "978439289748eefd9ce0596b655cbd4e0a14323d44123612d6a61c4e42f55fb4"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Tornavägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Tornavägen",
+          "sha256": "256572bc8738adaa968e2545a24d4b9fc5c5d366e8a0ec6278b5c307a3b22b1c"
+        }
+      ]
+    },
+    {
+      "name": "Tunavägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Tunav%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Tunavägen",
+          "point": [
+            13.21044,
+            55.70825
+          ],
+          "rank": 3,
+          "sha256": "42fd7bce4590b86ca46aa8f4d028cc60877aa17320ae3cc01d7388f44314b5f8"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Tunavägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Tunavägen",
+          "sha256": "84358231d95d0dd72a9562abde8f8aba5eafaad07cef1d950c1a6387ffec4fea"
+        }
+      ]
+    },
+    {
+      "name": "Västra Ringen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/V%C3%A4stra_ringen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Västra Ringen",
+          "point": [
+            13.15347,
+            55.7127
+          ],
+          "rank": 3,
+          "sha256": "7b52292a5a1461e9966125c95b341c7e4a1f43636f6824d11e7432f047c9ff45"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Västra Ringen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Västra Ringen",
+          "sha256": "573996e2808fbb4ef19ece6a2105f0ccab8bb978cfd1bce2f1cbbae6aec4d31c"
+        }
+      ]
+    },
+    {
+      "name": "Bangatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Bangatan",
+          "point": [
+            13.18761,
+            55.70568
+          ],
+          "rank": 4,
+          "sha256": "4ff03ae79708064c3d6d4d4e59060053d6a2b9094753b914ec9bdc9f3f072134"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bangatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bangatan",
+          "sha256": "600972a1c8e0ed45164a698a370b5d2f428c0f2524f1835e4ab4c10e70388b91"
+        }
+      ]
+    },
+    {
+      "name": "Bankgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Bankgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Bankgatan",
+          "point": [
+            13.19551,
+            55.70016
+          ],
+          "rank": 4,
+          "sha256": "d14d779f3463d7f9eceae3fc6063351b957ba4ec78ea21eaa04bd5424efd3fe8"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bankgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bankgatan",
+          "sha256": "e777f1352dca9abb75d696aa50daac1400cf68c32d05516001b66ceca3b400e1"
+        }
+      ]
+    },
+    {
+      "name": "Biskopsgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Biskopsgatan",
+          "point": [
+            13.19805,
+            55.70682
+          ],
+          "rank": 4,
+          "sha256": "53b557525037f3c52917386dcfa396e58a7f959bef6d18b6be02190dd5ba0c32"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Biskopsgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Biskopsgatan",
+          "sha256": "22a6e4fe0e1ad01b66e2966ec8bc51909157abef6d686c29fd49417f80559bc8"
+        }
+      ]
+    },
+    {
+      "name": "Brunnsgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Brunnsgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Brunnsgatan",
+          "point": [
+            13.2031,
+            55.69927
+          ],
+          "rank": 4,
+          "sha256": "8545926d1b7704f1391ec535a9c5f77ba533cb946daf16a93858b03c75b6c792"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Brunnsgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Brunnsgatan",
+          "sha256": "c9606eb23015f8c1ff0c2f087edd0f85b980fdeb24116b939077e5a31113e3cf"
+        }
+      ]
+    },
+    {
+      "name": "Ideongatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/ideon-och-medicon-village/aktuella-projekt"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Ideongatan",
+          "point": [
+            13.22233,
+            55.71565
+          ],
+          "rank": 4,
+          "sha256": "0f40e7235048edf9fc4a828add4a9d42b0a051434bb56fade3181d9609540666"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Ideongatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Ideongatan",
+          "sha256": "2bf67f698950b858528270e494d35286395ed2dbba4bc8e9dd9ad2548467bd53"
+        }
+      ]
+    },
+    {
+      "name": "Klostergårdsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Klosterg%C3%A5rdsv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Klostergårdsvägen",
+          "point": [
+            13.18487,
+            55.69052
+          ],
+          "rank": 4,
+          "sha256": "8a4b38a0d782f939502a9cf7819678527e32af4ee3d9a96bba77e6e102a6a13e"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Klostergårdsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Klostergårdsvägen",
+          "sha256": "a60c0eb2bab6207fe398ecc3d5693d120e68645596745b31e2b23086d413fb5d"
+        }
+      ]
+    },
+    {
+      "name": "Linerovägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Linerov%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Linerovägen",
+          "point": [
+            13.23957,
+            55.69963
+          ],
+          "rank": 4,
+          "sha256": "837dadbbad14b6ded7f360a6e99693e5f880cb12c9f43606c2987fecadae7192"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Linerovägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Linerovägen",
+          "sha256": "18e9d16a05d22947cea9c6405ebfbbd2611a0b6667c6bc50c767f16864cf8307"
+        }
+      ]
+    },
+    {
+      "name": "Magistratsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/norra-faladen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Magistratsvägen",
+          "point": [
+            13.21218,
+            55.72056
+          ],
+          "rank": 4,
+          "sha256": "decf930d831f55ca068a28b5a5233a4171ad69e984025d08d29cb43c215d5d13"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Magistratsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Magistratsvägen",
+          "sha256": "94df15016c01a19e67969b8e064f073b296f29a54a520880368500ad63eb7504"
+        }
+      ]
+    },
+    {
+      "name": "Nöbbelövsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/N%C3%B6bbel%C3%B6vsv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Nöbbelövsvägen",
+          "point": [
+            13.17233,
+            55.72281
+          ],
+          "rank": 4,
+          "sha256": "cc16b60b7d952e7576eba1d6c859b813b1f68bd97a9205b608adb52a51937e91"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Nöbbelövsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Nöbbelövsvägen",
+          "sha256": "278e5f4026b5f579ee56d767236d9b19dfb19538809794a2a33b0cf3a7c25e5b"
+        }
+      ]
+    },
+    {
+      "name": "Scheelevägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Scheelev%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Scheelevägen",
+          "point": [
+            13.21711,
+            55.71512
+          ],
+          "rank": 4,
+          "sha256": "69b67574b9177b66c1947255c8dc541b2edf998ec27cb6aacfedf6187e557ee9"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Scheelevägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Scheelevägen",
+          "sha256": "2736d4a232fdafcd4d49dbacf906719277c1ae220f9d46d1cc0022a5d8494e78"
+        }
+      ]
+    },
+    {
+      "name": "Södra Esplanaden",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/S%C3%B6dra_Esplanaden"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Södra Esplanaden",
+          "point": [
+            13.19465,
+            55.69758
+          ],
+          "rank": 4,
+          "sha256": "be0dbae7b15fdc23073d059529dd20cca99d6c65a08183f7b25c7696f7b457d0"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Södra Esplanaden",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Södra Esplanaden",
+          "sha256": "63108b17d07ddbbed7395e7f26366bdb394b19160b396604ab9549bc6257d3c7"
+        }
+      ]
+    },
+    {
+      "name": "Trollebergsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Trollebergsv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Trollebergsvägen",
+          "point": [
+            13.17486,
+            55.70272
+          ],
+          "rank": 4,
+          "sha256": "97a47cf2ba62f64e93aec9cfb8cddfd84a89bd90921e83fb30a13ce996b53071"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Trollebergsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Trollebergsvägen",
+          "sha256": "8531d71664ff75a287bf7e19c08f12f1ffd15459ba1c51fe6d90cdb8387e819e"
+        }
+      ]
+    },
+    {
+      "name": "Öresundsvägen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/%C3%96resundsv%C3%A4gen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Öresundsvägen",
+          "point": [
+            13.17198,
+            55.71444
+          ],
+          "rank": 4,
+          "sha256": "84d9b9c05875abed51107de88a4930d47fcdecd83e3342c6706c38ed44eddf2b"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Öresundsvägen",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Öresundsvägen",
+          "sha256": "39c504926be74efb932119ee82d843ee4784efbc59b834f5471b70c8af06f547"
+        }
+      ]
+    },
+    {
+      "name": "Östra Vallgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_Vallgatan_och_S%C3%B6dra_Esplanaden"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Östra Vallgatan",
+          "point": [
+            13.20109,
+            55.70254
+          ],
+          "rank": 4,
+          "sha256": "82336ddceb5bd7f8b0df92c0c1bc0595fd3460ffb53a1799b5de25eb77796e84"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Östra Vallgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Östra Vallgatan",
+          "sha256": "58f21140677aba26bc79da2b85bb92fe5dbcbddf3b54c6ee3f918873b26dd229"
+        }
+      ]
+    },
+    {
+      "name": "Allhelgona kyrkogata",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Allhelgona kyrkogata",
+          "point": [
+            13.19439,
+            55.70883
+          ],
+          "rank": 4,
+          "sha256": "6669012ff00c1fb6ddf38906d7cceace0f9a3bc70566c4ff5ebad802197b2601"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Allhelgona kyrkogata",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Allhelgona kyrkogata",
+          "sha256": "b250f46309f8d2a323ec8e202cfd41a7f231d1176ebc188e94af2d6172ac181c"
+        }
+      ]
+    },
+    {
+      "name": "Gyllenkroks allé",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Gyllenkroks allé",
+          "point": [
+            13.18789,
+            55.69823
+          ],
+          "rank": 4,
+          "sha256": "46870afc304cd57fc951e6a856e9bb67432a676407a7b6c5b58236a685d103db"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Gyllenkroks allé",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Gyllenkroks allé",
+          "sha256": "cc5198484cee83c4d953dfb6da57216f0be5fafb6b04db7350b3805a8461dd0f"
+        }
+      ]
+    },
+    {
+      "name": "Sölvegatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/S%C3%B6lvegatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sölvegatan",
+          "point": [
+            13.20197,
+            55.71025
+          ],
+          "rank": 5,
+          "sha256": "4c23981e2e901e5a3501a66316bfddfdae5f21deb563310e82d413dfa22de51b"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sölvegatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sölvegatan",
+          "sha256": "d0748e847f435c988d425539456894d3ebe4c674277d15a9ec93809adf283ad9"
+        }
+      ]
+    },
+    {
+      "name": "Stora Råby byaväg",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Stora_R%C3%A5by_byav%C3%A4g"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Råby byaväg",
+          "point": [
+            13.23882,
+            55.68622
+          ],
+          "rank": 4,
+          "sha256": "8af6f332fec0d018b1367bb45341d05ae28bdf952ffa5f31da97f80639d13ced"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Råby byaväg",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Råby byaväg",
+          "sha256": "1e375c5fef3f3f237b7ed4390d992b6f490859b6a65a256f01e93f379428dbf5"
+        }
+      ]
+    },
+    {
+      "name": "Stora Södergatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Södergatan",
+          "point": [
+            13.19094,
+            55.69933
+          ],
+          "rank": 5,
+          "sha256": "b5564e0cbadb631ba44bdded65c760500e646310fb5110bdf442295f805b2102"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Södergatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Södergatan",
+          "sha256": "bb4754dca1c8d399ca42918de41dc0c690bcbbc9c3bce1219736872893258333"
+        }
+      ]
+    },
+    {
+      "name": "Lilla Fiskaregatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Lilla Fiskaregatan",
+          "point": [
+            13.19062,
+            55.70324
+          ],
+          "rank": 5,
+          "sha256": "201f5eee1ad7aa2167aa2a436774164ef0984ed0c2b4943ac52d2900ca350cb3"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lilla Fiskaregatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lilla Fiskaregatan",
+          "sha256": "99708579312131b419159d5a1c2147c0f6981ed93da09af1f5ddc63b1b08c1e3"
+        }
+      ]
+    },
+    {
+      "name": "Bredgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Bredgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Bredgatan",
+          "point": [
+            13.19276,
+            55.70822
+          ],
+          "rank": 5,
+          "sha256": "c28b3155a1763a4f862dfcae4c93e0410bd16d886af47e98b3c9d9b09dae74d1"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bredgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bredgatan",
+          "sha256": "03c57dca89bfb19a22040450cda5f0b656254a138a1f336230a7f7d04d6fd9a0"
+        }
+      ]
+    },
+    {
+      "name": "Kyrkogatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Fr%C3%A5n_S%C3%B6dertull_till_Norrtull"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Kyrkogatan",
+          "point": [
+            13.19267,
+            55.70457
+          ],
+          "rank": 5,
+          "sha256": "00060312d981f58ac73c47e235d11d50d14f6efba9758d8b955ab1c40ca2b868"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kyrkogatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kyrkogatan",
+          "sha256": "d15e67ddc594f83d0e84d71062453a15f9324648db7ab580c8ace0929f170a88"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Petri kyrkogata",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sankt Petri kyrkogata",
+          "point": [
+            13.19105,
+            55.70641
+          ],
+          "rank": 5,
+          "sha256": "91508115de98132bac2aedd4b6e8b6f16cd515685cb9094b84f16725438648cd"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Petri kyrkogata",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Petri kyrkogata",
+          "sha256": "df936ba2e99e63b3f9ca891ecd64ff956643937b16e2e2644db8d4c89a1ce532"
+        }
+      ]
+    },
+    {
+      "name": "Klostergatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Klostergatan",
+          "point": [
+            13.19116,
+            55.70402
+          ],
+          "rank": 5,
+          "sha256": "d1a02b457aec3d16a5d84cd53f2c6f75201ef7d32641420b9f2cff333c279b78"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Klostergatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Klostergatan",
+          "sha256": "46c7eb8181f2ae980a4a5c97d664d241204fd4a884ff3b37300a6707886534d7"
+        }
+      ]
+    },
+    {
+      "name": "Kiliansgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sankt_Mikael"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Kiliansgatan",
+          "point": [
+            13.1965,
+            55.70299
+          ],
+          "rank": 5,
+          "sha256": "98a0fab596d873f90f42368082551a0c27ad31d6635db3e06ac9dcafbc25428f"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kiliansgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kiliansgatan",
+          "sha256": "af66462c118ca434fc0d9a6504d096b595772cb3450a085a9a8688351482925b"
+        }
+      ]
+    },
+    {
+      "name": "Skomakaregatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_M%C3%A5rtenstorget"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Skomakaregatan",
+          "point": [
+            13.19476,
+            55.70257
+          ],
+          "rank": 5,
+          "sha256": "d0e324e7d3c8dbc0193ba19fb423ba18b030716963e88de3d6d00e00a03b2a7a"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Skomakaregatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Skomakaregatan",
+          "sha256": "2cd72cb7ca4fd7ab4d720b66215a2085d2fae8f8ce00666bcc86816a04ba6347"
+        }
+      ]
+    },
+    {
+      "name": "Stora Algatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Algatan",
+          "point": [
+            13.19681,
+            55.70417
+          ],
+          "rank": 5,
+          "sha256": "93406f341524f120418e704a1bfd36de5f2c819dab4c7950efc7498f17124ee6"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Algatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Algatan",
+          "sha256": "01e8d12305da7ef158c22ccc4f87d608bbf6f08e976ef952263256ebca50fdbf"
+        }
+      ]
+    },
+    {
+      "name": "Tomegapsgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Tomegapsgatan",
+          "point": [
+            13.19798,
+            55.706
+          ],
+          "rank": 5,
+          "sha256": "ab871d7930de6ad72ada6383c943fff2dae18e0bab2941f52e369dcbdc424e7b"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Tomegapsgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Tomegapsgatan",
+          "sha256": "c8fcdbc5bc5d329f5f5b1b98c223cd4278e85fe537c67c700b310ca6d4d0e143"
+        }
+      ]
+    },
+    {
+      "name": "Adelgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Adelgatan",
+          "point": [
+            13.19822,
+            55.70468
+          ],
+          "rank": 5,
+          "sha256": "6c9bca01fc860d903018b157d86bcffc484a18e61ca8feb1ccb89ba2222d28d6"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Adelgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Adelgatan",
+          "sha256": "9d9880d75e5bee75eaf5fb96083e5dd504b137b291f15b1efa0fe72736bbd143"
+        }
+      ]
+    },
+    {
+      "name": "Hjortgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Hjortgatan",
+          "point": [
+            13.19834,
+            55.70426
+          ],
+          "rank": 5,
+          "sha256": "f8a84dd515fb3a966109a90d8dceb0bee54cc07b43f6128c85908d6324e2ed86"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Hjortgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Hjortgatan",
+          "sha256": "e6e03d6994b800bf3146385f62a3ad1e7425d18c29f74e9a6e40c49f09d092b0"
+        }
+      ]
+    },
+    {
+      "name": "Winstrupsgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Winstrupsgatan",
+          "point": [
+            13.19107,
+            55.70576
+          ],
+          "rank": 5,
+          "sha256": "eda13f85abd84e7343c100048a47382659cecb3208a123941e0aeffab069076d"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Winstrupsgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Winstrupsgatan",
+          "sha256": "356fa06b0c0a6d547989e299d0f40263e2d50125a968463e4deb896085d5493a"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Annegatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sankt Annegatan",
+          "point": [
+            13.19625,
+            55.70546
+          ],
+          "rank": 5,
+          "sha256": "f4e5d83a6f3196f5d05579da32e9756ddba9b2c3e110fceaa3ce166150826f63"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Annegatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Annegatan",
+          "sha256": "edb127a3063b2feca65076c28cbd9ca13726ee016977cedc835b96106043f08c"
+        }
+      ]
+    },
+    {
+      "name": "Lilla Algatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Studenten"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Lilla Algatan",
+          "point": [
+            13.19879,
+            55.70367
+          ],
+          "rank": 5,
+          "sha256": "efc24c54c8a87b618421d1c1c6cbafa2ee22c9607e3bbefac1fa76c74a9d5014"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lilla Algatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lilla Algatan",
+          "sha256": "fef543bf16e6e40b6ccb02a6bd2b1ab5729003c15a616fda8620a7d02e28076c"
+        }
+      ]
+    },
+    {
+      "name": "Paradisgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Paradis"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Paradisgatan",
+          "point": [
+            13.19399,
+            55.70613
+          ],
+          "rank": 5,
+          "sha256": "f5c4b9d55dcf2f660a173d876d8a1ee50acf9fec99e37b1971f42cb7c5c17126"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Paradisgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Paradisgatan",
+          "sha256": "8cd78a83cc4c58ecf5b1ad3b389752e8ebf32b2501ca393fb462a32a4bba5c6a"
+        }
+      ]
+    },
+    {
+      "name": "Sandgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Lundag%C3%A5rd"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sandgatan",
+          "point": [
+            13.19582,
+            55.70629
+          ],
+          "rank": 5,
+          "sha256": "af6f0a073b47854dab4093690b806a6b40e5972dcdf0262f1a5c8fcf2083a857"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sandgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sandgatan",
+          "sha256": "80c2d6636711bd3188f2a1b44bdf5bb74529a84c38215e86017c2da3dbc30806"
+        }
+      ]
+    },
+    {
+      "name": "Arkivgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Arkivgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Arkivgatan",
+          "point": [
+            13.20145,
+            55.69855
+          ],
+          "rank": 5,
+          "sha256": "e14c72ffb0754692673bb26bcba655f5214aea496ab902f5369f78153ed8b65e"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Arkivgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Arkivgatan",
+          "sha256": "30b15fc85fa00374ca4aace73bc273eda94ab1935c770ec314423f6c11890174"
+        }
+      ]
+    },
+    {
+      "name": "Östra Mårtensgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Östra Mårtensgatan",
+          "point": [
+            13.1987,
+            55.70141
+          ],
+          "rank": 5,
+          "sha256": "63a589248e221dec5d1987250d97620b658d3ff5ac5a4506af161628f6342771"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Östra Mårtensgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Östra Mårtensgatan",
+          "sha256": "9171d4142319d3ad7fabb8652425f53e5163412d23e73dfe2761f94506f7093d"
+        }
+      ]
+    },
+    {
+      "name": "Västra Mårtensgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Västra Mårtensgatan",
+          "point": [
+            13.19407,
+            55.70153
+          ],
+          "rank": 5,
+          "sha256": "0d7f3772357036603dfe031b8a1be5ba5f4d5f701b4124ebee0692bc62e4fad9"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Västra Mårtensgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Västra Mårtensgatan",
+          "sha256": "7f37e65e40850aecb0c0eb3638b007e3fc818c2c3b03c8acdf97377ae2977ae0"
+        }
+      ]
+    },
+    {
+      "name": "Stora Tvärgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Tvärgatan",
+          "point": [
+            13.19449,
+            55.69954
+          ],
+          "rank": 5,
+          "sha256": "c928e2e1a8b342c8ef7d842c0f2abdb4fd73b38eee283e411d5c7ba0ee81ad05"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Tvärgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Tvärgatan",
+          "sha256": "5e6733335f863094bba6a7791445779ba381890c38262549310802e12e005465"
+        }
+      ]
+    },
+    {
+      "name": "Lilla Tvärgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Lilla Tvärgatan",
+          "point": [
+            13.19535,
+            55.70044
+          ],
+          "rank": 5,
+          "sha256": "40f3abe8b327ec6f77c6b80d5967a9476b2ab9de901762cc2db7aa2261b2de18"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lilla Tvärgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lilla Tvärgatan",
+          "sha256": "653ce73516db794e82a69a66829a7ee6a307a3d45a3789376c88ab8f8753b1ee"
+        }
+      ]
+    },
+    {
+      "name": "Prennegatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Prennegatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Prennegatan",
+          "point": [
+            13.19292,
+            55.69829
+          ],
+          "rank": 5,
+          "sha256": "eb86a8c09ebcfb5ddc1466a975478ad6c1d0e64845f892571f5c049374d156a1"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Prennegatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Prennegatan",
+          "sha256": "fdd5e111c59ca87094ad4c3f44c65906f22429f209bbd18b627b374792ba3b5f"
+        }
+      ]
+    },
+    {
+      "name": "Råbygatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/%C3%96stertull"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Råbygatan",
+          "point": [
+            13.19792,
+            55.70033
+          ],
+          "rank": 5,
+          "sha256": "d92a82257abb7b2c2f895a2437650aaccebe089d54730828e835d35daf292c07"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Råbygatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Råbygatan",
+          "sha256": "bbce51a4dc36eeff82390d67e8dd2c5262555a79ac5166518a31774e3fade2f6"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Laurentiigatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/download/18.2dc8efe186a19b9d4a2e42/1677857795109/Del%201%20Riktlinjer%20f%C3%B6r%20gestaltning%20Sp%C3%A5rv%C3%A4g%20Lund%20C%20ESS%20-%20Bakgrund%20och%20analys.pdf"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Sankt Laurentiigatan",
+          "point": [
+            13.19124,
+            55.70846
+          ],
+          "rank": 5,
+          "sha256": "a41e7ff070df1bcfa4abca2fa9e8be2d4f2d2865970350a2f53e836fedf98abf"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Laurentiigatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Laurentiigatan",
+          "sha256": "aaca51e4c569e1ea73a9f805f271dffbdec8eb9c80644891223d3a35f0ed1614"
+        }
+      ]
+    },
+    {
+      "name": "Botulfsgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Botulfsgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Botulfsgatan",
+          "point": [
+            13.19392,
+            55.70217
+          ],
+          "rank": 5,
+          "sha256": "0c0d049704db6da279ff35219b89f3e520f68c2634f09929c660c5c26acac606"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Botulfsgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Botulfsgatan",
+          "sha256": "cb1b969c553a05b75d01d3b6d739427b79b3c7b831e8754836b07d92169c6cc3"
+        }
+      ]
+    },
+    {
+      "name": "Bytaregatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Bytaregatan",
+          "point": [
+            13.18946,
+            55.70545
+          ],
+          "rank": 5,
+          "sha256": "a4e31f0b50beb8fdc14a8783efdcfcdd7ace068a206f76d57d5111f3e06caf6a"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bytaregatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bytaregatan",
+          "sha256": "9c813e496fbf73e2107955483a35bb6ae3c6f6ce2593e8b18302a032c7bf84ca"
+        }
+      ]
+    },
+    {
+      "name": "Stora Gråbrödersgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Gråbrödersgatan",
+          "point": [
+            13.19126,
+            55.70408
+          ],
+          "rank": 5,
+          "sha256": "c0505d12648c5c23c6b11772ad78b0470c9f6d988a8008df32fedf437a584470"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Gråbrödersgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Gråbrödersgatan",
+          "sha256": "3500694233853e1301fddbc54f8d43979a66b02d4557572d00b973c667f05804"
+        }
+      ]
+    },
+    {
+      "name": "Lilla Gråbrödersgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Lilla_Gr%C3%A5br%C3%B6dersgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Lilla Gråbrödersgatan",
+          "point": [
+            13.19165,
+            55.705
+          ],
+          "rank": 5,
+          "sha256": "1b8299e4c4eeda7af121a2b70b3e6b4f03b4816967d80ff1c5e7c32cb78a14be"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lilla Gråbrödersgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lilla Gråbrödersgatan",
+          "sha256": "31710eac100f72c9523bb6dcb3ff8b87c2849f899fcdb6439e6bdd523be2bedb"
+        }
+      ]
+    },
+    {
+      "name": "Kattesund",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/Kattesund"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Kattesund",
+          "point": [
+            13.1914,
+            55.70204
+          ],
+          "rank": 7,
+          "sha256": "6b05e46048ffdfd90008978de421fbabd86817571e00c19c576d5611da589866"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kattesund",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kattesund",
+          "sha256": "f915bd0b00c8d5b7fb221a111dde641c80238b4bfb558c578a65abe46e214979"
+        }
+      ]
+    },
+    {
+      "name": "Drottensgatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/F%C3%A4rgaren"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Drottensgatan",
+          "point": [
+            13.19082,
+            55.70084
+          ],
+          "rank": 5,
+          "sha256": "8908ed7c57e80be5ae4ecc3d1efe8b531beb06d08339a0ef00a08bd75626e073"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Drottensgatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Drottensgatan",
+          "sha256": "6bea657f4b1acd22c21d5a5e2b081d8b1f712c4323ee8ea98136cc12f2cf86b0"
+        }
+      ]
+    },
+    {
+      "name": "Nygatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Gr%C3%B6negatan_och_Nygatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Nygatan",
+          "point": [
+            13.18716,
+            55.70271
+          ],
+          "rank": 5,
+          "sha256": "5e6ba9297664d998ee29d4e175cd52ffd7dcae942d77c7fb6456a8fa0c873b55"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Nygatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Nygatan",
+          "sha256": "cc2fb1e833d0f3779fc39b73f9fb35217cf76247b19ad305f80eabb0c6d8fd62"
+        }
+      ]
+    },
+    {
+      "name": "Stålbrogatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundanamn.lund.se/wiki/St%C3%A5lbrogatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stålbrogatan",
+          "point": [
+            13.18945,
+            55.70213
+          ],
+          "rank": 5,
+          "sha256": "7e81a23047d03b160eaa3b861c8180b8810a85f6fbad9fe0f1347fdc52e80b07"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stålbrogatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stålbrogatan",
+          "sha256": "228fbebc1383be70583aa788cf28e8a9d6c2f2df696364765101ca78e73b7cd8"
+        }
+      ]
+    },
+    {
+      "name": "Lilla Södergatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Lilla Södergatan",
+          "point": [
+            13.19316,
+            55.70036
+          ],
+          "rank": 5,
+          "sha256": "a879993eefccf21a46e8e760d14b5792d0bdc5071fca076095579ff073b2889e"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lilla Södergatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lilla Södergatan",
+          "sha256": "d348bcda7d24981b34285f269172228acde1c54745246cdf39b73fb7eebdc13a"
+        }
+      ]
+    },
+    {
+      "name": "Stora Tomegatan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "generated_street": true,
+        "representative_geometry": true,
+        "name_and_kind": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+        },
+        {
+          "type": "generated-street-index",
+          "name": "Stora Tomegatan",
+          "point": [
+            13.19939,
+            55.70355
+          ],
+          "rank": 5,
+          "sha256": "4fca4b3e78f8ba13bb62cae067bcfda6402855438a600c55cac4606d6bfe9fd1"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Tomegatan",
+          "accessDate": "2026-12-17"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Tomegatan",
+          "sha256": "230993a26c655c7a823ce5d1a9b73ea0e56b2bb7513ab6b9fd1db251ec706b10"
+        }
+      ]
+    }
+  ]
+}
