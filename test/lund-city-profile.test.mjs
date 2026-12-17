@@ -207,7 +207,6 @@ const emptySources = {
   'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
   'learn/sources.json': { sources: {}, unlinked: [] },
-  'learn/streets.json': { streets: [] },
   'learn/declined.json': { declined: [] },
   'places/places.json': { places: [] },
   'places/longlist.json': { categories: {} },
@@ -272,7 +271,7 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
   assert.equal(pending.areas.length, 25);
   for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(pending.areas.includes(name), false, name);
-  assert.deepEqual(pending.streets, []);
+  assert.equal(pending.streets.length, 72);
   assert.deepEqual(pending.bridges, []);
   assert.equal(pending.landmarks.length, 49);
   assert.equal(pending.landmarks.some(({ name }) => name === 'Domkyrkoforum'), false);
@@ -302,7 +301,9 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     },
   );
 
-  const identityFiles = filesBelow(context.cityRoot).filter((file) => file !== context.cityPath('learn/about.json'));
+  const identityFiles = filesBelow(context.cityRoot).filter((file) => ![
+    'learn/about.json', 'learn/pending.json', 'learn/streets.json', 'editorial/street-review.json',
+  ].some((relative) => file === context.cityPath(relative)));
   const text = identityFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
 });

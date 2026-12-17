@@ -1,0 +1,1849 @@
+{
+  "version": 1,
+  "streets": [
+    {
+      "name": "Autostradan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Autostradan",
+        "https://bevaringsprogram.lund.se/wiki/Fr%C3%A5n_AK-v%C3%A4g_till_motorv%C3%A4g_-_J%C3%A4rnv%C3%A4gens_och_bilens_milj%C3%B6er_i_Lunds_kommun"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Autostradan",
+        "point": [
+          13.21173,
+          55.6934
+        ],
+        "rank": 1
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som Lunds etablerade namn på den långa motorvägssträckan genom kommunen."
+    },
+    {
+      "name": "Dalbyvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Dalbyv%C3%A4gen",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2024-04-25-nytt-bostadsomrade-pa-solhallan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Dalbyvägen",
+        "point": [
+          13.22484,
+          55.69657
+        ],
+        "rank": 2
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en historisk och välkänd östlig förbindelse mellan Lund och Dalby."
+    },
+    {
+      "name": "Norra Ringen",
+      "source_urls": [
+        "https://lund.se/download/18.4b5b55ee1812607e5eb54ca/1654692704513/Lunds%20kommun%20V%C3%A4sterbroprogrammet.pdf",
+        "https://lund.se/download/18.3eeeca6e19d70883ae13a4/1775725805109/Granskningsutl%C3%A5tande%20%20Vallk%C3%A4rratorn%206_2%202026-03-16.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Norra Ringen",
+        "point": [
+          13.19282,
+          55.72095
+        ],
+        "rank": 2
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en tydligt dokumenterad regional led och central del av Lunds övergripande vägnät."
+    },
+    {
+      "name": "Fjelievägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Fjeliev%C3%A4gen",
+        "https://lund.se/download/18.72b0739e191e4e2096539dce/1727699497625/F%C3%B6p%20%C3%96resundsv%C3%A4gen%20KF%202018-01-25.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Fjelievägen",
+        "point": [
+          13.1663,
+          55.71314
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en namnhistoriskt belagd och regionalt betydelsefull västlig infart."
+    },
+    {
+      "name": "Getingevägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Getingev%C3%A4gen",
+        "https://lund.se/foretag-och-naringsliv/for-dig-som-har-verksamhet-eller-foretag/offentlig-plats-och-gator/varutransporter-miljozon"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Getingevägen",
+        "point": [
+          13.20337,
+          55.71579
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en äldre nordlig utfart med tydligt belagd namnbakgrund och central stadsfunktion."
+    },
+    {
+      "name": "Kung Oskars väg",
+      "source_urls": [
+        "https://lund.se/foretag-och-naringsliv/for-dig-som-har-verksamhet-eller-foretag/offentlig-plats-och-gator/varutransporter-miljozon",
+        "https://lund.se/download/18.4b5b55ee1812607e5eb54ca/1654692704513/Lunds%20kommun%20V%C3%A4sterbroprogrammet.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Kung Oskars väg",
+        "point": [
+          13.18776,
+          55.71153
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som ett centralt huvudstråk mellan stationsområdet, innerstaden och Västerbro."
+    },
+    {
+      "name": "Kävlingevägen",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Sliparebacken",
+        "https://lundanamn.lund.se/wiki/K%C3%A4vlingev%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Kävlingevägen",
+        "point": [
+          13.18182,
+          55.72528
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en historisk nordlig infart med en konkret dokumenterad förändring av vägsträckningen."
+    },
+    {
+      "name": "Malmövägen",
+      "source_urls": [
+        "https://lund.se/download/18.524ceef019ed44a7dc31e91e/1786434890289/Stadelsprogram%20f%C3%B6r%20Klosterg%C3%A5rden.pdf",
+        "https://lund.se/stadsutveckling-och-trafik/parkering-och-trafik/pendlarparkeringar"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Malmövägen",
+        "point": [
+          13.18711,
+          55.68781
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en tydligt dokumenterad södra stadsentré och viktig anslutning till Lund Södra."
+    },
+    {
+      "name": "Odarslövsvägen",
+      "source_urls": [
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/brunnshog/delomraden-och-byggnader-i-brunnshog/vastra-brunnshog",
+        "https://lund.se/download/18.4ca3388e19270554f261605a/1729084138899/Brunnsh%C3%B6g%20sammanfattning%20av%20visioner,%20strategier%20och%20m%C3%A5l.pdf",
+        "https://lundanamn.lund.se/wiki/Odarsl%C3%B6vsv%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Odarslövsvägen",
+        "point": [
+          13.23532,
+          55.72577
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som ett dokumenterat huvudstråk och en tydlig avgränsning inom Brunnshög."
+    },
+    {
+      "name": "Ruben Rausings gata",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Ruben_Rausings_gata",
+        "https://lund.se/coaction-lund/coactions-nyheter/2025-10-02-unik-lundahoj-station-invigd-hos-tetra-pak"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Ruben Rausings gata",
+        "point": [
+          13.19411,
+          55.68951
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en välkänd verksamhetsgata med entydigt dokumenterat läge och namnursprung."
+    },
+    {
+      "name": "Sandbyvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Linero",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2024-04-25-nytt-bostadsomrade-pa-solhallan",
+        "https://lund.se/download/18.2fd4a54f193decd01ce72891/1737988466836/Geografiska%20inriktningar,%20Lunds%20kommuns%20%C3%B6versiktsplan,%20granskningsf%C3%B6rslag.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sandbyvägen",
+        "point": [
+          13.24062,
+          55.70339
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en viktig östlig infart och tydlig geografisk gräns för Linero."
+    },
+    {
+      "name": "Solbjersvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Solbjersv%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Solbjersvägen",
+        "point": [
+          13.23322,
+          55.71906
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas eftersom namnets lokala geografiska bakgrund och förändrade sträckning är utförligt dokumenterade."
+    },
+    {
+      "name": "Solvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Solv%C3%A4gen",
+        "https://lund.se/foretag-och-naringsliv/for-dig-som-har-verksamhet-eller-foretag/offentlig-plats-och-gator/varutransporter-miljozon"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Solvägen",
+        "point": [
+          13.20594,
+          55.69659
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en etablerad stadsgata med tydlig namnhistorik och funktion i centrala trafiksystemet."
+    },
+    {
+      "name": "Spelmansvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Spelmansv%C3%A4gen",
+        "https://lund.se/download/18.2fd4a54f193decd01ce72891/1737988466836/Geografiska%20inriktningar,%20Lunds%20kommuns%20%C3%B6versiktsplan,%20granskningsf%C3%B6rslag.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Spelmansvägen",
+        "point": [
+          13.23454,
+          55.71204
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som Östra Torns huvudsakliga lokala stråk med dokumenterad namnbakgrund och centrumbildning."
+    },
+    {
+      "name": "Svenshögsvägen",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Norra_F%C3%A4laden_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/trafik--och-byggprojekt/2023-03-02-svenshogsvagen-gang--och-cykelvag"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Svenshögsvägen",
+        "point": [
+          13.20225,
+          55.72326
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som Norra Fäladens historiskt och nutida betydelsefulla huvudstråk."
+    },
+    {
+      "name": "Södra vägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/S%C3%B6dra_v%C3%A4gen",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/trafik--och-byggprojekt/2023-03-02-utveckling-av-sodra-centrala-lund"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Södra vägen",
+        "point": [
+          13.19563,
+          55.69509
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som ett centralt södra stråk med tydlig namnhistorik och stadsutvecklingsfunktion."
+    },
+    {
+      "name": "Tornavägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Tornav%C3%A4gen",
+        "https://bevaringsprogram.lund.se/wiki/Tuna_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Tornavägen",
+        "point": [
+          13.20935,
+          55.70616
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som ett långt och välkänt stråk med tydligt dokumenterad regional namnbakgrund."
+    },
+    {
+      "name": "Tunavägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Tunav%C3%A4gen",
+        "https://bevaringsprogram.lund.se/wiki/Tuna_-_H%C3%A4r_bor_man_-_Bostadsomr%C3%A5den_i_Lunds_kommun_1945-2005"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Tunavägen",
+        "point": [
+          13.21044,
+          55.70825
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som ett etablerat stråk genom Tuna med tydlig och direkt dokumenterad namnhistorik."
+    },
+    {
+      "name": "Västra Ringen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/V%C3%A4stra_ringen",
+        "https://lundanamn.lund.se/wiki/Pils%C3%A5ker"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Västra Ringen",
+        "point": [
+          13.15347,
+          55.7127
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Inkluderas som en välkänd väg genom Pilsåkers verksamhetsområde med dokumenterad anslutning till Fjelievägen."
+    },
+    {
+      "name": "Bangatan",
+      "source_urls": [
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lund-c/lund-c-del-for-del"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Bangatan",
+        "point": [
+          13.18761,
+          55.70568
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Bankgatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Bankgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Bankgatan",
+        "point": [
+          13.19551,
+          55.70016
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Biskopsgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Biskopsgatan",
+        "point": [
+          13.19805,
+          55.70682
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Brunnsgatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Brunnsgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Brunnsgatan",
+        "point": [
+          13.2031,
+          55.69927
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Ideongatan",
+      "source_urls": [
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/ideon-och-medicon-village/aktuella-projekt"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Ideongatan",
+        "point": [
+          13.22233,
+          55.71565
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Klostergårdsvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Klosterg%C3%A5rdsv%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Klostergårdsvägen",
+        "point": [
+          13.18487,
+          55.69052
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Linerovägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Linerov%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Linerovägen",
+        "point": [
+          13.23957,
+          55.69963
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Magistratsvägen",
+      "source_urls": [
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/norra-faladen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Magistratsvägen",
+        "point": [
+          13.21218,
+          55.72056
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Nöbbelövsvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/N%C3%B6bbel%C3%B6vsv%C3%A4gen",
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/nobbelov"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Nöbbelövsvägen",
+        "point": [
+          13.17233,
+          55.72281
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Scheelevägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Scheelev%C3%A4gen",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/trafik--och-byggprojekt/2025-02-10-forskarparken-och-sodra-scheelevagen-byggs-om"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Scheelevägen",
+        "point": [
+          13.21711,
+          55.71512
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Södra Esplanaden",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/S%C3%B6dra_Esplanaden",
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stra_Vallgatan_och_S%C3%B6dra_Esplanaden"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Södra Esplanaden",
+        "point": [
+          13.19465,
+          55.69758
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Trollebergsvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Trollebergsv%C3%A4gen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Trollebergsvägen",
+        "point": [
+          13.17486,
+          55.70272
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Öresundsvägen",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/%C3%96resundsv%C3%A4gen",
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/vasterbro"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Öresundsvägen",
+        "point": [
+          13.17198,
+          55.71444
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Östra Vallgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stra_Vallgatan_och_S%C3%B6dra_Esplanaden",
+        "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Östra Vallgatan",
+        "point": [
+          13.20109,
+          55.70254
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Allhelgona kyrkogata",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Utmed_Vallgatorna"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Allhelgona kyrkogata",
+        "point": [
+          13.19439,
+          55.70883
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Gyllenkroks allé",
+      "source_urls": [
+        "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken",
+        "https://lundanamn.lund.se/wiki/Gyllenkroks_all%C3%A9"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Gyllenkroks allé",
+        "point": [
+          13.18789,
+          55.69823
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Sölvegatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/S%C3%B6lvegatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sölvegatan",
+        "point": [
+          13.20197,
+          55.71025
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Råby byaväg",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Stora_R%C3%A5by_byav%C3%A4g",
+        "https://bevaringsprogram.lund.se/wiki/Stora_R%C3%A5by"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Råby byaväg",
+        "point": [
+          13.23882,
+          55.68622
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Södergatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Södergatan",
+        "point": [
+          13.19094,
+          55.69933
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Lilla Fiskaregatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
+        "https://bevaringsprogram.lund.se/wiki/Fiskaren"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lilla Fiskaregatan",
+        "point": [
+          13.19062,
+          55.70324
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Bredgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Bredgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Bredgatan",
+        "point": [
+          13.19276,
+          55.70822
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Kyrkogatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Fr%C3%A5n_S%C3%B6dertull_till_Norrtull"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Kyrkogatan",
+        "point": [
+          13.19267,
+          55.70457
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Sankt Petri kyrkogata",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sankt Petri kyrkogata",
+        "point": [
+          13.19105,
+          55.70641
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Klostergatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Klostergatan",
+        "point": [
+          13.19116,
+          55.70402
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Kiliansgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Sankt_Mikael",
+        "https://bevaringsprogram.lund.se/wiki/Gatunamn_i_Krafts_rote"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Kiliansgatan",
+        "point": [
+          13.1965,
+          55.70299
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Skomakaregatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_M%C3%A5rtenstorget"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Skomakaregatan",
+        "point": [
+          13.19476,
+          55.70257
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Algatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+        "https://bevaringsprogram.lund.se/wiki/Sankt_Mikael"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Algatan",
+        "point": [
+          13.19681,
+          55.70417
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Tomegapsgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+        "https://bevaringsprogram.lund.se/wiki/Thomander"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Tomegapsgatan",
+        "point": [
+          13.19798,
+          55.706
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Adelgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Adelgatan",
+        "point": [
+          13.19822,
+          55.70468
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Hjortgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+        "https://bevaringsprogram.lund.se/wiki/Tegn%C3%A9r"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Hjortgatan",
+        "point": [
+          13.19834,
+          55.70426
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Winstrupsgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan",
+        "https://lund.se/stadsutveckling-och-trafik/stadsutvecklingsomraden/lunds-stadskarna"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Winstrupsgatan",
+        "point": [
+          13.19107,
+          55.70576
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Sankt Annegatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen",
+        "https://bevaringsprogram.lund.se/wiki/Kulturen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sankt Annegatan",
+        "point": [
+          13.19625,
+          55.70546
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Lilla Algatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Studenten",
+        "https://bevaringsprogram.lund.se/wiki/Gatunamn_i_Krafts_rote"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lilla Algatan",
+        "point": [
+          13.19879,
+          55.70367
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Paradisgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Paradis",
+        "https://bevaringsprogram.lund.se/wiki/Universitetet"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Paradisgatan",
+        "point": [
+          13.19399,
+          55.70613
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Sandgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Lundag%C3%A5rd",
+        "https://bevaringsprogram.lund.se/wiki/Historiska_museet"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sandgatan",
+        "point": [
+          13.19582,
+          55.70629
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Arkivgatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Arkivgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Arkivgatan",
+        "point": [
+          13.20145,
+          55.69855
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll, sekundär"
+    },
+    {
+      "name": "Östra Mårtensgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan",
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stertull"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Östra Mårtensgatan",
+        "point": [
+          13.1987,
+          55.70141
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Västra Mårtensgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stra_och_V%C3%A4stra_M%C3%A5rtensgatan",
+        "https://bevaringsprogram.lund.se/wiki/Glambeck"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Västra Mårtensgatan",
+        "point": [
+          13.19407,
+          55.70153
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Tvärgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Tvärgatan",
+        "point": [
+          13.19449,
+          55.69954
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Lilla Tvärgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lilla Tvärgatan",
+        "point": [
+          13.19535,
+          55.70044
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Prennegatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Prennegatan",
+        "https://bevaringsprogram.lund.se/wiki/G%C3%A4rdet"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Prennegatan",
+        "point": [
+          13.19292,
+          55.69829
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Råbygatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/%C3%96stertull",
+        "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Råbygatan",
+        "point": [
+          13.19792,
+          55.70033
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Sankt Laurentiigatan",
+      "source_urls": [
+        "https://lund.se/download/18.2dc8efe186a19b9d4a2e42/1677857795109/Del%201%20Riktlinjer%20f%C3%B6r%20gestaltning%20Sp%C3%A5rv%C3%A4g%20Lund%20C%20ESS%20-%20Bakgrund%20och%20analys.pdf"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Sankt Laurentiigatan",
+        "point": [
+          13.19124,
+          55.70846
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Botulfsgatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Botulfsgatan",
+        "https://lund.se/stadsutveckling-och-trafik/byggprojekt/trafik--och-stadsmiljo/2025-07-03-botulfsgatan-och-botulfsplatsen-byggs-om"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Botulfsgatan",
+        "point": [
+          13.19392,
+          55.70217
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Bytaregatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Sankt_Petri_Kyrkogata_-_Winstrupsgatan_-_Bytaregatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Bytaregatan",
+        "point": [
+          13.18946,
+          55.70545
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Gråbrödersgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Gråbrödersgatan",
+        "point": [
+          13.19126,
+          55.70408
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Lilla Gråbrödersgatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Lilla_Gr%C3%A5br%C3%B6dersgatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lilla Gråbrödersgatan",
+        "point": [
+          13.19165,
+          55.705
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Kattesund",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/Kattesund"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Kattesund",
+        "point": [
+          13.1914,
+          55.70204
+        ],
+        "rank": 7
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Drottensgatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/F%C3%A4rgaren"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Drottensgatan",
+        "point": [
+          13.19082,
+          55.70084
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Nygatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Mellan_Gr%C3%B6negatan_och_Nygatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Nygatan",
+        "point": [
+          13.18716,
+          55.70271
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stålbrogatan",
+      "source_urls": [
+        "https://lundanamn.lund.se/wiki/St%C3%A5lbrogatan",
+        "https://bevaringsprogram.lund.se/wiki/Mellan_Gr%C3%B6negatan_och_Nygatan"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stålbrogatan",
+        "point": [
+          13.18945,
+          55.70213
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Lilla Södergatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Stora_och_Lilla_Tv%C3%A4rgatan",
+        "https://bevaringsprogram.lund.se/wiki/Glambeck"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lilla Södergatan",
+        "point": [
+          13.19316,
+          55.70036
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    },
+    {
+      "name": "Stora Tomegatan",
+      "source_urls": [
+        "https://bevaringsprogram.lund.se/wiki/Kring_Kulturen"
+      ],
+      "access_date": "2026-12-17",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Stora Tomegatan",
+        "point": [
+          13.19939,
+          55.70355
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Behåll"
+    }
+  ]
+}
