@@ -97,7 +97,12 @@ if (behavior.gold) {
   const cache = join(spec.cwd, '.cache', spec.city);
   const build = join(spec.cwd, 'build', spec.city);
   const copy = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true }); };
-  if (spec.stage === 'install') {}
+  if (spec.stage === 'install') {
+    const city = join(spec.cwd, 'cities', spec.city), coreFile = join(city, 'learn/core.json'), pendingFile = join(city, 'learn/pending.json'), streetsFile = join(city, 'learn/streets.json');
+    const core = JSON.parse(readFileSync(coreFile)), pending = JSON.parse(readFileSync(pendingFile)), streets = JSON.parse(readFileSync(streetsFile));
+    core.core.streets = []; pending.streets = []; streets.streets = [];
+    writeFileSync(coreFile, JSON.stringify(core)); writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(streetsFile, JSON.stringify(streets));
+  }
   else if (spec.stage === 'fetch-app-assets') copy(join(fixture, 'generated/app'), join(spec.cwd, 'src/app'));
   else if (spec.stage === 'build-basemap') copy(join(fixture, 'generated/cache/map.pmtiles'), join(cache, 'map.pmtiles'));
   else if (spec.stage === 'build-districts') { const districts = JSON.parse(readFileSync(join(fixture, 'generated/data/districts.geojson'))), core = JSON.parse(readFileSync(join(spec.cwd, 'cities', spec.city, 'learn/core.json'))), names = new Set(districts.features.map(({ properties }) => properties.name)), template = districts.features[0]; for (const name of core.core.areas) if (!names.has(name)) districts.features.push({ ...template, properties: { ...template.properties, name } }); const target = join(build, 'data/districts.geojson'); mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, JSON.stringify(districts)); }
