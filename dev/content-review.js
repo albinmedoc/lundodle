@@ -22,6 +22,12 @@ function save() { localStorage.setItem(storageKey, JSON.stringify(draft)); refre
 function row(parent, label, value) { const item = document.createElement('p'); const strong = document.createElement('strong'); strong.textContent = `${label}: `; item.append(strong, document.createTextNode(String(value))); parent.append(item); }
 function linkRow(parent, label, value) { const item = document.createElement('p'); const strong = document.createElement('strong'); const link = document.createElement('a'); strong.textContent = `${label}: `; link.href = value; link.textContent = value; link.target = '_blank'; link.rel = 'noreferrer noopener'; item.append(strong, link); parent.append(item); }
 function coordinates(value) { return value.map((entry) => Number(entry).toFixed(6)).join(', '); }
+function geometryBounds(value) {
+  const points = [];
+  const visit = (entry) => { if (Array.isArray(entry) && entry.length >= 2 && entry.slice(0, 2).every(Number.isFinite)) points.push(entry); else if (Array.isArray(entry)) entry.forEach(visit); };
+  visit(value.coordinates);
+  return points.reduce((bounds, point) => [[Math.min(bounds[0][0], point[0]), Math.min(bounds[0][1], point[1])], [Math.max(bounds[1][0], point[0]), Math.max(bounds[1][1], point[1])]], [[Infinity, Infinity], [-Infinity, -Infinity]]);
+}
 function facts(article, record) {
   const section = document.createElement('div'); section.className = 'facts';
   row(section, 'Innehållstyp', kindLabels[payload.contentType]);
@@ -48,7 +54,8 @@ function focus(record) {
   if (!map?.getSource('selected-geometry') || !map.getSource('representative-point')) return;
   map.getSource('selected-geometry').setData({ type: 'Feature', geometry: record.preview.geometry, properties: {} });
   map.getSource('representative-point').setData({ type: 'Feature', geometry: { type: 'Point', coordinates: record.preview.point }, properties: {} });
-  map.easeTo({ center: record.preview.point, zoom: 15, duration: 0 });
+  if (payload.contentType === 'area') map.fitBounds(geometryBounds(record.preview.geometry), { padding: 48, maxZoom: 15, duration: 0 });
+  else map.easeTo({ center: record.preview.point, zoom: 15, duration: 0 });
 }
 function refresh() {
   draft.decisions.forEach((decision, index) => { const complete = decisionValid(payload, decision); validity[index].textContent = complete ? 'Beslutet är komplett.' : 'Beslutet är inte komplett.'; validity[index].dataset.valid = String(complete); });

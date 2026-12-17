@@ -26,6 +26,7 @@ export class Map {
   getSource(id) { return this.sources.get(id); }
   addLayer(layer) { this.layers.push(layer); return this; }
   easeTo(options) { this.lastEaseTo = options; return this; }
+  fitBounds(bounds, options) { this.lastFitBounds = { bounds, options }; return this; }
 }
 `;
 

@@ -38,8 +38,10 @@ test('forced browser fixture reviews areas and streets with safe evidence, map o
       const checkText = await page.locator('fieldset').first().innerText(); for (const text of ['Identitet', kind === 'area' ? 'Genererat område' : 'Genererad gata', 'Representativ geometri', 'Namn och innehållstyp', 'Placering', 'Beskrivning och proveniens', 'Attribution och licens']) assert.match(checkText, new RegExp(text)); assert.doesNotMatch(checkText, /identity_source|generated_district|generated_street|representative_geometry/);
       assert.equal(await page.locator('.facts a').count(), 2);
       assert.equal(await page.locator('.validity').getAttribute('data-valid'), 'false');
-      const mapState = await page.evaluate(() => ({ geometry: globalThis.__contentReviewFakeMap.sources.get('selected-geometry').data.geometry.type, point: globalThis.__contentReviewFakeMap.sources.get('representative-point').data.geometry.coordinates, zoom: globalThis.__contentReviewFakeMap.lastEaseTo.zoom }));
-      assert.equal(mapState.geometry, kind === 'area' ? 'Polygon' : 'MultiLineString'); assert.equal(mapState.point.length, 2); assert.equal(mapState.zoom, 15);
+      const mapState = await page.evaluate(() => ({ geometry: globalThis.__contentReviewFakeMap.sources.get('selected-geometry').data.geometry.type, point: globalThis.__contentReviewFakeMap.sources.get('representative-point').data.geometry.coordinates, ease: globalThis.__contentReviewFakeMap.lastEaseTo, fit: globalThis.__contentReviewFakeMap.lastFitBounds }));
+      assert.equal(mapState.geometry, kind === 'area' ? 'Polygon' : 'MultiLineString'); assert.equal(mapState.point.length, 2);
+      if (kind === 'area') { assert.deepEqual(mapState.fit.bounds, [[13.18, 55.7], [13.2, 55.72]]); assert.deepEqual(mapState.fit.options, { padding: 48, maxZoom: 15, duration: 0 }); assert.equal(mapState.ease, undefined); }
+      else { assert.equal(mapState.ease.zoom, 15); assert.equal(mapState.fit, undefined); }
       assert.equal(requests.some((url) => /city\.json|pending\.json|review\.json|quiz-all\.json|streets\.json|districts\.geojson/.test(url)), false, requests.join('\n'));
       await page.locator('#reviewer').fill('Albin'); await page.locator('#review-date').fill('2026-12-14');
       const checks = page.locator('input[type=checkbox]'); for (let index = 0; index < 7; index++) await checks.nth(index).check(); await page.locator('input[value=approved]').check();
