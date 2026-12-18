@@ -102,7 +102,7 @@ function matchingStrings(value, path = '') {
   return [];
 }
 
-test('Lund keeps the curated 72-street batch pending and unverified', async () => {
+test('Lund keeps the curated 72-street batch pending and verified', async () => {
   const [pending, canonical, provenance, core, released] = await Promise.all([
     load('cities/lund/learn/pending.json'),
     load('cities/lund/learn/streets.json'),
@@ -119,7 +119,7 @@ test('Lund keeps the curated 72-street batch pending and unverified', async () =
 
   for (const [index, record] of canonical.streets.entries()) {
     assert.deepEqual(Object.keys(record).sort(), ['description', 'name', 'source', 'verified']);
-    assert.equal(record.verified, false, `${record.name} must remain unverified`);
+    assert.equal(record.verified, true, `${record.name} must remain verified`);
     assert.ok(record.description.length >= 35, `${record.name} needs a substantive description`);
     assert.match(record.source, /^https:\/\//);
 

@@ -64,18 +64,21 @@ export function landmarkReviewFixture(options = {}) {
   const root = mkdtempSync(join(tmpdir(), 'landmark-review-'));
   const controller = join(root, 'controller');
   const workspace = join(root, 'preview');
-  const revision = options.revision ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const evidenceRevision = JSON.parse(readFileSync(join(ROOT, 'cities/lund/editorial/landmark-review-evidence/2026-12-17-batch-1-49.json'))).preview.marker.controllerRevision;
+  const revision = options.revision ?? evidenceRevision;
   cpSync(join(ROOT, 'cities/lund'), join(controller, 'cities/lund'), { recursive: true });
   for (const relative of ['city.json', 'bbox.json', 'learn/pending.json', 'editorial/landmark-review.json']) {
     writeFileSync(join(controller, 'cities/lund', relative), execFileSync('git', ['show', `${revision}:cities/lund/${relative}`], { cwd: ROOT }));
   }
+  const pendingPath = join(controller, 'cities/lund/learn/pending.json');
+  writeFileSync(pendingPath, readFileSync(pendingPath, 'utf8').replaceAll('"verified": true', '"verified": false'));
   cpSync(join(ROOT, 'cities/released.json'), join(controller, 'cities/released.json'));
   mkdirSync(join(controller, 'dev'), { recursive: true });
   for (const file of ['landmark-review.html', 'landmark-review.js', 'landmark-review-model.js']) cpSync(join(ROOT, 'dev', file), join(controller, 'dev', file));
   mkdirSync(join(workspace, 'build/lund/site/vendor'), { recursive: true });
   mkdirSync(join(workspace, 'build/lund/site/sprite'), { recursive: true });
   mkdirSync(join(workspace, 'build/lund/site/glyphs/Roboto Regular'), { recursive: true });
-  const pending = JSON.parse(readFileSync(join(controller, 'cities/lund/learn/pending.json')));
+  const pending = JSON.parse(readFileSync(pendingPath));
   const city = JSON.parse(readFileSync(join(controller, 'cities/lund/city.json')));
   const cityBbox = JSON.parse(readFileSync(join(controller, 'cities/lund/bbox.json'))).bbox;
   const quiz = { city: { id: city.id, productName: city.productName, seedNamespace: city.seedNamespace, dates: city.dates, cityName: city.cityName, domain: city.domain, repository: city.repository, storageNamespace: city.storageNamespace }, items: pending.landmarks.map(previewItem), decoys: [], made: {} };

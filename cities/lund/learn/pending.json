@@ -112,7 +112,7 @@
       "lon": 13.1935936,
       "description": "Katedralen har anor från 1100-talet och rymmer bland annat ett astronomiskt ur och den sägenomspunne jätten Finn.",
       "source": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besok-lunds-domkyrka",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Stortorget",
@@ -125,7 +125,7 @@
       "outlineOnly": true,
       "description": "Lunds stadsbild växte under 1000-talet fram kring stråket mellan Stora Södergatan och Stortorget, där torget senare blev centrum för både handel och förvaltning.",
       "source": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Clemenstorget",
@@ -138,7 +138,7 @@
       "outlineOnly": true,
       "description": "Torget växte fram nordväst om den tidigare stadsvallen under 1890-talet. Stenläggningen tillkom 1913, medan dagens karaktär med plataner har rötter i 1940-talet.",
       "source": "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Bantorget",
@@ -151,7 +151,7 @@
       "outlineOnly": true,
       "description": "Järnvägen öppnade 1856. Några år senare anlades torget med träd. Grand Hotel från 1899 präglar bebyggelsen.",
       "source": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lundagård",
@@ -163,7 +163,7 @@
       "lon": 13.1938747,
       "description": "Kunglig makt präglade länge området. Som park blev det tillgängligt först efter att murarna tagits bort.",
       "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Stadsparken",
@@ -175,7 +175,7 @@
       "lon": 13.1850942,
       "description": "Parken samlar lekplats, utegym, skejtpark och parkour kring den medeltida stadsvallen.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Botaniska trädgården",
@@ -187,7 +187,7 @@
       "lon": 13.2031918,
       "description": "En universitetsanknuten trädgård med växthus, utomhusväxter samt verksamhet för utbildning och forskning.",
       "source": "https://www.botan.lu.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Kulturen",
@@ -199,7 +199,7 @@
       "lon": 13.1973252,
       "description": "Historiska byggnader möter utställningar och aktiviteter för flera åldrar på detta kulturhistoriska museum, som har tagit emot besökare sedan 1892.",
       "source": "https://www.kulturen.com/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Historiska museet",
@@ -211,7 +211,7 @@
       "lon": 13.1950355,
       "description": "Samlingarna omfattar kyrklig konst, mynt och arkeologiska fynd. Museets historia sträcker sig tillbaka till 1700-talet.",
       "source": "https://www.historiskamuseet.lu.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Skissernas Museum",
@@ -223,7 +223,7 @@
       "lon": 13.1983048,
       "description": "Museet visar skisser och andra förarbeten som hör till skapandet av offentlig konst.",
       "source": "https://skissernasmuseum.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lund centralstation",
@@ -235,7 +235,7 @@
       "lon": 13.1863839,
       "description": "Stationen har haft tågtrafik sedan 1856 och bytesmöjligheter till både stadsbussar och regionbussar.",
       "source": "https://www.jernhusen.se/hitta-din-station/lund-centralstation/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "AF-borgen",
@@ -247,7 +247,7 @@
       "lon": 13.1957801,
       "description": "Sedan 1851 har huset varit studenternas mötesplats för bland annat spex, konserter, baler och fester.",
       "source": "https://www.afborgen.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Universitetshuset",
@@ -259,7 +259,7 @@
       "lon": 13.1933408,
       "description": "Huvudbyggnaden invigdes 1882 och ritades av Helgo Zettervall.",
       "source": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Mejeriet",
@@ -271,7 +271,7 @@
       "lon": 13.1883482,
       "description": "En kulturscen för konserter, ståuppkomik och bio som också driver musikskola.",
       "source": "https://www.kulturmejeriet.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Vattenhallen Science Center",
@@ -283,7 +283,7 @@
       "lon": 13.2116615,
       "description": "Här möter besökare vetenskap genom interaktiva upplevelser, utställningar, shower och planetarievisningar.",
       "source": "https://www.vattenhallen.lu.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Livets museum",
@@ -295,7 +295,7 @@
       "lon": 13.1950537,
       "description": "Det medicinhistoriska museet berättar om kroppens funktioner. Lokalen är 130 meter lång och 3 meter bred.",
       "source": "https://www.livetsmuseum.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lunds stadsbibliotek",
@@ -307,7 +307,7 @@
       "lon": 13.1914168,
       "description": "Lundasamlingen dokumenterar stadens historia med bland annat böcker, fotografier och tidningsklipp.",
       "source": "https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lunds konsthall",
@@ -319,7 +319,7 @@
       "lon": 13.1954569,
       "description": "Konsthallen vid Mårtenstorget visar utställningar och arbetar med både offentlig konst och visningar.",
       "source": "https://lundskonsthall.se/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lunds Allhelgonakyrka",
@@ -331,7 +331,7 @@
       "lon": 13.194131,
       "description": "Det 72 meter höga tornet reser sig över röda och svarta tegelband samt djurformade vattenkastare.",
       "source": "https://www.svenskakyrkan.se/lund/allhelgona/byggnaden",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Klosterkyrkan",
@@ -343,7 +343,7 @@
       "lon": 13.1859876,
       "description": "Kyrkan nära centralstationen används för gudstjänster och konserter. På kyrkogården finns en vandring för meditation.",
       "source": "https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Universitetsbiblioteket",
@@ -355,7 +355,7 @@
       "lon": 13.1972957,
       "description": "Universitetsbiblioteket är en gemensam resurs för universitetet och ansvarar för att bevara och tillgängliggöra flera slags samlingar.",
       "source": "https://www.ub.lu.se/om-universitetsbiblioteket/organisation/styrdokument/uppdrag",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Högevallsbadet",
@@ -367,7 +367,7 @@
       "lon": 13.1834271,
       "description": "Badanläggningen har äventyrsbad, hopptorn, en 50-metersbassäng och två undervisningsbassänger.",
       "source": "https://lund.se/hogevall",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Katedralskolan",
@@ -379,7 +379,7 @@
       "lon": 13.1901641,
       "description": "Gymnasiet erbjuder ekonomiprogram, naturvetenskapsprogram, samhällsvetenskapsprogram, IB och spetsutbildning i historia.",
       "source": "https://lund.se/gymnasiewebbar/katedralskolan",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Rådhuset",
@@ -391,7 +391,7 @@
       "lon": 13.1935875,
       "description": "Rådhuset togs i bruk 1837 och har senare använts av hotell, polis och brandkår. Byggnadsminne blev det 1973.",
       "source": "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Lunds stadsteater",
@@ -403,7 +403,7 @@
       "lon": 13.1970391,
       "description": "Stadsteatern tar emot lokala och internationella gästproduktioner inom ett brett scenkonstutbud.",
       "source": "https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Stadshallen",
@@ -415,7 +415,7 @@
       "lon": 13.1937029,
       "description": "Stadshallen invigdes 1968 efter att Klas Anshelm vunnit arkitekttävlingen med förslaget Lunda Torg. Den triangulära formen gav entrén ett soligt läge.",
       "source": "https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Palaestra et Odeum",
@@ -427,7 +427,7 @@
       "lon": 13.1948324,
       "description": "Byggnaden uppfördes 1883 efter Helgo Zettervalls ritningar. Ursprungligen rymde den gymnastiksal och konsertsal.",
       "source": "https://www.odeum.lu.se/en/about-odeum/facilities",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Gamla Kirurgen",
@@ -439,7 +439,7 @@
       "lon": 13.1954505,
       "description": "Huset tillkom under 1860-talet. Det tjänade först universitetssjukhuset och blev utbildningslokaler på 1980-talet.",
       "source": "https://www.sam.lu.se/node/3808",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Kungshuset",
@@ -451,7 +451,7 @@
       "lon": 13.1940223,
       "description": "Kungligt residens från 1500-talet som under 1600-talet blev universitetets första huvudbyggnad.",
       "source": "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset",
-      "verified": false
+      "verified": true
     },
     {
       "name": "MAX IV",
@@ -463,7 +463,7 @@
       "lon": 13.2350658,
       "description": "MAX IV är ett nationellt synkrotronlaboratorium där intensivt röntgenljus används för forskning om material och livsvetenskap.",
       "source": "https://www.maxiv.lu.se/about-us/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Polhemskolan",
@@ -475,7 +475,7 @@
       "lon": 13.1783235,
       "description": "Skolan har funnits sedan 1862, flyttade till Trollebergsvägen 1961 och fick namnet Polhemskolan 1966.",
       "source": "https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Spyken",
@@ -487,7 +487,7 @@
       "lon": 13.2007876,
       "description": "Skolan startade 1848 som Realskolan i Lund och fick 1986 det officiella namnet Gymnasieskolan Spyken.",
       "source": "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Gymnasieskolan Vipan",
@@ -499,7 +499,7 @@
       "lon": 13.2230173,
       "description": "Skolan startade 1988, blev en egen skolenhet 1989 och fick namnet Gymnasieskolan Vipan den 1 juli 2006.",
       "source": "https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Sparbanken Skåne Arena",
@@ -511,7 +511,7 @@
       "lon": 13.1801333,
       "description": "Arenan öppnade 2008.",
       "source": "https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Stenkrossen",
@@ -523,7 +523,7 @@
       "lon": 13.1991635,
       "description": "Området var industriellt under 1900-talets första hälft. Senare rymde byggnaderna gatukontorets fordonsservice, följt av skolverksamheten Spyken Södra.",
       "source": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Helgeandskyrkan",
@@ -535,7 +535,7 @@
       "lon": 13.1794793,
       "description": "Kyrkan invigdes 1968 för stadsdelen Klostergården. Funkisarkitekturen utfördes med tegel från Höganäs.",
       "source": "https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Sankt Hans kyrka",
@@ -547,7 +547,7 @@
       "lon": 13.2045049,
       "description": "På Norra Fäladen finns kyrkan intill Fäladstorget och kännetecknas av ett leende kors.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Sankt Knuts kyrka",
@@ -559,7 +559,7 @@
       "lon": 13.2417092,
       "description": "Kyrkan togs i bruk 1973. Den ritades av Sten Samuelson Arkitektkontor och kännetecknas av ett 13 meter högt tak.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Norra Nöbbelövs kyrka",
@@ -571,7 +571,7 @@
       "lon": 13.1665928,
       "description": "Den nuvarande nygotiska kyrkan invigdes 1901 och ritades av arkitektfirman Lundwall & Boklund.",
       "source": "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Stora Råby kyrka",
@@ -583,7 +583,7 @@
       "lon": 13.2251665,
       "description": "De äldsta delarna härrör från 1200-talet. Kyrkan står i en oskiftad by som är känd sedan 1100-talet.",
       "source": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Tunaparken",
@@ -595,7 +595,7 @@
       "lon": 13.2102657,
       "description": "Tunaparken har sitt ursprung i Tuna slott från 1868. Slottet revs 1948, parken blev allmän 1955 och de slingrande gångarna minner om 1800-talets romantiska park.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Monumentparken",
@@ -607,7 +607,7 @@
       "lon": 13.1848785,
       "description": "Parken rymmer bronsåldershögen Lerbäckshög och en obelisk över den dansk-svenska striden 1676. Cementmonumentet ersattes senare av en granitkopia.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Nobelparken",
@@ -619,7 +619,7 @@
       "lon": 13.2361641,
       "description": "Nobelparkens ovala form omger en svagt skålad gräsyta som samlar upp dagvatten från Brunnshög.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Kunskapsparken",
@@ -631,7 +631,7 @@
       "lon": 13.2467668,
       "description": "Kunskapsparken omfattar 21 hektar. Parkens vattensystem med två bäckar och två dammar hanterar dagvatten från Brunnshög.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Sankt Jörgens park",
@@ -643,7 +643,7 @@
       "lon": 13.2098107,
       "description": "Parken började anläggas som beredskapsarbete på 1940-talet. Åren 1948–49 införlivades lämningar efter Sankt Jörgens hospital.",
       "source": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Eoshallen",
@@ -655,7 +655,7 @@
       "lon": 13.2013607,
       "description": "Dubbelhallen byggdes för basket och invigdes 1989.",
       "source": "https://www.eoslund.se/om-eoshallen",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Kårhuset",
@@ -667,7 +667,7 @@
       "lon": 13.2091174,
       "description": "Efter teknologernas insamling tog bygget fart, och Kårhuset invigdes i maj 1994.",
       "source": "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Forum Medicum",
@@ -679,7 +679,7 @@
       "lon": 13.2028703,
       "description": "Forum Medicum stod klart för inflyttning 2023. De tre huskropparna ansluter till det äldre BMC-komplexet.",
       "source": "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/",
-      "verified": false
+      "verified": true
     },
     {
       "name": "Juridicum",
@@ -691,7 +691,7 @@
       "lon": 13.1912031,
       "description": "Juridiska fakulteten har sedan 1990-talet funnits i Kungliga Telegrafverkets tegelbyggnad från 1915.",
       "source": "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten",
-      "verified": false
+      "verified": true
     }
   ]
 }

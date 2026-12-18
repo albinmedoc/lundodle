@@ -28,6 +28,12 @@ function fixture() {
   const parent = mkdtempSync(join(tmpdir(), 'verify-review-evidence-'));
   const root = join(parent, 'repository');
   execFileSync('git', ['clone', '--quiet', '--shared', repository, root]);
+  for (const relative of ['cities/lund/learn/pending.json', 'cities/lund/learn/about.json', 'cities/lund/learn/streets.json']) {
+    const path = join(root, relative);
+    const source = readFileSync(path, 'utf8');
+    writeFileSync(path, source.replaceAll('"verified": true', '"verified": false'));
+  }
+  if (execFileSync('git', ['status', '--short'], { cwd: root, encoding: 'utf8' })) commit(root, 'prepare unverified review fixture');
   return { parent, root };
 }
 
@@ -67,22 +73,25 @@ function planFixture(root) {
   });
 }
 
-test('check accepts the complete current Lund evidence without writing', () => {
-  const paths = [
-    'cities/lund/learn/pending.json',
-    'cities/lund/learn/about.json',
-    'cities/lund/learn/streets.json',
-    command[5], command[7], command[9],
-  ];
-  const before = state(paths);
-  const run = spawnSync(process.execPath, command, { encoding: 'utf8' });
-  assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.equal(run.stderr, '');
-  assert.match(run.stdout, /landmarks: 49 approved/);
-  assert.match(run.stdout, /areas: 25 approved/);
-  assert.match(run.stdout, /streets: 72 approved/);
-  assert.match(run.stdout, /planned files: cities\/lund\/learn\/pending\.json, cities\/lund\/learn\/about\.json, cities\/lund\/learn\/streets\.json/);
-  assert.deepEqual(state(paths), before);
+test('check accepts the complete Lund evidence against an unverified fixture without writing', () => {
+  const f = fixture();
+  try {
+    const paths = [
+      'cities/lund/learn/pending.json',
+      'cities/lund/learn/about.json',
+      'cities/lund/learn/streets.json',
+      command[5], command[7], command[9],
+    ].map((path) => join(f.root, path));
+    const before = state(paths);
+    const run = spawnSync(process.execPath, fixtureCommand(f.root, 'check'), { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    assert.equal(run.stderr, '');
+    assert.match(run.stdout, /landmarks: 49 approved/);
+    assert.match(run.stdout, /areas: 25 approved/);
+    assert.match(run.stdout, /streets: 72 approved/);
+    assert.match(run.stdout, /planned files: cities\/lund\/learn\/pending\.json, cities\/lund\/learn\/about\.json, cities\/lund\/learn\/streets\.json/);
+    assert.deepEqual(state(paths), before);
+  } finally { rmSync(f.parent, { recursive: true, force: true }); }
 });
 
 test('apply changes only all 146 selected verified flags and satisfies the join verification gate', () => {
@@ -329,9 +338,12 @@ test('evidence paths reject dirty, untracked, outside, symlinked and wrong-kind 
 });
 
 test('evidence revisions reject missing and nonancestor commits while current files retain older ancestors', () => {
-  const current = spawnSync(process.execPath, command, { encoding: 'utf8' });
-  assert.equal(current.status, 0, current.stderr);
-  assert.match(current.stdout, /revision (?:37162e7|d2ac1fd)[0-9a-f]+/);
+  const valid = fixture();
+  try {
+    const current = spawnSync(process.execPath, fixtureCommand(valid.root, 'check'), { encoding: 'utf8' });
+    assert.equal(current.status, 0, current.stderr);
+    assert.match(current.stdout, /revision (?:37162e7|d2ac1fd)[0-9a-f]+/);
+  } finally { rmSync(valid.parent, { recursive: true, force: true }); }
   for (const mode of ['missing', 'nonancestor']) {
     const f = fixture();
     try {
@@ -364,13 +376,14 @@ test('CLI help, errors and required-evidence matrix use deterministic exits', ()
     [['check', '--city', 'lund'], 1, /--landmarks is required/],
     [['check', '--bogus', 'x'], 1, /unknown option/],
   ];
-  for (const [args, status, output] of cases) {
-    const run = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
-    assert.equal(run.status, status, args.join(' '));
-    assert.match(run.stdout + run.stderr, output, args.join(' '));
-  }
   const f = fixture();
   try {
+    for (const [args, status, output] of cases) {
+      const rooted = args.includes('--city') ? [...args, '--root', f.root] : args;
+      const run = spawnSync(process.execPath, [script, ...rooted], { encoding: 'utf8' });
+      assert.equal(run.status, status, args.join(' '));
+      assert.match(run.stdout + run.stderr, output, args.join(' '));
+    }
     const omitted = fixtureCommand(f.root, 'apply'); omitted.splice(10, 2);
     const run = spawnSync(process.execPath, omitted, { encoding: 'utf8' });
     assert.equal(run.status, 1);
