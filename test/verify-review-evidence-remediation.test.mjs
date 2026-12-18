@@ -319,6 +319,25 @@ test('apply revalidates evidence path safety after planning', () => {
   } finally { rmSync(f.parent, { recursive: true, force: true }); }
 });
 
+test('current HEAD must contain every evidence-bound source byte-for-byte', () => {
+  for (const mode of ['check', 'apply']) {
+    const f = fixture();
+    try {
+      const pendingPath = join(f.root, 'cities/lund/learn/pending.json');
+      const evidenceBound = readFileSync(pendingPath);
+      writeFileSync(pendingPath, Buffer.concat([evidenceBound, Buffer.from(' ')]));
+      commit(f.root, 'change pending at current HEAD');
+      writeFileSync(pendingPath, evidenceBound);
+      const before = targetState(f.root);
+
+      const result = run(f.root, mode);
+      assert.equal(result.status, 1, `${mode}\n${result.stdout}${result.stderr}`);
+      assert.match(result.stderr, /bound source.*current HEAD|current HEAD.*bound source/i);
+      assertTargetsRestored(f.root, before);
+    } finally { rmSync(f.parent, { recursive: true, force: true }); }
+  }
+});
+
 test('apply preserves unrelated canonical verified true records byte-for-byte', () => {
   const f = fixture();
   try {

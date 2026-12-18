@@ -298,6 +298,13 @@ function validateDecisions(evidence: JsonObject, kind: Kind, names: string[], re
 function sourceRepositoryPath(context: ReturnType<typeof cityContext>, root: string, cityRelative: string): string {
   return relative(root, context.cityPath(cityRelative)).split(sep).join('/');
 }
+function assertSnapshotsAtHead(context: ReturnType<typeof cityContext>, revision: string, source: Map<string, Snapshot>): void {
+  for (const snapshot of source.values()) {
+    const repositoryRelative = sourceRepositoryPath(context, context.root, snapshot.relative); let committed: Buffer;
+    try { committed = blob(context.root, revision, repositoryRelative); } catch { return fail(`current HEAD cannot provide bound source: ${repositoryRelative}`); }
+    if (!committed.equals(snapshot.bytes)) fail(`bound source differs from current HEAD: ${repositoryRelative}`);
+  }
+}
 function replaceFlags(bytes: Buffer, selectedIndexes: Set<number>, expectedValues: boolean[], label: string): Buffer {
   const source = bytes.toString('utf8'); const matches = [...source.matchAll(/"verified"\s*:\s*(true|false)/g)];
   if (matches.length !== expectedValues.length) fail(`${label} verified token count does not match strict records`);
@@ -353,16 +360,22 @@ export function verificationPlan(options: { root: string, city: string, evidence
     if (!pendingNames[kind].length && options.evidence[kind]) fail(`--${kind} must not be supplied because pending.${kind} is empty`);
   }
   const active = KINDS.filter((kind) => pendingNames[kind].length > 0);
-  if (!active.length) return {
-    context,
-    head: currentHead,
-    snapshots: new Map([['learn/pending.json', { relative: 'learn/pending.json', bytes: pendingBytes, value: pending }]]),
-    evidence: [],
-    writes: [],
-    counts: { landmarks: 0, areas: 0, streets: 0 },
-    selected: { landmarks: [], areas: [], streets: [] },
-  };
-  const source = snapshots(context); const bounds = bboxBounds(source.get('bbox.json')!.value); const current = currentSources(context, source);
+  if (!active.length) {
+    const source = new Map([['learn/pending.json', { relative: 'learn/pending.json', bytes: pendingBytes, value: pending }]]);
+    assertSnapshotsAtHead(context, currentHead, source);
+    return {
+      context,
+      head: currentHead,
+      snapshots: source,
+      evidence: [],
+      writes: [],
+      counts: { landmarks: 0, areas: 0, streets: 0 },
+      selected: { landmarks: [], areas: [], streets: [] },
+    };
+  }
+  const source = snapshots(context);
+  const bounds = bboxBounds(source.get('bbox.json')!.value); const current = currentSources(context, source);
+  assertSnapshotsAtHead(context, currentHead, source);
   const selected = active.map((kind) => trackedEvidence(root, context, kind, options.evidence[kind]!, currentHead));
   for (const item of selected) {
     const evidence = json(item.bytes, `${item.kind} evidence`); const revision = validateEnvelope(evidence, item.kind, context, current.names[item.kind], source, bounds);
@@ -380,6 +393,7 @@ export function verificationPlan(options: { root: string, city: string, evidence
 }
 function verifyAuthorization(plan: Plan, includeTargets: boolean): void {
   if (head(plan.context.root) !== plan.head) fail('HEAD changed before publication');
+  assertSnapshotsAtHead(plan.context, plan.head, plan.snapshots);
   for (const item of plan.evidence) {
     let current: EvidenceSelection;
     try { current = trackedEvidence(plan.context.root, plan.context, item.kind, item.path, plan.head); }
