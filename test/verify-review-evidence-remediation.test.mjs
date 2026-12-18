@@ -222,6 +222,36 @@ test('authorization mutations during publication roll target files back', () => 
   }
 });
 
+test('gate no-clobber publication preserves an exact-boundary concurrent target', () => {
+  const f = fixture();
+  try {
+    const prepared = plan(f.root); const before = targetState(f.root); let fired = false;
+    const about = join(f.root, 'cities/lund/learn/about.json');
+    assert.throws(() => applyVerification(prepared, { beforePublish: (relative) => {
+      if (relative === 'learn/about.json') {
+        fired = true;
+        writeFileSync(about, '{"attacker":true}\n', { flag: 'wx' });
+      }
+    } }), (error) => {
+      assert.match(String(error), /publication failure; rollback failed/);
+      assert.match(String(error), /recoverable backups preserved/);
+      return true;
+    });
+    assert.equal(fired, true);
+    for (const relative of ['learn/pending.json', 'learn/streets.json']) {
+      const path = join(f.root, 'cities/lund', relative);
+      assert.deepEqual(readFileSync(path), before[relative].bytes);
+      assert.equal(statSync(path, { bigint: true }).mtimeNs, before[relative].mtimeNs);
+    }
+    assert.equal(readFileSync(about, 'utf8'), '{"attacker":true}\n');
+    const residue = readdirSync(join(f.root, 'cities/lund'), { recursive: true }).map(String).filter((entry) => /\.(?:tmp|bak|displaced)$/.test(entry));
+    const backups = residue.filter((entry) => entry.endsWith('.bak'));
+    assert.equal(backups.length, 1);
+    assert.deepEqual(readFileSync(join(f.root, 'cities/lund', backups[0])), before['learn/about.json'].bytes);
+    assert.deepEqual(residue, backups);
+  } finally { rmSync(f.parent, { recursive: true, force: true }); }
+});
+
 test('gate expected preimages reject target mutation during publication', () => {
   const f = fixture();
   try {

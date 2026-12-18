@@ -387,12 +387,16 @@ function verifyPublished(plan: Plan): void {
   for (const name of plan.selected.streets) if (streets.streets.find((entry: JsonObject) => entry.name === name)?.verified !== true) fail(`published street is not verified: ${name}`);
   if (process.env.REVIEW_EVIDENCE_FAIL_READBACK) fail('injected review evidence readback failure');
 }
-export function applyVerification(plan: Plan, options: { afterPublish?: (relative: string, published: number) => void } = {}): void {
+export function applyVerification(plan: Plan, options: {
+  beforePublish?: (relative: string, published: number) => void;
+  afterPublish?: (relative: string, published: number) => void;
+} = {}): void {
   if (!plan.writes.length) fail('no nonempty supported pending kinds to apply');
   verifyAuthorization(plan, true);
   const expectedPreimages = Object.fromEntries(plan.writes.map((write) => [write.relative, plan.snapshots.get(write.relative)!.bytes]));
   writeCityFiles(plan.context, plan.writes, {
     verify: () => verifyPublished(plan),
+    beforePublish: options.beforePublish,
     afterPublish: options.afterPublish,
     expectedPreimages,
   });
