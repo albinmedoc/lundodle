@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { assertCitySourceContent, cityContext, writeCityFiles } from './city.mts';
 import { parsePendingDocument } from './landmark-review.mts';
 
+const OSM = /^(node|way|relation)\/([1-9]\d*)$/;
 const KINDS = ['landmarks', 'areas', 'streets'] as const;
 const SOURCE_PATHS = {
   landmarks: ['bbox.json', 'learn/pending.json', 'editorial/landmark-review.json'],
@@ -21,9 +22,10 @@ const CHECKS = {
 
 type Kind = typeof KINDS[number];
 type JsonObject = Record<string, any>;
+type Bounds = [number, number, number, number];
 type Snapshot = { relative: string, bytes: Buffer, value: any };
 type EvidenceSelection = { kind: Kind, path: string, relative: string, bytes: Buffer, digest: string, revision: string, count: number };
-type Plan = { context: ReturnType<typeof cityContext>, head: string, snapshots: Map<string, Snapshot>, evidence: EvidenceSelection[], writes: Array<{ relative: string, data: Buffer }>, counts: Record<Kind, number> };
+type Plan = { context: ReturnType<typeof cityContext>, head: string, snapshots: Map<string, Snapshot>, evidence: EvidenceSelection[], writes: Array<{ relative: string, data: Buffer }>, counts: Record<Kind, number>, selected: Record<Kind, string[]> };
 
 function fail(message: string): never { throw new Error(message); }
 function object(value: unknown, label: string): JsonObject {
@@ -55,6 +57,28 @@ function date(value: unknown, label: string): string {
   const found = text(value, label);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(found) || new Date(`${found}T00:00:00Z`).toISOString().slice(0, 10) !== found) fail(`${label} must be a valid YYYY-MM-DD date`);
   return found;
+}
+function finite(value: unknown, label: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${label} must be finite`);
+  return value;
+}
+function position(value: unknown, label: string): [number, number] {
+  if (!Array.isArray(value) || value.length !== 2) fail(`${label} must be a longitude/latitude pair`);
+  const longitude = finite(value[0], `${label}[0]`); const latitude = finite(value[1], `${label}[1]`);
+  if (longitude < -180 || longitude > 180) fail(`${label} longitude is outside range`);
+  if (latitude < -90 || latitude > 90) fail(`${label} latitude is outside range`);
+  return [longitude, latitude];
+}
+function bboxBounds(value: unknown): Bounds {
+  const document = exact(value, 'bbox', ['name', 'description', 'bbox']);
+  text(document.name, 'bbox.name'); text(document.description, 'bbox.description');
+  const bbox = exact(document.bbox, 'bbox.bbox', ['west', 'south', 'east', 'north']);
+  const bounds: Bounds = [finite(bbox.west, 'bbox.bbox.west'), finite(bbox.south, 'bbox.bbox.south'), finite(bbox.east, 'bbox.bbox.east'), finite(bbox.north, 'bbox.bbox.north')];
+  if (bounds[0] < -180 || bounds[2] > 180) fail('bbox longitude coordinates are outside valid range');
+  if (bounds[1] < -90 || bounds[3] > 90) fail('bbox latitude coordinates are outside valid range');
+  if (bounds[0] >= bounds[2]) fail('bbox.bbox.west must be less than bbox.bbox.east');
+  if (bounds[1] >= bounds[3]) fail('bbox.bbox.south must be less than bbox.bbox.north');
+  return bounds;
 }
 function noVerified(value: unknown, path = 'evidence'): void {
   if (!value || typeof value !== 'object') return;
@@ -122,7 +146,8 @@ function streetProof(value: unknown, index: number): JsonObject {
   const entry = exact(value, label, ['name', 'source_urls', 'access_date', 'selection_source', 'license_reuse_status', 'license_reuse_basis', 'attribution', 'editorial_decision']);
   text(entry.name, `${label}.name`);
   const selection = exact(entry.selection_source, `${label}.selection_source`, ['kind', 'name', 'point', 'rank']);
-  if (selection.kind !== 'generated-street-index' || selection.name !== entry.name || !Array.isArray(selection.point) || selection.point.length !== 2 || selection.point.some((value: unknown) => typeof value !== 'number' || !Number.isFinite(value)) || !Number.isInteger(selection.rank)) fail(`${label}.selection_source is invalid`);
+  position(selection.point, `${label}.selection_source.point`);
+  if (selection.kind !== 'generated-street-index' || selection.name !== entry.name || !Number.isInteger(selection.rank) || selection.rank < 1 || selection.rank > 8) fail(`${label}.selection_source rank or identity is invalid`);
   const attribution = exact(entry.attribution, `${label}.attribution`, ['text', 'license', 'url', 'placement']);
   text(attribution.text, `${label}.attribution.text`); text(attribution.license, `${label}.attribution.license`); url(attribution.url, `${label}.attribution.url`); text(attribution.placement, `${label}.attribution.placement`);
   for (const field of ['license_reuse_status', 'license_reuse_basis', 'editorial_decision']) text(entry[field], `${label}.${field}`);
@@ -134,8 +159,9 @@ function landmarkProof(value: unknown, index: number): JsonObject {
   text(entry.name, `${label}.name`);
   const identity = exact(entry.identity_source, `${label}.identity_source`, ['url', 'use']); url(identity.url, `${label}.identity_source.url`); text(identity.use, `${label}.identity_source.use`);
   const coordinate = exact(entry.coordinate_source, `${label}.coordinate_source`, ['provider', 'query_url', 'osm_element_url', 'osm_id', 'returned_lat', 'returned_lon', 'method']);
-  text(coordinate.provider, `${label}.coordinate_source.provider`); url(coordinate.query_url, `${label}.coordinate_source.query_url`); url(coordinate.osm_element_url, `${label}.coordinate_source.osm_element_url`); text(coordinate.osm_id, `${label}.coordinate_source.osm_id`); text(coordinate.method, `${label}.coordinate_source.method`);
-  if (![coordinate.returned_lat, coordinate.returned_lon].every((item) => typeof item === 'number' && Number.isFinite(item))) fail(`${label}.coordinate_source coordinates are invalid`);
+  text(coordinate.provider, `${label}.coordinate_source.provider`); url(coordinate.query_url, `${label}.coordinate_source.query_url`); url(coordinate.osm_element_url, `${label}.coordinate_source.osm_element_url`); text(coordinate.method, `${label}.coordinate_source.method`);
+  if (typeof coordinate.osm_id !== 'string' || !OSM.test(coordinate.osm_id)) fail(`${label}.coordinate_source.osm_id is invalid`);
+  position([coordinate.returned_lon, coordinate.returned_lat], `${label}.coordinate_source`);
   const attribution = exact(entry.odbl_attribution, `${label}.odbl_attribution`, ['text', 'license', 'url']); text(attribution.text, `${label}.odbl_attribution.text`); text(attribution.license, `${label}.odbl_attribution.license`); url(attribution.url, `${label}.odbl_attribution.url`);
   for (const field of ['license_reuse_status', 'license_reuse_basis', 'redistribution_mode', 'attribution_placement', 'editorial_decision']) text(entry[field], `${label}.${field}`);
   return entry;
@@ -197,7 +223,7 @@ function currentSources(context: ReturnType<typeof cityContext>, source: Map<str
   });
   return { pending, names, records: { landmarks: landmarkRecords, areas: areaRecords, streets: streetRecords }, ledgers };
 }
-function validateEnvelope(evidence: JsonObject, kind: Kind, context: ReturnType<typeof cityContext>, names: string[], bound: Map<string, Snapshot>): string {
+function validateEnvelope(evidence: JsonObject, kind: Kind, context: ReturnType<typeof cityContext>, names: string[], bound: Map<string, Snapshot>, bounds: Bounds): string {
   const fields = kind === 'landmarks' ? ['version', 'city', 'batch', 'reviewer', 'reviewDate', 'inputs', 'preview', 'decisions'] : ['version', 'contentType', 'city', 'batch', 'reviewer', 'reviewDate', 'inputs', 'preview', 'decisions'];
   exact(evidence, 'evidence', fields); noVerified(evidence);
   if (evidence.version !== 1 || (kind !== 'landmarks' && evidence.contentType !== kind.slice(0, -1))) fail(`${kind} evidence version or content type is invalid`);
@@ -218,6 +244,9 @@ function validateEnvelope(evidence: JsonObject, kind: Kind, context: ReturnType<
   const marker = exact(preview.marker, 'evidence.preview.marker', ['city', 'controllerRevision', 'mode']);
   if (marker.city !== context.config.id || marker.mode !== 'unreleased-local-preview' || typeof marker.controllerRevision !== 'string' || !/^[0-9a-f]{40,64}$/.test(marker.controllerRevision)) fail(`${kind} evidence revision marker is invalid`);
   if (!Array.isArray(preview.coverageBounds) || preview.coverageBounds.length !== 4 || preview.coverageBounds.some((value: unknown) => typeof value !== 'number' || !Number.isFinite(value))) fail(`${kind} evidence coverage bounds are invalid`);
+  const coverage = preview.coverageBounds as Bounds;
+  if (coverage[0] < -180 || coverage[2] > 180 || coverage[1] < -90 || coverage[3] > 90 || coverage[0] >= coverage[2] || coverage[1] >= coverage[3]) fail(`${kind} evidence coverage bounds are invalid`);
+  if (!isDeepStrictEqual(coverage, bounds)) fail(`${kind} evidence coverage bounds do not match the current city bbox`);
   const artifacts = exact(preview.artifacts, 'evidence.preview.artifacts', ['quizSha256', 'styleSha256', 'mapSha256']);
   for (const field of ['quizSha256', 'styleSha256', 'mapSha256']) hash(artifacts[field], `evidence.preview.artifacts.${field}`);
   return marker.controllerRevision;
@@ -259,32 +288,55 @@ function validateDecisions(evidence: JsonObject, kind: Kind, names: string[], re
 function sourceRepositoryPath(context: ReturnType<typeof cityContext>, root: string, cityRelative: string): string {
   return relative(root, context.cityPath(cityRelative)).split(sep).join('/');
 }
-function replaceFlags(bytes: Buffer, selectedIndexes: Set<number>, expectedRecords: number, label: string): Buffer {
-  const source = bytes.toString('utf8'); const matches = [...source.matchAll(/"verified"\s*:\s*false/g)];
-  if (matches.length !== expectedRecords) fail(`${label} verified token count does not match strict records`);
+function replaceFlags(bytes: Buffer, selectedIndexes: Set<number>, expectedValues: boolean[], label: string): Buffer {
+  const source = bytes.toString('utf8'); const matches = [...source.matchAll(/"verified"\s*:\s*(true|false)/g)];
+  if (matches.length !== expectedValues.length) fail(`${label} verified token count does not match strict records`);
   let output = ''; let cursor = 0;
   matches.forEach((match, index) => {
-    const at = match.index!; output += source.slice(cursor, at); output += selectedIndexes.has(index) ? match[0].replace(/false$/, 'true') : match[0]; cursor = at + match[0].length;
+    const at = match.index!; const actual = match[1] === 'true';
+    if (actual !== expectedValues[index]) fail(`${label} verified token order does not match strict records`);
+    if (selectedIndexes.has(index) && actual) fail(`${label} selected verified token must be false`);
+    output += source.slice(cursor, at); output += selectedIndexes.has(index) ? match[0].replace(/false$/, 'true') : match[0]; cursor = at + match[0].length;
   });
   output += source.slice(cursor); return Buffer.from(output);
 }
 function buildWrites(source: Map<string, Snapshot>, current: ReturnType<typeof currentSources>): Array<{ relative: string, data: Buffer }> {
-  const pending = source.get('learn/pending.json')!; const about = source.get('learn/about.json')!; const streets = source.get('learn/streets.json')!;
-  const pendingOut = replaceFlags(pending.bytes, new Set(current.names.landmarks.map((_, index) => index)), current.records.landmarks.length, 'pending landmarks');
-  const areaKeys = Object.keys(about.value.areas); const areaIndexes = new Set(current.names.areas.map((name) => areaKeys.indexOf(name)));
-  if (areaIndexes.has(-1)) fail('pending area is missing from canonical source');
-  const aboutOut = replaceFlags(about.bytes, areaIndexes, areaKeys.length, 'canonical areas');
-  const allStreets = streets.value.streets; const streetIndexes = new Set(current.names.streets.map((name) => allStreets.findIndex((entry: JsonObject) => entry.name === name)));
-  if (streetIndexes.has(-1)) fail('pending street is missing from canonical source');
-  const streetsOut = replaceFlags(streets.bytes, streetIndexes, allStreets.length, 'canonical streets');
-  return [{ relative: TARGETS.landmarks, data: pendingOut }, { relative: TARGETS.areas, data: aboutOut }, { relative: TARGETS.streets, data: streetsOut }];
+  const writes: Array<{ relative: string, data: Buffer }> = [];
+  if (current.names.landmarks.length) {
+    const pending = source.get('learn/pending.json')!;
+    writes.push({ relative: TARGETS.landmarks, data: replaceFlags(pending.bytes, new Set(current.names.landmarks.map((_, index) => index)), current.records.landmarks.map((record) => record.verified), 'pending landmarks') });
+  }
+  if (current.names.areas.length) {
+    const about = source.get('learn/about.json')!; const areaKeys = Object.keys(about.value.areas); const areaIndexes = new Set(current.names.areas.map((name) => areaKeys.indexOf(name)));
+    if (areaIndexes.has(-1)) fail('pending area is missing from canonical source');
+    const areaFlags = areaKeys.map((name) => {
+      const verified = about.value.areas[name]?.verified;
+      if (typeof verified !== 'boolean') fail(`${name} canonical area verified flag must be boolean`);
+      return verified;
+    });
+    writes.push({ relative: TARGETS.areas, data: replaceFlags(about.bytes, areaIndexes, areaFlags, 'canonical areas') });
+  }
+  if (current.names.streets.length) {
+    const streets = source.get('learn/streets.json')!; const allStreets = streets.value.streets; const streetIndexes = new Set(current.names.streets.map((name) => allStreets.findIndex((entry: JsonObject) => entry.name === name)));
+    if (streetIndexes.has(-1)) fail('pending street is missing from canonical source');
+    const streetFlags = allStreets.map((entry: JsonObject) => {
+      if (typeof entry.verified !== 'boolean') fail(`${entry.name} canonical street verified flag must be boolean`);
+      return entry.verified;
+    });
+    writes.push({ relative: TARGETS.streets, data: replaceFlags(streets.bytes, streetIndexes, streetFlags, 'canonical streets') });
+  }
+  return writes;
 }
-export function verificationPlan(options: { root: string, city: string, evidence: Record<Kind, string> }): Plan {
-  const root = realpathSync(resolve(options.root)); const context = cityContext(options.city, root); const currentHead = head(root); const source = snapshots(context); const current = currentSources(context, source);
-  for (const kind of KINDS) if (current.names[kind].length && !options.evidence[kind]) fail(`--${kind} is required because pending.${kind} is nonempty`);
-  const selected = KINDS.map((kind) => trackedEvidence(root, context, kind, options.evidence[kind], currentHead));
+export function verificationPlan(options: { root: string, city: string, evidence: Partial<Record<Kind, string>> }): Plan {
+  const root = realpathSync(resolve(options.root)); const context = cityContext(options.city, root); const currentHead = head(root); const source = snapshots(context); const bounds = bboxBounds(source.get('bbox.json')!.value); const current = currentSources(context, source);
+  for (const kind of KINDS) {
+    if (current.names[kind].length && !options.evidence[kind]) fail(`--${kind} is required because pending.${kind} is nonempty`);
+    if (!current.names[kind].length && options.evidence[kind]) fail(`--${kind} must not be supplied because pending.${kind} is empty`);
+  }
+  const active = KINDS.filter((kind) => current.names[kind].length > 0);
+  const selected = active.map((kind) => trackedEvidence(root, context, kind, options.evidence[kind]!, currentHead));
   for (const item of selected) {
-    const evidence = json(item.bytes, `${item.kind} evidence`); const revision = validateEnvelope(evidence, item.kind, context, current.names[item.kind], source);
+    const evidence = json(item.bytes, `${item.kind} evidence`); const revision = validateEnvelope(evidence, item.kind, context, current.names[item.kind], source, bounds);
     validateDecisions(evidence, item.kind, current.names[item.kind], current.records[item.kind], current.ledgers[item.kind]);
     const resolved = String(git(root, ['rev-parse', '--verify', `${revision}^{commit}`])).trim();
     try { execFileSync('git', ['merge-base', '--is-ancestor', resolved, currentHead], { cwd: root, stdio: 'ignore' }); } catch { fail(`evidence revision ${revision} is not an ancestor of HEAD`); }
@@ -295,18 +347,19 @@ export function verificationPlan(options: { root: string, city: string, evidence
     }
     item.revision = resolved; item.count = current.names[item.kind].length;
   }
-  return { context, head: currentHead, snapshots: source, evidence: selected, writes: buildWrites(source, current), counts: Object.fromEntries(KINDS.map((kind) => [kind, current.names[kind].length])) as Record<Kind, number> };
+  return { context, head: currentHead, snapshots: source, evidence: selected, writes: buildWrites(source, current), counts: Object.fromEntries(KINDS.map((kind) => [kind, current.names[kind].length])) as Record<Kind, number>, selected: Object.fromEntries(KINDS.map((kind) => [kind, [...current.names[kind]]])) as Record<Kind, string[]> };
 }
 function verifyStable(plan: Plan): void {
   if (head(plan.context.root) !== plan.head) fail('HEAD changed before publication');
   for (const item of plan.evidence) {
-    if (!readFileSync(item.path).equals(item.bytes) || !blob(plan.context.root, plan.head, item.relative).equals(item.bytes)) fail(`${item.kind} evidence changed before publication`);
+    let current: EvidenceSelection;
+    try { current = trackedEvidence(plan.context.root, plan.context, item.kind, item.path, plan.head); }
+    catch (error) { return fail(`${item.kind} evidence changed before publication: ${error instanceof Error ? error.message : error}`); }
+    if (!current.bytes.equals(item.bytes) || current.relative !== item.relative) fail(`${item.kind} evidence changed before publication`);
   }
   for (const snapshot of plan.snapshots.values()) if (!readFileSync(plan.context.cityPath(snapshot.relative)).equals(snapshot.bytes)) fail(`bound source changed before publication: ${snapshot.relative}`);
 }
-export function applyVerification(plan: Plan): void {
-  verifyStable(plan);
-  writeCityFiles(plan.context, plan.writes);
+function verifyPublished(plan: Plan): void {
   for (const write of plan.writes) {
     const published = readFileSync(plan.context.cityPath(write.relative));
     if (!published.equals(write.data)) fail(`published bytes differ: ${write.relative}`);
@@ -314,13 +367,21 @@ export function applyVerification(plan: Plan): void {
   const pending = json(readFileSync(plan.context.cityPath('learn/pending.json')), 'published pending');
   const about = json(readFileSync(plan.context.cityPath('learn/about.json')), 'published about');
   const streets = json(readFileSync(plan.context.cityPath('learn/streets.json')), 'published streets');
-  if (pending.landmarks.filter((entry: JsonObject) => entry.verified === true).length !== plan.counts.landmarks
-    || Object.values(about.areas).filter((entry: any) => entry.verified === true).length !== plan.counts.areas
-    || streets.streets.filter((entry: JsonObject) => entry.verified === true).length !== plan.counts.streets) fail('published verified counts differ from the plan');
+  for (const name of plan.selected.landmarks) if (pending.landmarks.find((entry: JsonObject) => entry.name === name)?.verified !== true) fail(`published landmark is not verified: ${name}`);
+  for (const name of plan.selected.areas) if (about.areas[name]?.verified !== true) fail(`published area is not verified: ${name}`);
+  for (const name of plan.selected.streets) if (streets.streets.find((entry: JsonObject) => entry.name === name)?.verified !== true) fail(`published street is not verified: ${name}`);
+  if (process.env.REVIEW_EVIDENCE_FAIL_READBACK) fail('injected review evidence readback failure');
+}
+export function applyVerification(plan: Plan): void {
+  if (!plan.writes.length) fail('no nonempty supported pending kinds to apply');
+  verifyStable(plan);
+  writeCityFiles(plan.context, plan.writes, { verify: () => verifyPublished(plan) });
 }
 export function verificationSummary(plan: Plan, mode: 'check' | 'apply'): string {
   const lines = plan.evidence.map((item) => `${item.kind}: ${item.count} approved; sha256 ${item.digest}; revision ${item.revision}`);
-  lines.push(`${mode === 'check' ? 'planned' : 'changed'} files: ${plan.writes.map((write) => relative(plan.context.root, plan.context.cityPath(write.relative)).split(sep).join('/')).join(', ')}`);
+  if (!plan.evidence.length) lines.push('no nonempty supported pending kinds');
+  const files = plan.writes.map((write) => relative(plan.context.root, plan.context.cityPath(write.relative)).split(sep).join('/'));
+  lines.push(`${mode === 'check' ? 'planned' : 'changed'} files: ${files.length ? files.join(', ') : 'none'}`);
   if (mode === 'apply') lines.push(`changed flags: landmarks ${plan.counts.landmarks}, areas ${plan.counts.areas}, streets ${plan.counts.streets}`);
   return `${lines.join('\n')}\n`;
 }

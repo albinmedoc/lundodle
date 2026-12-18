@@ -106,7 +106,7 @@ Requirements come from `src/types/data.ts`, `scripts/lib/city-source-content.mts
 - an `osm` array for canonical place form, even when empty;
 - paired finite `lat`/`lon`, two or more `branches`, a valid generated `district`, or usable generated OSM shape;
 - factual description and source or a deliberate source fallback in `learn/sources.json`;
-- optional current metadata such as `why`, `apart`, `asked`, or `changes`; `verified: true` is required before landmark promotion.
+- optional current metadata such as `why`, `apart`, `asked`, or `changes`; keep `verified: false` until committed evidence passes the controlled `check` and `apply` transition below.
 
 A pending landmark must not also exist in `places/places.json`. Promotion performs that move.
 
@@ -124,7 +124,7 @@ node scripts/prepare.mjs --city <id>
 node scripts/serve.mjs --city <id>
 ```
 
-For a pending landmark, `verified: true` is the manual promotion-ready state. Set it only after all of the following are true:
+Keep a pending landmark at `verified: false` while completing all of the following review work:
 
 - an authoritative identity source still directly identifies the landmark;
 - the configured OSM objects represent the intended feature;
@@ -133,7 +133,7 @@ For a pending landmark, `verified: true` is the manual promotion-ready state. Se
 - the selected-city all-content preview has been inspected on that city's map at useful zooms;
 - description, source and provenance review is complete, with durable evidence recorded by the city editorial workflow.
 
-Description merge, description fact-checking, landmark resolution and `join.mjs` never set `verified: true` automatically. Fact-checking a pending landmark resets the flag to `false` because changed prose or source must not preserve promotion readiness. `join.mjs` only enforces the flag. Identity, OSM and coordinate review may proceed before a usable selected-city map preview exists, but the pending landmark's flag must remain `false` until the complete checklist, including map inspection, is finished.
+Description merge, description fact-checking, landmark resolution and `join.mjs` do not authorize verification. Fact-checking a pending landmark resets the flag to `false` because changed prose or source invalidates prior readiness. After the complete review, commit the evidence and use `verify-review-evidence.mjs check` followed by `verify-review-evidence.mjs apply`; do not edit the flag manually. Identity, OSM and coordinate review may proceed before a usable selected-city map preview exists, but the flag remains `false` until the controlled apply succeeds.
 
 #### Local landmark review and evidence
 
@@ -159,7 +159,7 @@ node scripts/landmark-review.mjs validate \
   --start 1 --limit 10
 ```
 
-Validation does not write city data. It prints the proposed city-owned destination under `cities/lund/editorial/landmark-review-evidence/`; move an accepted file there only in a separate reviewed editorial change. Evidence cannot contain a `verified` key and does not set `verified: true`. A separate controlled promotion step may change that flag only after the complete, current manual evidence is accepted.
+Validation does not write city data. It prints the proposed city-owned destination under `cities/lund/editorial/landmark-review-evidence/`; move an accepted file there only in a separate reviewed editorial change and commit those exact bytes. Evidence cannot contain a `verified` key. Only the controlled verification `apply` command below may change the flag after the complete current committed evidence is accepted.
 
 ### Area and street evidence review
 
@@ -181,7 +181,7 @@ node scripts/content-review.mjs validate --kind area --city lund --workspace /ab
 node scripts/content-review.mjs validate --kind street --city lund --workspace /absolute/path/to/preview/workspace --file /path/to/street-evidence.json --start 1 --limit 10
 ```
 
-This is an evidence-only workflow. Serve and validate are read-only: they do not promote pending content, set `verified`, rewrite provenance, install evidence, or alter source/generated files. Validation only prints the proposed `area-review-evidence` or `street-review-evidence` destination. Promotion remains a separate reviewed operation.
+This is an evidence-only workflow. Serve and validate are read-only: they do not promote pending content, set `verified`, rewrite provenance, install evidence, or alter source/generated files. Validation only prints the proposed `area-review-evidence` or `street-review-evidence` destination. Commit accepted evidence, then use the controlled `check` and `apply` transition; promotion remains separate.
 
 ### Convert complete evidence into verification flags
 
@@ -203,9 +203,9 @@ node scripts/verify-review-evidence.mjs apply --city lund \
   --streets cities/lund/editorial/street-review-evidence/2026-12-17-batch-1-72.json
 ```
 
-Every currently nonempty supported pending kind must be supplied together because all evidence binds the same pre-write `pending.json`. The command accepts only symlink-free evidence tracked at `HEAD` with worktree bytes equal to the committed blob. It requires complete ordered version-1 approvals, current false flags, exact current input hashes, and an ancestor marker revision whose bound source blobs are byte-identical to the current pre-write files. `apply` atomically changes only the pending landmark, canonical area and canonical street `verified` booleans; it does not change pending membership, join core content, move landmarks, build assets, replay a preview, access the network, or resolve licensing.
+Supply evidence for all and only the currently nonempty supported pending kinds because all selected evidence binds the same pre-write `pending.json`; omit evidence options for empty kinds. An all-empty city passes `check` without evidence or writes, while `apply` fails explicitly before mutation. The command accepts only symlink-free evidence tracked at `HEAD` with worktree bytes equal to the committed blob. It requires complete ordered version-1 approvals, exact coverage bounds, current false selected flags, exact current input hashes, and an ancestor marker revision whose bound source blobs are byte-identical to the current pre-write files. `apply` atomically changes only the selected pending landmark, canonical area and canonical street `verified` booleans while preserving unrelated verified records; it does not change pending membership, join core content, move landmarks, build assets, replay a preview, access the network, or resolve licensing.
 
-Evidence verification is separate from `join.mjs` promotion and scheduling. It is also separate from public map or application publication, licensing and redistribution approval, release enrollment, Candidate/Deploy workflows and live deployment. A successful `apply` means only that the committed manual evidence currently authorizes the verification flags.
+`apply` is the sole documented path from `verified: false` and committed evidence to `verified: true` for landmarks, areas and streets. Evidence verification remains separate from `join.mjs`, promotion and scheduling, public map or application publication, licensing and redistribution approval, release enrollment, Candidate/Deploy workflows and live deployment. A successful `apply` means only that the committed manual evidence currently authorizes the verification flags.
 
 ### 4. Preview and promote
 
@@ -235,12 +235,12 @@ Landmark geometry is a heavy dev-assets input, so publish the exact new city map
      "near": [13.0, 55.0],
      "description": "A short factual description.",
      "source": "https://example.invalid/source",
-     "verified": true
+     "verified": false
    }
    ```
 
    `near` is optional and resolves same-name clusters when the generated street index cannot choose uniquely (`scripts/lib/quiz/streets.mts`).
-3. Add the exact name to `learn/pending.json` under `streets`.
+3. Add the exact name to `learn/pending.json` under `streets`, complete the street evidence review, and retain the accepted committed evidence while the flag remains `false`.
 4. Build both quiz forms:
 
    ```sh
@@ -249,14 +249,21 @@ Landmark geometry is a heavy dev-assets input, so publish the exact new city map
    ```
 
    Generation rejects a missing street index entry, unresolved ambiguity, or missing basemap geometry.
-5. Preview and promote:
+5. Run the controlled verification gate before previewing promotion:
+
+   ```sh
+   node scripts/verify-review-evidence.mjs check --city <id> --streets cities/<id>/editorial/street-review-evidence/<file>.json
+   node scripts/verify-review-evidence.mjs apply --city <id> --streets cities/<id>/editorial/street-review-evidence/<file>.json
+   ```
+
+   Include the corresponding evidence options for every other nonempty supported pending kind. Then preview and promote separately:
 
    ```sh
    node scripts/join.mjs streets --city <id> --dry
    node scripts/join.mjs streets --city <id> --on YYYY-MM-DD
    ```
 
-`join.mjs` requires a description and `verified: true` for streets. Editing `learn/streets.json` alone is not directly part of the current dev-assets fingerprint, but changed OSM inputs or regenerated basemap/street-index artifacts require a new map release.
+`join.mjs` requires a description and the flag produced by the controlled evidence apply for streets. Editing `learn/streets.json` alone is not directly part of the current dev-assets fingerprint, but changed OSM inputs or regenerated basemap/street-index artifacts require a new map release.
 
 ## Add a bridge
 
@@ -291,22 +298,29 @@ Areas come from generated district polygons, not from hand-authored geometry.
        "Example district": {
          "text": "A short factual description.",
          "source": "https://example.invalid/source",
-         "verified": true
+         "verified": false
        }
      }
    }
    ```
 
-3. Add the exact name to `learn/pending.json` under `areas`.
+3. Add the exact name to `learn/pending.json` under `areas`, complete the area evidence review, and retain the accepted committed evidence while the flag remains `false`.
 4. Build both quiz forms to validate the reference and polygon.
-5. Preview and promote:
+5. Run the controlled verification gate before previewing promotion:
+
+   ```sh
+   node scripts/verify-review-evidence.mjs check --city <id> --areas cities/<id>/editorial/area-review-evidence/<file>.json
+   node scripts/verify-review-evidence.mjs apply --city <id> --areas cities/<id>/editorial/area-review-evidence/<file>.json
+   ```
+
+   Include the corresponding evidence options for every other nonempty supported pending kind. Then preview and promote separately:
 
    ```sh
    node scripts/join.mjs areas --city <id> --dry
    node scripts/join.mjs areas --city <id> --on YYYY-MM-DD
    ```
 
-`join.mjs` requires an area description with `verified: true` (`scripts/lib/join.mts`). If the district source or generated polygon changes, publish new map dev-assets.
+`join.mjs` requires an area description and the flag produced by the controlled evidence apply (`scripts/lib/join.mts`). If the district source or generated polygon changes, publish new map dev-assets.
 
 ## Add or change a region
 
@@ -350,7 +364,7 @@ node scripts/descriptions-merge.mjs --city <id>
 - `descriptions-merge.mjs` writes only descriptions that passed both automated and editorial checks into canonical/pending sources.
 - `descriptions-factcheck.mjs` applies reviewed fact-check output and can remove or fix descriptions.
 
-After merging, inspect every source diff. Description merge does not establish promotion readiness or set verification automatically. Promotion requires `verified: true` for areas, streets, bridges and landmarks; pending landmarks must satisfy the full manual evidence contract above before an editor sets the flag.
+After merging, inspect every source diff. Description merge does not establish promotion readiness or set verification automatically. Landmarks, areas and streets remain false until their complete committed evidence passes the controlled check/apply gate; bridges retain their separate workflow.
 
 ## Handmade days
 

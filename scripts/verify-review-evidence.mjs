@@ -2,10 +2,11 @@
 import { resolve } from 'node:path';
 import { applyVerification, verificationPlan, verificationSummary } from './lib/review-evidence-verification.mts';
 
-const USAGE = `usage: node scripts/verify-review-evidence.mjs <check|apply> --city ID --landmarks PATH --areas PATH --streets PATH
+const USAGE = `usage: node scripts/verify-review-evidence.mjs <check|apply> --city ID [--landmarks PATH] [--areas PATH] [--streets PATH]
 
+Evidence is required for every currently nonempty supported pending kind and forbidden for empty kinds.
 check validates complete committed evidence and writes nothing.
-apply atomically changes only the selected verified flags after the same validation.`;
+apply atomically changes only the selected verified flags after the same validation; an all-empty city is rejected.`;
 
 function options(tokens) {
   const allowed = new Set(['--city', '--landmarks', '--areas', '--streets', '--root']);
@@ -38,9 +39,9 @@ function main(argv) {
     root,
     city: required(found, '--city'),
     evidence: {
-      landmarks: required(found, '--landmarks'),
-      areas: required(found, '--areas'),
-      streets: required(found, '--streets'),
+      landmarks: found.get('--landmarks'),
+      areas: found.get('--areas'),
+      streets: found.get('--streets'),
     },
   });
   if (mode === 'apply') applyVerification(plan);
