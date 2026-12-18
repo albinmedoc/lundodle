@@ -248,6 +248,24 @@ test('region guidance protects normal builds and released history', () => {
   assert.match(region, /unreleased cit(?:y|ies).*regions? unused by core landmarks/is);
 });
 
+test('verification docs require false to committed evidence to controlled apply', () => {
+  const guide = read('docs/guides/adding-content.md');
+  const architecture = read('docs/architecture/city-data.md');
+  const landmark = guide.slice(guide.indexOf('### 2. Curate a pending record'), guide.indexOf('## Add a street'));
+  const street = guide.slice(guide.indexOf('## Add a street'), guide.indexOf('## Add a bridge'));
+  const area = guide.slice(guide.indexOf('## Add an area'), guide.indexOf('## Add or change a region'));
+  for (const [label, section] of [['landmark', landmark], ['street', street], ['area', area]]) {
+    assert.match(section, /"verified": false/, label);
+    assert.match(section, /committed evidence/i, label);
+    assert.match(section, /verify-review-evidence\.mjs (?:check|apply)/, label);
+    assert.doesNotMatch(section, /set (?:it|the flag).*verified.*true|"verified": true/i, label);
+  }
+  assert.match(guide, /`apply` is the sole documented path/i);
+  assert.match(guide, /separate from.*join.*promotion.*publication.*licens.*release.*deploy/is);
+  assert.doesNotMatch(architecture, /The flag is manual/);
+  assert.match(architecture, /committed evidence.*verify-review-evidence\.mjs.*check.*apply/is);
+});
+
 test('dev-assets guidance matches the consumed geometry projection', () => {
   const guide = read('docs/guides/adding-content.md');
   const section = guide.slice(guide.indexOf('## When a map dev-assets release is required'), guide.indexOf('## Pre-PR checklist'));

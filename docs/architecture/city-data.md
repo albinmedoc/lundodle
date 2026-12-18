@@ -80,7 +80,7 @@ In short: `places.json` is canonical place content, `pending.json` is production
 
 ### Pending landmark verification
 
-For every city, `verified: true` on a pending landmark means an editor has declared the record promotion-ready after completing the city's durable evidence workflow. It requires all of the following:
+For every city, a pending landmark starts at `verified: false` and requires all of the following before the controlled evidence transition:
 
 - an authoritative identity source still directly identifies the landmark;
 - the configured OSM objects represent the intended feature;
@@ -89,7 +89,7 @@ For every city, `verified: true` on a pending landmark means an editor has decla
 - the selected-city all-content preview has been inspected on that city's map at useful zooms;
 - description, source and provenance review is complete, and durable evidence is recorded by the city editorial workflow.
 
-The flag is manual. Description merge, description fact-checking, landmark resolution and join do not set it automatically. Fact-checking changed pending-landmark prose or sources resets the flag to `false`; join only rejects promotion unless the pending record has both a nonempty description and `verified: true`. Identity, OSM and coordinate review can proceed before the selected city's map preview exists, but the flag remains `false` until that preview and every other requirement are complete.
+Description merge, description fact-checking, landmark resolution and join do not authorize verification. Fact-checking changed pending-landmark prose or sources resets the flag to `false`. After review, retain the exact committed evidence and run `verify-review-evidence.mjs check` followed by `verify-review-evidence.mjs apply`; apply is the documented writer of verification flags. Join only consumes the resulting state and remains separate from verification, promotion scheduling, publication, licensing, release and deployment. Identity, OSM and coordinate review can proceed before the selected city's map preview exists, but the flag remains `false` until that preview, every other requirement and the controlled apply are complete.
 
 ## Contributor checks
 
