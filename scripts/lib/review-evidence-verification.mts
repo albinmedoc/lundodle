@@ -252,16 +252,26 @@ function validateEnvelope(evidence: JsonObject, kind: Kind, context: ReturnType<
   return marker.controllerRevision;
 }
 function expectedRefs(kind: Kind, name: string, record: JsonObject, proof: JsonObject, refs: unknown): void {
-  if (!Array.isArray(refs) || refs.length !== 4) fail(`${name} evidenceRefs must contain four entries`);
+  const osmCount = kind === 'landmarks' ? record.osm.length : 1;
+  const expectedLength = kind === 'landmarks' ? 3 + osmCount : 4;
+  if (!Array.isArray(refs) || refs.length !== expectedLength) fail(`${name} evidenceRefs must contain ${expectedLength} entries`);
+  const provenanceIndex = kind === 'landmarks' ? 1 + osmCount : 2;
+  const previewIndex = provenanceIndex + 1;
   const identity = exact(refs[0], `${name}.evidenceRefs[0]`, ['type', 'url']);
-  const provenance = exact(refs[2], `${name}.evidenceRefs[2]`, ['type', 'name', 'accessDate']);
-  const preview = exact(refs[3], `${name}.evidenceRefs[3]`, ['type', 'name', 'sha256']);
-  if (identity.type !== 'identity-source' || identity.url !== record.source) fail(`${name} identity evidence reference is invalid`);
+  const provenance = exact(refs[provenanceIndex], `${name}.evidenceRefs[${provenanceIndex}]`, ['type', 'name', 'accessDate']);
+  const preview = exact(refs[previewIndex], `${name}.evidenceRefs[${previewIndex}]`, ['type', 'name', 'sha256']);
+  const expectedIdentityUrl = kind === 'landmarks' ? proof.identity_source.url : record.source;
+  if (identity.type !== 'identity-source' || identity.url !== expectedIdentityUrl) fail(`${name} identity evidence reference is invalid`);
   if (provenance.type !== 'provenance-record' || provenance.name !== name || provenance.accessDate !== proof.access_date) fail(`${name} provenance evidence reference is invalid`);
   if (preview.type !== 'preview-item' || preview.name !== name) fail(`${name} preview evidence reference is invalid`); hash(preview.sha256, `${name} preview evidence hash`);
   if (kind === 'landmarks') {
-    const coordinate = object(proof.coordinate_source, `${name}.coordinate_source`); const osm = exact(refs[1], `${name}.evidenceRefs[1]`, ['type', 'id', 'url']);
-    if (osm.type !== 'osm-object' || osm.id !== coordinate.osm_id || osm.url !== coordinate.osm_element_url || !record.osm.includes(osm.id)) fail(`${name} OSM evidence reference is invalid`);
+    const coordinate = object(proof.coordinate_source, `${name}.coordinate_source`);
+    record.osm.forEach((id: string, index: number) => {
+      const osm = exact(refs[index + 1], `${name}.evidenceRefs[${index + 1}]`, ['type', 'id', 'url']);
+      const expectedUrl = `https://www.openstreetmap.org/${id}`;
+      if (osm.type !== 'osm-object' || osm.id !== id || osm.url !== expectedUrl) fail(`${name} OSM evidence reference is invalid at producer order ${index + 1}`);
+    });
+    if (coordinate.osm_element_url !== `https://www.openstreetmap.org/${coordinate.osm_id}` || !record.osm.includes(coordinate.osm_id)) fail(`${name} landmark coordinate provenance is invalid`);
   } else if (kind === 'areas') {
     const generated = exact(refs[1], `${name}.evidenceRefs[1]`, ['type', 'name', 'sha256']);
     if (generated.type !== 'generated-district' || generated.name !== name) fail(`${name} generated district evidence reference is invalid`); hash(generated.sha256, `${name} generated district hash`);
@@ -349,7 +359,7 @@ export function verificationPlan(options: { root: string, city: string, evidence
   }
   return { context, head: currentHead, snapshots: source, evidence: selected, writes: buildWrites(source, current), counts: Object.fromEntries(KINDS.map((kind) => [kind, current.names[kind].length])) as Record<Kind, number>, selected: Object.fromEntries(KINDS.map((kind) => [kind, [...current.names[kind]]])) as Record<Kind, string[]> };
 }
-function verifyStable(plan: Plan): void {
+function verifyAuthorization(plan: Plan, includeTargets: boolean): void {
   if (head(plan.context.root) !== plan.head) fail('HEAD changed before publication');
   for (const item of plan.evidence) {
     let current: EvidenceSelection;
@@ -357,9 +367,14 @@ function verifyStable(plan: Plan): void {
     catch (error) { return fail(`${item.kind} evidence changed before publication: ${error instanceof Error ? error.message : error}`); }
     if (!current.bytes.equals(item.bytes) || current.relative !== item.relative) fail(`${item.kind} evidence changed before publication`);
   }
-  for (const snapshot of plan.snapshots.values()) if (!readFileSync(plan.context.cityPath(snapshot.relative)).equals(snapshot.bytes)) fail(`bound source changed before publication: ${snapshot.relative}`);
+  const targets = new Set(plan.writes.map((write) => write.relative));
+  for (const snapshot of plan.snapshots.values()) {
+    if (!includeTargets && targets.has(snapshot.relative)) continue;
+    if (!readFileSync(plan.context.cityPath(snapshot.relative)).equals(snapshot.bytes)) fail(`bound source changed before publication: ${snapshot.relative}`);
+  }
 }
 function verifyPublished(plan: Plan): void {
+  verifyAuthorization(plan, false);
   for (const write of plan.writes) {
     const published = readFileSync(plan.context.cityPath(write.relative));
     if (!published.equals(write.data)) fail(`published bytes differ: ${write.relative}`);
@@ -372,10 +387,15 @@ function verifyPublished(plan: Plan): void {
   for (const name of plan.selected.streets) if (streets.streets.find((entry: JsonObject) => entry.name === name)?.verified !== true) fail(`published street is not verified: ${name}`);
   if (process.env.REVIEW_EVIDENCE_FAIL_READBACK) fail('injected review evidence readback failure');
 }
-export function applyVerification(plan: Plan): void {
+export function applyVerification(plan: Plan, options: { afterPublish?: (relative: string, published: number) => void } = {}): void {
   if (!plan.writes.length) fail('no nonempty supported pending kinds to apply');
-  verifyStable(plan);
-  writeCityFiles(plan.context, plan.writes, { verify: () => verifyPublished(plan) });
+  verifyAuthorization(plan, true);
+  const expectedPreimages = Object.fromEntries(plan.writes.map((write) => [write.relative, plan.snapshots.get(write.relative)!.bytes]));
+  writeCityFiles(plan.context, plan.writes, {
+    verify: () => verifyPublished(plan),
+    afterPublish: options.afterPublish,
+    expectedPreimages,
+  });
 }
 export function verificationSummary(plan: Plan, mode: 'check' | 'apply'): string {
   const lines = plan.evidence.map((item) => `${item.kind}: ${item.count} approved; sha256 ${item.digest}; revision ${item.revision}`);

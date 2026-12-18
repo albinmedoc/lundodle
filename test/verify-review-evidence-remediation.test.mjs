@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { applyVerification, verificationPlan } from '../scripts/lib/review-evidence-verification.mts';
@@ -52,6 +52,48 @@ function plan(root) {
   return verificationPlan({ root, city: 'lund', evidence: Object.fromEntries(Object.entries(evidence).map(([kind, path]) => [kind, join(root, path)])) });
 }
 
+function targetState(root) {
+  return Object.fromEntries(['learn/pending.json', 'learn/about.json', 'learn/streets.json'].map((relative) => {
+    const path = join(root, 'cities/lund', relative);
+    return [relative, { bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }];
+  }));
+}
+
+function prepareMultiOsm(root) {
+  const pendingPath = join(root, 'cities/lund/learn/pending.json');
+  const pending = JSON.parse(readFileSync(pendingPath));
+  const extraOsm = 'way/999999999';
+  pending.landmarks[0].osm.push(extraOsm);
+  pending.areas = [];
+  pending.streets = [];
+  writeJson(pendingPath, pending);
+  for (const [file, field] of [['area-review.json', 'areas'], ['street-review.json', 'streets']]) {
+    const path = join(root, 'cities/lund/editorial', file);
+    const ledger = JSON.parse(readFileSync(path));
+    ledger[field] = [];
+    writeJson(path, ledger);
+  }
+  const revision = commit(root, 'multi OSM source');
+  const path = evidencePath(root, 'landmarks');
+  const review = JSON.parse(readFileSync(path));
+  review.inputs.pendingSha256 = sha(pendingPath);
+  review.preview.marker.controllerRevision = revision;
+  const refs = review.decisions[0].evidenceRefs;
+  refs.splice(2, 0, { type: 'osm-object', id: extraOsm, url: `https://www.openstreetmap.org/${extraOsm}` });
+  writeJson(path, review);
+  commit(root, 'multi OSM evidence');
+  return path;
+}
+
+function assertTargetsRestored(root, before) {
+  for (const [relative, expected] of Object.entries(before)) {
+    const path = join(root, 'cities/lund', relative);
+    assert.deepEqual(readFileSync(path), expected.bytes, relative);
+    assert.equal(statSync(path, { bigint: true }).mtimeNs, expected.mtimeNs, relative);
+  }
+  assert.deepEqual(readdirSync(join(root, 'cities/lund'), { recursive: true }).filter((entry) => /\.(?:tmp|bak)$/.test(String(entry))), []);
+}
+
 test('coverage bounds exactly match a strictly parsed current bbox', () => {
   const changed = fixture();
   try {
@@ -80,6 +122,34 @@ test('coverage bounds exactly match a strictly parsed current bbox', () => {
       writeJson(path, value);
       const result = run(f.root);
       assert.equal(result.status, 1, `${label}\n${result.stdout}${result.stderr}`);
+      assert.match(result.stderr, expected, label);
+    } finally { rmSync(f.parent, { recursive: true, force: true }); }
+  }
+});
+
+test('landmark evidence supports every producer-ordered OSM object and rejects tampering', () => {
+  const valid = fixture();
+  try {
+    prepareMultiOsm(valid.root);
+    const result = run(valid.root, 'check', ['landmarks']);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /landmarks: 49 approved/);
+  } finally { rmSync(valid.parent, { recursive: true, force: true }); }
+
+  const invalid = [
+    ['order', (refs) => { [refs[1], refs[2]] = [refs[2], refs[1]]; }, /OSM evidence reference.*order|OSM evidence reference is invalid/i],
+    ['URL', (refs) => { refs[2].url = 'https://www.openstreetmap.org/node/999999999'; }, /OSM evidence reference.*URL|OSM evidence reference is invalid/i],
+  ];
+  for (const [label, mutate, expected] of invalid) {
+    const f = fixture();
+    try {
+      const path = prepareMultiOsm(f.root);
+      const review = JSON.parse(readFileSync(path));
+      mutate(review.decisions[0].evidenceRefs);
+      writeJson(path, review);
+      commit(f.root, `tampered OSM ${label}`);
+      const result = run(f.root, 'check', ['landmarks']);
+      assert.equal(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stderr, expected, label);
     } finally { rmSync(f.parent, { recursive: true, force: true }); }
   }
@@ -119,6 +189,51 @@ test('CLI requires all and only nonempty pending kinds and handles an all-empty 
     const extra = run(f.root, 'check', ['areas']);
     assert.equal(extra.status, 1, extra.stdout + extra.stderr);
     assert.match(extra.stderr, /--areas must not be supplied because pending\.areas is empty/);
+  } finally { rmSync(f.parent, { recursive: true, force: true }); }
+});
+
+test('authorization mutations during publication roll target files back', () => {
+  const cases = [
+    ['bbox', (f) => {
+      const path = join(f.root, 'cities/lund/bbox.json');
+      writeFileSync(path, Buffer.concat([readFileSync(path), Buffer.from(' ')]));
+    }, /bound source changed.*bbox\.json/],
+    ['evidence', (f) => {
+      const path = evidencePath(f.root, 'areas');
+      writeFileSync(path, Buffer.concat([readFileSync(path), Buffer.from(' ')]));
+    }, /areas evidence changed/],
+    ['HEAD', (f) => {
+      const path = join(f.root, 'race.txt');
+      writeFileSync(path, 'race\n');
+      execFileSync('git', ['add', 'race.txt'], { cwd: f.root });
+      execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '-m', 'race'], { cwd: f.root });
+    }, /HEAD changed/],
+  ];
+  for (const [label, mutate, expected] of cases) {
+    const f = fixture();
+    try {
+      const prepared = plan(f.root); const before = targetState(f.root); let fired = false;
+      assert.throws(() => applyVerification(prepared, { afterPublish: () => {
+        if (!fired) { fired = true; mutate(f); }
+      } }), expected, label);
+      assert.equal(fired, true, label);
+      assertTargetsRestored(f.root, before);
+    } finally { rmSync(f.parent, { recursive: true, force: true }); }
+  }
+});
+
+test('gate expected preimages reject target mutation during publication', () => {
+  const f = fixture();
+  try {
+    const prepared = plan(f.root); const before = targetState(f.root); let fired = false;
+    assert.throws(() => applyVerification(prepared, { afterPublish: (_relative, published) => {
+      if (published === 1 && !fired) {
+        fired = true;
+        writeFileSync(join(f.root, 'cities/lund/learn/about.json'), '{"attacker":true}\n');
+      }
+    } }), /target preimage changed.*learn\/about\.json/);
+    assert.equal(fired, true);
+    assertTargetsRestored(f.root, before);
   } finally { rmSync(f.parent, { recursive: true, force: true }); }
 });
 
