@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -323,6 +323,231 @@ test('a staging type failure leaves no city temporary file behind', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('no-clobber publication preserves an exact-boundary concurrent target', () => {
+  const { root, alpha } = fixture();
+  try {
+    const first = join(alpha.cityRoot, 'learn/played.json');
+    const second = join(alpha.cityRoot, 'learn/second.json');
+    writeFileSync(second, 'second-old\n');
+    const before = [first, second].map((path) => ({ bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }));
+    let fired = false;
+    assert.throws(() => writeCityFiles(alpha, [
+      { relative: 'learn/played.json', data: 'first-new\n' },
+      { relative: 'learn/second.json', data: 'second-new\n' },
+    ], {
+      beforePublish: (relative) => {
+        if (relative === 'learn/second.json') {
+          fired = true;
+          writeFileSync(second, 'attacker\n', { flag: 'wx' });
+        }
+      },
+    }), (error) => {
+      assert.match(String(error), /publication failure; rollback failed/);
+      assert.match(String(error), /recoverable backups preserved/);
+      return true;
+    });
+    assert.equal(fired, true);
+    assert.deepEqual(readFileSync(first), before[0].bytes);
+    assert.equal(statSync(first, { bigint: true }).mtimeNs, before[0].mtimeNs);
+    assert.equal(readFileSync(second, 'utf8'), 'attacker\n');
+    const residue = readdirSync(join(alpha.cityRoot, 'learn')).filter((name) => /\.(?:tmp|bak|displaced)$/.test(name));
+    const backups = residue.filter((name) => name.endsWith('.bak'));
+    assert.equal(backups.length, 1);
+    assert.deepEqual(readFileSync(join(alpha.cityRoot, 'learn', backups[0])), before[1].bytes);
+    assert.deepEqual(residue, backups);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('expected preimages reject target mutation during publication and restore originals', () => {
+  const { root, alpha } = fixture();
+  try {
+    const first = join(alpha.cityRoot, 'learn/played.json');
+    const second = join(alpha.cityRoot, 'learn/second.json');
+    writeFileSync(second, 'second-old\n');
+    const before = [first, second].map((path) => ({ bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }));
+    let failure;
+    assert.throws(() => writeCityFiles(alpha, [
+      { relative: 'learn/played.json', data: 'first-new\n' },
+      { relative: 'learn/second.json', data: 'second-new\n' },
+    ], {
+      expectedPreimages: { 'learn/played.json': before[0].bytes, 'learn/second.json': before[1].bytes },
+      afterPublish: (_relative, published) => { if (published === 1) writeFileSync(second, 'attacker\n'); },
+    }), (error) => {
+      failure = error;
+      assert.match(String(error), /publication failure; rollback failed/);
+      assert.match(String(error), /recovery artifacts preserved/);
+      return true;
+    });
+    assert.deepEqual(readFileSync(first), before[0].bytes);
+    assert.equal(statSync(first, { bigint: true }).mtimeNs, before[0].mtimeNs);
+    assert.equal(readFileSync(second, 'utf8'), 'attacker\n');
+    const recoveries = String(failure).match(/recovery artifacts preserved: ([^\n]+)/)?.[1].split(', ');
+    assert.equal(recoveries?.length, 2);
+    assert.deepEqual(readFileSync(recoveries[1]), before[1].bytes);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('expected preimage staging preserves a target created after backup capture', () => {
+  const { root, alpha } = fixture();
+  try {
+    const target = join(alpha.cityRoot, 'learn/played.json');
+    const original = readFileSync(target);
+    let fired = false;
+    assert.throws(() => writeCityFiles(alpha, [{ relative: 'learn/played.json', data: 'new\n' }], {
+      expectedPreimages: { 'learn/played.json': original },
+      afterBackup: () => {
+        fired = true;
+        writeFileSync(target, 'concurrent\n', { flag: 'wx' });
+      },
+    }), (error) => {
+      assert.match(String(error), /publication failure; rollback failed/);
+      assert.match(String(error), /recoverable backups preserved/);
+      return true;
+    });
+    assert.equal(fired, true);
+    assert.equal(readFileSync(target, 'utf8'), 'concurrent\n');
+    const backups = readdirSync(join(alpha.cityRoot, 'learn')).filter((name) => name.endsWith('.bak'));
+    assert.equal(backups.length, 1);
+    assert.deepEqual(readFileSync(join(alpha.cityRoot, 'learn', backups[0])), original);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('parent replacement after staging leaves the replacement untouched and reports durable recovery bytes', () => {
+  const { root, alpha } = fixture();
+  const originalParent = join(alpha.cityRoot, 'learn');
+  const movedParent = join(alpha.cityRoot, 'learn.original');
+  try {
+    const target = join(originalParent, 'played.json');
+    const original = readFileSync(target);
+    let fired = false;
+    let failure;
+    assert.throws(() => writeCityFiles(alpha, [{ relative: 'learn/played.json', data: 'new\n' }], {
+      beforePublish: () => {
+        fired = true;
+        renameSync(originalParent, movedParent);
+        mkdirSync(originalParent);
+        writeFileSync(join(originalParent, 'sentinel'), 'replacement\n');
+      },
+    }), (error) => {
+      failure = error;
+      assert.match(String(error), /parent.*identity|replaced/);
+      assert.match(String(error), /recovery artifacts preserved/);
+      return true;
+    });
+    assert.equal(fired, true);
+    assert.deepEqual(readdirSync(originalParent), ['sentinel']);
+    assert.equal(readFileSync(join(originalParent, 'sentinel'), 'utf8'), 'replacement\n');
+    const recovery = String(failure).match(/recovery artifacts preserved: ([^\n]+)/)?.[1].split(', ')[0];
+    assert.ok(recovery);
+    assert.equal(recovery.startsWith(`${alpha.cityRoot}/`), true);
+    assert.deepEqual(readFileSync(recovery), original);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('backup inode mutation never restores corrupted bytes and preserves durable recovery bytes', () => {
+  const { root, alpha } = fixture();
+  const target = join(alpha.cityRoot, 'learn/played.json');
+  const original = readFileSync(target);
+  const descriptor = openSync(target, 'r+');
+  try {
+    let failure;
+    assert.throws(() => writeCityFiles(alpha, [{ relative: 'learn/played.json', data: 'new\n' }], {
+      expectedPreimages: { 'learn/played.json': original },
+      afterBackup: () => writeFileSync(descriptor, 'corrupted backup bytes\n'),
+    }), (error) => {
+      failure = error;
+      assert.match(String(error), /backup.*changed|identity/);
+      assert.match(String(error), /recovery artifacts preserved/);
+      return true;
+    });
+    assert.deepEqual(readFileSync(target), original);
+    const recovery = String(failure).match(/recovery artifacts preserved: ([^\n]+)/)?.[1].split(', ')[0];
+    assert.ok(recovery);
+    assert.equal(recovery.startsWith(`${alpha.cityRoot}/`), true);
+    assert.deepEqual(readFileSync(recovery), original);
+    assert.equal(readdirSync(join(alpha.cityRoot, 'learn')).some((name) => name.endsWith('.bak') && readFileSync(join(alpha.cityRoot, 'learn', name)).includes('corrupted backup bytes')), true);
+  } finally {
+    closeSync(descriptor);
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('ordinary readback failures restore exact bytes and mtimeNs without transaction residue', () => {
+  const { root, alpha } = fixture();
+  try {
+    const first = join(alpha.cityRoot, 'learn/played.json');
+    const second = join(alpha.cityRoot, 'learn/second.json');
+    writeFileSync(second, 'second-old\n');
+    const before = [first, second].map((path) => ({ bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }));
+    assert.throws(() => writeCityFiles(alpha, [
+      { relative: 'learn/played.json', data: 'first-new\n' },
+      { relative: 'learn/second.json', data: 'second-new\n' },
+    ], { verify: () => {
+      assert.equal(readFileSync(first, 'utf8'), 'first-new\n');
+      assert.equal(readFileSync(second, 'utf8'), 'second-new\n');
+      throw new Error('injected publication readback failure');
+    } }), /injected publication readback failure/);
+    [first, second].forEach((path, index) => {
+      assert.deepEqual(readFileSync(path), before[index].bytes);
+      assert.equal(statSync(path, { bigint: true }).mtimeNs, before[index].mtimeNs);
+    });
+    assert.equal(readdirSync(alpha.cityRoot, { recursive: true }).some((name) => /\.(?:tmp|bak|displaced|recovery)(?:$|\/)/.test(String(name))), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('commit validation rejects an overwritten earlier publication and preserves external bytes', () => {
+  const { root, alpha } = fixture();
+  try {
+    const first = join(alpha.cityRoot, 'learn/played.json');
+    const second = join(alpha.cityRoot, 'learn/second.json');
+    writeFileSync(second, 'second-old\n');
+    const original = readFileSync(first);
+    let failure;
+    assert.throws(() => writeCityFiles(alpha, [
+      { relative: 'learn/played.json', data: 'first-new\n' },
+      { relative: 'learn/second.json', data: 'second-new\n' },
+    ], {
+      afterPublish: (relative) => {
+        if (relative === 'learn/played.json') writeFileSync(first, 'external\n');
+      },
+    }), (error) => {
+      failure = error;
+      assert.match(String(error), /published target learn\/played\.json bytes changed/);
+      assert.match(String(error), /rollback failed for learn\/played\.json/);
+      assert.match(String(error), /recovery artifacts preserved/);
+      return true;
+    });
+    assert.equal(readFileSync(first, 'utf8'), 'external\n');
+    assert.equal(readFileSync(second, 'utf8'), 'second-old\n');
+    const recoveries = String(failure).match(/recovery artifacts preserved: ([^\n]+)/)?.[1].split(', ');
+    assert.equal(recoveries?.length, 2);
+    assert.deepEqual(readFileSync(recoveries[0]), original);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('backup validation precedes cleanup so rollback never loses an earlier original', () => {
+  const { root, alpha } = fixture();
+  try {
+    const first = join(alpha.cityRoot, 'learn/played.json');
+    const second = join(alpha.cityRoot, 'learn/second.json');
+    writeFileSync(second, 'second-old\n');
+    const before = [first, second].map((path) => ({ bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }));
+    assert.throws(() => writeCityFiles(alpha, [
+      { relative: 'learn/played.json', data: 'first-new\n' },
+      { relative: 'learn/second.json', data: 'second-new\n' },
+    ], {
+      verify: () => {
+        const backup = readdirSync(join(alpha.cityRoot, 'learn')).find((name) => name.startsWith('.second.json.') && name.endsWith('.bak'));
+        assert.ok(backup);
+        rmSync(join(alpha.cityRoot, 'learn', backup));
+      },
+    }));
+    assert.deepEqual(readFileSync(first), before[0].bytes);
+    assert.equal(statSync(first, { bigint: true }).mtimeNs, before[0].mtimeNs);
+    assert.deepEqual(readFileSync(second), before[1].bytes);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('a failed rollback reports the restoration error and preserves the recoverable backup', () => {

@@ -178,10 +178,10 @@ test('build-site snapshots one complete branding generation while rendering publ
     writeFileSync(hook, `
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const rename = fs.renameSync;
+const link = fs.linkSync;
 let paused = false;
-fs.renameSync = (from, to) => {
-  rename(from, to);
+fs.linkSync = (from, to) => {
+  link(from, to);
   if (!paused && String(from).endsWith('.tmp') && String(to).endsWith('/build/malmo/app/icons/icon.svg')) {
     paused = true;
     fs.writeFileSync(${JSON.stringify(ready)}, 'ready');

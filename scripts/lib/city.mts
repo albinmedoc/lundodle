@@ -1,4 +1,4 @@
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, constants as fsConstants, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -177,81 +177,254 @@ export type CityContext = {
 
 type ScopedWrite = { relative: string, data: string | Buffer };
 
-type PublicationOptions = {
-  path: (relative: string) => string;
-  label: string;
-  failAfter: string;
-  failRestore: string;
-};
+type PublicationOptions = { path: (relative: string) => string, scopeRoot: () => string, label: string, failAfter: string, failRestore: string };
+type PublicationHooks = { verify?: () => void, afterBackup?: (relative: string) => void, beforePublish?: (relative: string, published: number) => void, afterPublish?: (relative: string, published: number) => void, expectedPreimages?: Readonly<Record<string, Buffer>> };
 
-function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions): void {
-  const unique = new Set<string>();
-  const staged: Array<{ relative: string, target: string, temp: string, backup: string | null, published: boolean }> = [];
-  let publicationComplete = false;
-  try {
-    const selected = writes.map(({ relative, data }) => {
-      if (unique.has(relative)) throw new Error(`duplicate ${options.label} write: ${relative}`);
-      unique.add(relative);
-      const target = options.path(relative);
-      const parent = options.path(dirname(relative));
-      return { relative, data, target, parent };
-    });
-    for (const { relative, data, target, parent } of selected) {
-      mkdirSync(parent, { recursive: true });
-      options.path(relative);
-      const temp = resolve(parent, `.${basename(relative)}.${process.pid}.${randomUUID()}.tmp`);
-      const entry = { relative, target, temp, backup: null, published: false };
-      staged.push(entry);
-      let fd: number | undefined;
+type FileIdentity = { dev: bigint, ino: bigint };
+type DirectoryPin = { path: string, identity: DirectoryIdentity, label: string };
+type OriginalFile = { bytes: Buffer, identity: FileIdentity };
+type StagedWrite = { relative: string, target: string, parent: DirectoryPin, temp: string, tempIdentity?: FileIdentity, backup: string | null, backupIdentity?: FileIdentity, recovery: string | null, recoveryIdentity?: FileIdentity, original?: OriginalFile, published: boolean, stagedBytes?: Buffer };
+
+function fileIdentity(path: string): FileIdentity {
+  const stat = lstatSync(path, { bigint: true });
+  if (!stat.isFile()) throw new Error(`unsafe transaction file: ${path}`);
+  return { dev: stat.dev, ino: stat.ino };
+}
+
+function sameFile(a: FileIdentity, b: FileIdentity): boolean {
+  return a.dev === b.dev && a.ino === b.ino;
+}
+
+function pinDirectory(path: string, label: string): DirectoryPin {
+  return { path, identity: directoryIdentity(path), label };
+}
+
+function assertPinnedDirectory(pin: DirectoryPin): void {
+  let current: DirectoryIdentity;
+  try { current = directoryIdentity(pin.path); } catch (error) {
+    throw new Error(`${pin.label} was replaced or removed`, { cause: error });
+  }
+  if (!sameDirectory(pin.identity, current)) throw new Error(`${pin.label} identity was replaced`);
+}
+
+function pathStat(path: string): ReturnType<typeof lstatSync> | undefined {
+  try { return lstatSync(path, { bigint: true }); } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
+function snapshotTarget(entry: Pick<StagedWrite, 'parent' | 'target' | 'relative'>): OriginalFile | undefined {
+  assertPinnedDirectory(entry.parent);
+  const before = pathStat(entry.target);
+  if (!before) return undefined;
+  if (!before.isFile()) throw new Error(`unsafe transaction target: ${entry.relative}`);
+  assertPinnedDirectory(entry.parent);
+  const bytes = readFileSync(entry.target);
+  assertPinnedDirectory(entry.parent);
+  const after = lstatSync(entry.target, { bigint: true });
+  const identity: FileIdentity = { dev: BigInt(before.dev), ino: BigInt(before.ino) };
+  if (!after.isFile() || !sameFile(identity, { dev: BigInt(after.dev), ino: BigInt(after.ino) })) throw new Error(`target identity changed: ${entry.relative}`);
+  return { bytes, identity };
+}
+
+function assertFileBytes(path: string, identity: FileIdentity, bytes: Buffer, message: string, parent?: DirectoryPin): void {
+  if (parent) assertPinnedDirectory(parent);
+  const before = fileIdentity(path);
+  if (!sameFile(before, identity)) throw new Error(`${message} identity changed`);
+  if (parent) assertPinnedDirectory(parent);
+  if (!readFileSync(path).equals(bytes)) throw new Error(`${message} bytes changed`);
+  if (parent) assertPinnedDirectory(parent);
+  if (!sameFile(fileIdentity(path), identity)) throw new Error(`${message} identity changed`);
+}
+
+function targetExists(entry: StagedWrite): boolean {
+  assertPinnedDirectory(entry.parent);
+  return pathStat(entry.target) !== undefined;
+}
+
+function cleanupRecovery(scope: DirectoryPin, recoveryRoot: DirectoryPin): void {
+  assertPinnedDirectory(scope);
+  assertPinnedDirectory(recoveryRoot);
+  rmSync(recoveryRoot.path, { recursive: true });
+}
+
+function restoreRecovery(entry: StagedWrite, scope: DirectoryPin, recoveryRoot: DirectoryPin): void {
+  const { original, recovery, recoveryIdentity } = entry;
+  if (!original || !recovery || !recoveryIdentity) throw new Error(`missing recovery ownership: ${entry.relative}`);
+  assertPinnedDirectory(scope); assertPinnedDirectory(recoveryRoot);
+  assertFileBytes(recovery, recoveryIdentity, original.bytes, `recovery artifact ${entry.relative}`, recoveryRoot);
+  assertPinnedDirectory(entry.parent); copyFileSync(recovery, entry.target, fsConstants.COPYFILE_EXCL);
+  assertPinnedDirectory(entry.parent);
+  if (!readFileSync(entry.target).equals(original.bytes)) throw new Error(`recovery restoration bytes changed: ${entry.relative}`);
+}
+function rollbackScopedFiles(staged: StagedWrite[], options: PublicationOptions, scope: DirectoryPin, recoveryRoot: DirectoryPin): { rollback: Error[], recoverable: string[], failed: string[] } {
+  const rollback: Error[] = [];
+  const recoverable: string[] = [];
+  const failed: string[] = [];
+  for (const entry of staged.toReversed()) {
+    try {
+      options.path(entry.relative);
+      assertPinnedDirectory(entry.parent);
+      if (entry.published && targetExists(entry)) {
+        if (!entry.stagedBytes || !entry.tempIdentity) throw new Error(`missing ${options.label} publication ownership: ${entry.relative}`);
+        assertFileBytes(entry.target, entry.tempIdentity, entry.stagedBytes, `transaction-owned target ${entry.relative}`, entry.parent);
+        assertPinnedDirectory(entry.parent);
+        rmSync(entry.target);
+      }
+      if (entry.backup && entry.original && entry.backupIdentity) {
+        assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+        if (process.env[options.failRestore] === entry.relative) throw new Error(`injected ${options.label} rollback restoration failure: ${entry.relative}`);
+        if (targetExists(entry)) throw new Error(`concurrent target blocks ${options.label} rollback restoration: ${entry.relative}`);
+        assertPinnedDirectory(entry.parent);
+        linkSync(entry.backup, entry.target);
+        assertFileBytes(entry.target, entry.backupIdentity, entry.original.bytes, `restored target ${entry.relative}`, entry.parent);
+        assertPinnedDirectory(entry.parent);
+        rmSync(entry.backup);
+        entry.backup = null;
+      } else if (entry.original && targetExists(entry)) {
+        assertFileBytes(entry.target, entry.original.identity, entry.original.bytes, `original target ${entry.relative}`, entry.parent);
+      } else if (entry.original) {
+        restoreRecovery(entry, scope, recoveryRoot);
+      }
+    } catch (rollbackError) {
+      rollback.push(rollbackError as Error);
+      failed.push(entry.relative);
       try {
-        fd = openSync(temp, 'wx', 0o600);
-        writeFileSync(fd, data);
-      } finally {
-        if (fd !== undefined) closeSync(fd);
+        assertPinnedDirectory(entry.parent);
+        if (entry.backup && pathStat(entry.backup)) recoverable.push(entry.backup);
+        if (entry.original && entry.recovery && !targetExists(entry)) {
+          restoreRecovery(entry, scope, recoveryRoot);
+        }
+      } catch (recoveryError) {
+        rollback.push(recoveryError as Error);
       }
     }
+  }
+  return { rollback, recoverable, failed };
+}
+
+function stageScopedFiles(staged: StagedWrite[], writes: ScopedWrite[], options: PublicationOptions, hooks: PublicationHooks, scope: DirectoryPin, recoveryRoot: DirectoryPin): void {
+  const unique = new Set<string>();
+  const selected = writes.map(({ relative, data }) => {
+    if (unique.has(relative)) throw new Error(`duplicate ${options.label} write: ${relative}`);
+    unique.add(relative);
+    return { relative, data, target: options.path(relative), parent: options.path(dirname(relative)) };
+  });
+  if (hooks.expectedPreimages) for (const relative of Object.keys(hooks.expectedPreimages)) if (!unique.has(relative)) throw new Error(`unexpected ${options.label} preimage: ${relative}`);
+  for (const [index, { relative, data, target, parent }] of selected.entries()) {
+    mkdirSync(parent, { recursive: true });
+    options.path(relative);
+    const temp = resolve(parent, `.${basename(relative)}.${process.pid}.${randomUUID()}.tmp`);
+    const entry: StagedWrite = { relative, target, parent: pinDirectory(parent, `${options.label} target parent for ${relative}`), temp, backup: null, recovery: null, published: false };
+    staged.push(entry);
+    entry.original = snapshotTarget(entry);
+    if (hooks.expectedPreimages && Object.hasOwn(hooks.expectedPreimages, relative)) {
+      const expected = hooks.expectedPreimages[relative];
+      if (!Buffer.isBuffer(expected)) throw new Error(`invalid ${options.label} preimage: ${relative}`);
+      if (!entry.original || !entry.original.bytes.equals(expected)) throw new Error(`target preimage changed before staging: ${relative}`);
+    }
+    if (entry.original) {
+      assertPinnedDirectory(scope);
+      assertPinnedDirectory(recoveryRoot);
+      const recovery = resolve(recoveryRoot.path, `${index}-${basename(relative)}`);
+      entry.recovery = recovery;
+      assertPinnedDirectory(entry.parent);
+      copyFileSync(target, recovery, fsConstants.COPYFILE_EXCL);
+      assertPinnedDirectory(entry.parent);
+      assertPinnedDirectory(scope);
+      assertPinnedDirectory(recoveryRoot);
+      entry.recoveryIdentity = fileIdentity(recovery);
+      assertFileBytes(recovery, entry.recoveryIdentity, entry.original.bytes, `recovery artifact ${relative}`, recoveryRoot);
+    }
+    let fd: number | undefined;
+    try {
+      assertPinnedDirectory(entry.parent);
+      fd = openSync(temp, 'wx', 0o600);
+      writeFileSync(fd, data);
+    } finally {
+      if (fd !== undefined) closeSync(fd);
+    }
+    assertPinnedDirectory(entry.parent);
+    entry.tempIdentity = fileIdentity(temp);
+    assertPinnedDirectory(entry.parent);
+    entry.stagedBytes = readFileSync(temp);
+  }
+}
+
+function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions, hooks: PublicationHooks = {}): void {
+  const staged: StagedWrite[] = [];
+  let publicationComplete = false;
+  const scopePath = options.scopeRoot();
+  const scope = pinDirectory(scopePath, `${options.label} publication scope`);
+  assertPinnedDirectory(scope);
+  const recoveryPath = resolve(scopePath, `.${options.label}-publication.${process.pid}.${randomUUID()}.recovery`);
+  mkdirSync(recoveryPath, { mode: 0o700 });
+  const recoveryRoot = pinDirectory(recoveryPath, `${options.label} recovery root`);
+  try {
+    stageScopedFiles(staged, writes, options, hooks, scope, recoveryRoot);
     let published = 0;
     for (const entry of staged) {
       const target = options.path(entry.relative);
-      if (target !== entry.target || dirname(realpathSync(entry.temp)) !== realpathSync(dirname(target))) throw new Error(`unsafe path: ${entry.relative}`);
-      if (existsSync(target)) {
+      assertPinnedDirectory(entry.parent);
+      if (target !== entry.target || dirname(entry.temp) !== entry.parent.path || dirname(target) !== entry.parent.path) throw new Error(`unsafe path: ${entry.relative}`);
+      const current = snapshotTarget(entry);
+      if (entry.original) {
+        if (!current || !sameFile(current.identity, entry.original.identity) || !current.bytes.equals(entry.original.bytes)) throw new Error(`target preimage changed before publication: ${entry.relative}`);
         entry.backup = resolve(dirname(target), `.${basename(target)}.${process.pid}.${randomUUID()}.bak`);
+        assertPinnedDirectory(entry.parent);
         renameSync(target, entry.backup);
+        assertPinnedDirectory(entry.parent);
+        entry.backupIdentity = fileIdentity(entry.backup);
+        assertFileBytes(entry.backup, entry.original.identity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+        hooks.afterBackup?.(entry.relative);
+        assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+      } else if (current) {
+        throw new Error(`concurrent target blocks ${options.label} publication: ${entry.relative}`);
       }
+      hooks.beforePublish?.(entry.relative, published);
       options.path(entry.relative);
-      renameSync(entry.temp, target);
+      assertPinnedDirectory(entry.parent);
+      if (entry.backup && entry.original && entry.backupIdentity) assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+      assertPinnedDirectory(entry.parent);
+      linkSync(entry.temp, target);
       entry.published = true;
+      assertFileBytes(entry.target, entry.tempIdentity!, entry.stagedBytes!, `published target ${entry.relative}`, entry.parent);
+      assertPinnedDirectory(entry.parent);
+      rmSync(entry.temp);
       published++;
+      hooks.afterPublish?.(entry.relative, published);
       const failAfter = Number(process.env[options.failAfter] ?? 0);
       if (failAfter && published >= failAfter) throw new Error(`injected ${options.label} publication failure`);
     }
+    hooks.verify?.();
+    for (const entry of staged) if (entry.published) assertFileBytes(entry.target, entry.tempIdentity!, entry.stagedBytes!, `published target ${entry.relative}`, entry.parent);
+    for (const entry of staged) if (entry.backup && entry.original && entry.backupIdentity) assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+    for (const entry of staged) if (entry.backup) {
+      assertPinnedDirectory(entry.parent);
+      rmSync(entry.backup);
+      entry.backup = null;
+    }
+    cleanupRecovery(scope, recoveryRoot);
     publicationComplete = true;
-    for (const entry of staged) if (entry.backup) rmSync(entry.backup, { force: true });
   } catch (error) {
     if (publicationComplete) throw error;
-    const rollback: Error[] = [];
-    const recoverable: string[] = [];
-    for (const entry of staged.toReversed()) {
-      try {
-        options.path(entry.relative);
-        if (entry.published) rmSync(entry.target, { force: true });
-        if (entry.backup && existsSync(entry.backup)) {
-          if (process.env[options.failRestore] === entry.relative) throw new Error(`injected ${options.label} rollback restoration failure: ${entry.relative}`);
-          renameSync(entry.backup, entry.target);
-        }
-      } catch (rollbackError) {
-        rollback.push(rollbackError as Error);
-        if (entry.backup && existsSync(entry.backup)) recoverable.push(entry.backup);
-      }
-    }
+    const { rollback, recoverable, failed } = rollbackScopedFiles(staged, options, scope, recoveryRoot);
     if (rollback.length) {
-      throw new AggregateError([error, ...rollback], `${options.label} publication failure; rollback failed for ${staged.filter((entry) => recoverable.includes(entry.backup ?? '')).map((entry) => entry.relative).join(', ')}; recoverable backups preserved: ${recoverable.join(', ')}`);
+      const recovery = staged.flatMap((entry) => entry.recovery ? [entry.recovery] : []);
+      const backups = recoverable.length ? `; recoverable backups preserved: ${recoverable.join(', ')}` : '';
+      throw new AggregateError([error, ...rollback], `${options.label} publication failure; rollback failed for ${failed.join(', ')} (${(error as Error).message})${backups}; recovery artifacts preserved: ${recovery.join(', ')}`);
     }
+    cleanupRecovery(scope, recoveryRoot);
     throw error;
   } finally {
     for (const entry of staged) {
       try {
-        if (dirname(entry.temp) === options.path(dirname(entry.relative))) rmSync(entry.temp, { force: true });
+        assertPinnedDirectory(entry.parent);
+        if (dirname(entry.temp) === entry.parent.path && pathStat(entry.temp)) {
+          if (entry.tempIdentity && entry.stagedBytes) assertFileBytes(entry.temp, entry.tempIdentity, entry.stagedBytes, `staged temporary ${entry.relative}`, entry.parent);
+          rmSync(entry.temp, { force: true });
+        }
       } catch {}
     }
   }
@@ -299,13 +472,17 @@ export function readCityDir(context: CityContext, relative: string): string[] {
   return readdirSync(checkedCityPath(context, relative));
 }
 
-export function writeCityFiles(context: CityContext, writes: ScopedWrite[]): void {
+export function writeCityFiles(context: CityContext, writes: ScopedWrite[], options: PublicationHooks = {}): void {
   writeScopedFiles(writes, {
     path: (relative) => checkedCityPath(context, relative),
+    scopeRoot: () => {
+      checkedCityPath(context, 'city.json');
+      return context.cityRoot;
+    },
     label: 'city',
     failAfter: 'CITY_IO_FAIL_AFTER_PUBLICATIONS',
     failRestore: 'CITY_IO_FAIL_RESTORE',
-  });
+  }, options);
 }
 
 export function writeCityText(context: CityContext, relative: string, data: string | Buffer): void {
@@ -354,6 +531,10 @@ export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[])
     for (const { relative } of writes) context.generatedPath(relative);
     writeScopedFiles(writes, {
       path: (relative) => context.generatedPath(relative),
+      scopeRoot: () => {
+        context.path('package.json');
+        return context.root;
+      },
       label: 'generated',
       failAfter: 'GENERATED_IO_FAIL_AFTER_PUBLICATIONS',
       failRestore: 'GENERATED_IO_FAIL_RESTORE',
