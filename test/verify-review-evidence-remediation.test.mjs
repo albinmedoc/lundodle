@@ -19,6 +19,12 @@ function fixture() {
   const parent = mkdtempSync(join(tmpdir(), 'verify-review-remediation-'));
   const root = join(parent, 'repository');
   execFileSync('git', ['clone', '--quiet', '--shared', repository, root]);
+  for (const relative of ['cities/lund/learn/pending.json', 'cities/lund/learn/about.json', 'cities/lund/learn/streets.json']) {
+    const path = join(root, relative);
+    const source = readFileSync(path, 'utf8');
+    writeFileSync(path, source.replaceAll('"verified": true', '"verified": false'));
+  }
+  if (execFileSync('git', ['status', '--short'], { cwd: root, encoding: 'utf8' })) commit(root, 'prepare unverified review fixture');
   return { parent, root };
 }
 

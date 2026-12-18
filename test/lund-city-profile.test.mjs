@@ -287,7 +287,7 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
     const expectedFields = expectsOutline ? [...pendingLandmarkFields, 'outlineOnly'].sort() : pendingLandmarkFields;
     assert.deepEqual(Object.keys(landmark).sort(), expectedFields, landmark.name);
     assert.equal(landmark.outlineOnly, expectsOutline ? true : undefined, landmark.name);
-    assert.equal(landmark.verified, false, landmark.name);
+    assert.equal(landmark.verified, true, landmark.name);
   }
   assert.deepEqual(
     Object.fromEntries(

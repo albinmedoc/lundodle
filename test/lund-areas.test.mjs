@@ -44,7 +44,7 @@ test('Lund has researched pending areas with exact canonical descriptions inside
   assert.deepEqual(Object.keys(about), ['areas']);
   assert.deepEqual(Object.keys(about.areas), areaNames);
   for (const [name, [text, source]] of Object.entries(expectedAreas)) {
-    assert.deepEqual(about.areas[name], { text, source, verified: false }, name);
+    assert.deepEqual(about.areas[name], { text, source, verified: true }, name);
   }
 });
 

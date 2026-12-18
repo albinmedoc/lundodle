@@ -55,6 +55,7 @@ async function request(port, path, init) {
 
 test('landmark review ignores valid sibling pending sections while retaining strict landmark parsing', () => {
   const pending = JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json')));
+  for (const landmark of pending.landmarks) landmark.verified = false;
   pending.areas = ['Brunnshög'];
   pending.streets = ['Bredgatan'];
   pending.bridges = ['Lundabron'];
@@ -123,7 +124,7 @@ test('projects a path-free browser DTO and hashes each exact selected preview it
 });
 
 test('accepts a boolean outline-only source flag without exposing it in the browser DTO', () => {
-  const raw = JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json'))).landmarks[0];
+  const raw = { ...JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json'))).landmarks[0], verified: false };
   const item = parsePendingLandmark({ ...raw, outlineOnly: true }, 0);
   assert.equal(item.outlineOnly, true);
   assert.deepEqual(pendingDto(item), Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'verified')));
@@ -212,12 +213,16 @@ test('rejects an older preview marker when the current city bbox changed', () =>
   const available = spawnSync('git', ['cat-file', '-e', `${old}^{commit}`], { cwd: ROOT }).status === 0;
   if (!available) return;
   const f = fixture({ revision: old });
+  const current = fixture();
   try {
     const cityBlob = spawnSync('git', ['show', `${old}:cities/lund/city.json`], { cwd: ROOT });
     assert.equal(cityBlob.status, 0);
     assert.deepEqual(readFileSync(join(f.controller, 'cities/lund/city.json')), cityBlob.stdout);
-    assert.throws(() => composeLandmarkReview({ root: ROOT, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /bbox|revision|stale|bytes|hash/i);
-  } finally { rmSync(f.root, { recursive: true }); }
+    assert.throws(() => composeLandmarkReview({ root: current.controller, city: 'lund', workspace: f.workspace, start: 1, limit: 10 }), /bbox|revision|stale|bytes|hash/i);
+  } finally {
+    rmSync(f.root, { recursive: true });
+    rmSync(current.root, { recursive: true });
+  }
 });
 
 test('hashes are deterministic and include all preview artifacts', () => {

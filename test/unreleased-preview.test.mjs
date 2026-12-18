@@ -378,7 +378,7 @@ ${result.stderr}`), assert.match(result.stderr, /fetch-app-assets.*status 23/i),
     const records = captured.records();
     assert.deepEqual(records.map(({ stage }) => stage), ["install", "fetch-app-assets"]);
     const { core, pending, places } = records[1].documents, landmarkNames = sourcePending.landmarks.map(({ name }) => name);
-    assert.deepEqual(core, { core: { areas: sourcePending.areas, streets: sourcePending.streets, bridges: sourcePending.bridges, landmarks: landmarkNames } }), assert.deepEqual(pending, { areas: [], streets: [], bridges: [], landmarks: [] }), assert.deepEqual(places, { places: sourcePending.landmarks }), assert.equal(sourcePending.landmarks.every(({ verified }) => verified === !1), !0);
+    assert.deepEqual(core, { core: { areas: sourcePending.areas, streets: sourcePending.streets, bridges: sourcePending.bridges, landmarks: landmarkNames } }), assert.deepEqual(pending, { areas: [], streets: [], bridges: [], landmarks: [] }), assert.deepEqual(places, { places: sourcePending.landmarks }), assert.equal(sourcePending.landmarks.every(({ verified }) => verified === !0), !0);
     for (const snapshot of before)
       assert.deepEqual(readFileSync(join(ROOT, snapshot.file)), snapshot.bytes), assert.equal(statSync(join(ROOT, snapshot.file), { bigint: !0 }).mtimeNs, snapshot.mtimeNs);
   } finally {
