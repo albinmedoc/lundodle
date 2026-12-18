@@ -183,6 +183,30 @@ node scripts/content-review.mjs validate --kind street --city lund --workspace /
 
 This is an evidence-only workflow. Serve and validate are read-only: they do not promote pending content, set `verified`, rewrite provenance, install evidence, or alter source/generated files. Validation only prints the proposed `area-review-evidence` or `street-review-evidence` destination. Promotion remains a separate reviewed operation.
 
+### Convert complete evidence into verification flags
+
+After the complete landmark, area and street evidence files are committed, use one command to verify the durable evidence against the current city sources. `check` is read-only and reports deterministic counts, evidence digests, marker revisions and planned files:
+
+```sh
+node scripts/verify-review-evidence.mjs check --city lund \
+  --landmarks cities/lund/editorial/landmark-review-evidence/2026-12-17-batch-1-49.json \
+  --areas cities/lund/editorial/area-review-evidence/2026-12-17-batch-1-25-refresh-37162e7.json \
+  --streets cities/lund/editorial/street-review-evidence/2026-12-17-batch-1-72.json
+```
+
+Run the same complete selection with `apply` only after reviewing the check output:
+
+```sh
+node scripts/verify-review-evidence.mjs apply --city lund \
+  --landmarks cities/lund/editorial/landmark-review-evidence/2026-12-17-batch-1-49.json \
+  --areas cities/lund/editorial/area-review-evidence/2026-12-17-batch-1-25-refresh-37162e7.json \
+  --streets cities/lund/editorial/street-review-evidence/2026-12-17-batch-1-72.json
+```
+
+Every currently nonempty supported pending kind must be supplied together because all evidence binds the same pre-write `pending.json`. The command accepts only symlink-free evidence tracked at `HEAD` with worktree bytes equal to the committed blob. It requires complete ordered version-1 approvals, current false flags, exact current input hashes, and an ancestor marker revision whose bound source blobs are byte-identical to the current pre-write files. `apply` atomically changes only the pending landmark, canonical area and canonical street `verified` booleans; it does not change pending membership, join core content, move landmarks, build assets, replay a preview, access the network, or resolve licensing.
+
+Evidence verification is separate from `join.mjs` promotion and scheduling. It is also separate from public map or application publication, licensing and redistribution approval, release enrollment, Candidate/Deploy workflows and live deployment. A successful `apply` means only that the committed manual evidence currently authorizes the verification flags.
+
 ### 4. Preview and promote
 
 ```sh
