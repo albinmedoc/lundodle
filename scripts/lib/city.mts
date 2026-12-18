@@ -532,7 +532,7 @@ export function writeGeneratedFiles(context: CityContext, writes: ScopedWrite[])
     writeScopedFiles(writes, {
       path: (relative) => context.generatedPath(relative),
       scopeRoot: () => {
-        context.path('cities');
+        context.path('package.json');
         return context.root;
       },
       label: 'generated',

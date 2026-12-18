@@ -72,7 +72,7 @@ test('the map data release is named after what the pipeline reads', () => {
   ]);
   assert.ok(!read.includes('cities/malmo/places/discovery-landmarks.json'));
   assert.ok(!read.some((file) => /^(data|build)\//.test(file)));
-  assert.equal(devAssetsTag(context), 'dev-assets-malmo-4e0e8b6a7e8f');
+  assert.equal(devAssetsTag(context), 'dev-assets-malmo-5087f96dc35f');
   assert.equal(devAssetsArchiveName(context), 'dev-assets-malmo.tar.gz');
   assert.deepEqual(devAssetPaths(context), [
     'build/malmo/data/districts.geojson',
