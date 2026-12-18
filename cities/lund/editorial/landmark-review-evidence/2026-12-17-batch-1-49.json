@@ -1,0 +1,1806 @@
+{
+  "version": 1,
+  "city": {
+    "id": "lund",
+    "name": "Lund",
+    "productName": "Lundodle"
+  },
+  "batch": {
+    "start": 1,
+    "limit": 49,
+    "total": 49,
+    "names": [
+      "Lunds domkyrka",
+      "Stortorget",
+      "Clemenstorget",
+      "Bantorget",
+      "Lundagård",
+      "Stadsparken",
+      "Botaniska trädgården",
+      "Kulturen",
+      "Historiska museet",
+      "Skissernas Museum",
+      "Lund centralstation",
+      "AF-borgen",
+      "Universitetshuset",
+      "Mejeriet",
+      "Vattenhallen Science Center",
+      "Livets museum",
+      "Lunds stadsbibliotek",
+      "Lunds konsthall",
+      "Lunds Allhelgonakyrka",
+      "Klosterkyrkan",
+      "Universitetsbiblioteket",
+      "Högevallsbadet",
+      "Katedralskolan",
+      "Rådhuset",
+      "Lunds stadsteater",
+      "Stadshallen",
+      "Palaestra et Odeum",
+      "Gamla Kirurgen",
+      "Kungshuset",
+      "MAX IV",
+      "Polhemskolan",
+      "Spyken",
+      "Gymnasieskolan Vipan",
+      "Sparbanken Skåne Arena",
+      "Stenkrossen",
+      "Helgeandskyrkan",
+      "Sankt Hans kyrka",
+      "Sankt Knuts kyrka",
+      "Norra Nöbbelövs kyrka",
+      "Stora Råby kyrka",
+      "Tunaparken",
+      "Monumentparken",
+      "Nobelparken",
+      "Kunskapsparken",
+      "Sankt Jörgens park",
+      "Eoshallen",
+      "Kårhuset",
+      "Forum Medicum",
+      "Juridicum"
+    ]
+  },
+  "reviewer": "Hermes Agent",
+  "reviewDate": "2026-12-17",
+  "inputs": {
+    "bboxSha256": "c8fbcc5a05b91ba37ca414f00c0917fad8f4cca674f77931dca8e100d13f0578",
+    "pendingSha256": "45db0c8b7bc40fa99ed5b1b158d616bbfd3ced31f7dcb38627dce9c4b9375ba8",
+    "provenanceSha256": "5047836de2fa4496d193af30fa7fa15aca94e6c661bdd3bd1ad111a311749ecd"
+  },
+  "preview": {
+    "marker": {
+      "city": "lund",
+      "controllerRevision": "37162e7fbb819796f797dbd713f9f11618206c9c",
+      "mode": "unreleased-local-preview"
+    },
+    "coverageBounds": [
+      13.15,
+      55.675,
+      13.265,
+      55.745
+    ],
+    "artifacts": {
+      "quizSha256": "57c65d1629a6bc903ae6124d2ecedad76804f8c0b22226bbd467622f26aa9095",
+      "styleSha256": "07e863c892a3791768e753e5103a2e94536665366475cdd9c7802d7369c60695",
+      "mapSha256": "b5862bddf23e2b4b75a0cc6c8796603dabc24e4252570a18a6bfe6a203a9f224"
+    }
+  },
+  "decisions": [
+    {
+      "name": "Lunds domkyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/lundsdomkyrka/besok-lunds-domkyrka"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148133843",
+          "url": "https://www.openstreetmap.org/way/148133843"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds domkyrka",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds domkyrka",
+          "sha256": "a25188c9951a1afe3b0d370c64be5e2d28bdacaa9244235a53b0298272c22245"
+        }
+      ]
+    },
+    {
+      "name": "Stortorget",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Stora_S%C3%B6dergatan"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/2531171",
+          "url": "https://www.openstreetmap.org/relation/2531171"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stortorget",
+          "accessDate": "2026-12-15"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stortorget",
+          "sha256": "1cee61a5254bdfab58a00baa9915aa62466ad328a38864f1468028365e62696d"
+        }
+      ]
+    },
+    {
+      "name": "Clemenstorget",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/download/18.5bab3b6419b3567c2641961e/1766985364408/BN-Ramprogram-Lund-C.pdf"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/1858421",
+          "url": "https://www.openstreetmap.org/relation/1858421"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Clemenstorget",
+          "accessDate": "2026-12-15"
+        },
+        {
+          "type": "preview-item",
+          "name": "Clemenstorget",
+          "sha256": "26e0d977d94f2783e4a2595f0a7ae9f0c4f81c0b333597b1da6d44b1c7d01eeb"
+        }
+      ]
+    },
+    {
+      "name": "Bantorget",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://bevaringsprogram.lund.se/wiki/Mellan_Stortorget_och_Bantorget"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/2531627",
+          "url": "https://www.openstreetmap.org/relation/2531627"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Bantorget",
+          "accessDate": "2026-12-15"
+        },
+        {
+          "type": "preview-item",
+          "name": "Bantorget",
+          "sha256": "39ca926d09075d3433f996cfe8348fe0eed2400a55b5585cb801f948cea9487f"
+        }
+      ]
+    },
+    {
+      "name": "Lundagård",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/43320367",
+          "url": "https://www.openstreetmap.org/way/43320367"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lundagård",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lundagård",
+          "sha256": "19f8d2728ccf3ee9f2c2ed30ea1d69fdb1bf3d711a38a6c53d8e65050977098f"
+        }
+      ]
+    },
+    {
+      "name": "Stadsparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/stadsparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148817393",
+          "url": "https://www.openstreetmap.org/way/148817393"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stadsparken",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stadsparken",
+          "sha256": "60bec2b03a2ba69a5343b7e310f1244fed975591f01c5331c4f48a15b89c5a99"
+        }
+      ]
+    },
+    {
+      "name": "Botaniska trädgården",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.botan.lu.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/13713494",
+          "url": "https://www.openstreetmap.org/way/13713494"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Botaniska trädgården",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Botaniska trädgården",
+          "sha256": "9606838180c0fd59915908cee95968c83784f531848618317043430c42d71c61"
+        }
+      ]
+    },
+    {
+      "name": "Kulturen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.kulturen.com/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/93473493",
+          "url": "https://www.openstreetmap.org/way/93473493"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kulturen",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kulturen",
+          "sha256": "04f7347565d59ef8c904df1b63aa2bd2e01e8feb3c73c9f12b1ca28b7bc29a25"
+        }
+      ]
+    },
+    {
+      "name": "Historiska museet",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.historiskamuseet.lu.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/39440935",
+          "url": "https://www.openstreetmap.org/way/39440935"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Historiska museet",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Historiska museet",
+          "sha256": "92c5fa673d164ebacc261c747c4e937a1481c56641f03e3771554a77c1ebccce"
+        }
+      ]
+    },
+    {
+      "name": "Skissernas Museum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://skissernasmuseum.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88300237",
+          "url": "https://www.openstreetmap.org/way/88300237"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Skissernas Museum",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Skissernas Museum",
+          "sha256": "1c46a5b461dff66db1d75cbaf7c3be60b82a6dbd4caa5a1bd47f00c115355f82"
+        }
+      ]
+    },
+    {
+      "name": "Lund centralstation",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.jernhusen.se/hitta-din-station/lund-centralstation/"
+        },
+        {
+          "type": "osm-object",
+          "id": "node/5248540702",
+          "url": "https://www.openstreetmap.org/node/5248540702"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lund centralstation",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lund centralstation",
+          "sha256": "aa8a2c1f0c7ba8b2ef7d63eaf4d9b376c9b3bd4e7bf880bc10e962001565e2fc"
+        }
+      ]
+    },
+    {
+      "name": "AF-borgen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.afborgen.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/69996705",
+          "url": "https://www.openstreetmap.org/way/69996705"
+        },
+        {
+          "type": "provenance-record",
+          "name": "AF-borgen",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "AF-borgen",
+          "sha256": "5ad70f17ef378bdad8d88866595e83ed998ed3ae96678bcb64978fb7506dd7ca"
+        }
+      ]
+    },
+    {
+      "name": "Universitetshuset",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.lu.se/studera/om-universitetsstudier/traffa-lunds-universitet/digital-rundtur-i-lund"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/39440936",
+          "url": "https://www.openstreetmap.org/way/39440936"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Universitetshuset",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Universitetshuset",
+          "sha256": "26100da69c8bd29fe89151143d546059b27fe1fe1558aee84723b4e598169e2e"
+        }
+      ]
+    },
+    {
+      "name": "Mejeriet",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.kulturmejeriet.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/49209028",
+          "url": "https://www.openstreetmap.org/way/49209028"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Mejeriet",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Mejeriet",
+          "sha256": "0fb8478152980fad286cda625bd119db0498ddef3c9be079325c57297e53c2eb"
+        }
+      ]
+    },
+    {
+      "name": "Vattenhallen Science Center",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.vattenhallen.lu.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "node/1865552122",
+          "url": "https://www.openstreetmap.org/node/1865552122"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Vattenhallen Science Center",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Vattenhallen Science Center",
+          "sha256": "e77e613ae0e05ceb03f2f598435a87d0e981f643ab9f28d5629f2bb5a2d8827a"
+        }
+      ]
+    },
+    {
+      "name": "Livets museum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.livetsmuseum.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "node/1985226638",
+          "url": "https://www.openstreetmap.org/node/1985226638"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Livets museum",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Livets museum",
+          "sha256": "c7d52588a21dd5c26f59ee1082e633a35dfaaef0309b5b5774402e119d05ae49"
+        }
+      ]
+    },
+    {
+      "name": "Lunds stadsbibliotek",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://folkbiblioteken.lund.se/sv_SE/-/lunds-stadsbibliotek"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/87900379",
+          "url": "https://www.openstreetmap.org/way/87900379"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds stadsbibliotek",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds stadsbibliotek",
+          "sha256": "6a3623d394c9cf73193beb5625a992518b126029835c7b167c8b7dfd0b04e6d7"
+        }
+      ]
+    },
+    {
+      "name": "Lunds konsthall",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lundskonsthall.se/"
+        },
+        {
+          "type": "osm-object",
+          "id": "relation/1364131",
+          "url": "https://www.openstreetmap.org/relation/1364131"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds konsthall",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds konsthall",
+          "sha256": "3e77708e5348d7401da2bcc850b8c371bc1b5675f00e9b085f2e72be2bdd600c"
+        }
+      ]
+    },
+    {
+      "name": "Lunds Allhelgonakyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/allhelgona/byggnaden"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/47976746",
+          "url": "https://www.openstreetmap.org/way/47976746"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds Allhelgonakyrka",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds Allhelgonakyrka",
+          "sha256": "d4c8ac72c2055e6fa531dab7702bbcae6d5e20cd1d7dff8f7472224e29aa1065"
+        }
+      ]
+    },
+    {
+      "name": "Klosterkyrkan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/sanktpeterskloster/klosterkyrkan"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88251559",
+          "url": "https://www.openstreetmap.org/way/88251559"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Klosterkyrkan",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Klosterkyrkan",
+          "sha256": "5a0943fb68c99017244af5f8a2ac4872bf63089ec78ed06958eacb59038adbe6"
+        }
+      ]
+    },
+    {
+      "name": "Universitetsbiblioteket",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.ub.lu.se/om-universitetsbiblioteket/organisation/styrdokument/uppdrag"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/39440939",
+          "url": "https://www.openstreetmap.org/way/39440939"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Universitetsbiblioteket",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Universitetsbiblioteket",
+          "sha256": "05ef595f25716612ebbb218d3b3237c6feaad53c38ee24773f73615e9e500cc0"
+        }
+      ]
+    },
+    {
+      "name": "Högevallsbadet",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/hogevall"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/340321228",
+          "url": "https://www.openstreetmap.org/way/340321228"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Högevallsbadet",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Högevallsbadet",
+          "sha256": "ca9f9490dbc1214ad4ffbd76024d4ba2029666b766878937175a75d2cdc12ed7"
+        }
+      ]
+    },
+    {
+      "name": "Katedralskolan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/gymnasiewebbar/katedralskolan"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148742477",
+          "url": "https://www.openstreetmap.org/way/148742477"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Katedralskolan",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Katedralskolan",
+          "sha256": "5281c385b8ba121db8ade5eb19e6272f92419cd86822d8b7279fb833c8f82556"
+        }
+      ]
+    },
+    {
+      "name": "Rådhuset",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/stadsutveckling-och-trafik/byggprojekt/ovriga-byggprojekt/2026-03-16-radhuset-far-ett-ansiktslyft"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/87900298",
+          "url": "https://www.openstreetmap.org/way/87900298"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Rådhuset",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Rådhuset",
+          "sha256": "d1b5ca051fd67d4000d83e46535babc7e704789c952fd355a3636e524cf2720b"
+        }
+      ]
+    },
+    {
+      "name": "Lunds stadsteater",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/kultur/lunds-stadsteater"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/106493711",
+          "url": "https://www.openstreetmap.org/way/106493711"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Lunds stadsteater",
+          "accessDate": "2026-12-11"
+        },
+        {
+          "type": "preview-item",
+          "name": "Lunds stadsteater",
+          "sha256": "d053a546256c31f2f6effa27a7db74ae8b89914a896ed422405886348856c6db"
+        }
+      ]
+    },
+    {
+      "name": "Stadshallen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/kultur/stadshallen/om-stadshallen"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/87900299",
+          "url": "https://www.openstreetmap.org/way/87900299"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stadshallen",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stadshallen",
+          "sha256": "71c85624bb86e35908972be14cdf40472f354b7310d0dc880f3533ce255d9bd5"
+        }
+      ]
+    },
+    {
+      "name": "Palaestra et Odeum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.odeum.lu.se/en/about-odeum/facilities"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/69996698",
+          "url": "https://www.openstreetmap.org/way/69996698"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Palaestra et Odeum",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Palaestra et Odeum",
+          "sha256": "7b90f8b03096b9fca4ad99d12301782aa87a0dde647d8d8627929514c0216adc"
+        }
+      ]
+    },
+    {
+      "name": "Gamla Kirurgen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.sam.lu.se/node/3808"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88657315",
+          "url": "https://www.openstreetmap.org/way/88657315"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Gamla Kirurgen",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Gamla Kirurgen",
+          "sha256": "d89024f78e0be6d5ef74e8fa3610461a3a8009d7c61ca5e7e917c73a05e1dddc"
+        }
+      ]
+    },
+    {
+      "name": "Kungshuset",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.sfv.se/vara-fastigheter/sverige/skane-lan/lundagard-och-kungshuset"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/39440937",
+          "url": "https://www.openstreetmap.org/way/39440937"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kungshuset",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kungshuset",
+          "sha256": "1d02988341112e9879ab7d90adef4bf58bd172d28993b29d1ffaf588228fe28e"
+        }
+      ]
+    },
+    {
+      "name": "MAX IV",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.maxiv.lu.se/about-us/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/137313353",
+          "url": "https://www.openstreetmap.org/way/137313353"
+        },
+        {
+          "type": "provenance-record",
+          "name": "MAX IV",
+          "accessDate": "2026-12-15"
+        },
+        {
+          "type": "preview-item",
+          "name": "MAX IV",
+          "sha256": "e7a754a7435563035c89ebc9fa7fd94febbce29d634a424e59270ee88f686266"
+        }
+      ]
+    },
+    {
+      "name": "Polhemskolan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/gymnasiewebbar/polhemskolan/om-polhemskolan/polhemskolans-historia"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/117394664",
+          "url": "https://www.openstreetmap.org/way/117394664"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Polhemskolan",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Polhemskolan",
+          "sha256": "fc6093aa6d3ffc8cfbe495161a9fdc6409e5a65ad801e509292f9e21874cae13"
+        }
+      ]
+    },
+    {
+      "name": "Spyken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/gymnasiewebbar/spyken/om-spyken/spyken-en-pigg-175-are"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148742974",
+          "url": "https://www.openstreetmap.org/way/148742974"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Spyken",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Spyken",
+          "sha256": "43bee4ada614c4bf0a626bfd336494e606ecc7ef839922fd79134df526aa9734"
+        }
+      ]
+    },
+    {
+      "name": "Gymnasieskolan Vipan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/gymnasiewebbar/vipan/om-vipan/skolans-historia"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/144346592",
+          "url": "https://www.openstreetmap.org/way/144346592"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Gymnasieskolan Vipan",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Gymnasieskolan Vipan",
+          "sha256": "cc02454e0b498cde9a628d3ada2aa22fa5bcc39fee604960f28de604fb3a88a0"
+        }
+      ]
+    },
+    {
+      "name": "Sparbanken Skåne Arena",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/sparbanken-skane-arena/sparbanken-skane-arena-in-english/about-the-arena"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/340321230",
+          "url": "https://www.openstreetmap.org/way/340321230"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sparbanken Skåne Arena",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sparbanken Skåne Arena",
+          "sha256": "207517ac57a4ede913b92efa5dc2e986530705a342120ed8dfdb80c0c0efb794"
+        }
+      ]
+    },
+    {
+      "name": "Stenkrossen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/kultur/stenkrossen/om-stenkrossen"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/121722540",
+          "url": "https://www.openstreetmap.org/way/121722540"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stenkrossen",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stenkrossen",
+          "sha256": "78ce1ce042a3f6f6cbb1fd8c677d7ab6cb61ef24ca802ac9a2e632d282759866"
+        }
+      ]
+    },
+    {
+      "name": "Helgeandskyrkan",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/helgeand/helgeandskyrkan"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88453750",
+          "url": "https://www.openstreetmap.org/way/88453750"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Helgeandskyrkan",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Helgeandskyrkan",
+          "sha256": "910801a5f4f82fb9fc5cf03d970a9ed6b85f102215a5c49fac31bf8df6419d2c"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Hans kyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/88293036",
+          "url": "https://www.openstreetmap.org/way/88293036"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Hans kyrka",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Hans kyrka",
+          "sha256": "d522ba40a5cfee71723ba273f102822711bd0c3e6f56b3a7b9be497ece454a69"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Knuts kyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/sankt-knuts-kyrka"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/87887696",
+          "url": "https://www.openstreetmap.org/way/87887696"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Knuts kyrka",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Knuts kyrka",
+          "sha256": "619c1119d32b21a0e902ef071d026e4eb03fee1a530eb890ca5e1e30a66dd899"
+        }
+      ]
+    },
+    {
+      "name": "Norra Nöbbelövs kyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/nobbelov/norra-nobbelovs-kyrka"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/90382177",
+          "url": "https://www.openstreetmap.org/way/90382177"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Norra Nöbbelövs kyrka",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Norra Nöbbelövs kyrka",
+          "sha256": "9a62c88307e08768d79ac753b7b1b8e681900a9c9d15a864727080b9ada77bfc"
+        }
+      ]
+    },
+    {
+      "name": "Stora Råby kyrka",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.svenskakyrkan.se/lund/lunds-ostra-stadsforsamling/vara-kyrkor"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/94055591",
+          "url": "https://www.openstreetmap.org/way/94055591"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Stora Råby kyrka",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Stora Råby kyrka",
+          "sha256": "47d708b7f64329585954098aa1087f704a3fe9df20e0bdc859dd57267bded2b1"
+        }
+      ]
+    },
+    {
+      "name": "Tunaparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/tunaparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148817416",
+          "url": "https://www.openstreetmap.org/way/148817416"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Tunaparken",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Tunaparken",
+          "sha256": "dbd4057bc3fb4d3458d2bbabbd030905b42a0477941f5700854b58d871004345"
+        }
+      ]
+    },
+    {
+      "name": "Monumentparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/monumentparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/23772453",
+          "url": "https://www.openstreetmap.org/way/23772453"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Monumentparken",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Monumentparken",
+          "sha256": "3d2d5f368e47f2510f19d60c4c46baaf453f85a308b4423e74e0e03429b3fff1"
+        }
+      ]
+    },
+    {
+      "name": "Nobelparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/nobelparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/837225599",
+          "url": "https://www.openstreetmap.org/way/837225599"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Nobelparken",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Nobelparken",
+          "sha256": "5c3cec0962b8f97f1dbff9c0d6f3f0e6667a4499de1b499568d9625cc63ee788"
+        }
+      ]
+    },
+    {
+      "name": "Kunskapsparken",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/kunskapsparken"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/899412880",
+          "url": "https://www.openstreetmap.org/way/899412880"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kunskapsparken",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kunskapsparken",
+          "sha256": "93be5d03ea136d9d768e83bd7b29ccfd4a125e7761aff85df44c20dd3d0d348f"
+        }
+      ]
+    },
+    {
+      "name": "Sankt Jörgens park",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://lund.se/uppleva-och-gora/natur-lekplatser-och-parker/parker/sankt-jorgens-park"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/148738189",
+          "url": "https://www.openstreetmap.org/way/148738189"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Sankt Jörgens park",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Sankt Jörgens park",
+          "sha256": "8c28d778508a9ce7b7366df0254ed77bc11880d3c7f9713f5a8d99ca81e4ab29"
+        }
+      ]
+    },
+    {
+      "name": "Eoshallen",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.eoslund.se/om-eoshallen"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/93688306",
+          "url": "https://www.openstreetmap.org/way/93688306"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Eoshallen",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Eoshallen",
+          "sha256": "5b4bea17964e0dad421289b46d4d07f0c1f4339061b071b0a76c427899bd160f"
+        }
+      ]
+    },
+    {
+      "name": "Kårhuset",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.lth.se/article/kaarhuset-firar-25-aar-med-nya-visioner/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/89202474",
+          "url": "https://www.openstreetmap.org/way/89202474"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Kårhuset",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Kårhuset",
+          "sha256": "15e31953b76c36dd68a844eb4eba6830da3a7255169e018dabbbe745a8beee5a"
+        }
+      ]
+    },
+    {
+      "name": "Forum Medicum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.akademiskahus.se/campus--fastigheter/vara-byggnader/forum-medicum/"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/1098663477",
+          "url": "https://www.openstreetmap.org/way/1098663477"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Forum Medicum",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Forum Medicum",
+          "sha256": "18170fcbb84707d8f255b7d996687c7be8c210a605354cf6d68d8d38c111a120"
+        }
+      ]
+    },
+    {
+      "name": "Juridicum",
+      "status": "approved",
+      "checks": {
+        "identity_source": true,
+        "osm_object": true,
+        "representative_location": true,
+        "name_and_category": true,
+        "preview_placement": true,
+        "description_and_provenance": true,
+        "attribution": true
+      },
+      "notes": "",
+      "evidenceRefs": [
+        {
+          "type": "identity-source",
+          "url": "https://www.jur.lu.se/kontakt/hitta-pa-juridiska-fakulteten"
+        },
+        {
+          "type": "osm-object",
+          "id": "way/123593566",
+          "url": "https://www.openstreetmap.org/way/123593566"
+        },
+        {
+          "type": "provenance-record",
+          "name": "Juridicum",
+          "accessDate": "2026-12-12"
+        },
+        {
+          "type": "preview-item",
+          "name": "Juridicum",
+          "sha256": "29d2b6ff8911aab56c6483c83acdc22d74cfc3ea09838f7fe3e39c383410a4f8"
+        }
+      ]
+    }
+  ]
+}
