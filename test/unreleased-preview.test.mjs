@@ -55,8 +55,8 @@ const entry = { pid: process.pid, ...spec, files: behavior.inventory ? walk(spec
 appendFileSync(process.env.PREVIEW_TEST_RECORD, JSON.stringify(entry) + '\\n');
 if (behavior.preserveSince === spec.stage) {
   const city = join(spec.cwd, 'cities', spec.city), coreFile = join(city, 'learn/core.json'), pendingFile = join(city, 'learn/pending.json'), placesFile = join(city, 'places/places.json');
-  const core = JSON.parse(readFileSync(coreFile)), pending = JSON.parse(readFileSync(pendingFile)), places = JSON.parse(readFileSync(placesFile)), landmark = pending.landmarks.shift();
-  core.core.landmarks.push(landmark.name); core.since = { '2027-01-02': [landmark.name] }; places.places.push(landmark);
+  const core = JSON.parse(readFileSync(coreFile)), pending = JSON.parse(readFileSync(pendingFile)), places = JSON.parse(readFileSync(placesFile));
+  core.since = { '2027-01-02': [core.core.landmarks[0]] };
   writeFileSync(coreFile, JSON.stringify(core)); writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(placesFile, JSON.stringify(places));
 }
 if (behavior.replace === spec.stage) {
@@ -363,22 +363,21 @@ ${result.stderr}`), assert.equal(lstatSync(join(workspace, "node_modules/.bin/re
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
   }
-}), test("build promotes every pending Lund item only inside the disposable copy", () => {
+}), test("build preserves Lund's initial core only inside the disposable copy", () => {
   const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-transform-")), workspace = join(temp, "preview"), relative = ["cities/lund/learn/core.json", "cities/lund/learn/pending.json", "cities/lund/places/places.json"], before = relative.map((file) => ({
     file,
     bytes: readFileSync(join(ROOT, file)),
     mtimeNs: statSync(join(ROOT, file), { bigint: !0 }).mtimeNs
   }));
   try {
-    const sourcePending = JSON.parse(readFileSync(join(ROOT, relative[1]), "utf8"));
-    assert.equal(sourcePending.landmarks.length, 49);
+    const sourceCore = JSON.parse(readFileSync(join(ROOT, relative[0]), "utf8")), sourcePending = JSON.parse(readFileSync(join(ROOT, relative[1]), "utf8")), sourcePlaces = JSON.parse(readFileSync(join(ROOT, relative[2]), "utf8"));
+    assert.deepEqual(sourcePending, { areas: [], streets: [], bridges: [], landmarks: [] }), assert.deepEqual([sourceCore.core.areas.length, sourceCore.core.streets.length, sourceCore.core.bridges.length, sourceCore.core.landmarks.length], [25, 72, 0, 49]), assert.equal(sourcePlaces.places.length, 49);
     const captured = recorder(temp, { capture: "fetch-app-assets", fail: "fetch-app-assets" }), result = run(["build", "--city", "lund", "--workspace", workspace], captured.env);
     assert.equal(result.status, 1, `${result.stdout}
 ${result.stderr}`), assert.match(result.stderr, /fetch-app-assets.*status 23/i), assert.equal(existsSync(workspace), !1);
-    const records = captured.records();
+    const records = captured.records(), { core, pending, places } = records[1].documents;
     assert.deepEqual(records.map(({ stage }) => stage), ["install", "fetch-app-assets"]);
-    const { core, pending, places } = records[1].documents, landmarkNames = sourcePending.landmarks.map(({ name }) => name);
-    assert.deepEqual(core, { core: { areas: sourcePending.areas, streets: sourcePending.streets, bridges: sourcePending.bridges, landmarks: landmarkNames } }), assert.deepEqual(pending, { areas: [], streets: [], bridges: [], landmarks: [] }), assert.deepEqual(places, { places: sourcePending.landmarks }), assert.equal(sourcePending.landmarks.every(({ verified }) => verified === !0), !0);
+    assert.deepEqual(core, sourceCore), assert.deepEqual(pending, sourcePending), assert.deepEqual(places, sourcePlaces), assert.equal(sourcePlaces.places.every(({ verified }) => verified === !0), !0);
     for (const snapshot of before)
       assert.deepEqual(readFileSync(join(ROOT, snapshot.file)), snapshot.bytes), assert.equal(statSync(join(ROOT, snapshot.file), { bigint: !0 }).mtimeNs, snapshot.mtimeNs);
   } finally {

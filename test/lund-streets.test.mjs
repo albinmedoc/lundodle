@@ -102,7 +102,7 @@ function matchingStrings(value, path = '') {
   return [];
 }
 
-test('Lund keeps the curated 72-street batch pending and verified', async () => {
+test('Lund keeps the curated 72-street batch in core and verified', async () => {
   const [pending, canonical, provenance, core, released] = await Promise.all([
     load('cities/lund/learn/pending.json'),
     load('cities/lund/learn/streets.json'),
@@ -111,7 +111,8 @@ test('Lund keeps the curated 72-street batch pending and verified', async () => 
     load('cities/released.json'),
   ]);
 
-  assert.deepEqual(pending.streets, expectedNames);
+  assert.deepEqual(pending.streets, []);
+  assert.deepEqual(core.core.streets, expectedNames);
   assert.deepEqual(canonical.streets.map(({ name }) => name), expectedNames);
   assert.deepEqual(provenance.streets.map(({ name }) => name), expectedNames);
   assert.equal(new Set(expectedNames).size, 72);
@@ -163,7 +164,6 @@ test('Lund keeps the curated 72-street batch pending and verified', async () => 
       ...matchingStrings(provenance, 'provenance'),
     ],
     [
-      ['pending.streets[7]', 'Malmövägen'],
       ['canonical.streets[7].name', 'Malmövägen'],
       ['canonical.streets[7].description', 'Malmövägen är en av Lunds södra infarter och går genom stadens södra delar mot trafikplats Lund Södra.'],
       ['provenance.streets[7].name', 'Malmövägen'],
@@ -171,8 +171,9 @@ test('Lund keeps the curated 72-street batch pending and verified', async () => 
     ],
   );
 
-  assert.deepEqual(core, {
-    core: { areas: [], streets: [], bridges: [], landmarks: [] },
-  });
+  assert.equal(core.core.areas.length, 25);
+  assert.deepEqual(core.core.streets, expectedNames);
+  assert.deepEqual(core.core.bridges, []);
+  assert.equal(core.core.landmarks.length, 49);
   assert.deepEqual(released, ['malmo']);
 });

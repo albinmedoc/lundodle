@@ -35,12 +35,14 @@ const areaNames = Object.keys(expectedAreas);
 const reviewFields = ['access_date', 'attribution', 'editorial_decision', 'geometry_source', 'license_reuse_basis', 'license_reuse_status', 'name', 'source_urls'];
 const currentAreaStatusSource = 'https://lundanamn.lund.se/wiki/Omr%C3%A5desindelning';
 
-test('Lund has researched pending areas with exact canonical descriptions inside the approved bbox', () => {
+test('Lund has researched core areas with exact canonical descriptions inside the approved bbox', () => {
   const context = cityContext('lund');
   const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
+  const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
   const about = JSON.parse(readFileSync(context.cityPath('learn/about.json'), 'utf8'));
-  assert.deepEqual(pending.areas, areaNames);
-  for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(pending.areas.includes(name), false, name);
+  assert.deepEqual(pending.areas, []);
+  assert.deepEqual(core.core.areas, areaNames);
+  for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(core.core.areas.includes(name), false, name);
   assert.deepEqual(Object.keys(about), ['areas']);
   assert.deepEqual(Object.keys(about.areas), areaNames);
   for (const [name, [text, source]] of Object.entries(expectedAreas)) {
@@ -48,15 +50,16 @@ test('Lund has researched pending areas with exact canonical descriptions inside
   }
 });
 
-test('every pending Lund area has strict city-owned provenance and remains separate from core and release', () => {
+test('every core Lund area has strict city-owned provenance and remains separate from release', () => {
   const context = cityContext('lund');
   const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
   const review = JSON.parse(readFileSync(context.cityPath('editorial/area-review.json'), 'utf8'));
   const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
   assert.deepEqual(Object.keys(review), ['version', 'areas']);
   assert.equal(review.version, 1);
-  assert.deepEqual(review.areas.map(({ name }) => name), pending.areas);
-  assert.deepEqual(core.core.areas, []);
+  assert.deepEqual(pending.areas, []);
+  assert.deepEqual(review.areas.map(({ name }) => name), core.core.areas);
+  assert.deepEqual(core.core.areas, areaNames);
   assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
   for (const record of review.areas) {
     const source = expectedAreas[record.name]?.[1];
