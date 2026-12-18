@@ -249,9 +249,19 @@ function cleanupRecovery(scope: DirectoryPin, recoveryRoot: DirectoryPin): void 
   rmSync(recoveryRoot.path, { recursive: true });
 }
 
-function rollbackScopedFiles(staged: StagedWrite[], options: PublicationOptions, scope: DirectoryPin, recoveryRoot: DirectoryPin): { rollback: Error[], recoverable: string[] } {
+function restoreRecovery(entry: StagedWrite, scope: DirectoryPin, recoveryRoot: DirectoryPin): void {
+  const { original, recovery, recoveryIdentity } = entry;
+  if (!original || !recovery || !recoveryIdentity) throw new Error(`missing recovery ownership: ${entry.relative}`);
+  assertPinnedDirectory(scope); assertPinnedDirectory(recoveryRoot);
+  assertFileBytes(recovery, recoveryIdentity, original.bytes, `recovery artifact ${entry.relative}`, recoveryRoot);
+  assertPinnedDirectory(entry.parent); copyFileSync(recovery, entry.target, fsConstants.COPYFILE_EXCL);
+  assertPinnedDirectory(entry.parent);
+  if (!readFileSync(entry.target).equals(original.bytes)) throw new Error(`recovery restoration bytes changed: ${entry.relative}`);
+}
+function rollbackScopedFiles(staged: StagedWrite[], options: PublicationOptions, scope: DirectoryPin, recoveryRoot: DirectoryPin): { rollback: Error[], recoverable: string[], failed: string[] } {
   const rollback: Error[] = [];
   const recoverable: string[] = [];
+  const failed: string[] = [];
   for (const entry of staged.toReversed()) {
     try {
       options.path(entry.relative);
@@ -274,28 +284,24 @@ function rollbackScopedFiles(staged: StagedWrite[], options: PublicationOptions,
         entry.backup = null;
       } else if (entry.original && targetExists(entry)) {
         assertFileBytes(entry.target, entry.original.identity, entry.original.bytes, `original target ${entry.relative}`, entry.parent);
+      } else if (entry.original) {
+        restoreRecovery(entry, scope, recoveryRoot);
       }
     } catch (rollbackError) {
       rollback.push(rollbackError as Error);
+      failed.push(entry.relative);
       try {
         assertPinnedDirectory(entry.parent);
         if (entry.backup && pathStat(entry.backup)) recoverable.push(entry.backup);
         if (entry.original && entry.recovery && !targetExists(entry)) {
-          assertPinnedDirectory(scope);
-          assertPinnedDirectory(recoveryRoot);
-          if (!entry.recoveryIdentity) throw new Error(`missing recovery ownership: ${entry.relative}`);
-          assertFileBytes(entry.recovery, entry.recoveryIdentity, entry.original.bytes, `recovery artifact ${entry.relative}`, recoveryRoot);
-          assertPinnedDirectory(entry.parent);
-          copyFileSync(entry.recovery, entry.target, fsConstants.COPYFILE_EXCL);
-          assertPinnedDirectory(entry.parent);
-          if (!readFileSync(entry.target).equals(entry.original.bytes)) throw new Error(`recovery restoration bytes changed: ${entry.relative}`);
+          restoreRecovery(entry, scope, recoveryRoot);
         }
       } catch (recoveryError) {
         rollback.push(recoveryError as Error);
       }
     }
   }
-  return { rollback, recoverable };
+  return { rollback, recoverable, failed };
 }
 
 function stageScopedFiles(staged: StagedWrite[], writes: ScopedWrite[], options: PublicationOptions, hooks: PublicationHooks, scope: DirectoryPin, recoveryRoot: DirectoryPin): void {
@@ -392,8 +398,9 @@ function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions, ho
       if (failAfter && published >= failAfter) throw new Error(`injected ${options.label} publication failure`);
     }
     hooks.verify?.();
-    for (const entry of staged) if (entry.backup && entry.original && entry.backupIdentity) {
-      assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+    for (const entry of staged) if (entry.published) assertFileBytes(entry.target, entry.tempIdentity!, entry.stagedBytes!, `published target ${entry.relative}`, entry.parent);
+    for (const entry of staged) if (entry.backup && entry.original && entry.backupIdentity) assertFileBytes(entry.backup, entry.backupIdentity, entry.original.bytes, `captured target backup ${entry.relative}`, entry.parent);
+    for (const entry of staged) if (entry.backup) {
       assertPinnedDirectory(entry.parent);
       rmSync(entry.backup);
       entry.backup = null;
@@ -402,12 +409,11 @@ function writeScopedFiles(writes: ScopedWrite[], options: PublicationOptions, ho
     publicationComplete = true;
   } catch (error) {
     if (publicationComplete) throw error;
-    const { rollback, recoverable } = rollbackScopedFiles(staged, options, scope, recoveryRoot);
+    const { rollback, recoverable, failed } = rollbackScopedFiles(staged, options, scope, recoveryRoot);
     if (rollback.length) {
       const recovery = staged.flatMap((entry) => entry.recovery ? [entry.recovery] : []);
-      const failed = staged.filter((entry) => entry.recovery || entry.backup).map((entry) => entry.relative).join(', ');
       const backups = recoverable.length ? `; recoverable backups preserved: ${recoverable.join(', ')}` : '';
-      throw new AggregateError([error, ...rollback], `${options.label} publication failure; rollback failed for ${failed} (${(error as Error).message})${backups}; recovery artifacts preserved: ${recovery.join(', ')}`);
+      throw new AggregateError([error, ...rollback], `${options.label} publication failure; rollback failed for ${failed.join(', ')} (${(error as Error).message})${backups}; recovery artifacts preserved: ${recovery.join(', ')}`);
     }
     cleanupRecovery(scope, recoveryRoot);
     throw error;
