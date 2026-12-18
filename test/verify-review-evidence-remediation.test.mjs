@@ -156,6 +156,16 @@ test('landmark evidence supports every producer-ordered OSM object and rejects t
 });
 
 test('CLI requires all and only nonempty pending kinds and handles an all-empty city safely', () => {
+  const malmoTargets = ['learn/pending.json', 'learn/about.json', 'learn/streets.json'].map((relative) => join(repository, 'cities/malmo', relative));
+  const malmoBefore = malmoTargets.map((path) => ({ bytes: readFileSync(path), mtimeNs: statSync(path, { bigint: true }).mtimeNs }));
+  const malmoCheck = spawnSync(process.execPath, [script, 'check', '--root', repository, '--city', 'malmo'], { encoding: 'utf8' });
+  assert.equal(malmoCheck.status, 0, malmoCheck.stdout + malmoCheck.stderr);
+  assert.match(malmoCheck.stdout, /no nonempty supported pending kinds/);
+  malmoTargets.forEach((path, index) => {
+    assert.deepEqual(readFileSync(path), malmoBefore[index].bytes);
+    assert.equal(statSync(path, { bigint: true }).mtimeNs, malmoBefore[index].mtimeNs);
+  });
+
   const f = fixture();
   try {
     const pendingPath = join(f.root, 'cities/lund/learn/pending.json');
@@ -255,15 +265,28 @@ test('gate no-clobber publication preserves an exact-boundary concurrent target'
 test('gate expected preimages reject target mutation during publication', () => {
   const f = fixture();
   try {
-    const prepared = plan(f.root); const before = targetState(f.root); let fired = false;
+    const prepared = plan(f.root); const before = targetState(f.root); let fired = false; let failure;
     assert.throws(() => applyVerification(prepared, { afterPublish: (_relative, published) => {
       if (published === 1 && !fired) {
         fired = true;
         writeFileSync(join(f.root, 'cities/lund/learn/about.json'), '{"attacker":true}\n');
       }
-    } }), /target preimage changed.*learn\/about\.json/);
+    } }), (error) => {
+      failure = error;
+      assert.match(String(error), /publication failure; rollback failed/);
+      assert.match(String(error), /recovery artifacts preserved/);
+      return true;
+    });
     assert.equal(fired, true);
-    assertTargetsRestored(f.root, before);
+    for (const relative of ['learn/pending.json', 'learn/streets.json']) {
+      const path = join(f.root, 'cities/lund', relative);
+      assert.deepEqual(readFileSync(path), before[relative].bytes);
+      assert.equal(statSync(path, { bigint: true }).mtimeNs, before[relative].mtimeNs);
+    }
+    assert.equal(readFileSync(join(f.root, 'cities/lund/learn/about.json'), 'utf8'), '{"attacker":true}\n');
+    const recoveries = String(failure).match(/recovery artifacts preserved: ([^\n]+)/)?.[1].split(', ');
+    assert.equal(recoveries?.length, 3);
+    assert.deepEqual(readFileSync(recoveries[1]), before['learn/about.json'].bytes);
   } finally { rmSync(f.parent, { recursive: true, force: true }); }
 });
 

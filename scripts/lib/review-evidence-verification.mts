@@ -338,12 +338,31 @@ function buildWrites(source: Map<string, Snapshot>, current: ReturnType<typeof c
   return writes;
 }
 export function verificationPlan(options: { root: string, city: string, evidence: Partial<Record<Kind, string>> }): Plan {
-  const root = realpathSync(resolve(options.root)); const context = cityContext(options.city, root); const currentHead = head(root); const source = snapshots(context); const bounds = bboxBounds(source.get('bbox.json')!.value); const current = currentSources(context, source);
+  const root = realpathSync(resolve(options.root)); const context = cityContext(options.city, root); const currentHead = head(root);
+  assertCitySourceContent(context);
+  const pendingBytes = readFileSync(context.cityPath('learn/pending.json')); const pending = exact(json(pendingBytes, 'learn/pending.json'), 'pending', ['areas', 'streets', 'bridges', 'landmarks']);
+  const pendingNames = {
+    landmarks: parsePendingDocument(pending).map((entry) => entry.name),
+    areas: namedStrings(pending.areas, 'pending.areas'),
+    streets: namedStrings(pending.streets, 'pending.streets'),
+  };
+  namedStrings(pending.bridges, 'pending.bridges');
+  if (new Set(pendingNames.landmarks).size !== pendingNames.landmarks.length) fail('pending.landmarks contains duplicate names');
   for (const kind of KINDS) {
-    if (current.names[kind].length && !options.evidence[kind]) fail(`--${kind} is required because pending.${kind} is nonempty`);
-    if (!current.names[kind].length && options.evidence[kind]) fail(`--${kind} must not be supplied because pending.${kind} is empty`);
+    if (pendingNames[kind].length && !options.evidence[kind]) fail(`--${kind} is required because pending.${kind} is nonempty`);
+    if (!pendingNames[kind].length && options.evidence[kind]) fail(`--${kind} must not be supplied because pending.${kind} is empty`);
   }
-  const active = KINDS.filter((kind) => current.names[kind].length > 0);
+  const active = KINDS.filter((kind) => pendingNames[kind].length > 0);
+  if (!active.length) return {
+    context,
+    head: currentHead,
+    snapshots: new Map([['learn/pending.json', { relative: 'learn/pending.json', bytes: pendingBytes, value: pending }]]),
+    evidence: [],
+    writes: [],
+    counts: { landmarks: 0, areas: 0, streets: 0 },
+    selected: { landmarks: [], areas: [], streets: [] },
+  };
+  const source = snapshots(context); const bounds = bboxBounds(source.get('bbox.json')!.value); const current = currentSources(context, source);
   const selected = active.map((kind) => trackedEvidence(root, context, kind, options.evidence[kind]!, currentHead));
   for (const item of selected) {
     const evidence = json(item.bytes, `${item.kind} evidence`); const revision = validateEnvelope(evidence, item.kind, context, current.names[item.kind], source, bounds);
