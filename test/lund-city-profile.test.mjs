@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -201,14 +200,12 @@ const reviewFields = [
 ];
 
 const emptySources = {
-  'learn/core.json': { core: { areas: [], streets: [], bridges: [], landmarks: [] } },
   'learn/bridges.json': { bridges: [] },
   'learn/days.json': { days: {} },
   'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
   'learn/sources.json': { sources: {}, unlinked: [] },
   'learn/declined.json': { declined: [] },
-  'places/places.json': { places: [] },
   'places/longlist.json': { categories: {} },
   'places/discovery-landmarks.json': { landmarks: [] },
 };
@@ -221,21 +218,7 @@ function filesBelow(path) {
   });
 }
 
-function treeSnapshot(path) {
-  if (!existsSync(path)) return null;
-  const scan = (current) => {
-    const stat = lstatSync(current, { bigint: true });
-    if (!stat.isDirectory()) return { type: 'file', mtimeNs: stat.mtimeNs, body: readFileSync(current) };
-    return {
-      type: 'directory',
-      mtimeNs: stat.mtimeNs,
-      entries: Object.fromEntries(readdirSync(current).sort().map((name) => [name, scan(join(current, name))])),
-    };
-  };
-  return scan(path);
-}
-
-test('Lund has exactly the first and second reviewed landmarks pending while all other city-shell content stays isolated', () => {
+test('Lund has exactly the reviewed initial core while all other city-shell content stays isolated', () => {
   const context = cityContext('lund');
   assert.deepEqual(context.config, identity);
   const cityBbox = JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8'));
@@ -264,25 +247,28 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   }
 
   const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
-  for (const landmark of pending.landmarks) {
+  const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
+  const places = JSON.parse(readFileSync(context.cityPath('places/places.json'), 'utf8'));
+  assert.deepEqual(pending, { areas: [], streets: [], bridges: [], landmarks: [] });
+  assert.deepEqual(Object.keys(core), ['core']);
+  assert.equal(core.core.areas.length, 25);
+  assert.equal(core.core.streets.length, 72);
+  assert.deepEqual(core.core.bridges, []);
+  assert.deepEqual(core.core.landmarks, landmarkNames);
+  assert.deepEqual(places.places.map(({ name }) => name), landmarkNames);
+  for (const landmark of places.places) {
     assert.ok(landmark.lon >= cityBbox.bbox.west && landmark.lon <= cityBbox.bbox.east, `${landmark.name} longitude`);
     assert.ok(landmark.lat >= cityBbox.bbox.south && landmark.lat <= cityBbox.bbox.north, `${landmark.name} latitude`);
   }
-  assert.deepEqual(Object.keys(pending).sort(), ['areas', 'bridges', 'landmarks', 'streets']);
-  assert.equal(pending.areas.length, 25);
-  for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(pending.areas.includes(name), false, name);
-  assert.equal(pending.streets.length, 72);
-  assert.deepEqual(pending.bridges, []);
-  assert.equal(pending.landmarks.length, 49);
-  assert.equal(pending.landmarks.some(({ name }) => name === 'Domkyrkoforum'), false);
-  assert.deepEqual(pending.landmarks.map(({ name }) => name), landmarkNames);
+  for (const name of ['Gunnesbo', 'Norränga', 'Pilsåker', 'Stångby', 'Vallkärra']) assert.equal(core.core.areas.includes(name), false, name);
+  assert.equal(places.places.some(({ name }) => name === 'Domkyrkoforum'), false);
   assert.deepEqual(Object.keys(firstBatchLandmarkDescriptions), firstBatchLandmarkNames);
   assert.deepEqual(Object.keys(secondBatchLandmarkDescriptions), secondBatchLandmarkNames);
   assert.deepEqual(
-    pending.landmarks.map(({ name, description }) => [name, description]),
+    places.places.map(({ name, description }) => [name, description]),
     Object.entries({ ...firstBatchLandmarkDescriptions, ...secondBatchLandmarkDescriptions }),
   );
-  for (const landmark of pending.landmarks) {
+  for (const landmark of places.places) {
     const expectsOutline = outlineOnlyNames.has(landmark.name);
     const expectedFields = expectsOutline ? [...pendingLandmarkFields, 'outlineOnly'].sort() : pendingLandmarkFields;
     assert.deepEqual(Object.keys(landmark).sort(), expectedFields, landmark.name);
@@ -291,7 +277,7 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   }
   assert.deepEqual(
     Object.fromEntries(
-      pending.landmarks
+      places.places
         .filter(({ name }) => ['Stortorget', 'Clemenstorget'].includes(name))
         .map(({ name, osm }) => [name, osm]),
     ),
@@ -303,7 +289,7 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
 
   const streetEvidenceRelative = 'editorial/street-review-evidence/2026-12-17-batch-1-72.json';
   const identityFiles = filesBelow(context.cityRoot).filter((file) => ![
-    'learn/about.json', 'learn/pending.json', 'learn/streets.json', 'editorial/street-review.json', streetEvidenceRelative,
+    'learn/about.json', 'learn/core.json', 'learn/pending.json', 'learn/streets.json', 'places/places.json', 'editorial/street-review.json', streetEvidenceRelative,
   ].some((relative) => file === context.cityPath(relative)));
   const text = identityFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
@@ -319,17 +305,19 @@ test('Lund has exactly the first and second reviewed landmarks pending while all
   assert.doesNotMatch(evidenceWithoutExpectedStreet.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), /malmo/);
 });
 
-test('every pending Lund landmark has a durable city-owned provenance review record', () => {
+test('every core Lund landmark has a durable city-owned provenance review record', () => {
   const context = cityContext('lund');
-  const pending = JSON.parse(readFileSync(context.cityPath('learn/pending.json'), 'utf8'));
+  const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
+  const places = JSON.parse(readFileSync(context.cityPath('places/places.json'), 'utf8'));
   const review = JSON.parse(readFileSync(context.cityPath('editorial/landmark-review.json'), 'utf8'));
   assert.deepEqual(Object.keys(review).sort(), ['landmarks', 'version']);
   assert.equal(review.version, 1);
   assert.equal(review.landmarks.length, 49);
   assert.equal(review.landmarks.some(({ name }) => name === 'Domkyrkoforum'), false);
-  assert.deepEqual(review.landmarks.map(({ name }) => name), pending.landmarks.map(({ name }) => name));
+  assert.deepEqual(core.core.landmarks, places.places.map(({ name }) => name));
+  assert.deepEqual(review.landmarks.map(({ name }) => name), core.core.landmarks);
 
-  const pendingByName = new Map(pending.landmarks.map((landmark) => [landmark.name, landmark]));
+  const pendingByName = new Map(places.places.map((landmark) => [landmark.name, landmark]));
   assert.deepEqual(Object.keys(secondBatchIdentitySourceUrls), secondBatchLandmarkNames);
   const expectedDecision = (name) => outlineOnlyNames.has(name) ? outlineGeometryDecision
     : name === 'MAX IV' ? revisedDescriptionDecision
@@ -371,15 +359,16 @@ test('every pending Lund landmark has a durable city-owned provenance review rec
   }
 });
 
-test('the real Lund build fails before any asset or network work when core content is empty', () => {
-  const generated = [resolve('build/lund'), resolve('.cache/lund')];
-  const before = generated.map(treeSnapshot);
-  const run = spawnSync(process.execPath, [resolve('scripts/build.mjs'), '--city', 'lund'], { encoding: 'utf8' });
-  assert.equal(run.status, 1, run.stdout + run.stderr);
-  assert.equal(run.stderr.trim(), 'prepare: city lund has no core content; add editorial data before building');
-  assert.equal(run.stdout, '');
-  assert.doesNotMatch(run.stderr, /unknown city|ENOENT|missing|map|dev-assets|fetch|network|malm[oö]/i);
-  assert.deepEqual(generated.map(treeSnapshot), before);
+test('the real Lund initial core passes the generic core-content preflight while remaining unreleased', () => {
+  const context = cityContext('lund');
+  assert.doesNotThrow(() => assertCityCoreContent(context));
+  const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
+  assert.equal(core.core.areas.length, 25);
+  assert.equal(core.core.streets.length, 72);
+  assert.deepEqual(core.core.bridges, []);
+  assert.equal(core.core.landmarks.length, 49);
+  assert.equal('since' in core, false);
+  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
 });
 
 test('the core content preflight is generic and reports malformed collections clearly', () => {
@@ -391,6 +380,7 @@ test('the core content preflight is generic and reports malformed collections cl
     const city = JSON.parse(readFileSync(cityFile, 'utf8'));
     writeFileSync(cityFile, JSON.stringify({ ...city, id: 'alpha', domain: 'alpha.example', storageNamespace: 'alphadle', seedNamespace: 'alpha' }));
     const context = cityContext('alpha', root);
+    writeFileSync(context.cityPath('learn/core.json'), JSON.stringify({ core: { areas: [], streets: [], bridges: [], landmarks: [] } }));
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha has no core content; add editorial data before building/);
     writeFileSync(context.cityPath('learn/core.json'), JSON.stringify({ core: { areas: {}, streets: [], bridges: [], landmarks: [] } }));
     assert.throws(() => assertCityCoreContent(context), /prepare: city alpha learn\/core\.json areas must be an array/);

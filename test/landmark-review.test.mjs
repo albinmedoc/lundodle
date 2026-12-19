@@ -124,11 +124,14 @@ test('projects a path-free browser DTO and hashes each exact selected preview it
 });
 
 test('accepts a boolean outline-only source flag without exposing it in the browser DTO', () => {
-  const raw = { ...JSON.parse(readFileSync(join(ROOT, 'cities/lund/learn/pending.json'))).landmarks[0], verified: false };
-  const item = parsePendingLandmark({ ...raw, outlineOnly: true }, 0);
-  assert.equal(item.outlineOnly, true);
-  assert.deepEqual(pendingDto(item), Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'verified')));
-  assert.throws(() => parsePendingLandmark({ ...raw, outlineOnly: 'yes' }, 0), /outlineOnly must be boolean/);
+  const f = fixture();
+  try {
+    const raw = JSON.parse(readFileSync(join(f.controller, 'cities/lund/learn/pending.json'))).landmarks[0];
+    const item = parsePendingLandmark({ ...raw, outlineOnly: true }, 0);
+    assert.equal(item.outlineOnly, true);
+    assert.deepEqual(pendingDto(item), Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'verified')));
+    assert.throws(() => parsePendingLandmark({ ...raw, outlineOnly: 'yes' }, 0), /outlineOnly must be boolean/);
+  } finally { rmSync(f.root, { recursive: true }); }
 });
 
 test('rejects ledger drift, reordered parity, verified pending records, and invalid batch selection', () => {
