@@ -75,8 +75,12 @@ jobs:
         run: |
           archive=$(node scripts/archive-dev-assets.mjs --city "$CITY")
           sha256sum "$archive" | cut -d' ' -f1 > "$archive.sha256"
+          notes=$(printf '%s\n' \
+            "Map data for $CITY: delområde polygons, the basemap archive, street index and place shapes." \
+            "Derived from OpenStreetMap data © OpenStreetMap contributors, available under ODbL 1.0: https://www.openstreetmap.org/copyright" \
+            "Map schema © OpenMapTiles: https://openmaptiles.org/")
           gh release create "${{ steps.release.outputs.tag }}" "$archive" "$archive.sha256" \
             --prerelease --title "${{ steps.release.outputs.tag }}" \
-            --notes "Map data for $CITY: delområde polygons, the basemap archive, street index and place shapes."
+            --notes "$notes"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
