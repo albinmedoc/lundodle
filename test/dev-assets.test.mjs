@@ -43,6 +43,15 @@ test('the map data release covers every step of the workflow that builds it', ()
   assert.doesNotMatch(steps, /data\/cache|malmo\.pmtiles|--pmtiles/);
 });
 
+test('the map data release carries the required public-data attribution', () => {
+  const workflow = readFileSync('.github/workflows/map-data.yml', 'utf8');
+  assert.match(workflow, /© OpenStreetMap contributors/);
+  assert.match(workflow, /ODbL 1\.0/);
+  assert.match(workflow, /https:\/\/www\.openstreetmap\.org\/copyright/);
+  assert.match(workflow, /© OpenMapTiles/);
+  assert.match(workflow, /https:\/\/openmaptiles\.org/);
+});
+
 test('the map data release is named after what the pipeline reads', () => {
   const context = cityContext('malmo');
   const read = sources(context);
