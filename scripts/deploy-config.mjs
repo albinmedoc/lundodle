@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, lstatSync, readFileSync, readdirSync, write
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cityContext, runtimeCityConfig } from './lib/city.mts';
+import { launchDateReached, stockholmCalendarDate } from './lib/deploy-date.mts';
 import { assertQuizCity } from './lib/quiz.mts';
 
 const REPOSITORY = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -64,6 +65,13 @@ function readRegular(path, label) {
   const bytes = readFileSync(path, 'utf8');
   sameIdentity(path, pinned, label);
   return bytes;
+}
+
+function validateLaunchDate(context) {
+  const now = new Date();
+  const today = stockholmCalendarDate(now);
+  const launch = context.config.dates.launch;
+  if (!launchDateReached(launch, now)) fail(`city ${context.config.id} launch date ${launch} is after Europe/Stockholm date ${today}`);
 }
 
 function testBarrier(point) {
@@ -229,6 +237,7 @@ function deploymentPlan(city, requestedRoot, requireBuild = false) {
   try { released = JSON.parse(readFileSync(join(root, 'cities/released.json'), 'utf8')); } catch { fail('cities/released.json must be valid JSON'); }
   if (!Array.isArray(released) || !released.includes(city)) fail(`city is not released: ${city}`);
   const selected = cityContext(city, root);
+  validateLaunchDate(selected);
   const resources = [];
   for (const item of existingConfigs(root)) {
     const context = cityContext(item.id, root);

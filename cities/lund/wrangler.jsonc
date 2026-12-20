@@ -1,0 +1,33 @@
+{
+  "name": "lundodle",
+  "main": "../../src/worker/index.mts",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "../../build/lund/site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lundodle",
+      "database_id": "e0c04094-86d2-4725-a6cf-94a444db1e7e",
+      "migrations_dir": "../../src/worker/migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "LIVE", "bucket_name": "lundodle" }
+  ],
+  "vars": {
+    "LIVE_URL": "https://data.lundodle.albinmedoc.se"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "routes": [
+    { "pattern": "lundodle.albinmedoc.se", "custom_domain": true }
+  ]
+}

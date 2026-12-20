@@ -13,9 +13,9 @@ Current states:
 | City | Profile | Content | Branding | Wrangler | In `released.json` | Deployable |
 |---|---:|---:|---:|---:|---:|---:|
 | Malmö | Yes | Ready | Yes | Yes | Yes | Yes |
-| Lund | Yes | Empty shell | Yes | No | No | No |
+| Lund | Yes | Ready | Yes | Yes | Yes | Yes |
 
-Lund's placeholder `lundodle.example` domain, empty canonical sources, disabled handmade feature, missing Wrangler config, and deliberate content-readiness failure are enforced by `test/lund-city-profile.test.mjs`.
+Lund's production domain, launch schedule, reviewed core, disabled handmade feature, release enrollment, and isolated Wrangler identity are enforced by `test/lund-city-profile.test.mjs`, `test/workflows.test.mjs`, and deployment guards.
 
 ## Profile ID and paths
 

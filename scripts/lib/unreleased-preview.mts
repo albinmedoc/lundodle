@@ -59,13 +59,6 @@ function citySources(root: string, city: string): { directory: string, registry:
   return { directory: `${parent}/${city}`, registry: `${parent}/released.json` };
 }
 
-function citySelection(city: string): void {
-  citySyntax(city);
-  const { registry } = citySources(CONTROLLER_ROOT, city);
-  const released = JSON.parse(readFileSync(resolve(CONTROLLER_ROOT, registry), 'utf8'));
-  if (released.includes(city)) throw new Error(`city is already released: ${city}`);
-}
-
 function overlapsController(path: string): boolean {
   return path === CONTROLLER_ROOT || path.startsWith(`${CONTROLLER_ROOT}${sep}`) || CONTROLLER_ROOT.startsWith(`${path}${sep}`);
 }
@@ -132,6 +125,12 @@ function revision(operation = 'head'): string {
   return value;
 }
 
+function validatedRevision(operation: string, retained: string): string {
+  const resolved = git(operation, ['rev-parse', '--verify', `${retained}^{commit}`]).toString().trim();
+  if (!/^[0-9a-f]{40}$/.test(resolved) || resolved !== retained) throw new Error('preview marker controller revision is invalid');
+  return resolved;
+}
+
 function retainedTree(retained: string, city: string): TreeEntry[] {
   return git('tree', ['ls-tree', '-rz', '--full-tree', retained]).toString().split('\0').filter(Boolean).map((entry) => {
     const match = /^(\d+) (\w+) ([0-9a-f]+)\t(.+)$/.exec(entry);
@@ -140,15 +139,21 @@ function retainedTree(retained: string, city: string): TreeEntry[] {
   }).filter((entry) => included(entry.path, city));
 }
 
-function retainRevision(city: string): { retained: string, tree: TreeEntry[] } {
-  const retained = revision();
-  const tree = retainedTree(retained, city);
+function assertUnreleasedRevision(city: string, tree: TreeEntry[]): void {
   const { directory, registry } = citySources(CONTROLLER_ROOT, city);
   if (!tree.some((entry) => entry.path === `${directory}/city.json`)) throw new Error(`unknown city: ${city}`);
   const releasedEntry = tree.find((entry) => entry.path === registry);
   if (!releasedEntry) throw new Error('retained revision has no city release registry');
-  const released = JSON.parse(git('blob', ['cat-file', 'blob', releasedEntry.oid]).toString());
+  let released: unknown;
+  try { released = JSON.parse(git('blob', ['cat-file', 'blob', releasedEntry.oid]).toString()); } catch { throw new Error('retained revision has an invalid city release registry'); }
+  if (!Array.isArray(released) || released.some((id) => typeof id !== 'string')) throw new Error('retained revision has an invalid city release registry');
   if (released.includes(city)) throw new Error(`city is already released: ${city}`);
+}
+
+function retainRevision(city: string): { retained: string, tree: TreeEntry[] } {
+  const retained = revision();
+  const tree = retainedTree(retained, city);
+  assertUnreleasedRevision(city, tree);
   const dirty = git('dirty', ['diff', '--name-only', '-z', retained, '--']).toString().split('\0').filter((file) => file && included(file, city));
   if (dirty.length) throw new Error(`included controller files are dirty: ${dirty.join(', ')}`);
   for (const entry of tree) if (entry.type !== 'blob' || !['100644', '100755'].includes(entry.mode)) throw new Error(`unsupported retained tree entry: ${entry.path}`);
@@ -490,6 +495,8 @@ function readMarker(workspace: string, city: string): void {
   if (marker.workspace !== workspace) throw new Error('preview marker workspace does not match');
   if (!/^[0-9a-f]{40}$/.test(marker.controllerRevision)) throw new Error('preview marker controller revision is invalid');
   if (marker.mode !== 'unreleased-local-preview') throw new Error('preview marker mode is invalid');
+  const retained = validatedRevision('marker-revision', marker.controllerRevision);
+  assertUnreleasedRevision(city, retainedTree(retained, city));
 }
 
 async function servePreview(city: string, workspace: string, port: string | undefined): Promise<void> {
@@ -548,7 +555,7 @@ export async function previewUnreleased(argv: string[]): Promise<void> {
     citySyntax(city);
     await buildPreview(city, safeNonexistentWorkspace(workspaceValue));
   } else {
-    citySelection(city);
+    citySyntax(city);
     await servePreview(city, safeExistingWorkspace(workspaceValue), options.get('--port'));
   }
 }

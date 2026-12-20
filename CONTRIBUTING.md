@@ -1,7 +1,8 @@
 # Working on Lundodle
 
-Lundodle is a shared multi-city engine; Malmö is the only currently released
-product. This file keeps the common Malmö operations close at hand. The
+Lundodle is a shared multi-city engine with released Malmö and Lund products.
+This file keeps common operations close at hand and uses Malmö where a concrete
+legacy-compatible example is needed. The
 [current architecture and contributor documentation](docs/README.md) contains
 the detailed system, content, city-onboarding, CI, and deployment guides.
 Files under `plans/` are historical design records and may describe superseded
@@ -210,10 +211,13 @@ day, so it never posts a result or counts as a player. `TEST_CITY`, `SITE`,
 
 ## Hosting
 
-The site and its API run as one Cloudflare Worker (`cities/<city>/wrangler.jsonc`): the
-built site as static assets, `src/worker/` for `/api/`, a D1 database for the
-results, and an R2 bucket at data.malmodle.albinmedoc.se for the day's numbers the end
-screen polls. Setting up the bucket is in `plans/live.md`.
+Each released site and its API run as one city-owned Cloudflare Worker
+(`cities/<city>/wrangler.jsonc`): the built site as static assets,
+`src/worker/` for `/api/`, a D1 database for results, and a city-owned R2 bucket
+for the day's numbers the end screen polls. Malmö uses
+`data.malmodle.albinmedoc.se`; Lund uses `data.lundodle.albinmedoc.se`.
+`plans/live.md` is historical Malmö setup rationale, not current multi-city
+provisioning guidance.
 
 A release is started by hand with an explicit released city: the Deploy workflow
 (`.github/workflows/deploy.yml`), run on `main`, validates, builds and tests the site
@@ -251,3 +255,8 @@ and give the `production-malmo` GitHub Environment the secrets
 `CLOUDFLARE_ACCOUNT_ID`. The `malmodle.albinmedoc.se` route and
 `data.malmodle.albinmedoc.se` R2 custom domain must belong to that same
 Cloudflare account.
+
+Lund is separately isolated as Worker, D1 database, and R2 bucket `lundodle`,
+route `lundodle.albinmedoc.se`, live-data domain
+`data.lundodle.albinmedoc.se`, and GitHub Environment `production-lund`. Never
+reuse Malmö's Worker, D1 UUID, R2 bucket, route, or environment for Lund.

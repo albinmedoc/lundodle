@@ -4,12 +4,18 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, r
 import { spawn, spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { launchDateReached, stockholmCalendarDate } from '../scripts/lib/deploy-date.mts';
 
 const script = resolve('scripts/deploy-config.mjs');
 const malmo = JSON.parse(readFileSync('cities/malmo/city.json', 'utf8'));
 
-function profile(id, domain) {
-  return { ...malmo, id, productName: `${id}dle`, cityName: id, domain, storageNamespace: id, seedNamespace: id };
+function dates(launch = '2000-01-15') {
+  const shift = (offset) => new Date(Date.parse(`${launch}T00:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
+  return { epoch: shift(-14), launch, spaced: shift(11) };
+}
+
+function profile(id, domain, launch = '2000-01-15') {
+  return { ...malmo, id, productName: `${id}dle`, cityName: id, domain, storageNamespace: id, seedNamespace: id, dates: dates(launch) };
 }
 
 function config(id, domain, databaseId = `${id}-database`, bucket = `${id}-bucket`) {
@@ -99,6 +105,13 @@ function update(root, city, change) {
   writeFileSync(path, JSON.stringify(value));
 }
 
+function updateProfile(root, city, change) {
+  const path = join(root, `cities/${city}/city.json`);
+  const value = JSON.parse(readFileSync(path, 'utf8'));
+  change(value);
+  writeFileSync(path, JSON.stringify(value));
+}
+
 function rejected(change, pattern) {
   const root = fixture();
   try {
@@ -128,6 +141,38 @@ test('deployment selection requires an explicit released city and emits only saf
       environment: 'production-beta',
     });
     assert.doesNotMatch(result.stdout, /database|bucket|alpha|malmo|73570ba5/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('Stockholm calendar dates change at local midnight across winter and DST transitions', () => {
+  for (const [instant, expected] of [
+    ['2026-01-14T22:59:59.999Z', '2026-01-14'],
+    ['2026-01-14T23:00:00.000Z', '2026-01-15'],
+    ['2026-03-28T22:59:59.999Z', '2026-03-28'],
+    ['2026-03-28T23:00:00.000Z', '2026-03-29'],
+    ['2026-10-24T21:59:59.999Z', '2026-10-24'],
+    ['2026-10-24T22:00:00.000Z', '2026-10-25'],
+  ]) assert.equal(stockholmCalendarDate(new Date(instant)), expected, instant);
+});
+
+test('Stockholm launch comparison rejects before launch and accepts equality and later dates', () => {
+  const launch = '2026-03-29';
+  assert.equal(launchDateReached(launch, new Date('2026-03-28T22:59:59.999Z')), false);
+  assert.equal(launchDateReached(launch, new Date('2026-03-28T23:00:00.000Z')), true);
+  assert.equal(launchDateReached(launch, new Date('2026-03-29T22:00:00.000Z')), true);
+});
+
+test('released cities cannot be planned before their Europe/Stockholm launch date', () => {
+  const root = fixture();
+  try {
+    updateProfile(root, 'beta', (value) => { value.dates = dates('9999-01-15'); });
+    const future = run(root);
+    assert.notEqual(future.status, 0, future.stdout);
+    assert.match(future.stderr, /launch date.*Europe\/Stockholm|before.*launch/i);
+
+    updateProfile(root, 'beta', (value) => { value.dates = dates('2000-01-15'); });
+    const past = run(root);
+    assert.equal(past.status, 0, past.stderr);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

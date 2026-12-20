@@ -78,8 +78,8 @@ function runBodies(text) {
 }
 
 function matrixEntries(text) {
-  return [...text.matchAll(/- city: ([a-z0-9-]+)\s*\n\s*site: (https:\/\/\S+)/g)]
-    .map(([, city, site]) => ({ city, site }));
+  return [...text.matchAll(/- city: ([a-z0-9-]+)\s*\n\s*site: (https:\/\/\S+)\s*\n\s*product: (\S+)/g)]
+    .map(([, city, site, product]) => ({ city, site, product }));
 }
 
 function assertDiscovery(text) {
@@ -478,15 +478,23 @@ test('Candidate isolates map and build work inside each reusable city invocation
 
 test('Watch uses env-safe selected-city commands', () => {
   const text = workflow('watch');
+  const expected = [
+    { city: 'malmo', site: 'https://malmodle.albinmedoc.se', product: 'Malmödle' },
+    { city: 'lund', site: 'https://lundodle.albinmedoc.se', product: 'Lundodle' },
+  ];
   for (const name of ['live', 'released', 'ahead']) {
     const section = job(text, name);
     const entries = matrixEntries(section);
     assert.deepEqual(entries.map(({ city }) => city).sort(), [...releasedCities].sort(), `${name} matrix must match released cities`);
-    assert.deepEqual(entries, [{ city: 'malmo', site: 'https://malmodle.albinmedoc.se' }]);
+    assert.deepEqual(entries, expected);
     for (const { site } of entries) assert.match(site, /^https:\/\//);
   }
+  const live = job(text, 'live');
   const released = job(text, 'released');
   const ahead = job(text, 'ahead');
+  assert.match(live, /PRODUCT: \$\{\{ matrix\.product \}\}/);
+  assert.match(live, /grep -Fq -- "\$PRODUCT"/);
+  assert.doesNotMatch(live, /grep[^\n]*Malmödle/);
   assert.match(released, /CITY: \$\{\{ matrix\.city \}\}/);
   assert.match(ahead, /CITY: \$\{\{ matrix\.city \}\}/);
   assertCityCommand(released, 'prepare.mjs');
@@ -508,15 +516,24 @@ test('every reusable map-data caller passes a city across yml and yaml', () => {
   }
 });
 
-test('production Wrangler config moved into the Malmö profile with repository-relative targets', () => {
+test('production Wrangler configs are city-owned, exact and cross-city isolated', () => {
   assert.equal(existsSync('wrangler.jsonc'), false);
-  const config = JSON.parse(read('cities/malmo/wrangler.jsonc'));
-  assert.equal(config.main, '../../src/worker/index.mts');
-  assert.equal(config.assets.directory, '../../build/malmo/site');
-  assert.equal(config.d1_databases[0].migrations_dir, '../../src/worker/migrations');
-  assert.equal(config.d1_databases[0].database_id, '82621953-5e8d-4b41-8059-e2b5995bf61c');
-  assert.equal(config.vars.LIVE_URL, 'https://data.malmodle.albinmedoc.se');
-  assert.deepEqual(config.routes, [{ pattern: 'malmodle.albinmedoc.se', custom_domain: true }]);
+  const expected = {
+    malmo: { name: 'malmodle', databaseName: 'malmodle', databaseId: '82621953-5e8d-4b41-8059-e2b5995bf61c', bucket: 'malmodle', domain: 'malmodle.albinmedoc.se', live: 'https://data.malmodle.albinmedoc.se' },
+    lund: { name: 'lundodle', databaseName: 'lundodle', databaseId: 'e0c04094-86d2-4725-a6cf-94a444db1e7e', bucket: 'lundodle', domain: 'lundodle.albinmedoc.se', live: 'https://data.lundodle.albinmedoc.se' },
+  };
+  const identities = [];
+  for (const [city, wanted] of Object.entries(expected)) {
+    const config = JSON.parse(read(`cities/${city}/wrangler.jsonc`));
+    assert.equal(config.name, wanted.name); assert.equal(config.main, '../../src/worker/index.mts'); assert.equal(config.compatibility_date, '2026-09-01');
+    assert.deepEqual(config.assets, { directory: `../../build/${city}/site`, binding: 'ASSETS', run_worker_first: ['/api/*'] });
+    assert.deepEqual(config.d1_databases, [{ binding: 'DB', database_name: wanted.databaseName, database_id: wanted.databaseId, migrations_dir: '../../src/worker/migrations' }]);
+    assert.deepEqual(config.r2_buckets, [{ binding: 'LIVE', bucket_name: wanted.bucket }]); assert.deepEqual(config.vars, { LIVE_URL: wanted.live });
+    assert.deepEqual(config.observability, { enabled: true }); assert.deepEqual(config.triggers, { crons: ['* * * * *'] });
+    assert.deepEqual(config.routes, [{ pattern: wanted.domain, custom_domain: true }]);
+    identities.push([config.name, config.d1_databases[0].database_id, config.r2_buckets[0].bucket_name, config.routes[0].pattern]);
+  }
+  for (let field = 0; field < identities[0].length; field += 1) assert.equal(new Set(identities.map((identity) => identity[field])).size, identities.length);
 });
 
 test('Deploy requires validated city selection and isolates every mutable target', () => {

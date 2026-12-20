@@ -27,7 +27,7 @@ npm run quiz -- --city <id>
 
 `npm install` and `npm ci` do not run the expensive preparation pipeline automatically. `scripts/npm-prepare.mjs` invokes it only for an explicit `npm run prepare` (`package.json`, `scripts/npm-prepare.mjs`).
 
-An unreleased empty shell such as Lund intentionally fails `prepare.mjs` and `build.mjs` before child commands, downloads, caches, or generated output because `learn/core.json` has no content (`scripts/lib/city.mts`, `test/lund-city-profile.test.mjs`).
+An unreleased empty shell intentionally fails `prepare.mjs` and `build.mjs` before child commands, downloads, caches, or generated output because `learn/core.json` has no content (`scripts/lib/city.mts`, `test/lund-city-profile.test.mjs`). Lund has passed this gate and is a released production profile.
 
 ## Unreleased city preview
 

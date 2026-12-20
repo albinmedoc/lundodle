@@ -9,13 +9,13 @@ const identity = {
   id: 'lund',
   productName: 'Lundodle',
   cityName: 'Lund',
-  domain: 'lundodle.example',
+  domain: 'lundodle.albinmedoc.se',
   repository: 'albinmedoc/lundodle',
   storageNamespace: 'lundodle',
   locale: 'sv-SE',
   seedNamespace: 'lund',
   ogImageAlt: 'Stiliserat vitt torn mot mörkröd bakgrund',
-  dates: { epoch: '2027-01-01', launch: '2027-01-15', spaced: '2027-01-26' },
+  dates: { epoch: '2026-12-07', launch: '2026-12-21', spaced: '2027-01-01' },
   map: { minZoom: 6, maxZoom: 16, builderCenter: [13.2, 55.71] },
   features: { handmadeDays: false },
 };
@@ -218,7 +218,7 @@ function filesBelow(path) {
   });
 }
 
-test('Lund has exactly the reviewed initial core while all other city-shell content stays isolated', () => {
+test('Lund has exactly the reviewed production core and isolated deployment identity', () => {
   const context = cityContext('lund');
   assert.deepEqual(context.config, identity);
   const cityBbox = JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8'));
@@ -227,8 +227,8 @@ test('Lund has exactly the reviewed initial core while all other city-shell cont
     description: 'Fastställd cityyta för Lund med marginal runt nuvarande innehåll; används för kartklippning och innehållsvalidering.',
     bbox: { west: 13.15, south: 55.675, east: 13.265, north: 55.745 },
   });
-  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
-  assert.equal(existsSync(context.cityPath('wrangler.jsonc')), false);
+  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo', 'lund']);
+  assert.equal(existsSync(context.cityPath('wrangler.jsonc')), true);
   assert.equal(lstatSync(context.cityPath('learn')).isDirectory(), true);
   assert.equal(lstatSync(context.cityPath('places')).isDirectory(), true);
   const lundBrand = JSON.parse(readFileSync(context.cityPath('assets/brand.json'), 'utf8'));
@@ -359,7 +359,7 @@ test('every core Lund landmark has a durable city-owned provenance review record
   }
 });
 
-test('the real Lund initial core passes the generic core-content preflight while remaining unreleased', () => {
+test('the real Lund initial core passes the generic core-content preflight as a released city', () => {
   const context = cityContext('lund');
   assert.doesNotThrow(() => assertCityCoreContent(context));
   const core = JSON.parse(readFileSync(context.cityPath('learn/core.json'), 'utf8'));
@@ -368,7 +368,7 @@ test('the real Lund initial core passes the generic core-content preflight while
   assert.deepEqual(core.core.bridges, []);
   assert.equal(core.core.landmarks.length, 49);
   assert.equal('since' in core, false);
-  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
+  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo', 'lund']);
 });
 
 test('the core content preflight is generic and reports malformed collections clearly', () => {

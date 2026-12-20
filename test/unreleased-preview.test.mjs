@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url))), CLI = join(ROOT, "scripts/preview-unreleased.mjs"), REVISION = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(), GIT_COMMON = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim(), ATTESTATIONS = join(GIT_COMMON, "lundodle-content-review-attestations"), attestationFile = (workspace, city = "lund", revision = REVISION) => join(ATTESTATIONS, `${createHash("sha256").update(`${resolve(workspace)}\0${city}\0${revision}`).digest("hex")}.json`); afterEach(() => { if (existsSync(ATTESTATIONS)) for (const name of readdirSync(ATTESTATIONS)) { const file = join(ATTESTATIONS, name); try { const value = JSON.parse(readFileSync(file, "utf8")); if (typeof value.workspace === "string" && value.workspace.startsWith(tmpdir())) rmSync(file, { force: !0 }); } catch {} } });
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url))), CLI = join(ROOT, "scripts/preview-unreleased.mjs"), REVISION = "53d9c987a71fa33405ffee94a150c6b5618b08b5", CURRENT_REVISION = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(), GIT_COMMON = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim(), ATTESTATIONS = join(GIT_COMMON, "lundodle-content-review-attestations"), attestationFile = (workspace, city = "lund", revision = REVISION) => join(ATTESTATIONS, `${createHash("sha256").update(`${resolve(workspace)}\0${city}\0${revision}`).digest("hex")}.json`); afterEach(() => { if (existsSync(ATTESTATIONS)) for (const name of readdirSync(ATTESTATIONS)) { const file = join(ATTESTATIONS, name); try { const value = JSON.parse(readFileSync(file, "utf8")); if (typeof value.workspace === "string" && value.workspace.startsWith(tmpdir())) rmSync(file, { force: !0 }); } catch {} } });
 function projection(file, city = "lund") {
   return ["package.json", "package-lock.json", "tsconfig.json", "cities/released.json"].includes(file) || ["src/", "scripts/", "dev/", `cities/${city}/`].some((prefix) => file.startsWith(prefix)) && !/^cities\/[^/]+\/wrangler(?:\.|\/)/.test(file);
 }
@@ -81,7 +81,9 @@ if (behavior.gold) {
   const cache = join(spec.cwd, '.cache', spec.city);
   const build = join(spec.cwd, 'build', spec.city);
   const copy = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true }); };
-  if (spec.stage === 'fetch-app-assets') {
+  if (spec.stage === 'install') {
+    for (const path of ['city.json', 'learn/core.json', 'learn/pending.json', 'learn/streets.json']) copy(join(gold, 'cities', spec.city, path), join(spec.cwd, 'cities', spec.city, path));
+  } else if (spec.stage === 'fetch-app-assets') {
     for (const name of ['vendor', 'glyphs', 'sprite']) copy(join(gold, 'src/app', name), join(spec.cwd, 'src/app', name));
   } else if (spec.stage === 'build-basemap') copy(join(gold, '.cache', spec.city, 'map.pmtiles'), join(cache, 'map.pmtiles'));
   else if (spec.stage === 'build-districts') copy(join(gold, 'build', spec.city, 'data/districts.geojson'), join(build, 'data/districts.geojson'));
@@ -97,7 +99,7 @@ if (behavior.gold) {
   const cache = join(spec.cwd, '.cache', spec.city);
   const build = join(spec.cwd, 'build', spec.city);
   const copy = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true }); };
-  if (spec.stage === 'install') { const city = join(spec.cwd, 'cities', spec.city), coreFile = join(city, 'learn/core.json'), pendingFile = join(city, 'learn/pending.json'), streetsFile = join(city, 'learn/streets.json'), core = JSON.parse(readFileSync(coreFile)), pending = JSON.parse(readFileSync(pendingFile)), streets = JSON.parse(readFileSync(streetsFile)); core.core.streets = []; pending.streets = []; streets.streets = []; writeFileSync(coreFile, JSON.stringify(core)); writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(streetsFile, JSON.stringify(streets)); }
+  if (spec.stage === 'install') { const city = join(spec.cwd, 'cities', spec.city), cityFile = join(city, 'city.json'), coreFile = join(city, 'learn/core.json'), pendingFile = join(city, 'learn/pending.json'), streetsFile = join(city, 'learn/streets.json'), profile = JSON.parse(readFileSync(cityFile)), core = JSON.parse(readFileSync(coreFile)), pending = JSON.parse(readFileSync(pendingFile)), streets = JSON.parse(readFileSync(streetsFile)); profile.dates = { epoch: '2027-01-01', launch: '2027-01-15', spaced: '2027-01-26' }; core.core.streets = []; pending.streets = []; streets.streets = []; writeFileSync(cityFile, JSON.stringify(profile)); writeFileSync(coreFile, JSON.stringify(core)); writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(streetsFile, JSON.stringify(streets)); }
   else if (spec.stage === 'fetch-app-assets') copy(join(fixture, 'generated/app'), join(spec.cwd, 'src/app'));
   else if (spec.stage === 'build-basemap') copy(join(fixture, 'generated/cache/map.pmtiles'), join(cache, 'map.pmtiles'));
   else if (spec.stage === 'build-districts') { const districts = JSON.parse(readFileSync(join(fixture, 'generated/data/districts.geojson'))), core = JSON.parse(readFileSync(join(spec.cwd, 'cities', spec.city, 'learn/core.json'))), names = new Set(districts.features.map(({ properties }) => properties.name)), template = districts.features[0]; for (const name of core.core.areas) if (!names.has(name)) districts.features.push({ ...template, properties: { ...template.properties, name } }); const target = join(build, 'data/districts.geojson'); mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, JSON.stringify(districts)); }
@@ -138,9 +140,8 @@ import { spawnSync } from 'node:child_process';
 const spec = JSON.parse(process.argv[2]);
 const behavior = JSON.parse(process.env.PREVIEW_TEST_BEHAVIOR || '{}');
 appendFileSync(process.env.PREVIEW_GIT_RECORD, JSON.stringify({ operation: spec.operation }) + '\\n');
-if (spec.operation === 'dirty') {
-  if (behavior.dirtyPath) process.stdout.write(behavior.dirtyPath + '\\0');
-} else if (spec.operation === 'head-recheck' && behavior.headRecheck) process.stdout.write(behavior.headRecheck + '\\n');
+if (spec.operation === 'dirty') { if (behavior.dirtyPath) process.stdout.write(behavior.dirtyPath + '\\0'); }
+else if (spec.operation === 'head' || spec.operation === 'head-recheck') process.stdout.write(((spec.operation === 'head-recheck' ? behavior.headRecheck : undefined) || behavior.headRevision || process.env.PREVIEW_TEST_REVISION) + '\\n');
 else {
   const result = spawnSync('git', spec.args, { cwd: spec.cwd, encoding: null });
   if (result.stdout) process.stdout.write(result.stdout);
@@ -154,7 +155,8 @@ else {
       PREVIEW_TEST_RECORD: record,
       PREVIEW_GIT_RECORD: join(temp, "git-record.jsonl"),
       PREVIEW_TEST_BEHAVIOR: JSON.stringify(behavior),
-      PREVIEW_FIXTURE_ROOT: join(ROOT, "test/fixtures/city")
+      PREVIEW_FIXTURE_ROOT: join(ROOT, "test/fixtures/city"),
+      PREVIEW_TEST_REVISION: REVISION
     },
     records: () => existsSync(record) ? readFileSync(record, "utf8").trim().split(`
 `).filter(Boolean).map(JSON.parse) : []
@@ -203,7 +205,7 @@ const waitOutput = (child, text) => new Promise((resolveWait, reject) => {
   server.once("error", reject), server.listen(port, "127.0.0.1", () => server.close(resolveBind));
 });
 async function serveCycle(workspace, signal, check) {
-  const port = await freePort(), child = spawn(process.execPath, [CLI, "serve", "--city", "lund", "--workspace", workspace, "--port", String(port)], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+  const port = await freePort(), child = spawn(process.execPath, [CLI, "serve", "--city", "lund", "--workspace", workspace, "--port", String(port)], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], env: process.env });
   await waitOutput(child, `serving on http://127.0.0.1:${port}`), await check(port);
   const exited = childExit(child);
   child.kill(signal), child.kill(signal), assert.deepEqual(await exited, { code: null, signal }), await rebind(port);
@@ -238,6 +240,7 @@ test("build rejects malformed selections and unsafe workspaces before creation o
       [["build", "--city", "lund", "--workspace", "relative-preview"], /--workspace must be absolute/]
     ];
     for (const [args, pattern] of cases) failure(args, pattern, workspace);
+    const releasedWorkspace = join(temp, "released-lund"), released = run(["build", "--city", "lund", "--workspace", releasedWorkspace], { NODE_TEST_CONTEXT: "1", LUNDODLE_PREVIEW_TEST_RELEASED_CITY: "lund" }); assert.notEqual(released.status, 0), assert.match(released.stderr, /city is already released: lund/), assert.equal(existsSync(releasedWorkspace), !1);
     mkdirSync(workspace), failure(["build", "--city", "lund", "--workspace", workspace], /--workspace must not exist/, join(temp, "other")), rmSync(workspace, { recursive: !0 });
     for (const unsafe of [ROOT, dirname(ROOT), join(ROOT, "preview")])
       failure(["build", "--city", "lund", "--workspace", unsafe], /controller repository/, null);
@@ -464,13 +467,11 @@ ${served.stderr}`);
     writeFileSync(markerFile, JSON.stringify({ ...marker, city: "malmo" }));
     const mismatched = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv);
     assert.notEqual(mismatched.status, 0), assert.match(mismatched.stderr, /marker.*city/i), assert.equal(captured.records().length, count), writeFileSync(markerFile, JSON.stringify(marker));
-    const markerBackup = join(workspace, "marker-backup.json");
-    writeFileSync(markerBackup, JSON.stringify(marker)), rmSync(markerFile), symlinkSync(markerBackup, markerFile);
-    const aliased = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv);
-    assert.notEqual(aliased.status, 0), assert.match(aliased.stderr, /marker.*symlink/i), assert.equal(captured.records().length, count), rmSync(markerFile), writeFileSync(markerFile, JSON.stringify(marker)), writeFileSync(markerFile, JSON.stringify({ ...marker, controllerRevision: "a".repeat(40) }));
-    const retained = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv);
-    assert.equal(retained.status, 0, `${retained.stdout}
-${retained.stderr}`);
+    const markerBackup = join(workspace, "marker-backup.json"); writeFileSync(markerBackup, JSON.stringify(marker)), rmSync(markerFile), symlinkSync(markerBackup, markerFile);
+    const aliased = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv); assert.notEqual(aliased.status, 0), assert.match(aliased.stderr, /marker.*symlink/i), assert.equal(captured.records().length, count), rmSync(markerFile), writeFileSync(markerFile, JSON.stringify({ ...marker, controllerRevision: CURRENT_REVISION }));
+    const released = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv);
+    assert.notEqual(released.status, 0), assert.match(released.stderr, /city is already released: lund/), writeFileSync(markerFile, JSON.stringify({ ...marker, controllerRevision: "a".repeat(40) }));
+    const unresolved = run(["serve", "--city", "lund", "--workspace", workspace], serveEnv); assert.notEqual(unresolved.status, 0), assert.match(unresolved.stderr, /git marker-revision failed|preview marker controller revision/i);
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
   }

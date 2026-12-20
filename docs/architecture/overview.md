@@ -26,9 +26,9 @@ flowchart LR
     CI --> API
 ```
 
-The deployed Worker routes `/api/*` to `src/worker/index.mts` and sends other requests to the static `ASSETS` binding configured by `cities/<city>/wrangler.jsonc`. Malmö is currently the only released and deployable city (`cities/released.json`, `cities/malmo/wrangler.jsonc`). Lund is an unreleased empty shell with no Wrangler configuration (`cities/lund/`, `test/lund-city-profile.test.mjs`).
+The deployed Worker routes `/api/*` to `src/worker/index.mts` and sends other requests to the static `ASSETS` binding configured by `cities/<city>/wrangler.jsonc`. Malmö and Lund are released and independently deployable (`cities/released.json`, `cities/malmo/wrangler.jsonc`, `cities/lund/wrangler.jsonc`).
 
-Malmö production is owned by this repository at `albinmedoc/lundodle`: the game and API use `malmodle.albinmedoc.se`, public R2 aggregates use `data.malmodle.albinmedoc.se`, and deployment credentials are scoped to the `production-malmo` GitHub Environment. Cloudflare is the sole production target.
+Both productions are owned by this repository at `albinmedoc/lundodle`. Malmö uses `malmodle.albinmedoc.se`, `data.malmodle.albinmedoc.se`, and `production-malmo`; Lund uses `lundodle.albinmedoc.se`, `data.lundodle.albinmedoc.se`, and `production-lund`. Each city has unique Worker, D1, R2, route, and environment identities. Cloudflare is the sole production target.
 
 ## Ownership boundaries
 
@@ -105,7 +105,7 @@ Historical parity is separately protected by `cities/<city>/learn/played.json`, 
 
 - The browser loads the static application, generated quiz, style, and `/map.pmtiles`; generates the daily set locally; stores local progress and player identity under city-derived keys; and posts completed results (`src/app/app.ts`, `src/app/storage.mts`, `src/app/sent.mts`).
 - The Worker serves API writes before static assets, independently regenerates the expected set, validates submissions, hashes the client player secret, and writes result state to D1 (`src/worker/index.mts`, `src/worker/results.mts`, `src/worker/sets.mts`).
-- D1 is the authoritative mutable store for individual results, per-day aggregates, and handmade submissions. Migrations live in `src/worker/migrations/`; the binding is `DB` (`src/types/worker.ts`, `cities/malmo/wrangler.jsonc`).
+- D1 is the authoritative mutable store for individual results, per-day aggregates, and handmade submissions. Migrations live in `src/worker/migrations/`; the binding is `DB` (`src/types/worker.ts`, `cities/malmo/wrangler.jsonc`, `cities/lund/wrangler.jsonc`).
 - R2 is the public read path for periodically published aggregate JSON, not the result-write API. `src/worker/live.mts` writes per-day, per-set JSON objects through binding `LIVE`, and the browser polls the returned `LIVE_URL` after its `/api/result` response (`src/app/sent.mts`).
 
 Thus `/api/` requests are validated writes or submission operations handled by the Worker, while `/live/` or the configured live-data host serves cacheable aggregate snapshots from R2. They are different trust and consistency boundaries.
