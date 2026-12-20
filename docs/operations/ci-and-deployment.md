@@ -120,13 +120,7 @@ flowchart TD
     D1 --> Guard2["Revalidate config and artifact"]
     Guard2 --> Worker["Wrangler deploy selected config"]
 
-    PublishGate --> IsMalmo{City is malmo?}
-    IsMalmo -->|Yes| Pages["Deploy repository-global GitHub Pages"]
-    IsMalmo -->|No| SkipPages["Skip Pages compatibility path"]
-
     Worker --> LiveGate["Selected-city live gate"]
-    Pages --> LiveGate
-    SkipPages --> LiveGate
     LiveGate --> Live["Download same artifact and run live tests\nzero skips"]
 ```
 
@@ -179,6 +173,8 @@ Do not put credential values in documentation, profiles, Wrangler files, workflo
 
 The workflow runs `scripts/deploy-config.mjs --require-build` immediately before remote D1 migrations and again immediately before `wrangler deploy`. This revalidates mutable config/artifact boundaries rather than trusting an earlier selection result.
 
+For Malmö, the selected production plan is `malmodle.albinmedoc.se`, `data.malmodle.albinmedoc.se`, repository `albinmedoc/lundodle`, and GitHub Environment `production-malmo`. Its Worker, D1 database name, and R2 bucket remain `malmodle`; the D1 database ID is the city-owned value in `cities/malmo/wrangler.jsonc`.
+
 ### D1 and R2 roles
 
 - D1 binding `DB` stores result rows, per-day aggregate state, and handmade submissions; migrations come from `src/worker/migrations/` (`src/worker/results.mts`, `src/worker/handmade.mts`).
@@ -186,11 +182,9 @@ The workflow runs `scripts/deploy-config.mjs --require-build` immediately before
 - `LIVE_URL` tells the Worker what public poll URL to return after `/api/result`.
 - Static site files are served through binding `ASSETS`; `/api/*` runs Worker code first (`src/worker/index.mts`, city Wrangler config).
 
-### GitHub Pages is Malmö-only
+### Cloudflare-only publication
 
-GitHub Pages is repository-global and cannot provide natural per-city resource isolation. The current workflow uploads and deploys a Pages artifact only when the selected city is `malmo`. For every other city the Pages job is intentionally skipped, and the live gate accepts either successful Pages or that intentional skip (`.github/workflows/deploy.yml`).
-
-Treat Pages as a legacy Malmö compatibility publication, not part of generic city onboarding.
+Cloudflare is the sole production target. Deploy publishes the selected city through its city-owned Wrangler configuration; there is no GitHub Pages upload or deployment path. The live gate depends on the successful Cloudflare job and downloads the same selected-city build artifact used for deployment (`.github/workflows/deploy.yml`).
 
 ### Live verification
 
@@ -220,7 +214,6 @@ The following current values are intentional legacy Malmö identities, not gener
 - Worker and D1 name `malmodle`;
 - R2 bucket `malmodle`;
 - production and live-data domains;
-- GitHub Pages publication;
 - Malmö-only external editorial collectors;
 - remote handmade D1 command.
 

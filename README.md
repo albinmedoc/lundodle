@@ -1,15 +1,14 @@
 # Malmödle
 
-[Malmödle](https://malmodle.se) is the released Malmö edition of Lundodle, a
+[Malmödle](https://malmodle.albinmedoc.se) is the released Malmö edition of Lundodle, a
 shared multi-city map-quiz engine. Malmö is the only currently released city;
 other city profiles can use the same browser game, day builder, Worker, build
 pipeline, and contributor workflows without forking the application.
 
 The public game asks ten map questions a day, with the same set for everyone.
 It uses a city-specific vector map, works offline, and sends completed scores to
-a small Cloudflare Worker for the end-of-round comparison. The legacy
-[malmoe.damk.eu](https://malmoe.damk.eu) site serves the same Malmö game without
-the live statistics.
+a Cloudflare Worker for the end-of-round comparison. Cloudflare is the sole
+production target.
 
 ## What is stored
 

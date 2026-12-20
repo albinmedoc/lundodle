@@ -482,6 +482,7 @@ test('Watch uses env-safe selected-city commands', () => {
     const section = job(text, name);
     const entries = matrixEntries(section);
     assert.deepEqual(entries.map(({ city }) => city).sort(), [...releasedCities].sort(), `${name} matrix must match released cities`);
+    assert.deepEqual(entries, [{ city: 'malmo', site: 'https://malmodle.albinmedoc.se' }]);
     for (const { site } of entries) assert.match(site, /^https:\/\//);
   }
   const released = job(text, 'released');
@@ -513,9 +514,13 @@ test('production Wrangler config moved into the Malmö profile with repository-r
   assert.equal(config.main, '../../src/worker/index.mts');
   assert.equal(config.assets.directory, '../../build/malmo/site');
   assert.equal(config.d1_databases[0].migrations_dir, '../../src/worker/migrations');
+  assert.equal(config.d1_databases[0].database_id, '82621953-5e8d-4b41-8059-e2b5995bf61c');
+  assert.equal(config.vars.LIVE_URL, 'https://data.malmodle.albinmedoc.se');
+  assert.deepEqual(config.routes, [{ pattern: 'malmodle.albinmedoc.se', custom_domain: true }]);
 });
 
 test('Deploy requires validated city selection and isolates every mutable target', () => {
+  assert.equal(existsSync('docs/CNAME'), false);
   const text = workflow('deploy');
   assert.match(text, /workflow_dispatch:\s*\n\s*inputs:\s*\n\s*city:\s*\n(?:\s+.*\n)*?\s*required: true/);
   const beforeJobs = text.slice(0, text.indexOf('\njobs:'));
@@ -555,11 +560,10 @@ test('Deploy requires validated city selection and isolates every mutable target
   assert.match(cloudflare, /wrangler d1 migrations apply DB --remote --config "\$CONFIG"/);
   assert.match(cloudflare, /wrangler deploy --config "\$CONFIG"/);
   assert.match(cloudflare, /name: \$\{\{ needs\.select\.outputs\.artifact \}\}/);
-  const pages = job(text, 'pages');
-  assert.match(pages, /needs: \[select, shared, build\]/);
-  assert.match(pages, /if: needs\.select\.outputs\.city == 'malmo'/);
+  assert.doesNotMatch(text, /configure-pages|upload-pages-artifact|deploy-pages|github-pages|\npages:/);
   const live = job(text, 'live');
-  assert.match(live, /if: always\(\).*needs\.cloudflare\.result == 'success'.*needs\.pages\.result == 'success'.*needs\.pages\.result == 'skipped'/);
+  assert.match(live, /needs: \[select, build, cloudflare\]/);
+  assert.match(live, /if: needs\.cloudflare\.result == 'success'/);
   assert.match(live, /SITE: \$\{\{ needs\.select\.outputs\.site \}\}/);
   assert.match(live, /API_SITE: \$\{\{ needs\.select\.outputs\.site \}\}/);
   assert.match(live, /BUILD: \$\{\{ needs\.select\.outputs\.build \}\}/);

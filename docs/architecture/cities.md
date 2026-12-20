@@ -167,11 +167,11 @@ Add the ID to `cities/released.json` only after:
 
 After enrollment, Check and Candidate include the city in their validated matrices. Deploy accepts it as a selectable city. Watch still requires explicit public URLs; releaseability does not prove deployment (`.github/workflows/check.yml`, `.github/workflows/candidate.yml`, `.github/workflows/watch.yml`).
 
-GitHub Pages remains an explicit Malmö-only compatibility path because Pages is repository-global. Non-Malmö releases use the selected Cloudflare deployment and skip Pages without blocking live verification (`.github/workflows/deploy.yml`).
+Cloudflare is the sole production publication target. Live verification waits for the selected Cloudflare deployment and checks the same selected-city build artifact (`.github/workflows/deploy.yml`).
 
 ## Intentional Malmö legacy identities
 
-The repository preserves exact Malmö behavior for existing users and production resources, including some storage/cache names, product identities, the `malmodle` Worker/D1/R2 names, the current Pages publication, and Malmö-only collectors. These are narrow compatibility exceptions enforced by exact architecture-test allowlists; they are not defaults for a new city (`test/multi-city-conventions.test.mjs`).
+The repository preserves exact Malmö behavior for existing users and production resources, including some storage/cache names, product identities, the `malmodle` Worker/D1/R2 names, and Malmö-only collectors. These are narrow compatibility exceptions enforced by exact architecture-test allowlists; they are not defaults for a new city (`test/multi-city-conventions.test.mjs`).
 
 ## Boundaries enforced by tests
 

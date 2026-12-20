@@ -49,7 +49,7 @@ as a new version, which is how the tests release.
 
 ## The day builder
 
-`/bygg/` is the day builder, also at malmodle.se/bygg. The end screen links to
+`/bygg/` is the day builder, also at malmodle.albinmedoc.se/bygg. The end screen links to
 it on a day a player earns it (`UNLOCK` in `src/app/crowd.mts`). A finished day
 is sent to the Worker, which stores it in the `handmade` table under the same
 player key as that browser's results. The builder stays out of the offline
@@ -212,14 +212,13 @@ day, so it never posts a result or counts as a player. `TEST_CITY`, `SITE`,
 
 The site and its API run as one Cloudflare Worker (`cities/<city>/wrangler.jsonc`): the
 built site as static assets, `src/worker/` for `/api/`, a D1 database for the
-results, and an R2 bucket at data.malmodle.se for the day's numbers the end
+results, and an R2 bucket at data.malmodle.albinmedoc.se for the day's numbers the end
 screen polls. Setting up the bucket is in `plans/live.md`.
 
 A release is started by hand with an explicit released city: the Deploy workflow
 (`.github/workflows/deploy.yml`), run on `main`, validates, builds and tests the site
 once, migrates the database, deploys the Worker, and runs `test/live` against
-its canonical domain. Malmö also publishes the same build to the legacy GitHub
-Pages site at malmoe.damk.eu; other cities never publish there.
+its canonical domain. Cloudflare is the sole production publication target.
 Nothing is released by a push. A failure after the release means fixing
 forward; nothing is rolled back.
 
@@ -230,8 +229,7 @@ kept for 30 days as an artifact named `site-<city>-<sha>`.
 `node scripts/build-site.mjs --city malmo` builds the same folder locally in
 `build/malmo/site`.
 Addresses the site no longer has, `MOVED` in `scripts/lib/site.mts`, get a
-page that sends the visitor to the start page. On GitHub Pages there is no
-API: the post is refused, and the end screen leaves the comparison out.
+page that sends the visitor to the start page.
 
 A player gets a new build the next time they open the site: the page switches
 to it and reloads if nothing has been answered since it loaded, or else once
@@ -249,7 +247,7 @@ npx wrangler d1 create malmodle      # put the id in cities/malmo/wrangler.jsonc
 ```
 
 and give the `production-malmo` GitHub Environment the secrets
-`CLOUDFLARE_API_TOKEN` (Workers, D1, R2 and the malmodle.se zone, edit) and
-`CLOUDFLARE_ACCOUNT_ID`. The domain is
-attached by the deploy, so the malmodle.se zone has to be on the same
+`CLOUDFLARE_API_TOKEN` (Workers, D1, R2 and the `albinmedoc.se` zone, edit) and
+`CLOUDFLARE_ACCOUNT_ID`. The `malmodle.albinmedoc.se` route and
+`data.malmodle.albinmedoc.se` R2 custom domain must belong to that same
 Cloudflare account.

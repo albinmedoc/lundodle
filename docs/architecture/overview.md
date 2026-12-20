@@ -28,6 +28,8 @@ flowchart LR
 
 The deployed Worker routes `/api/*` to `src/worker/index.mts` and sends other requests to the static `ASSETS` binding configured by `cities/<city>/wrangler.jsonc`. Malmö is currently the only released and deployable city (`cities/released.json`, `cities/malmo/wrangler.jsonc`). Lund is an unreleased empty shell with no Wrangler configuration (`cities/lund/`, `test/lund-city-profile.test.mjs`).
 
+Malmö production is owned by this repository at `albinmedoc/lundodle`: the game and API use `malmodle.albinmedoc.se`, public R2 aggregates use `data.malmodle.albinmedoc.se`, and deployment credentials are scoped to the `production-malmo` GitHub Environment. Cloudflare is the sole production target.
+
 ## Ownership boundaries
 
 | Boundary | Owned paths | Meaning |

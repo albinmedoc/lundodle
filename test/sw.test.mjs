@@ -6,7 +6,7 @@ import { stampWorker } from '../scripts/lib/stamp.mts';
 import { builtName, sourceFor } from '../scripts/lib/strip.mts';
 import { storageKeys } from '../src/app/storage.mts';
 
-const ORIGIN = 'https://malmodle.se';
+const ORIGIN = 'https://malmodle.albinmedoc.se';
 const OLD = 'malmo-code-000000000000';
 const NEW = 'malmo-code-111111111111';
 const cacheName = (city, kind, hash) => city === 'malmo' ? `malmo-${kind}-${hash}` : `city:${city}:${kind}:${hash}`;

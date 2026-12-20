@@ -23,7 +23,7 @@ others finished in the last quarter hour.
   first round, so a replay from another set answers with the one you played.
 - **One file for everyone.** The day's numbers are the same for every player,
   so they are a file, `<day>/<set>.json` in the R2 bucket `malmodle`,
-  served at `data.malmodle.se` through Cloudflare's cache for 15 seconds.
+  served at `data.malmodle.albinmedoc.se` through Cloudflare's cache for 15 seconds.
   Polls never run the Worker: a cache hit is free, and R2 is read about once
   per 15 seconds per data centre.
 - **Your view on the client.** The post answers with your first round and
@@ -78,16 +78,16 @@ reads a month.
 | R2 reads | a few thousand a day | the same, with the cache rule |
 | Polls | free | free |
 
-Without the cache rule on `data.malmodle.se`, Cloudflare does not cache
+Without the cache rule on `data.malmodle.albinmedoc.se`, Cloudflare does not cache
 `.json`, and every poll is an R2 read, which at all of Malmö is the largest cost by far.
 
 ## Setup
 
 - R2 bucket `malmodle`, Standard storage, with the custom domain
-  `data.malmodle.se`.
+  `data.malmodle.albinmedoc.se`.
 - A CORS policy on the bucket allowing `GET` and `HEAD` from
-  `https://malmodle.se`.
-- A cache rule on the zone: hostname `data.malmodle.se`, eligible for cache,
+  `https://malmodle.albinmedoc.se`.
+- A cache rule on the zone: hostname `data.malmodle.albinmedoc.se`, eligible for cache,
   edge and browser TTL from the origin's `Cache-Control`, and a cache key that
   ignores the query string, so `?anything` cannot bypass the cache into R2.
 - `cities/malmo/wrangler.jsonc` binds the bucket as `LIVE`, sets `LIVE_URL`, runs the
