@@ -276,6 +276,6 @@ test('a Lund-like dry-run plan contains no Malmö or other-city deployment targe
     assert.equal(plan.artifact, 'site-beta');
     assert.equal(plan.environment, 'production-beta');
     assert.equal(plan.site, 'https://beta.test');
-    assert.doesNotMatch(result.stdout, /malmo|malmodle|alpha|73570ba5-c319-498d-913f-ed6beea9915f/);
+    assert.doesNotMatch(result.stdout, /malmo|malmodle|alpha|82621953-5e8d-4b41-8059-e2b5995bf61c/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

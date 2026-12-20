@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "malmodle",
-      "database_id": "73570ba5-c319-498d-913f-ed6beea9915f",
+      "database_id": "82621953-5e8d-4b41-8059-e2b5995bf61c",
       "migrations_dir": "../../src/worker/migrations"
     }
   ],
@@ -19,7 +19,7 @@
     { "binding": "LIVE", "bucket_name": "malmodle" }
   ],
   "vars": {
-    "LIVE_URL": "https://data.malmodle.se"
+    "LIVE_URL": "https://data.malmodle.albinmedoc.se"
   },
   "observability": {
     "enabled": true
@@ -28,6 +28,6 @@
     "crons": ["* * * * *"]
   },
   "routes": [
-    { "pattern": "malmodle.se", "custom_domain": true }
+    { "pattern": "malmodle.albinmedoc.se", "custom_domain": true }
   ]
 }

@@ -13,7 +13,7 @@ This directory describes the current multi-city application. Commands in current
 
 - [Adding and releasing content](guides/adding-content.md) — landmarks, streets, bridges, areas, regions, descriptions, handmade days, promotion, map releases, and history safety.
 - [Adding a city](guides/new-city.md) — unreleased shell through content, maps, infrastructure, release enrollment, deployment, and monitoring.
-- [CI and deployment](operations/ci-and-deployment.md) — Check, Candidate, Map data, Deploy, Watch, Cloudflare resources, and the Malmö-only Pages path.
+- [CI and deployment](operations/ci-and-deployment.md) — Check, Candidate, Map data, Deploy, Watch, and Cloudflare resource isolation.
 - [Licensing and provenance](governance/licensing-and-provenance.md) — unresolved code licensing, third-party notices, Lund source review, and the public-release gate.
 
 ## Document status

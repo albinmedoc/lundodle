@@ -388,9 +388,9 @@ Watch URLs are explicit rather than derived from `released.json` because “rele
 - Deploy is manual and city-selected.
 - Worker/D1/R2/route identity must be unique per city.
 - Credentials are scoped through GitHub Environment `production-<id>`.
-- GitHub Pages is repository-global and remains an explicit **Malmö-only** compatibility publication. A non-Malmö city deploy skips Pages and continues to selected-city Cloudflare/live verification (`.github/workflows/deploy.yml`).
+- Cloudflare is the sole production publication target. Selected-city live verification depends on the Cloudflare deployment and the matching build artifact (`.github/workflows/deploy.yml`).
 - Current Watch entries and its hard-coded product page probe are operationally Malmö-only until selected-city product identity is generalized and tested.
-- Exact Malmö product, storage, cache, database, and Pages identities that remain in code/config are intentional legacy compatibility. Do not reproduce them for a new city.
+- Exact Malmö product, storage, cache, and database identities that remain in code/config are intentional legacy compatibility. Do not reproduce them for a new city.
 
 ## New-city completion checklist
 

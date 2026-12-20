@@ -205,7 +205,7 @@ test('without a highlight, the strongest question is the one where you beat the 
 test('a remembered post is used only for the same day and set, and only while it is whole', () => {
   const scores = Array.from({ length: SET_SIZE }, (_, i) => i * 10);
   const you = { total: scores.reduce((a, b) => a + b, 0), scores, at: 1760000000000 };
-  const saved = { day: '2026-10-18', set: 'ab12', you, poll: 'https://data.malmodle.se/2026-10-18/ab12.json', players: 4 };
+  const saved = { day: '2026-10-18', set: 'ab12', you, poll: 'https://data.malmodle.albinmedoc.se/2026-10-18/ab12.json', players: 4 };
   assert.deepEqual(posted(saved, '2026-10-18', 'ab12'), { you, poll: saved.poll, players: 4 });
   assert.equal(posted({ ...saved, you: { ...you, streak: 6 } }, '2026-10-18', 'ab12').you.streak, 6);
   assert.equal(posted({ ...saved, you: { ...you, streak: 'många' } }, '2026-10-18', 'ab12').you.streak, undefined);

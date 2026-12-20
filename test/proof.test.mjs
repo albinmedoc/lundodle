@@ -56,7 +56,7 @@ test('proof validates both quiz artifacts against every selected runtime city fi
     for (const name of ['quiz.json', 'quiz-all.json']) {
       const file = join(root, `build/malmo/data/${name}`);
       writeFileSync(file, JSON.stringify({ city: { ...selected, domain: 'wrong.example' }, items: [] }));
-      await assert.rejects(proofOf(root, '2026-11-25', selected), /quiz city domain: expected malmodle\.se, got wrong\.example/);
+      await assert.rejects(proofOf(root, '2026-11-25', selected), /quiz city domain: expected malmodle\.albinmedoc\.se, got wrong\.example/);
       writeFileSync(file, JSON.stringify({ city: { ...selected, id: 'lund' }, items: [] }));
       await assert.rejects(proofOf(root, '2026-11-25', selected), /quiz city id: expected malmo, got lund/);
       writeFileSync(file, JSON.stringify({ city: null, items: [] }));
@@ -98,7 +98,7 @@ test('legacy proof mode still rejects malformed and mismatched runtime city meta
     await assert.rejects(proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true }), /invalid quiz city: unknown field: unexpected/);
 
     writeFileSync(file, JSON.stringify({ ...original, city: { ...legacyCity, domain: 'wrong.example' } }));
-    await assert.rejects(proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true }), /quiz city domain: expected malmodle\.se, got wrong\.example/);
+    await assert.rejects(proofOf(root, '2026-11-25', selected, { allowLegacyMissingCityName: true }), /quiz city domain: expected malmodle\.albinmedoc\.se, got wrong\.example/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -111,7 +111,7 @@ test('proof fails closed for an invalid base revision before treating city paths
   assert.doesNotMatch(run.stdout, /data differs/);
 });
 
-test('proof crosses the verified old app layout into the current src layout', { skip }, () => {
+test('proof recognizes the verified old app layout before reporting intentional city data changes', { skip }, () => {
   const base = '36f95536799446e3e9c272bef13b0aad6b9efba5';
   for (const file of ['app/daily.mts', 'app/questions.mts']) {
     const exists = spawnSync('git', ['cat-file', '-e', `${base}:${file}`], { encoding: 'utf8' });
@@ -119,7 +119,7 @@ test('proof crosses the verified old app layout into the current src layout', { 
   }
   const run = spawnSync(process.execPath, [resolve('scripts/proof.mjs'), '--city', 'malmo', '--base', base], { encoding: 'utf8', timeout: 120000 });
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  assert.match(run.stdout, /proof: the game .* builds/);
+  assert.match(run.stdout, new RegExp(`proof: the data differs from ${base} \\(cities/malmo/city\\.json\\), so the game is meant to`));
 });
 
 test('check-dates fails closed for an invalid base revision', () => {

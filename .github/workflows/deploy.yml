@@ -97,7 +97,6 @@ jobs:
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-      pages: read
     env:
       CITY: ${{ needs.select.outputs.city }}
       BUILD: ${{ needs.select.outputs.build }}
@@ -137,14 +136,6 @@ jobs:
 
       - name: Assemble the site
         run: node scripts/build-site.mjs --city "$CITY"
-
-      - if: needs.select.outputs.city == 'malmo'
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - if: needs.select.outputs.city == 'malmo'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: ${{ needs.select.outputs.build }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -191,24 +182,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-  pages:
-    needs: [select, shared, build]
-    if: needs.select.outputs.city == 'malmo'
-    runs-on: ubuntu-26.04
-    permissions:
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
   live:
-    needs: [select, build, cloudflare, pages]
-    if: always() && needs.cloudflare.result == 'success' && (needs.pages.result == 'success' || needs.pages.result == 'skipped')
+    needs: [select, build, cloudflare]
+    if: needs.cloudflare.result == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:

@@ -19,7 +19,7 @@ jobs:
       matrix:
         include:
           - city: malmo
-            site: https://malmodle.se
+            site: https://malmodle.albinmedoc.se
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     env:
@@ -48,7 +48,7 @@ jobs:
       matrix:
         include:
           - city: malmo
-            site: https://malmodle.se
+            site: https://malmodle.albinmedoc.se
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -80,7 +80,7 @@ jobs:
       matrix:
         include:
           - city: malmo
-            site: https://malmodle.se
+            site: https://malmodle.albinmedoc.se
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
