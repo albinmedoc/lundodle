@@ -20,16 +20,21 @@ jobs:
         include:
           - city: malmo
             site: https://malmodle.albinmedoc.se
+            product: Malmödle
+          - city: lund
+            site: https://lundodle.albinmedoc.se
+            product: Lundodle
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     env:
       SITE: ${{ matrix.site }}
+      PRODUCT: ${{ matrix.product }}
       CURL: curl --silent --show-error --retry 2 --retry-delay 10 --max-time 20
     steps:
       - name: The page answers
         run: |
           page=$($CURL --fail "$SITE/")
-          grep -q 'Malmödle' <<<"$page"
+          grep -Fq -- "$PRODUCT" <<<"$page"
 
       - name: The quiz loads
         run: $CURL --fail "$SITE/data/quiz.json" | python3 -c 'import json, sys; assert json.load(sys.stdin)["items"]'
@@ -49,6 +54,10 @@ jobs:
         include:
           - city: malmo
             site: https://malmodle.albinmedoc.se
+            product: Malmödle
+          - city: lund
+            site: https://lundodle.albinmedoc.se
+            product: Lundodle
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -81,6 +90,10 @@ jobs:
         include:
           - city: malmo
             site: https://malmodle.albinmedoc.se
+            product: Malmödle
+          - city: lund
+            site: https://lundodle.albinmedoc.se
+            product: Lundodle
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:

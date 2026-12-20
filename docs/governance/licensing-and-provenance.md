@@ -2,16 +2,16 @@
 
 ## Current status
 
-Lundodle does not currently have a repository license. The codebase includes work originating with MalmöDLE author Oskar Damkjær as well as later Lundodle changes, but explicit permission to publish the combined repository under a specific open-source license has not yet been confirmed.
+Lundodle does not currently have a repository-level open-source license. On 2026-12-20 the project owner confirmed that MalmöDLE author Oskar Damkjær has given explicit permission to use the shared code and deploy the Malmö and Lund editions publicly. That deployment permission does not by itself place the repository under an open-source license.
 
-Until the relevant rights holders have agreed on a license:
+Until the relevant rights holders have agreed on a repository license:
 
 - the repository must not be described as open source;
 - no `LICENSE`, `COPYING`, or package license field may be added by assumption;
 - external contributions must not be solicited under an implied license;
-- public redistribution and a public Lund launch must wait for the licensing decision.
+- redistribution beyond the explicitly authorized public deployments must not be inferred.
 
-When permission is confirmed, record the agreed license in a repository-level license file, update package metadata and contributor guidance, and preserve any attribution or notice requirements.
+If an open-source license is later agreed, record it in a repository-level license file, update package metadata and contributor guidance, and preserve any attribution or notice requirements.
 
 ## Third-party code and assets
 
@@ -49,12 +49,12 @@ A publicly visible fact is not the same as permission to reproduce a source's wo
 
 ## Release gate
 
-Before Lund can be publicly released:
+For each public city release:
 
-1. Confirm the code license with the relevant rights holders.
-2. Add the agreed repository license and required notices.
-3. Complete the third-party code, asset, map, and dataset inventory.
-4. Review every promoted Lund record for provenance and original wording.
+1. Confirm permission for the intended deployment with the relevant rights holders. This is confirmed for the Malmö and Lund editions.
+2. Do not describe the repository as open source or add a repository license unless a specific license is separately agreed.
+3. Keep third-party code, assets, maps, and datasets pinned to reviewable sources and preserve their required notices and attribution.
+4. Review every promoted city record for provenance and original wording.
 5. Verify that generated artifacts retain all required attribution.
 6. Re-run the normal city, build, browser, map, and deployment gates.
 

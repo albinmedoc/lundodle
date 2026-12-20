@@ -1,9 +1,9 @@
-# Malmödle
+# Lundodle
 
-[Malmödle](https://malmodle.albinmedoc.se) is the released Malmö edition of Lundodle, a
-shared multi-city map-quiz engine. Malmö is the only currently released city;
-other city profiles can use the same browser game, day builder, Worker, build
-pipeline, and contributor workflows without forking the application.
+Lundodle is a shared multi-city map-quiz engine with two released editions:
+[Malmödle](https://malmodle.albinmedoc.se) for Malmö and
+[Lundodle](https://lundodle.albinmedoc.se) for Lund. Both use the same browser
+game, day builder, Worker, build pipeline, and contributor workflows.
 
 The public game asks ten map questions a day, with the same set for everyone.
 It uses a city-specific vector map, works offline, and sends completed scores to
@@ -17,16 +17,18 @@ are sent with that ID. The server stores a hash of the ID, the day's set, the
 scores, and when the round ended. There are no accounts, cookies, or analytics.
 Aggregate daily results are public so players can compare scores.
 
-## Running Malmö locally
+## Running a released city locally
 
 Requires Node 22.18 or later and the `gh` CLI. Install the development tools,
-then prepare and serve the released city explicitly:
+then prepare and serve a released city explicitly:
 
 ```sh
 npm install
 node scripts/prepare.mjs --city malmo
 node scripts/serve.mjs --city malmo # http://127.0.0.1:8080
 ```
+
+Replace `malmo` with `lund` to run the Lund edition.
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) is the short operational entry point.
 The [current architecture and contributor documentation](docs/README.md) is the

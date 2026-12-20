@@ -60,7 +60,7 @@ test('every core Lund area has strict city-owned provenance and remains separate
   assert.deepEqual(pending.areas, []);
   assert.deepEqual(review.areas.map(({ name }) => name), core.core.areas);
   assert.deepEqual(core.core.areas, areaNames);
-  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo']);
+  assert.deepEqual(JSON.parse(readFileSync('cities/released.json', 'utf8')), ['malmo', 'lund']);
   for (const record of review.areas) {
     const source = expectedAreas[record.name]?.[1];
     assert.ok(source, record.name);

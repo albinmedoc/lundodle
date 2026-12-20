@@ -175,5 +175,5 @@ test('Lund keeps the curated 72-street batch in core and verified', async () => 
   assert.deepEqual(core.core.streets, expectedNames);
   assert.deepEqual(core.core.bridges, []);
   assert.equal(core.core.landmarks.length, 49);
-  assert.deepEqual(released, ['malmo']);
+  assert.deepEqual(released, ['malmo', 'lund']);
 });

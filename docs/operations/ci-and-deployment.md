@@ -2,7 +2,7 @@
 
 This page describes the current GitHub Actions and Cloudflare delivery system. It is operational documentation for `.github/workflows/`; files under `plans/` are historical rationale, not current workflow instructions.
 
-The authoritative release matrix is `cities/released.json`, validated by `scripts/released-cities.mjs`. It is not inferred by listing `cities/*`: a profile may exist as an unreleased shell. Currently only Malmö is released (`cities/released.json`).
+The authoritative release matrix is `cities/released.json`, validated by `scripts/released-cities.mjs`. It is not inferred by listing `cities/*`: a profile may exist as an unreleased shell. Malmö and Lund are released (`cities/released.json`).
 
 ## Released-city discovery
 
@@ -175,6 +175,8 @@ The workflow runs `scripts/deploy-config.mjs --require-build` immediately before
 
 For Malmö, the selected production plan is `malmodle.albinmedoc.se`, `data.malmodle.albinmedoc.se`, repository `albinmedoc/lundodle`, and GitHub Environment `production-malmo`. Its Worker, D1 database name, and R2 bucket remain `malmodle`; the D1 database ID is the city-owned value in `cities/malmo/wrangler.jsonc`.
 
+For Lund, the selected production plan is `lundodle.albinmedoc.se`, `data.lundodle.albinmedoc.se`, repository `albinmedoc/lundodle`, and GitHub Environment `production-lund`. Its Worker, D1 database name, and R2 bucket are `lundodle`; its city-owned D1 UUID is recorded only in `cities/lund/wrangler.jsonc`. These identities must remain distinct from Malmö's.
+
 ### D1 and R2 roles
 
 - D1 binding `DB` stores result rows, per-day aggregate state, and handmade submissions; migrations come from `src/worker/migrations/` (`src/worker/results.mts`, `src/worker/handmade.mts`).
@@ -196,15 +198,15 @@ The live gate compares a selected deployment with its matching selected artifact
 
 `.github/workflows/watch.yml` runs at minutes 24 and 54 of every hour and can be dispatched manually. Its matrices use explicit `{city, site}` pairs rather than deriving URLs from `cities/released.json`.
 
-Current matrices contain only Malmö and perform:
+Current matrices contain Malmö and Lund and perform:
 
 1. **Production probes:** fetch the page and quiz and verify invalid `/api/result` input receives the expected Worker rejection.
 2. **Released-game parity:** prepare the selected city from `main` and run `scripts/check-live.mjs --site <url> --city <id>`.
 3. **Days ahead:** run `test/ahead/*.test.mjs` with `TZ=Europe/Stockholm` and selected `TEST_CITY`.
 
-The production page probe currently greps for the literal product identity `Malmödle`. Consequently Watch is operationally Malmö-only; merely adding another `{city, site}` matrix entry would make that city's page probe check for the wrong product. First generalize the probe to the selected-city product identity and protect that behavior with workflow-contract tests.
+Each matrix row supplies an explicit product value. The production page probe uses the matrix product through `PRODUCT` and checks the selected-city product identity without interpolating repository-controlled values directly into shell code. Workflow-contract tests protect this behavior.
 
-Workflow contract tests require all Watch matrices to cover the same city set as `cities/released.json`. Therefore releasing a second city requires the Watch generalization and its explicit public URL entries in every matrix in the same release-enrollment change (`test/workflows.test.mjs`). This preserves the matrix-equality contract while removing the Malmö-specific probe before a non-Malmö entry can run.
+Workflow contract tests require all Watch matrices to cover the same city set as `cities/released.json` and to retain explicit HTTPS sites and selected-city products (`test/workflows.test.mjs`).
 
 ## Current Malmö compatibility identities
 

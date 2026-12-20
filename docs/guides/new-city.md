@@ -22,7 +22,7 @@ stateDiagram-v2
     MapReady --> InfrastructureReady: Unique Worker, D1, R2, route, domain provisioned
     InfrastructureReady --> ReleaseReady: Wrangler, builds, browsers, deployment guards pass
     ReleaseReady --> Released: Add ID to cities/released.json
-    Released --> Monitored: Generalize Watch identity probe, then add entries
+    Released --> Monitored: Add Watch city, site, and product entries
     Monitored --> Deployed: Manual Deploy from main succeeds
     Deployed --> Verified: Selected-city live tests pass
 
@@ -370,18 +370,18 @@ Add the ID exactly once to `cities/released.json` only after content, map releas
 
 That single file drives validated released-city discovery for Check and Candidate (`scripts/released-cities.mjs`). It is deliberately separate from profile discovery: an unreleased profile may exist safely without becoming a CI, map, or deployment target.
 
-The current Watch page probe explicitly greps for `Malmödle`, so Watch is operationally Malmö-only even though its matrices carry `{city, site}` pairs. Before adding a non-Malmö entry, generalize that probe to verify the selected-city product identity and add workflow-contract tests for the generalized behavior.
+Every Watch matrix row carries explicit `city`, `site`, and `product` values. The page probe uses the matrix product through environment data and verifies the selected-city product identity rather than hardcoding one edition. Keep workflow-contract tests for this behavior.
 
 After enrollment:
 
 1. rerun workflow contract and released-city tests;
-2. in the same release-enrollment change, generalize the Malmö-specific Watch page probe with workflow-contract tests and add explicit `{city, site}` entries to all Watch matrices in `.github/workflows/watch.yml`;
+2. in the same release-enrollment change, add explicit `{city, site, product}` entries to all Watch matrices in `.github/workflows/watch.yml` and rerun the workflow-contract tests;
 3. ensure the exact city map release exists for the final source state;
 4. merge through normal review and observe Check/Candidate on the exact commit;
 5. manually dispatch Deploy from `main` with the city ID;
 6. verify selected-city live tests.
 
-Watch URLs are explicit rather than derived from `released.json` because “released profile” and “known public deployment URL” are different facts. The current workflow-contract test still requires every Watch matrix's city set to match `released.json`; therefore releasing a second city requires the probe generalization and all new matrix entries in the same release-enrollment change (`.github/workflows/watch.yml`, `test/workflows.test.mjs`).
+Watch URLs and product identities are explicit rather than derived from `released.json` because “released profile” and “known public deployment” are different facts. Workflow-contract tests require every Watch matrix's city set to match `released.json`, so all matrix entries belong in the same release-enrollment change (`.github/workflows/watch.yml`, `test/workflows.test.mjs`).
 
 ## 7. Deployment and compatibility exceptions
 
@@ -389,7 +389,7 @@ Watch URLs are explicit rather than derived from `released.json` because “rele
 - Worker/D1/R2/route identity must be unique per city.
 - Credentials are scoped through GitHub Environment `production-<id>`.
 - Cloudflare is the sole production publication target. Selected-city live verification depends on the Cloudflare deployment and the matching build artifact (`.github/workflows/deploy.yml`).
-- Current Watch entries and its hard-coded product page probe are operationally Malmö-only until selected-city product identity is generalized and tested.
+- Current Watch entries carry city, site, and product per row; the page probe verifies the selected-city product identity and is protected by workflow-contract tests.
 - Exact Malmö product, storage, cache, and database identities that remain in code/config are intentional legacy compatibility. Do not reproduce them for a new city.
 
 ## New-city completion checklist

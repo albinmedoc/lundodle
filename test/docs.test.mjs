@@ -147,13 +147,14 @@ test('the documentation index links every current guide', () => {
   assert.deepEqual(expected.filter((guide) => !linked.has(guide)), []);
 });
 
-test('licensing and provenance guidance keeps unresolved rights fail-closed', () => {
+test('licensing guidance records deployment permission without implying an open-source license', () => {
   const governance = read('docs/governance/licensing-and-provenance.md');
-  assert.match(governance, /does not currently have a repository license/i);
+  assert.match(governance, /does not currently have a repository-level open-source license/i);
   assert.match(governance, /Oskar Damkjær/);
+  assert.match(governance, /permission to use the shared code and deploy the Malmö and Lund editions publicly/i);
   assert.match(governance, /must not be described as open source/i);
   assert.match(governance, /no `LICENSE`, `COPYING`, or package license field may be added by assumption/i);
-  assert.match(governance, /public redistribution and a public Lund launch must wait/i);
+  assert.match(governance, /redistribution beyond the explicitly authorized public deployments must not be inferred/i);
   assert.match(governance, /access or fetch date/i);
   assert.match(governance, /license or reuse review status/i);
   assert.match(governance, /do not copy source prose/i);
@@ -279,16 +280,24 @@ test('dev-assets guidance matches the consumed geometry projection', () => {
   assert.match(section, /discarded records/i);
 });
 
-test('new-city and operations docs expose the Malmö-specific Watch blocker', () => {
+test('new-city and operations docs describe the city-specific Watch product contract', () => {
   for (const file of ['docs/guides/new-city.md', 'docs/operations/ci-and-deployment.md']) {
     const text = read(file);
-    assert.match(text, /page probe.*`Malmödle`/i, file);
-    assert.match(text, /operationally Malmö-only/i, file);
-    assert.match(text, /generaliz(?:e|ed).*selected-city product identity/is, file);
+    assert.match(text, /page probe.*matrix.*product/i, file);
+    assert.match(text, /selected-city product identity/i, file);
     assert.match(text, /workflow-contract tests/i, file);
-    assert.match(text, /same release-enrollment change/i, file);
     assert.match(text, /Watch.*matri(?:x|ces).*`(?:cities\/)?released\.json`/is, file);
   }
+});
+
+test('active docs name both isolated production deployments', () => {
+  const combined = ['README.md', 'CONTRIBUTING.md', 'docs/architecture/overview.md', 'docs/architecture/cities.md', 'docs/operations/ci-and-deployment.md']
+    .map(read).join('\n');
+  for (const value of [
+    'malmodle.albinmedoc.se', 'data.malmodle.albinmedoc.se', 'production-malmo',
+    'lundodle.albinmedoc.se', 'data.lundodle.albinmedoc.se', 'production-lund',
+  ]) assert.match(combined, new RegExp(value.replaceAll('.', '\\.')));
+  assert.doesNotMatch(combined, /Lund is an unreleased|only currently released city|Currently only Malmö is released|Current matrices contain only Malmö/);
 });
 
 test('CONTRIBUTING limits quiz-only rebuild advice and points map changes to dev-assets', () => {
@@ -321,7 +330,8 @@ test('current docs reject obsolete unscoped city paths and empty-shell deploymen
 test('README and CONTRIBUTING identify the current product and contributor entry points', () => {
   const readme = read('README.md');
   assert.match(readme, /shared multi-city/i);
-  assert.match(readme, /Malmö[^.]*only current(?:ly)? released|only current(?:ly)? released[^.]*Malmö/i);
+  assert.match(readme, /Malmödle.*malmodle\.albinmedoc\.se/is);
+  assert.match(readme, /Lundodle.*lundodle\.albinmedoc\.se/is);
   assert.match(readme, /\[.*architecture.*contributor.*\]\(docs\/README\.md\)/i);
 
   const contributing = read('CONTRIBUTING.md');
