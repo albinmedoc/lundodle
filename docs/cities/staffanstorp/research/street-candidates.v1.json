@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "city": "staffanstorp",
+  "artifact_kind": "street-candidate-research",
+  "status": "research-only",
+  "production_import_allowed": false,
+  "batch": {
+    "id": "staffanstorp-streets-001",
+    "collected_on": "2026-12-22",
+    "scope": "Större och orienterande vägar inom Staffanstorps tätort"
+  },
+  "provenance": {
+    "provider": "OpenStreetMap Nominatim och OSM API",
+    "attribution": "OpenStreetMap contributors; ODbL 1.0",
+    "notes": [
+      "OSM-vägar är uppdelade i flera way-segment. Listorna är forskningsurval och inte garanterat kompletta väggeometrier.",
+      "Kandidaterna är inte produktionsgodkända och ska granskas visuellt innan eventuell import.",
+      "Prominens är en redaktionell forskningsbedömning, inte ett påstående från OSM."
+    ]
+  },
+  "candidates": [
+    {
+      "name": "Storgatan",
+      "priority": "hög",
+      "rationale": "Central huvudgata genom centrum och en naturlig orienteringsaxel nära Torget och Bråhögsbadet.",
+      "source_url": "https://www.openstreetmap.org/way/23470541",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/23470541",
+        "lat": 55.6429891,
+        "lon": 13.2071876
+      },
+      "segments": [
+        { "osm_id": "way/23470541", "highway": "tertiary" },
+        { "osm_id": "way/23470539", "highway": "tertiary" },
+        { "osm_id": "way/23881124", "highway": "unclassified" }
+      ],
+      "ambiguity": "Ett segment är en del av gatans cirkulationsplats och vägen fortsätter över flera OSM-objekt.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Malmövägen",
+      "priority": "hög",
+      "rationale": "Stor västlig infart och en del av den genomgående länsvägen M 854.",
+      "source_url": "https://www.openstreetmap.org/way/28962253",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/28962253",
+        "lat": 55.6402651,
+        "lon": 13.1915434
+      },
+      "segments": [
+        { "osm_id": "way/28962253", "highway": "secondary", "ref": "M 854" },
+        { "osm_id": "way/23469589", "highway": "secondary", "ref": "M 854", "oneway": true }
+      ],
+      "ambiguity": "Vägen fortsätter långt väster om tätorten; urvalet avser de bekräftade segmenten närmast Staffanstorp.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Dalbyvägen",
+      "priority": "hög",
+      "rationale": "Stor östlig infart och Malmövägens fortsättning genom och ut från Staffanstorp.",
+      "source_url": "https://www.openstreetmap.org/way/1249188656",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/1249188656",
+        "lat": 55.6408654,
+        "lon": 13.2199025
+      },
+      "segments": [
+        { "osm_id": "way/1249188656", "highway": "secondary", "ref": "M 854" },
+        { "osm_id": "way/1301065091", "highway": "secondary", "ref": "M 854", "oneway": true },
+        { "osm_id": "way/135985581", "highway": "secondary", "ref": "M 854", "oneway": true }
+      ],
+      "ambiguity": "Vägen är segmenterad kring korsningar och enkelriktade körbanor; listan är inte en fullständig geometri.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Norra Lundavägen",
+      "priority": "hög",
+      "rationale": "Tydlig nordlig huvudaxel från centrum mot Lund och Gullåkra.",
+      "source_url": "https://www.openstreetmap.org/way/179748951",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/179748951",
+        "lat": 55.649115,
+        "lon": 13.206058
+      },
+      "segments": [
+        { "osm_id": "way/23470528", "highway": "tertiary" },
+        { "osm_id": "way/179748951", "highway": "tertiary" },
+        { "osm_id": "way/23470527", "highway": "tertiary", "oneway": true }
+      ],
+      "ambiguity": "Den norra delen når forskningsytans kant och kan behöva kapas vid slutlig spelgräns.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Södra Lundavägen",
+      "priority": "medel",
+      "rationale": "Lokal nord-sydlig förbindelse mellan centrum och de södra delarna av tätorten.",
+      "source_url": "https://www.openstreetmap.org/way/24349211",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/24349211",
+        "lat": 55.6420372,
+        "lon": 13.2118017
+      },
+      "segments": [
+        { "osm_id": "way/24349211", "highway": "residential" },
+        { "osm_id": "way/24349225", "highway": "residential", "oneway": true }
+      ],
+      "ambiguity": "OSM klassar vägen som residential, så den lokala prominensen måste granskas före prioritering.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Valhallavägen",
+      "priority": "hög",
+      "rationale": "Lång tvärgående väg genom centrala Staffanstorp med flera vägklasser och koppling till civic-området.",
+      "source_url": "https://www.openstreetmap.org/way/23470537",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/23470537",
+        "lat": 55.6442005,
+        "lon": 13.2096935
+      },
+      "segments": [
+        { "osm_id": "way/23881075", "highway": "unclassified" },
+        { "osm_id": "way/209625009", "highway": "unclassified" },
+        { "osm_id": "way/23470537", "highway": "tertiary" },
+        { "osm_id": "way/26462887", "highway": "residential" }
+      ],
+      "ambiguity": "Klassningen varierar mellan segment och vägens fulla sträckning behöver sammanfogas vid en framtida import.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Järnvägsgatan",
+      "priority": "hög",
+      "rationale": "Lång nord-sydlig väg på den östra sidan av centrum och en tydlig orienteringslinje genom tätorten.",
+      "source_url": "https://www.openstreetmap.org/way/38483064",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/38483064",
+        "lat": 55.6480385,
+        "lon": 13.2144958
+      },
+      "segments": [
+        { "osm_id": "way/38483064", "highway": "tertiary" },
+        { "osm_id": "way/94633129", "highway": "tertiary" }
+      ],
+      "ambiguity": "De två bekräftade segmenten kan ha korta anslutande delar som behöver fångas vid geometriinsamling.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Industrivägen",
+      "priority": "medel",
+      "rationale": "Stor väg längs industriområdet och den östra kanten av Staffanstorp.",
+      "source_url": "https://www.openstreetmap.org/way/149450009",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/149450009",
+        "lat": 55.6459222,
+        "lon": 13.2257869
+      },
+      "segments": [
+        { "osm_id": "way/149450009", "highway": "tertiary" },
+        { "osm_id": "way/1150170947", "highway": "tertiary", "oneway": true }
+      ],
+      "ambiguity": "Vägen ligger nära tätortens östra forskningsgräns och är mer industriell än centrumorienterad.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Genvägen",
+      "priority": "medel",
+      "rationale": "Lång öst-västlig förbindelse genom de norra delarna av Staffanstorp.",
+      "source_url": "https://www.openstreetmap.org/way/23470532",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/23470532",
+        "lat": 55.6487777,
+        "lon": 13.2012985
+      },
+      "segments": [
+        { "osm_id": "way/23470532", "highway": "unclassified" }
+      ],
+      "ambiguity": "Vägen är lång men OSM-klassningen är unclassified; lokal igenkänning behöver redaktionell bedömning.",
+      "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Lagerlöfs väg",
+      "priority": "medel",
+      "rationale": "Lång bostadsgata och öst-västlig orienteringslinje i de norra bostadsområdena.",
+      "source_url": "https://www.openstreetmap.org/way/149450034",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/149450034",
+        "lat": 55.6491151,
+        "lon": 13.2109832
+      },
+      "segments": [
+        { "osm_id": "way/149450034", "highway": "residential" }
+      ],
+      "ambiguity": "Prominensen är främst lokal och bör jämföras med andra bostadsgator innan slutligt urval.",
+      "editorial_decision": "unreviewed"
+    }
+  ],
+  "excluded_suggestions": [
+    {
+      "name": "Skolvägen",
+      "reason": "Den verifierade OSM-träffen ligger i Hjärup, inte i Staffanstorps tätort, och faller utanför den preliminära forskningsytan.",
+      "osm_id": "way/23317292",
+      "source_url": "https://www.openstreetmap.org/way/23317292",
+      "lat": 55.6664754,
+      "lon": 13.1414758,
+      "decision": "hold-outside-scope"
+    }
+  ]
+}
