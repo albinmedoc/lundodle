@@ -4,7 +4,7 @@ import { dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { assertCitySourceContent } from './city-source-content.mts';
-import { cityContext, runtimeCityConfig } from './city.mts';
+import { cityContext, readCityJson, runtimeCityConfig, writeGeneratedFiles } from './city.mts';
 import { validateDevAsset } from './map-asset-validation.mts';
 import { assertQuizCity } from './quiz.mts';
 import { assertBrandingArtifacts } from './site.mts';
@@ -306,7 +306,22 @@ const cityArgs = (city: string, workspace: string): string[] => ['--city', city,
 const nodeStep = (stage: string, script: string, city: string, workspace: string, extra: string[] = []): ChildSpec => ({ stage, city, executable: process.execPath, args: [resolve(workspace, 'scripts', script), ...cityArgs(city, workspace), ...extra], cwd: workspace });
 
 function validateAssets(workspace: string, city: string): void {
-  for (const file of [`build/${city}/data/districts.geojson`, `.cache/${city}/map.pmtiles`, `.cache/${city}/streets.json`, `.cache/${city}/shapes.json`]) validateDevAsset(file, readFileSync(resolve(workspace, file)));
+  const core = readCityJson(cityContext(city, workspace), 'learn/core.json').core;
+  const allowEmpty = core.areas.length === 0 && core.streets.length === 0;
+  for (const file of [`build/${city}/data/districts.geojson`, `.cache/${city}/map.pmtiles`, `.cache/${city}/streets.json`, `.cache/${city}/shapes.json`]) {
+    validateDevAsset(file, readFileSync(resolve(workspace, file)), { allowEmpty });
+  }
+}
+
+function writeEmptyPreviewStreets(workspace: string, city: string): boolean {
+  const context = cityContext(city, workspace);
+  const core = readCityJson(context, 'learn/core.json').core;
+  if (core.areas.length || core.streets.length) return false;
+  const districtsBytes = readFileSync(context.buildPath('data/districts.geojson'));
+  validateDevAsset(`build/${city}/data/districts.geojson`, districtsBytes, { allowEmpty: true });
+  if (JSON.parse(districtsBytes.toString('utf8')).features.length) return false;
+  writeGeneratedFiles(context, [{ relative: relative(context.root, context.cachePath('streets.json')), data: '[]' }]);
+  return true;
 }
 
 function validatePlayability(workspace: string, city: string): void {
@@ -322,7 +337,8 @@ function validatePlayability(workspace: string, city: string): void {
   const allNames = new Set(all.items.map((item: any) => item.name));
   for (const item of normal.items) if (!allNames.has(item.name)) throw new Error(`preview all quiz does not contain normal item ${item.name}`);
   const launch = dailySet(normal.city, normal.items, normal.city.dates.launch, normal.decoys ?? [], normal.made);
-  if (launch.length !== 10) throw new Error(`preview launch set must contain 10 questions, got ${launch.length}`);
+  const expectedLaunch = Math.min(10, normal.items.length);
+  if (launch.length !== expectedLaunch) throw new Error(`preview launch set must contain ${expectedLaunch} questions, got ${launch.length}`);
 }
 
 function entryType(stat: { isSymbolicLink(): boolean, isDirectory(): boolean, isFile(): boolean }): EntryType {
@@ -439,7 +455,10 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     transformWorkspace(identity, city);
     await child({ stage: 'fetch-app-assets', city, executable: process.execPath, args: [resolve(workspace, 'scripts/fetch-app-assets.mjs')], cwd: workspace });
     await child({ stage: 'build-basemap', city, executable: resolve(workspace, 'scripts/build-basemap.sh'), args: cityArgs(city, workspace), cwd: workspace });
-    for (const step of [nodeStep('build-districts', 'build-districts.mjs', city, workspace), nodeStep('build-streets', 'build-streets.mjs', city, workspace), nodeStep('build-shapes', 'build-shapes.mjs', city, workspace)]) await child(step);
+    await child(nodeStep('build-districts', 'build-districts.mjs', city, workspace));
+    const emptyStreetIndex = ownedStep(identity, 'landmark-only street index', () => writeEmptyPreviewStreets(workspace, city));
+    if (!emptyStreetIndex) await child(nodeStep('build-streets', 'build-streets.mjs', city, workspace));
+    await child(nodeStep('build-shapes', 'build-shapes.mjs', city, workspace));
     ownedStep(identity, 'dev asset validation', () => validateAssets(workspace, city));
     for (const step of [nodeStep('build-icons', 'build-icons.mjs', city, workspace), nodeStep('build-style', 'build-style.mjs', city, workspace), nodeStep('build-quiz', 'build-quiz.mjs', city, workspace), nodeStep('build-quiz-all', 'build-quiz.mjs', city, workspace, ['--all'])]) await child(step);
     ownedStep(identity, 'quiz validation', () => validatePlayability(workspace, city));
