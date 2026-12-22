@@ -1,0 +1,10 @@
+{
+  "name": "staffanstorp-preliminary",
+  "description": "Preliminär forskningsyta för Staffanstorps tätort; inte fastställd produktionsyta.",
+  "bbox": {
+    "west": 13.185,
+    "south": 55.627,
+    "east": 13.238,
+    "north": 55.659
+  }
+}
