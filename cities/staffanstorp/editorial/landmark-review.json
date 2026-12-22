@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "name": "Brågarps kyrka",
+      "source_urls": ["https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-bragarps-kyrka", "https://nominatim.openstreetmap.org/search?q=Br%C3%A5garps+kyrka%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/53089477", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-bragarps-kyrka", "use": "current identity and construction-period reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Br%C3%A5garps+kyrka%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/53089477", "osm_id": "way/53089477", "returned_lat": 55.6457151, "returned_lon": 13.2145083, "method": "representative coordinate for the reviewed named church building"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Official page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Rådhuset",
+      "source_urls": ["https://staffanstorp.se/kommun-och-politik/kontakt/", "https://nominatim.openstreetmap.org/search?q=R%C3%A5dhuset%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/53119571", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/kommun-och-politik/kontakt/", "use": "current municipal identity and visitor-address reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=R%C3%A5dhuset%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/53119571", "osm_id": "way/53119571", "returned_lat": 55.6443268, "returned_lon": 13.2086574, "method": "representative coordinate for the reviewed named civic building"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Bråhögsbadet",
+      "source_urls": ["https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/badet/", "https://nominatim.openstreetmap.org/search?q=Br%C3%A5h%C3%B6gsbadet%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/53119721", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/badet/", "use": "current municipal identity and function reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Br%C3%A5h%C3%B6gsbadet%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/53119721", "osm_id": "way/53119721", "returned_lat": 55.6426781, "returned_lon": 13.2076953, "method": "representative coordinate for the reviewed named swimming-facility building"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Staffansvallen",
+      "source_urls": ["https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/", "https://nominatim.openstreetmap.org/search?q=Staffansvallen%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/30074585", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/", "use": "current municipal facility identity and function reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Staffansvallen%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/30074585", "osm_id": "way/30074585", "returned_lat": 55.6330782, "returned_lon": 13.2133829, "method": "representative coordinate for the reviewed named sports-centre area"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Staffanshallen",
+      "source_urls": ["https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/", "https://nominatim.openstreetmap.org/search?q=Staffanshallen%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/53089545", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/", "use": "current municipal facility identity, location, and dimensions reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Staffanshallen%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/53089545", "osm_id": "way/53089545", "returned_lat": 55.6349751, "returned_lon": 13.215758, "method": "representative coordinate for the reviewed named building"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Balders hage",
+      "source_urls": ["https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/", "https://nominatim.openstreetmap.org/search?q=Balders+hage%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/303729158", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/", "use": "current municipal park-list identity reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Balders+hage%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/303729158", "osm_id": "way/303729158", "returned_lat": 55.6431184, "returned_lon": 13.2120993, "method": "representative coordinate for the reviewed named park polygon"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed replacement description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Gullåkra mosse",
+      "source_urls": ["https://staffanstorp.se/uppleva-och-gora/kulturarv/l1-gullakra-mosse/", "https://nominatim.openstreetmap.org/search?q=Gull%C3%A5kra+mosse%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/37517325", "https://www.openstreetmap.org/copyright", "https://www.lansstyrelsen.se/skane/besoksmal/kulturmiljoprogram/kulturmiljoprogram-omraden/kulturmiljoprogram-gullakra.html"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/uppleva-och-gora/kulturarv/l1-gullakra-mosse/", "use": "current municipal identity and cultural-history reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=Gull%C3%A5kra+mosse%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/37517325", "osm_id": "way/37517325", "returned_lat": 55.6562178, "returned_lon": 13.207692, "method": "representative coordinate for the reviewed named wetland polygon"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal and county pages are linked only as factual references; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    },
+    {
+      "name": "Åstradsgården",
+      "source_urls": ["https://staffanstorp.se/uppleva-och-gora/sevart/", "https://nominatim.openstreetmap.org/search?q=%C3%85stradsg%C3%A5rden%2C+Staffanstorp&format=jsonv2&limit=5", "https://www.openstreetmap.org/way/53092385", "https://www.openstreetmap.org/copyright"],
+      "access_date": "2026-12-22",
+      "identity_source": {"url": "https://staffanstorp.se/uppleva-och-gora/sevart/", "use": "current municipal museum identity, location, and function reference; no source prose copied"},
+      "coordinate_source": {"provider": "OpenStreetMap Nominatim and OSM API", "query_url": "https://nominatim.openstreetmap.org/search?q=%C3%85stradsg%C3%A5rden%2C+Staffanstorp&format=jsonv2&limit=5", "osm_element_url": "https://www.openstreetmap.org/way/53092385", "osm_id": "way/53092385", "returned_lat": 55.6458191, "returned_lon": 13.2158705, "method": "representative coordinate for the reviewed named museum building"},
+      "odbl_attribution": {"text": "© OpenStreetMap contributors", "license": "ODbL 1.0", "url": "https://www.openstreetmap.org/copyright"},
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Municipal page is linked only as a factual reference; no page prose or media is redistributed. OSM identifiers and coordinates are retained with ODbL attribution.",
+      "redistribution_mode": "original structured factual record plus reference links; OSM-derived identifier and coordinate",
+      "attribution_placement": "Per-record provenance in this pending batch; retain visible OpenStreetMap contributor attribution wherever OSM-derived data is redistributed.",
+      "editorial_decision": "independently composed description fact-checked; pending later selected-city preview and evidence review"
+    }
+  ]
+}

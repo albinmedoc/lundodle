@@ -2,5 +2,86 @@
   "areas": [],
   "streets": [],
   "bridges": [],
-  "landmarks": []
+  "landmarks": [
+    {
+      "name": "Brågarps kyrka",
+      "category": "kyrka",
+      "osm": ["way/53089477"],
+      "lat": 55.6457151,
+      "lon": 13.2145083,
+      "description": "Brågarps kyrka ligger i Staffanstorp och uppfördes under 1100-talet.",
+      "source": "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-bragarps-kyrka",
+      "verified": false
+    },
+    {
+      "name": "Rådhuset",
+      "category": "byggnad",
+      "osm": ["way/53119571"],
+      "lat": 55.6443268,
+      "lon": 13.2086574,
+      "description": "Staffanstorps kommun har sin besöksadress i Rådhuset på Torget 1.",
+      "source": "https://staffanstorp.se/kommun-och-politik/kontakt/",
+      "verified": false
+    },
+    {
+      "name": "Bråhögsbadet",
+      "category": "bad",
+      "osm": ["way/53119721"],
+      "lat": 55.6426781,
+      "lon": 13.2076953,
+      "description": "Bråhögsbadet är Staffanstorps kommunala badanläggning i centrala Staffanstorp.",
+      "source": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/badet/",
+      "verified": false
+    },
+    {
+      "name": "Staffansvallen",
+      "category": "idrott",
+      "osm": ["way/30074585"],
+      "lat": 55.6330782,
+      "lon": 13.2133829,
+      "description": "Staffansvallen är ett idrottsområde med fotbollsplaner och friidrottsanläggning.",
+      "source": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/",
+      "verified": false
+    },
+    {
+      "name": "Staffanshallen",
+      "category": "idrott",
+      "osm": ["way/53089545"],
+      "lat": 55.6349751,
+      "lon": 13.215758,
+      "description": "Staffanshallen är en idrottshall i Staffanstorp med en plan som mäter 20 gånger 40 meter.",
+      "source": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/",
+      "verified": false
+    },
+    {
+      "name": "Balders hage",
+      "category": "park",
+      "osm": ["way/303729158"],
+      "lat": 55.6431184,
+      "lon": 13.2120993,
+      "description": "Balders hage finns med i Staffanstorps kommuns lista över parker och grönområden.",
+      "source": "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/",
+      "verified": false
+    },
+    {
+      "name": "Gullåkra mosse",
+      "category": "vatten",
+      "osm": ["way/37517325"],
+      "lat": 55.6562178,
+      "lon": 13.207692,
+      "description": "Gullåkra mosse är en våtmark strax norr om Staffanstorp med dokumenterade kulturhistoriska spår.",
+      "source": "https://staffanstorp.se/uppleva-och-gora/kulturarv/l1-gullakra-mosse/",
+      "verified": false
+    },
+    {
+      "name": "Åstradsgården",
+      "category": "museum",
+      "osm": ["way/53092385"],
+      "lat": 55.6458191,
+      "lon": 13.2158705,
+      "description": "Åstradsgården är ett hembygdsmuseum nära Brågarps kyrka, och en del av gården används som skolmuseum.",
+      "source": "https://staffanstorp.se/uppleva-och-gora/sevart/",
+      "verified": false
+    }
+  ]
 }
