@@ -1,0 +1,614 @@
+{
+  "version": 1,
+  "city": "staffanstorp",
+  "artifact_kind": "landmark-candidate-research",
+  "status": "research-only",
+  "production_import_allowed": false,
+  "batch": {
+    "id": "staffanstorp-landmarks-001",
+    "max_candidates": 20,
+    "collected_on": "2026-12-21",
+    "scope": "Staffanstorps tätort och dess omedelbara rand"
+  },
+  "preliminary_research_bounds": {
+    "west": 13.185,
+    "south": 55.627,
+    "east": 13.238,
+    "north": 55.659,
+    "description": "Preliminär forskningsyta kring den sammanhängande tätorten. Den är inte en administrativ gräns eller fastställd produktionsyta."
+  },
+  "provenance_policy": {
+    "source_prose_copied": false,
+    "osm_attribution": "OpenStreetMap contributors; ODbL 1.0",
+    "notes": [
+      "Kandidaterna är forskningsmaterial och är inte spelbara eller godkända för produktionsimport.",
+      "Rationaler och anteckningar är självständigt formulerade.",
+      "Exakta OSM-identiteter måste granskas tillsammans med geometri och förhandsvisning innan eventuell användning.",
+      "Objekt utan OSM-identitet ska förbli olösta tills rätt objekt har verifierats manuellt."
+    ]
+  },
+  "candidates": [
+    {
+      "name": "Brågarps kyrka",
+      "locality": "Staffanstorp",
+      "category_hint": "kyrka",
+      "rationale": "Medeltida kyrka mitt i tätorten och en av Staffanstorps tydligaste äldre byggnader.",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-bragarps-kyrka"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-bragarps-kyrka",
+        "use": "Identitet och existens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53089477",
+        "osm_id": "way/53089477",
+        "returned_lat": 55.6457151,
+        "returned_lon": 13.2145083,
+        "method": "Representativ punkt för namngiven kyrkobyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Kyrkobyggnaden och kyrkogården är separata möjliga geometrier; första kandidatidentiteten avser byggnaden.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast fakta- och identitetsreferens från webbkällan; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Rådhuset",
+      "locality": "Staffanstorp",
+      "category_hint": "samhällsbyggnad",
+      "rationale": "Kommunens centrala förvaltnings- och besöksbyggnad vid ortens viktigaste torg.",
+      "source_urls": [
+        "https://staffanstorp.se/kommun-och-politik/kontakt/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/kommun-och-politik/kontakt/",
+        "use": "Nuvarande kommunalt namn och funktion; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53119571",
+        "osm_id": "way/53119571",
+        "returned_lat": 55.6443268,
+        "returned_lon": 13.2086574,
+        "method": "Representativ punkt för namngiven rådhusbyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Byggnaden delar civic-komplex med biblioteket; överlapp måste hanteras redaktionellt.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Torget",
+      "locality": "Staffanstorp",
+      "category_hint": "torg",
+      "rationale": "Det centrala torget framför Rådhuset är Staffanstorps tydligaste offentliga mötesplats.",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/arbete-vid-fontan-pa-torget-i-staffanstorp/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/nyheter/arbete-vid-fontan-pa-torget-i-staffanstorp/",
+        "use": "Kommunal referens till platsens nuvarande namn; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/relation/8077990",
+        "osm_id": "relation/8077990",
+        "returned_lat": 55.6439231,
+        "returned_lon": 13.2084619,
+        "method": "Representativ punkt för namngiven multipolygon med highway=pedestrian; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Det generiska namnet kräver stadskontext. Multipolygonens delar måste granskas så att angränsande gångytor inte blir missvisande.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Staffanstorps bibliotek",
+      "locality": "Staffanstorp",
+      "category_hint": "bibliotek",
+      "rationale": "Central offentlig mötesplats och en tydlig del av kommunens civic-komplex.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/vara-bibliotek/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/vara-bibliotek/",
+        "use": "Identitet och offentlig funktion; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/node/5454402904",
+        "osm_id": "node/5454402904",
+        "returned_lat": 55.6442968,
+        "returned_lon": 13.2086268,
+        "method": "Namngiven biblioteksnod i rådhusbyggnaden; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "medel",
+      "ambiguity": "Biblioteket ligger i eller direkt vid Rådhuset och kan sakna egen byggnadsgeometri.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Bråhögsbadet",
+      "locality": "Staffanstorp",
+      "category_hint": "bad och idrott",
+      "rationale": "Centralt kommunalt bad med ett stort och lätt avgränsat anläggningsområde.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/badet/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/badet/",
+        "use": "Nuvarande namn och funktion; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53119721",
+        "osm_id": "way/53119721",
+        "returned_lat": 55.6426781,
+        "returned_lon": 13.2076953,
+        "method": "Representativ punkt för namngiven badanläggningsbyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Kandidaten kan avse huvudbyggnaden eller hela badområdet; önskad geometri måste beslutas.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Staffansvallen",
+      "locality": "Staffanstorp",
+      "category_hint": "idrottsområde",
+      "rationale": "Ortens stora idrottsområde med flera planer och tydlig lokal namnidentitet.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/",
+        "use": "Kommunal anläggningsidentitet; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/30074585",
+        "osm_id": "way/30074585",
+        "returned_lat": 55.6330782,
+        "returned_lon": 13.2133829,
+        "method": "Representativ punkt för namngivet sports_centre-område; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Namnet kan avse huvudplanen eller hela idrottskomplexet; yttergränsen måste granskas.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Staffanshallen",
+      "locality": "Staffanstorp",
+      "category_hint": "idrottshall",
+      "rationale": "Namngiven hall intill Hagalidskolan och Staffansvallen som kan bli en tydlig byggnadskandidat.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/natur-kultur-och-sevart/hallar-och-idrottsanlaggningar/",
+        "use": "Kommunal anläggningsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53089545",
+        "osm_id": "way/53089545",
+        "returned_lat": 55.6349751,
+        "returned_lon": 13.215758,
+        "method": "Representativ punkt för namngiven byggnad; OSM API saknar funktionsklassning utöver building=yes."
+      },
+      "map_playability": "medel",
+      "ambiguity": "Hallfunktionen behöver verifieras oberoende eftersom OSM-objektet endast är taggat som byggnad.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Balders hage",
+      "locality": "Staffanstorp",
+      "category_hint": "park",
+      "rationale": "Centralt belägen och lokalt särpräglad park med ett lätt igenkännbart namn.",
+      "source_urls": [
+        "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/",
+        "use": "Kommunal parkidentitet; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/303729158",
+        "osm_id": "way/303729158",
+        "returned_lat": 55.6431184,
+        "returned_lon": 13.2120993,
+        "method": "Representativ punkt för namngiven parkpolygon; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Parkpolygonens aktuella avgränsning behöver jämföras med kommunens parkdefinition.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Prästaparken",
+      "locality": "Staffanstorp",
+      "category_hint": "park",
+      "rationale": "Namngiven park nära Brågarps kyrka som kan ge geografisk variation i den första kandidatlistan.",
+      "source_urls": [
+        "https://www.openstreetmap.org/way/258452448"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://www.openstreetmap.org/way/258452448",
+        "use": "OSM-objektet namnger parken; lokal betydelse och kommunal namnstatus är ännu inte verifierade."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/258452448",
+        "osm_id": "way/258452448",
+        "returned_lat": 55.6464899,
+        "returned_lon": 13.2106142,
+        "method": "Representativ punkt för namngiven parkpolygon; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "medel",
+      "ambiguity": "Lokal prominens och exakt avgränsning behöver bedömas innan kandidaten prioriteras.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "OSM-identitet och representativ punkt redovisas med ODbL-attribution; övrig identitet är inte verifierad.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Sockerbruksparken",
+      "locality": "Staffanstorp",
+      "category_hint": "park",
+      "rationale": "Historisk brukspark och central grön miljö i det snabbt föränderliga Sockerstan.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/gestaltning/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/gestaltning/",
+        "use": "Kommunal planerings- och platsidentitet; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/330361603",
+        "osm_id": "way/330361603",
+        "returned_lat": 55.6430487,
+        "returned_lon": 13.2176579,
+        "method": "Representativ punkt för namngiven parkpolygon; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Pågående omvandling kan ändra parkens gräns; får inte blandas ihop med hela byggområdet Sockerbruket.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Gullåkra mosse",
+      "locality": "Staffanstorp",
+      "category_hint": "natur och rekreation",
+      "rationale": "Tätortsnära våtmark och rekreationsområde med stark lokal natur- och kulturhistorisk identitet.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/kulturarv/l1-gullakra-mosse/",
+        "https://www.lansstyrelsen.se/skane/besoksmal/kulturmiljoprogram/kulturmiljoprogram-omraden/kulturmiljoprogram-gullakra.html"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/kulturarv/l1-gullakra-mosse/",
+        "use": "Kommunal identitets- och kulturarvsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/37517325",
+        "osm_id": "way/37517325",
+        "returned_lat": 55.6562178,
+        "returned_lon": 13.207692,
+        "method": "Representativ punkt för namngiven natural=wetland-polygon; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Namnet kan avse både våtmarkspolygonen och ett större rekreationsområde; slutlig geometri måste väljas medvetet.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast fakta- och identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Kantkandidat i den preliminära forskningsytans norra del."
+      ]
+    },
+    {
+      "name": "Åstradsgården",
+      "locality": "Staffanstorp",
+      "category_hint": "museum och hembygdsgård",
+      "rationale": "Hembygds- och skolmuseum i en äldre gårdsmiljö nära Brågarps kyrka.",
+      "source_urls": [
+        "https://staffanstorp.se/uppleva-och-gora/sevart/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/uppleva-och-gora/sevart/",
+        "use": "Kommunal sevärdhetsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53092385",
+        "osm_id": "way/53092385",
+        "returned_lat": 55.6458191,
+        "returned_lon": 13.2158705,
+        "method": "Representativ punkt för namngiven museibyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Gårdsnamnet kan avse en byggnad eller en mindre gårdsmiljö; geometri måste granskas.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Staffanstorps Gästis",
+      "locality": "Staffanstorp",
+      "category_hint": "historisk gästgivargård",
+      "rationale": "Historisk gästgivargård som fortfarande fungerar som restaurang- och hotellanläggning nära centrum.",
+      "source_urls": [
+        "https://staffanstorpsgastis.se/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorpsgastis.se/",
+        "use": "Nuvarande verksamhets- och platsidentitet; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53090613",
+        "osm_id": "way/53090613",
+        "returned_lat": 55.6410603,
+        "returned_lon": 13.2147207,
+        "method": "Representativ punkt för namngiven restaurang- och gästisbyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Nuvarande verksamhetsnamn kan ändras, medan platsens äldre identitet kan bestå.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Nevishögs kyrka",
+      "locality": "Nevishög, Staffanstorps omedelbara rand",
+      "category_hint": "kyrka",
+      "rationale": "Tydlig medeltida kyrkobyggnad i det öppna landskapet strax söder om tätorten.",
+      "source_urls": [
+        "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-nevishogs-kyrka"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://www.svenskakyrkan.se/platser/3262-st-staffans-forsamling-nevishogs-kyrka",
+        "use": "Identitet och existens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/way/53088727",
+        "osm_id": "way/53088727",
+        "returned_lat": 55.6321007,
+        "returned_lon": 13.2279045,
+        "method": "Representativ punkt för namngiven kyrkobyggnad; OSM-taggar kontrollerade mot API."
+      },
+      "map_playability": "hög",
+      "ambiguity": "Kantkandidat utanför den sammanhängande centrala tätorten; ska endast användas om slutlig produktionsyta omfattar Nevishög.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast fakta- och identitetsreferens; OSM-identitet redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Staffanstorp Storgatan",
+      "locality": "Staffanstorp",
+      "category_hint": "kollektivtrafik",
+      "rationale": "Central busshållplats som representerar dagens kollektivtrafik och är en praktisk orienteringspunkt.",
+      "source_urls": [
+        "https://www.openstreetmap.org/node/2663944438"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://www.openstreetmap.org/node/2663944438",
+        "use": "OSM-objektet namnger hållplatsläge A; lokal prominens är ännu inte oberoende verifierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim och OSM API",
+        "osm_element_url": "https://www.openstreetmap.org/node/2663944438",
+        "osm_id": "node/2663944438",
+        "returned_lat": 55.6407616,
+        "returned_lon": 13.2061917,
+        "method": "Riktning A används som kandidatens kanoniska representativa punkt.",
+        "related_osm_elements": [
+          {
+            "role": "motsatt hållplatsläge B",
+            "osm_element_url": "https://www.openstreetmap.org/node/256864011",
+            "osm_id": "node/256864011",
+            "returned_lat": 55.640735,
+            "returned_lon": 13.2058545
+          }
+        ]
+      },
+      "map_playability": "medel",
+      "ambiguity": "Hållplatsen består av två riktningar och saknar gemensam byggnadsgeometri; kan vara olämplig som slutligt landmärke.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; OSM-identiteter redovisas med ODbL-attribution.",
+      "editorial_decision": "unreviewed",
+      "notes": []
+    },
+    {
+      "name": "Sockerbrukets skorsten",
+      "locality": "Staffanstorp",
+      "category_hint": "industriellt landmärke",
+      "rationale": "Fristående industriminne vars höjd och placering gör det användbart som visuell orienteringspunkt i östra Staffanstorp.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/",
+        "use": "Kommunal plats- och landmärkesreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim",
+        "osm_element_url": null,
+        "osm_id": null,
+        "returned_lat": null,
+        "returned_lon": null,
+        "method": "Namnsökning gav ingen entydig OSM-träff; exakt skorsten måste identifieras manuellt i Sockerbruksområdet."
+      },
+      "map_playability": "potentiellt hög",
+      "ambiguity": "Får inte förväxlas med hela sockerbruket, fabriksbyggnaden eller området Sockerstan.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; ingen geometri eller källprosa återanvänds.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Prioriterad för manuell OSM- och kartgranskning."
+      ]
+    },
+    {
+      "name": "Brågarps mölla",
+      "locality": "Staffanstorp",
+      "category_hint": "historisk kvarn",
+      "rationale": "Särpräglad äldre kvarnbyggnad mellan Sockerbruksparken och bruksområdet.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/",
+        "use": "Kommunal kulturmiljö- och platsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim",
+        "osm_element_url": null,
+        "osm_id": null,
+        "returned_lat": null,
+        "returned_lon": null,
+        "method": "Namnsökning gav ingen entydig OSM-träff; byggnaden måste identifieras manuellt."
+      },
+      "map_playability": "potentiellt hög",
+      "ambiguity": "Namnet kan blandas ihop med Brågarps socken; rätt kvarnbyggnad måste bindas till exakt objekt.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; ingen geometri eller källprosa återanvänds.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Prioriterad för manuell objektsmatchning."
+      ]
+    },
+    {
+      "name": "Staffanstorps gamla järnvägsstation",
+      "locality": "Staffanstorp",
+      "category_hint": "transporthistoria",
+      "rationale": "Den tidigare stationsbyggnaden är central för berättelsen om tätortens framväxt och har stark lokal identitet.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/",
+        "use": "Kommunal historisk platsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim",
+        "osm_element_url": null,
+        "osm_id": null,
+        "returned_lat": null,
+        "returned_lon": null,
+        "method": "Namnsökning gav ingen entydig aktuell OSM-träff; stationsbyggnaden måste identifieras manuellt."
+      },
+      "map_playability": "potentiellt hög",
+      "ambiguity": "Byggnaden används inte längre som station och kan vara kartlagd under en senare funktion eller utan historiskt namn.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast historisk identitetsreferens; ingen geometri eller källprosa återanvänds.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Prioriterad för historisk kart- och objektsmatchning."
+      ]
+    },
+    {
+      "name": "Disponentvillan",
+      "locality": "Staffanstorp",
+      "category_hint": "historisk byggnad",
+      "rationale": "Bevarad tjänstemannabostad intill Sockerbruksparken med tydlig koppling till sockerbrukets historia.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/disponentvillan/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/disponentvillan/",
+        "use": "Kommunal byggnads- och kulturmiljöreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim",
+        "osm_element_url": null,
+        "osm_id": null,
+        "returned_lat": null,
+        "returned_lon": null,
+        "method": "Namnsökning gav ingen entydig OSM-träff; rätt byggnad måste identifieras manuellt."
+      },
+      "map_playability": "potentiellt hög",
+      "ambiguity": "Flera äldre villor finns i bruksområdet; namnet måste bindas till rätt byggnad.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; ingen geometri eller källprosa återanvänds.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Prioriterad för manuell objektsmatchning."
+      ]
+    },
+    {
+      "name": "Betladan",
+      "locality": "Staffanstorp",
+      "category_hint": "industrihistorisk byggnad",
+      "rationale": "Stor och särpräglad tegelbyggnad från sockerbrukstiden med möjlig tydlig byggnadsgeometri.",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/sockerstan-etapp-1/"
+      ],
+      "access_date": "2026-12-21",
+      "identity_source": {
+        "url": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/sockerstan-etapp-1/",
+        "use": "Kommunal planerings- och byggnadsreferens; ingen källprosa kopierad."
+      },
+      "coordinate_source": {
+        "provider": "OpenStreetMap Nominatim",
+        "osm_element_url": null,
+        "osm_id": null,
+        "returned_lat": null,
+        "returned_lon": null,
+        "method": "Exakt OSM-identitet är ännu inte verifierad; byggnaden måste matchas manuellt i Sockerbruksområdet."
+      },
+      "map_playability": "potentiellt hög",
+      "ambiguity": "Pågående omvandling kan påverka byggnadens funktion, namnbruk och omgivande geometri.",
+      "license_reuse_status": "unresolved",
+      "license_reuse_basis": "Endast identitetsreferens; ingen geometri eller källprosa återanvänds.",
+      "editorial_decision": "unreviewed",
+      "notes": [
+        "Prioriterad för manuell objektsmatchning."
+      ]
+    }
+  ]
+}
