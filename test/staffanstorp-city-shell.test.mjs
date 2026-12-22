@@ -28,7 +28,7 @@ const emptySources = {
   'learn/core.json': { core: { areas: [], streets: [], bridges: [], landmarks: [] } },
   'learn/days.json': { days: {} },
   'learn/declined.json': { declined: [] },
-  'learn/pending.json': { areas: [], streets: [], bridges: [], landmarks: [] },
+
   'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
   'learn/sources.json': { sources: {}, unlinked: [] },
@@ -104,7 +104,7 @@ function sideEffectSentinels() {
   return { root, signals, preload };
 }
 
-test('Staffanstorp has an isolated unreleased city shell', () => {
+test('Staffanstorp remains an isolated unreleased city profile', () => {
   const context = cityContext('staffanstorp');
   assert.deepEqual(context.config, identity);
   assert.deepEqual(JSON.parse(readFileSync(context.cityPath('bbox.json'), 'utf8')), {
