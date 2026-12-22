@@ -83,8 +83,8 @@ if (behavior.landmarkOnly) {
   const copy = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true }); };
   if (spec.stage === 'fetch-app-assets') copy(join(fixture, 'generated/app'), join(spec.cwd, 'src/app'));
   else if (spec.stage === 'build-basemap') copy(join(fixture, 'generated/cache/map.pmtiles'), join(cache, 'map.pmtiles'));
-  else if (spec.stage === 'build-districts') { const target = join(build, 'data/districts.geojson'); mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, JSON.stringify({ type: 'FeatureCollection', features: [] })); }
-  else if (spec.stage === 'build-streets') { mkdirSync(cache, { recursive: true }); writeFileSync(join(cache, 'streets.json'), '[]'); }
+  else if (spec.stage === 'build-districts') { const target = join(build, 'data/districts.geojson'); mkdirSync(dirname(target), { recursive: true }); if (behavior.nonemptyDistricts) copy(join(fixture, 'generated/data/districts.geojson'), target); else writeFileSync(target, JSON.stringify({ type: 'FeatureCollection', features: [] })); if (behavior.plantStreetSymlink) { mkdirSync(cache, { recursive: true }); symlinkSync(behavior.externalTarget, join(cache, 'streets.json')); } }
+  else if (spec.stage === 'build-streets') { mkdirSync(cache, { recursive: true }); if (behavior.nonemptyDistricts) copy(join(fixture, 'generated/cache/streets.json'), join(cache, 'streets.json')); else writeFileSync(join(cache, 'streets.json'), '[]'); }
   else if (spec.stage === 'build-shapes') { const places = JSON.parse(readFileSync(join(spec.cwd, 'cities', spec.city, 'places/places.json'))).places; const shapes = Object.fromEntries(places.map((place) => ['place:' + place.name, { type: 'Point', coordinates: [place.lon, place.lat] }])); mkdirSync(cache, { recursive: true }); writeFileSync(join(cache, 'shapes.json'), JSON.stringify({ shapes, streets: {} })); }
   else {
     if (spec.stage === 'build-style') copy(join(fixture, 'generated/osm-liberty.json'), join(cache, 'osm-liberty.json'));
@@ -473,7 +473,6 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
       "fetch-app-assets",
       "build-basemap",
       "build-districts",
-      "build-streets",
       "build-shapes",
       "build-icons",
       "build-style",
@@ -489,6 +488,38 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
     assert.equal(existsSync(join(workspace, "build/staffanstorp/site/index.html")), !0);
     assert.equal(existsSync(join(workspace, ".lundodle-unreleased-preview.json")), !0);
     assert.equal(existsSync(attestationFile(workspace, "staffanstorp", CURRENT_REVISION)), !0);
+  } finally {
+    rmSync(temp, { recursive: !0, force: !0 });
+  }
+}), test("landmark-only core runs canonical street generation when districts are nonempty", () => {
+  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-staffanstorp-nonempty-districts-")), workspace = join(temp, "preview");
+  try {
+    const captured = recorder(temp, { landmarkOnly: !0, nonemptyDistricts: !0, headRevision: CURRENT_REVISION });
+    const result = run(["build", "--city", "staffanstorp", "--workspace", workspace], {
+      ...captured.env,
+      PREVIEW_TEST_REVISION: CURRENT_REVISION
+    });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.equal(captured.records().some(({ stage }) => stage === "build-streets"), !0);
+    assert.ok(JSON.parse(readFileSync(join(workspace, "build/staffanstorp/data/districts.geojson"), "utf8")).features.length > 0);
+    assert.ok(JSON.parse(readFileSync(join(workspace, ".cache/staffanstorp/streets.json"), "utf8")).length > 0);
+  } finally {
+    rmSync(temp, { recursive: !0, force: !0 });
+  }
+}), test("landmark-only street index refuses a child-planted symlink", () => {
+  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-staffanstorp-street-symlink-")), workspace = join(temp, "preview"), external = join(temp, "external-target");
+  try {
+    writeFileSync(external, "outside\n");
+    const captured = recorder(temp, { landmarkOnly: !0, plantStreetSymlink: !0, externalTarget: external, headRevision: CURRENT_REVISION });
+    const result = run(["build", "--city", "staffanstorp", "--workspace", workspace], {
+      ...captured.env,
+      PREVIEW_TEST_REVISION: CURRENT_REVISION
+    });
+    assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /symlink|unsafe path/i);
+    assert.equal(readFileSync(external, "utf8"), "outside\n");
+    assert.equal(existsSync(workspace), !1);
+    assert.equal(existsSync(attestationFile(workspace, "staffanstorp", CURRENT_REVISION)), !1);
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
   }
