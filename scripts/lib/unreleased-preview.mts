@@ -4,7 +4,7 @@ import { dirname, isAbsolute, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { assertCitySourceContent } from './city-source-content.mts';
-import { cityContext, runtimeCityConfig } from './city.mts';
+import { cityContext, readCityJson, runtimeCityConfig } from './city.mts';
 import { validateDevAsset } from './map-asset-validation.mts';
 import { assertQuizCity } from './quiz.mts';
 import { assertBrandingArtifacts } from './site.mts';
@@ -306,7 +306,11 @@ const cityArgs = (city: string, workspace: string): string[] => ['--city', city,
 const nodeStep = (stage: string, script: string, city: string, workspace: string, extra: string[] = []): ChildSpec => ({ stage, city, executable: process.execPath, args: [resolve(workspace, 'scripts', script), ...cityArgs(city, workspace), ...extra], cwd: workspace });
 
 function validateAssets(workspace: string, city: string): void {
-  for (const file of [`build/${city}/data/districts.geojson`, `.cache/${city}/map.pmtiles`, `.cache/${city}/streets.json`, `.cache/${city}/shapes.json`]) validateDevAsset(file, readFileSync(resolve(workspace, file)));
+  const core = readCityJson(cityContext(city, workspace), 'learn/core.json').core;
+  const allowEmpty = core.areas.length === 0 && core.streets.length === 0;
+  for (const file of [`build/${city}/data/districts.geojson`, `.cache/${city}/map.pmtiles`, `.cache/${city}/streets.json`, `.cache/${city}/shapes.json`]) {
+    validateDevAsset(file, readFileSync(resolve(workspace, file)), { allowEmpty });
+  }
 }
 
 function validatePlayability(workspace: string, city: string): void {
@@ -322,7 +326,8 @@ function validatePlayability(workspace: string, city: string): void {
   const allNames = new Set(all.items.map((item: any) => item.name));
   for (const item of normal.items) if (!allNames.has(item.name)) throw new Error(`preview all quiz does not contain normal item ${item.name}`);
   const launch = dailySet(normal.city, normal.items, normal.city.dates.launch, normal.decoys ?? [], normal.made);
-  if (launch.length !== 10) throw new Error(`preview launch set must contain 10 questions, got ${launch.length}`);
+  const expectedLaunch = Math.min(10, normal.items.length);
+  if (launch.length !== expectedLaunch) throw new Error(`preview launch set must contain ${expectedLaunch} questions, got ${launch.length}`);
 }
 
 function entryType(stat: { isSymbolicLink(): boolean, isDirectory(): boolean, isFile(): boolean }): EntryType {

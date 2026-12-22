@@ -76,7 +76,25 @@ if (behavior.waitSignal === spec.stage) {
   await new Promise(() => {});
 }
 if (behavior.fail === spec.stage) process.exit(23);
-if (behavior.gold) {
+if (behavior.landmarkOnly) {
+  const fixture = process.env.PREVIEW_FIXTURE_ROOT;
+  const cache = join(spec.cwd, '.cache', spec.city);
+  const build = join(spec.cwd, 'build', spec.city);
+  const copy = (from, to) => { mkdirSync(dirname(to), { recursive: true }); cpSync(from, to, { recursive: true }); };
+  if (spec.stage === 'fetch-app-assets') copy(join(fixture, 'generated/app'), join(spec.cwd, 'src/app'));
+  else if (spec.stage === 'build-basemap') copy(join(fixture, 'generated/cache/map.pmtiles'), join(cache, 'map.pmtiles'));
+  else if (spec.stage === 'build-districts') { const target = join(build, 'data/districts.geojson'); mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, JSON.stringify({ type: 'FeatureCollection', features: [] })); }
+  else if (spec.stage === 'build-streets') { mkdirSync(cache, { recursive: true }); writeFileSync(join(cache, 'streets.json'), '[]'); }
+  else if (spec.stage === 'build-shapes') { const places = JSON.parse(readFileSync(join(spec.cwd, 'cities', spec.city, 'places/places.json'))).places; const shapes = Object.fromEntries(places.map((place) => ['place:' + place.name, { type: 'Point', coordinates: [place.lon, place.lat] }])); mkdirSync(cache, { recursive: true }); writeFileSync(join(cache, 'shapes.json'), JSON.stringify({ shapes, streets: {} })); }
+  else {
+    if (spec.stage === 'build-style') copy(join(fixture, 'generated/osm-liberty.json'), join(cache, 'osm-liberty.json'));
+    const child = spawnSync(spec.executable, spec.args, { cwd: spec.cwd, encoding: 'utf8', env: process.env });
+    if (child.status !== 0) {
+      process.stderr.write(child.stdout + child.stderr);
+      process.exit(child.status ?? 1);
+    }
+  }
+} else if (behavior.gold) {
   const gold = behavior.gold;
   const cache = join(spec.cwd, '.cache', spec.city);
   const build = join(spec.cwd, 'build', spec.city);
@@ -113,6 +131,13 @@ if (behavior.gold) {
       process.exit(child.status ?? 1);
     }
   }
+}
+if (behavior.injectArea && spec.stage === 'install') {
+  const city = join(spec.cwd, 'cities', spec.city), pendingFile = join(city, 'learn/pending.json'), aboutFile = join(city, 'learn/about.json');
+  const pending = JSON.parse(readFileSync(pendingFile)), about = JSON.parse(readFileSync(aboutFile));
+  pending.areas.push('Reviewområde');
+  about.areas['Reviewområde'] = { text: 'Endast för negativ previewvalidering.', source: 'https://example.invalid/review', verified: false };
+  writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(aboutFile, JSON.stringify(about));
 }
 if (behavior.styleCenter && spec.stage === 'build-style') { const file = join(spec.cwd, 'build', spec.city, 'style.json'), style = JSON.parse(readFileSync(file)); behavior.styleCenter === 'missing' ? delete style.metadata['lundodle:builder-center'] : style.metadata['lundodle:builder-center'] = behavior.styleCenter; writeFileSync(file, JSON.stringify(style)); }
 if (behavior.replaceBaseline === spec.stage) {
@@ -431,6 +456,54 @@ ${result.stderr}`), assert.match(result.stdout, new RegExp(`Preview workspace: $
       controllerRevision: REVISION,
       mode: "unreleased-local-preview"
     }), assert.deepEqual({ version: review.version, city: review.city, workspace: review.workspace, controllerRevision: review.controllerRevision }, { version: 1, city: "lund", workspace, controllerRevision: REVISION }), assert.deepEqual(Object.fromEntries(Object.entries(review.artifacts).map(([key, value]) => [key, value.path])), { quizAll: "build/lund/data/quiz-all.json", style: "build/lund/site/style.json", map: "build/lund/site/map.pmtiles", districts: "build/lund/data/districts.geojson", streetIndex: ".cache/lund/streets.json" }), assert.equal(Object.values(review.artifacts).every(({ path, sha256 }) => sha256 === createHash("sha256").update(readFileSync(join(workspace, path))).digest("hex")), !0), assert.deepEqual(Object.keys(attestation), ["version", "workspace", "workspaceIdentity", "city", "controllerRevision", "manifestSha256", "artifacts", "mapChunks"]), assert.deepEqual({ ...attestation, workspaceIdentity: void 0, mapChunks: void 0 }, { version: 1, workspace, workspaceIdentity: void 0, city: "lund", controllerRevision: REVISION, manifestSha256: createHash("sha256").update(reviewBytes).digest("hex"), artifacts: review.artifacts, mapChunks: void 0 }), assert.deepEqual(attestation.workspaceIdentity, { dev: String(statSync(workspace, { bigint: !0 }).dev), ino: String(statSync(workspace, { bigint: !0 }).ino) }), assert.equal(attestation.mapChunks.path, review.artifacts.map.path), assert.equal(attestation.mapChunks.size, statSync(join(workspace, attestation.mapChunks.path)).size), assert.equal(attestation.mapChunks.sha256.length, Math.ceil(attestation.mapChunks.size / attestation.mapChunks.chunkSize)), assert.deepEqual(attestation.mapChunks.sha256, Array.from({ length: Math.ceil(mapBytes.length / attestation.mapChunks.chunkSize) }, (_, index) => createHash("sha256").update(mapBytes.subarray(index * attestation.mapChunks.chunkSize, Math.min((index + 1) * attestation.mapChunks.chunkSize, mapBytes.length))).digest("hex"))), assertTree(controller);
+  } finally {
+    rmSync(temp, { recursive: !0, force: !0 });
+  }
+}), test("build publishes an isolated landmark-only Staffanstorp preview with empty map indexes", () => {
+  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-staffanstorp-landmarks-")), workspace = join(temp, "preview");
+  try {
+    const captured = recorder(temp, { landmarkOnly: !0, headRevision: CURRENT_REVISION });
+    const result = run(["build", "--city", "staffanstorp", "--workspace", workspace], {
+      ...captured.env,
+      PREVIEW_TEST_REVISION: CURRENT_REVISION
+    });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.deepEqual(captured.records().map(({ stage }) => stage), [
+      "install",
+      "fetch-app-assets",
+      "build-basemap",
+      "build-districts",
+      "build-streets",
+      "build-shapes",
+      "build-icons",
+      "build-style",
+      "build-quiz",
+      "build-quiz-all",
+      "build-site"
+    ]);
+    assert.deepEqual(JSON.parse(readFileSync(join(workspace, "build/staffanstorp/data/districts.geojson"), "utf8")), { type: "FeatureCollection", features: [] });
+    assert.deepEqual(JSON.parse(readFileSync(join(workspace, ".cache/staffanstorp/streets.json"), "utf8")), []);
+    const normal = JSON.parse(readFileSync(join(workspace, "build/staffanstorp/data/quiz.json"), "utf8"));
+    assert.equal(normal.city.id, "staffanstorp");
+    assert.equal(normal.items.length, 8);
+    assert.equal(existsSync(join(workspace, "build/staffanstorp/site/index.html")), !0);
+    assert.equal(existsSync(join(workspace, ".lundodle-unreleased-preview.json")), !0);
+    assert.equal(existsSync(attestationFile(workspace, "staffanstorp", CURRENT_REVISION)), !0);
+  } finally {
+    rmSync(temp, { recursive: !0, force: !0 });
+  }
+}), test("landmark-only empty map indexes are rejected when transformed core contains an area", () => {
+  const temp = mkdtempSync(join(tmpdir(), "lundodle-preview-staffanstorp-area-mismatch-")), workspace = join(temp, "preview");
+  try {
+    const captured = recorder(temp, { landmarkOnly: !0, injectArea: !0, headRevision: CURRENT_REVISION });
+    const result = run(["build", "--city", "staffanstorp", "--workspace", workspace], {
+      ...captured.env,
+      PREVIEW_TEST_REVISION: CURRENT_REVISION
+    });
+    assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stderr, /invalid districts GeoJSON: expected a non-empty FeatureCollection/);
+    assert.equal(existsSync(workspace), !1);
+    assert.equal(existsSync(attestationFile(workspace, "staffanstorp", CURRENT_REVISION)), !1);
   } finally {
     rmSync(temp, { recursive: !0, force: !0 });
   }

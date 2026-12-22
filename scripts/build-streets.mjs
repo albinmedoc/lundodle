@@ -28,6 +28,20 @@ const RANK = {
 const rankOf = (h) => RANK[h] ?? 8;
 const CLUSTER_GAP_M = 500;
 
+const districtsPath = districtsFile();
+const districts = JSON.parse(readFileSync(districtsPath, 'utf8'));
+if (!districts || typeof districts !== 'object' || Array.isArray(districts) || districts.type !== 'FeatureCollection' || !Array.isArray(districts.features)) {
+  throw new Error(`invalid districts in ${districtsPath}: expected a FeatureCollection`);
+}
+if (!districts.features.length) {
+  mkdirSync(dirname(outFile()), { recursive: true });
+  const staged = join(dirname(outFile()), `.${process.pid}.streets.json.tmp`);
+  writeFileSync(explicitPath(context, staged), '[]');
+  renameSync(explicitPath(context, staged), outFile());
+  console.log(`build-streets → ${outFile()}: 0 delområden; wrote an empty street asset`);
+  process.exit(0);
+}
+
 mkdirSync(context.generatedPath(assets.cache), { recursive: true });
 const tmp = mkdtempSync(join(context.generatedPath(assets.cache), '.streets-'));
 const tmpRelative = relative(context.root, tmp);
@@ -36,9 +50,6 @@ try {
   execFileSync('osmium', ['tags-filter', pbf(), 'w/highway', '-o', temp('streets.osm.pbf'), '--overwrite'], { cwd: context.root, stdio: 'inherit' });
   execFileSync('osmium', ['export', temp('streets.osm.pbf'), '-o', temp('streets-raw.geojson'), '-f', 'geojson', '--geometry-types=linestring', '--overwrite'], { cwd: context.root, stdio: 'inherit' });
   const raw = JSON.parse(readFileSync(temp('streets-raw.geojson'), 'utf8'));
-  const districtsPath = districtsFile();
-  const districts = JSON.parse(readFileSync(districtsPath, 'utf8'));
-  if (!districts.features.length) throw new Error(`no delområden in ${districtsPath}`);
   const index = new PolygonIndex(districts.features);
 
   const kept = [];

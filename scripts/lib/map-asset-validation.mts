@@ -51,11 +51,10 @@ function geometry(value: unknown, label: string, allowed: Set<string>): void {
   }
 }
 
-function validateDistricts(data: Buffer): void {
+function validateDistricts(data: Buffer, allowEmpty: boolean): void {
   const collection = object(json(data, 'districts GeoJSON'), 'districts GeoJSON');
-  if (collection.type !== 'FeatureCollection' || !Array.isArray(collection.features) || !collection.features.length) {
-    throw new Error('invalid districts GeoJSON: expected a non-empty FeatureCollection');
-  }
+  if (collection.type !== 'FeatureCollection' || !Array.isArray(collection.features)) throw new Error('invalid districts GeoJSON: expected a FeatureCollection');
+  if (!collection.features.length && !allowEmpty) throw new Error('invalid districts GeoJSON: expected a non-empty FeatureCollection');
   collection.features.forEach((value, index) => {
     const feature = object(value, `districts feature ${index}`);
     const properties = object(feature.properties, `districts feature ${index} properties`);
@@ -64,9 +63,10 @@ function validateDistricts(data: Buffer): void {
   });
 }
 
-function validateStreets(data: Buffer): void {
+function validateStreets(data: Buffer, allowEmpty: boolean): void {
   const streets = json(data, 'streets');
-  if (!Array.isArray(streets) || !streets.length) throw new Error('invalid streets: expected a non-empty array');
+  if (!Array.isArray(streets)) throw new Error('invalid streets: expected an array');
+  if (!streets.length && !allowEmpty) throw new Error('invalid streets: expected a non-empty array');
   streets.forEach((value, index) => {
     const street = object(value, `streets[${index}]`);
     if (typeof street.name !== 'string' || !street.name) throw new Error(`invalid streets[${index}].name`);
@@ -112,10 +112,11 @@ function validatePmtiles(data: Buffer): void {
   if (data[100] > data[101] || data[101] > 24) throw new Error('invalid PMTiles zoom range');
 }
 
-export function validateDevAsset(relative: string, data: Buffer): void {
-  if (relative.endsWith('/districts.geojson')) validateDistricts(data);
+export function validateDevAsset(relative: string, data: Buffer, options: { allowEmpty?: boolean } = {}): void {
+  const allowEmpty = options.allowEmpty === true;
+  if (relative.endsWith('/districts.geojson')) validateDistricts(data, allowEmpty);
   else if (relative.endsWith('/map.pmtiles')) validatePmtiles(data);
-  else if (relative.endsWith('/streets.json')) validateStreets(data);
+  else if (relative.endsWith('/streets.json')) validateStreets(data, allowEmpty);
   else if (relative.endsWith('/shapes.json')) validateShapes(data);
   else throw new Error(`invalid development asset path: ${relative}`);
 }
