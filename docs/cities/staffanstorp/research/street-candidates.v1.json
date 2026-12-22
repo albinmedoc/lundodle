@@ -201,6 +201,23 @@
       ],
       "ambiguity": "Prominensen är främst lokal och bör jämföras med andra bostadsgator innan slutligt urval.",
       "editorial_decision": "unreviewed"
+    },
+    {
+      "name": "Skolgatan",
+      "priority": "hög",
+      "rationale": "Central gata nära Rådhuset, biblioteket och de norra delarna av centrum; sannolikt den gata som avsågs i det ursprungliga förslaget.",
+      "source_url": "https://www.openstreetmap.org/way/23612872",
+      "access_date": "2026-12-22",
+      "representative_lookup": {
+        "osm_id": "way/23612872",
+        "lat": 55.6451879,
+        "lon": 13.2068253
+      },
+      "segments": [
+        { "osm_id": "way/23612872", "highway": "unclassified" }
+      ],
+      "ambiguity": "Kortare central gata; den lokala prominensen behöver bedömas i spelkartan men identiteten ligger tydligt inom Staffanstorps tätort.",
+      "editorial_decision": "unreviewed"
     }
   ],
   "excluded_suggestions": [
