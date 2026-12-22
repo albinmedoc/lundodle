@@ -1,0 +1,24 @@
+{
+  "id": "staffanstorp",
+  "productName": "Staffanstorpodle",
+  "cityName": "Staffanstorp",
+  "domain": "staffanstorp.example",
+  "repository": "albinmedoc/lundodle",
+  "storageNamespace": "staffanstorpodle",
+  "locale": "sv-SE",
+  "seedNamespace": "staffanstorp",
+  "ogImageAlt": "Stiliserad vit skorsten mot mörkgrön bakgrund",
+  "dates": {
+    "epoch": "2027-01-01",
+    "launch": "2027-01-15",
+    "spaced": "2027-01-26"
+  },
+  "map": {
+    "minZoom": 6,
+    "maxZoom": 16,
+    "builderCenter": [13.2114, 55.6427]
+  },
+  "features": {
+    "handmadeDays": false
+  }
+}
