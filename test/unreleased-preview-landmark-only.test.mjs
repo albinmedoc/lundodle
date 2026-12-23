@@ -58,6 +58,9 @@ function recorder(temp, behavior = {}) {
   const retainedEntries = Object.entries(retainedFiles).map(([path, bytes]) => ({ path, oid: execFileSync("git", ["hash-object", "-w", "--stdin"], { cwd: ROOT, encoding: "utf8", input: bytes }).trim() }));
   const index = join(temp, "retained.index"), gitEnv = { ...process.env, GIT_INDEX_FILE: index };
   execFileSync("git", ["read-tree", REVISION], { cwd: ROOT, env: gitEnv });
+  if (behavior.omitReviewedMode) for (const path of ["cities/staffanstorp/map/reviewed-areas.mode.json", "cities/staffanstorp/map/reviewed-areas.v1.json", "cities/staffanstorp/editorial/area-review.json"]) {
+    execFileSync("git", ["update-index", "--force-remove", "--", path], { cwd: ROOT, env: gitEnv });
+  }
   for (const entry of retainedEntries) {
     if (behavior.omitReviewedMode && entry.path.startsWith("cities/staffanstorp/") && (entry.path.includes("reviewed-areas") || entry.path.endsWith("area-review.json"))) continue;
     execFileSync("git", ["update-index", "--add", "--cacheinfo", `100644,${entry.oid},${entry.path}`], { cwd: ROOT, env: gitEnv });
