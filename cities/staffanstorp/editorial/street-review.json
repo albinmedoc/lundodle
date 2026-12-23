@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "streets": [
+    {
+      "name": "Storgatan",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Storgatan",
+        "point": [
+          13.20731,
+          55.64303
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Tydlig central orienteringsaxel, stark kommunal identitetsbekräftelse och tillräcklig geometri."
+    },
+    {
+      "name": "Malmövägen",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/",
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/anton-pers-plan/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Malmövägen",
+        "point": [
+          13.19987,
+          55.64055
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Lång och igenkännbar huvudinfart med kommunalt belagda centrala korsningar."
+    },
+    {
+      "name": "Dalbyvägen",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/forbattring-av-gang-och-cykelvag-langs-dalbyvagen/",
+        "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Dalbyvägen",
+        "point": [
+          13.22578,
+          55.6414
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Lång östlig infart med stark aktuell kommunal identitet och tydlig kartform."
+    },
+    {
+      "name": "Norra Lundavägen",
+      "source_urls": [
+        "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/",
+        "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Norra Lundavägen",
+        "point": [
+          13.20589,
+          55.64934
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Väl belagd central huvudaxel med distinkt, lång geometri."
+    },
+    {
+      "name": "Valhallavägen",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/",
+        "https://staffanstorp.se/nyheter/jarnvagsgatan-stangs-av-for-genomfart-vid-valhallavagen/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Valhallavägen",
+        "point": [
+          13.21046,
+          55.6434
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Central, källbelagd och geometriskt särskiljbar tvärförbindelse."
+    },
+    {
+      "name": "Järnvägsgatan",
+      "source_urls": [
+        "https://staffanstorp.se/nyheter/jarnvagsgatan-stangs-av-for-genomfart-vid-valhallavagen/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Järnvägsgatan",
+        "point": [
+          13.21417,
+          55.64448
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "En av urvalets längsta och tydligaste urbana orienteringslinjer."
+    },
+    {
+      "name": "Industrivägen",
+      "source_urls": [
+        "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Industrivägen",
+        "point": [
+          13.22335,
+          55.6483
+        ],
+        "rank": 4
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Lång, tydligt belagd östlig väg som förbättrar geografisk spridning trots industriell karaktär."
+    },
+    {
+      "name": "Genvägen",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/akershus/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Genvägen",
+        "point": [
+          13.2012,
+          55.64878
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Distinkt nordlig tvärförbindelse med stark kommunal lokalisering och enkel spelgeometri."
+    },
+    {
+      "name": "Södra Lundavägen",
+      "source_urls": [
+        "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/anton-pers-plan/"
+      ],
+      "access_date": "2026-12-24",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Södra Lundavägen",
+        "point": [
+          13.2122,
+          55.64184
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Authoritative body evidence now closes the prior hold, while the connected geometry and central historic identity are sufficiently distinct for play."
+    },
+    {
+      "name": "Lagerlöfs väg",
+      "source_urls": [
+        "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf"
+      ],
+      "access_date": "2026-12-24",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Lagerlöfs väg",
+        "point": [
+          13.21102,
+          55.64912
+        ],
+        "rank": 5
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "The authoritative municipal program closes the identity/prominence hold, and the long single-way geometry is highly legible."
+    },
+    {
+      "name": "Västanvägen",
+      "source_urls": [
+        "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/vastra-sodervangen/"
+      ],
+      "access_date": "2026-12-24",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Västanvägen",
+        "point": [
+          13.18636,
+          55.63628
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Longest new candidate, strong western geographic coverage, direct municipal body evidence and no duplicated OSM way with the existing set."
+    },
+    {
+      "name": "Gullåkravägen",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/vatten-och-avlopp/"
+      ],
+      "access_date": "2026-12-23",
+      "selection_source": {
+        "kind": "generated-street-index",
+        "name": "Gullåkravägen",
+        "point": [
+          13.20244,
+          55.65273
+        ],
+        "rank": 3
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Original Swedish editorial text based on the cited authoritative sources; street identity and representative point selected from the generated OpenStreetMap-derived street index.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "map and review interface"
+      },
+      "editorial_decision": "Strong northern/western coverage, arterial scale, direct municipal body evidence and clear map identity."
+    }
+  ]
+}

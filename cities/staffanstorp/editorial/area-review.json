@@ -1,4 +1,109 @@
 {
   "version": 1,
-  "areas": []
+  "areas": [
+    {
+      "name": "Trekanten",
+      "source_urls": [
+        "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+        "https://www.openstreetmap.org/way/306534570",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-23",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "name": "Trekanten",
+        "geometry_sha256": "0605cc850628d6f0d9fa11ce1ba4021f3f516a57d571120fc86b980b3a754335",
+        "source_kind": "osm-way"
+      }
+    },
+    {
+      "name": "Polonäsbyn",
+      "source_urls": [
+        "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+        "https://www.openstreetmap.org/way/249020908",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-23",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "name": "Polonäsbyn",
+        "geometry_sha256": "c8e1524d65d40b5ba6c1a36c91d7eaf7ca885ba5ecd8c5e5d55a6e885ab587b9",
+        "source_kind": "osm-way"
+      }
+    },
+    {
+      "name": "Brågarps Industriområde",
+      "source_urls": [
+        "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+        "https://www.openstreetmap.org/way/238919149",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-23",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "name": "Brågarps Industriområde",
+        "geometry_sha256": "fd2aebe09bc3158254110859a0cb7a641952df51578e17d82868c692b5decd31",
+        "source_kind": "osm-way"
+      }
+    },
+    {
+      "name": "Rondellen",
+      "source_urls": [
+        "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+        "https://www.openstreetmap.org/way/238919181",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "access_date": "2026-12-23",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "name": "Rondellen",
+        "geometry_sha256": "8502b7a5c9ce0cafd2c4b3bfad0dac5a4dca4105085c71bc308cb94dca4ebe38",
+        "source_kind": "osm-way"
+      }
+    }
+  ]
 }

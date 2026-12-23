@@ -1,3 +1,76 @@
 {
-  "streets": []
+  "streets": [
+    {
+      "name": "Storgatan",
+      "description": "Storgatan går genom centrala Staffanstorp och möter både Malmövägen och Valhallavägen i cirkulationsplatser.",
+      "source": "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/",
+      "verified": false
+    },
+    {
+      "name": "Malmövägen",
+      "description": "Malmövägen går genom Staffanstorp och möter Storgatan samt Södra Lundavägen i den centrala delen av tätorten.",
+      "source": "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/",
+      "verified": false
+    },
+    {
+      "name": "Dalbyvägen",
+      "description": "Dalbyvägen passerar Sockerstan i östra Staffanstorp, där kommunen har förbättrat gång- och cykelstråket längs vägen.",
+      "source": "https://staffanstorp.se/nyheter/forbattring-av-gang-och-cykelvag-langs-dalbyvagen/",
+      "verified": false
+    },
+    {
+      "name": "Norra Lundavägen",
+      "description": "Norra Lundavägen löper genom centrala Staffanstorp; vid korsningen med Skolgatan finns en fickpark som anlades 2010.",
+      "source": "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/",
+      "verified": false
+    },
+    {
+      "name": "Valhallavägen",
+      "description": "Valhallavägen går genom centrala Staffanstorp och korsar både Storgatan och Järnvägsgatan.",
+      "source": "https://staffanstorp.se/nyheter/se-vara-fina-hostdekorationer-3/",
+      "verified": false
+    },
+    {
+      "name": "Järnvägsgatan",
+      "description": "Järnvägsgatan löper på östra sidan av centrum och ansluter till Valhallavägen, med Dalbyvägen nära den södra delen.",
+      "source": "https://staffanstorp.se/nyheter/jarnvagsgatan-stangs-av-for-genomfart-vid-valhallavagen/",
+      "verified": false
+    },
+    {
+      "name": "Industrivägen",
+      "description": "Industrivägen avgränsar Brågarps verksamhetsområde i östra Staffanstorp tillsammans med väg 108.",
+      "source": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+      "verified": false
+    },
+    {
+      "name": "Genvägen",
+      "description": "Genvägen löper norr om Åkershus och Gullåkraskolan i centrala Staffanstorp.",
+      "source": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/akershus/",
+      "verified": false
+    },
+    {
+      "name": "Södra Lundavägen",
+      "description": "Södra Lundavägen är en äldre gatumiljö med bebyggelse på båda sidor, där flera hus är från omkring sekelskiftet 1900.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    {
+      "name": "Lagerlöfs väg",
+      "description": "Lagerlöfs väg kantas av villor från Staffanstorps 1960-talsutbyggnad, bland annat i Sydvästra Borggård som planlades 1965.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    {
+      "name": "Västanvägen",
+      "description": "Västanvägen avgränsar Staffanstorps västra bostadsområden; öster om vägen ligger Polonäsbyn, planlagd 1972–73.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    {
+      "name": "Gullåkravägen",
+      "description": "Vid Gullåkravägen ligger Staffanstorps stora avloppsreningsverk.",
+      "source": "https://staffanstorp.se/bygga-bo-och-miljo/vatten-och-avlopp/",
+      "verified": false
+    }
+  ]
 }
