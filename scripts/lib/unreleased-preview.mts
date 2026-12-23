@@ -5,20 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { assertCitySourceContent } from './city-source-content.mts';
 import { cityContext, readCityJson, runtimeCityConfig, writeGeneratedFiles } from './city.mts';
+import { loadReviewedAreas } from './reviewed-areas.mts';
+import { assertRetainedReviewedAreaInputs, assertTrustedReviewedAreaInputs, captureRetainedReviewedAreaInputs, retainedReviewedAreaInputs, snapshotTransformedReviewedAreaInputs } from './reviewed-area-preview-trust.mts';
 import { validateDevAsset } from './map-asset-validation.mts';
 import { assertQuizCity } from './quiz.mts';
 import { assertBrandingArtifacts } from './site.mts';
 import { CONTENT_REVIEW_MANIFEST, clearContentReviewAttestation, createContentReviewTrust, writeContentReviewAttestation } from './content-review-attestation.mts';
 import { dailySet } from '../../src/app/daily.mts';
 
-const CONTROLLER_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const MODES = new Set(['build', 'serve']);
-const MARKER = '.lundodle-unreleased-preview.json';
+const CONTROLLER_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url))), MODES = new Set(['build', 'serve']), MARKER = '.lundodle-unreleased-preview.json';
 
-type Identity = { path: string, dev: bigint, ino: bigint };
-type ChildSpec = { stage: string, city: string, executable: string, args: string[], cwd: string, quiet?: boolean };
-type TreeEntry = { mode: string, type: string, oid: string, path: string };
-type EntryType = 'directory' | 'file' | 'symlink' | 'other';
+type Identity = { path: string, dev: bigint, ino: bigint }; type ChildSpec = { stage: string, city: string, executable: string, args: string[], cwd: string, quiet?: boolean };
+type TreeEntry = { mode: string, type: string, oid: string, path: string }; type EntryType = 'directory' | 'file' | 'symlink' | 'other';
 type WorkspaceEntry = { path: string, type: EntryType, dev: bigint, ino: bigint };
 type PathBaseline = Map<string, Omit<WorkspaceEntry, 'path'>>;
 type BuildSignals = {
@@ -138,6 +136,7 @@ function retainedTree(retained: string, city: string): TreeEntry[] {
     return { mode: match[1], type: match[2], oid: match[3], path: match[4] };
   }).filter((entry) => included(entry.path, city));
 }
+
 
 function assertUnreleasedRevision(city: string, tree: TreeEntry[]): void {
   const { directory, registry } = citySources(CONTROLLER_ROOT, city);
@@ -436,7 +435,8 @@ function success(city: string, workspace: string): void {
 }
 
 async function buildPreview(city: string, workspace: string): Promise<void> {
-  const { retained, tree } = retainRevision(city);
+  const { retained, tree } = retainRevision(city), directory = citySources(CONTROLLER_ROOT, city).directory;
+  const retainedReviewed = retainedReviewedAreaInputs(tree, directory, (oid) => git('blob', ['cat-file', 'blob', oid]));
   clearContentReviewAttestation(CONTROLLER_ROOT, workspace, city, retained);
   const signals = buildSignals();
   let identity: Identity | undefined;
@@ -448,6 +448,8 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     identity = { path: workspace, dev: stat.dev, ino: stat.ino };
     requireOwned(identity, 'after creation');
     copyWorkspace(identity, tree);
+    const reviewedContext = cityContext(city, workspace), reviewedOwnership = retainedReviewed ? captureRetainedReviewedAreaInputs(reviewedContext, retainedReviewed) : undefined;
+    let transformedReviewed: ReturnType<typeof snapshotTransformedReviewedAreaInputs> | undefined;
     let baseline: PathBaseline | undefined;
     const child = async (spec: ChildSpec) => {
       requireOwned(identity!, `before child ${spec.stage}`);
@@ -456,11 +458,14 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
       if (baseline) validateBaseline(workspace, baseline);
     };
     await child({ stage: 'install', city, executable: 'npm', args: ['ci', '--ignore-scripts'], cwd: workspace });
-    baseline = ownedStep(identity, 'post-install path baseline', () => copiedPathBaseline(workspace));
+    if (retainedReviewed && reviewedOwnership) assertRetainedReviewedAreaInputs(reviewedContext, retainedReviewed, reviewedOwnership, 'after install');
+    baseline = ownedStep(identity, 'post-install path baseline', () => copiedPathBaseline(workspace)); if (retainedReviewed) ownedStep(identity, 'retained reviewed-area source validation', () => loadReviewedAreas(reviewedContext));
     transformWorkspace(identity, city);
+    if (retainedReviewed && reviewedOwnership) transformedReviewed = snapshotTransformedReviewedAreaInputs(reviewedContext, retainedReviewed, reviewedOwnership);
     await child({ stage: 'fetch-app-assets', city, executable: process.execPath, args: [resolve(workspace, 'scripts/fetch-app-assets.mjs')], cwd: workspace });
     await child({ stage: 'build-basemap', city, executable: resolve(workspace, 'scripts/build-basemap.sh'), args: cityArgs(city, workspace), cwd: workspace });
-    await child(nodeStep('build-districts', 'build-districts.mjs', city, workspace));
+    if (retainedReviewed && reviewedOwnership && transformedReviewed) assertTrustedReviewedAreaInputs(reviewedContext, retainedReviewed, reviewedOwnership, transformedReviewed, 'before build-reviewed-areas');
+    await child(retainedReviewed ? nodeStep('build-reviewed-areas', 'build-reviewed-areas.mjs', city, workspace) : nodeStep('build-districts', 'build-districts.mjs', city, workspace));
     const streetBuildMode = ownedStep(identity, 'preview street mode', () => previewStreetBuildMode(workspace, city));
     if (streetBuildMode === 'canonical') await child(nodeStep('build-streets', 'build-streets.mjs', city, workspace));
     if (streetBuildMode === 'bbox') await child(nodeStep('build-preview-streets', 'build-preview-streets.mjs', city, workspace));
@@ -471,6 +476,7 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     await child({ ...nodeStep('build-site', 'build-site.mjs', city, workspace), quiet: true });
     ownedStep(identity, 'site and contamination validation', () => validateSite(workspace, city, baseline!));
     ownedStep(identity, 'controller revision recheck', () => { if (revision('head-recheck') !== retained) throw new Error(`controller revision changed during preview build from ${retained}`); });
+    if (retainedReviewed && reviewedOwnership && transformedReviewed) assertTrustedReviewedAreaInputs(reviewedContext, retainedReviewed, reviewedOwnership, transformedReviewed, 'before trust and attestation');
     const trust = ownedStep(identity, 'review trust creation', () => createContentReviewTrust(workspace, city, retained));
     ownedStep(identity, 'marker write', () => {
       writeFileSync(resolve(workspace, MARKER), `${JSON.stringify({ version: 1, city, workspace, controllerRevision: retained, mode: 'unreleased-local-preview' }, null, 2)}\n`);

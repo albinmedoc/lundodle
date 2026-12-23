@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "enabled": true,
+  "municipal_authorities": [
+    "Staffanstorps kommun"
+  ],
+  "evidence_root": "map/reviewed-area-evidence"
+}
