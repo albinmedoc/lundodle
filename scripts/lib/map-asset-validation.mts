@@ -82,15 +82,17 @@ function stringRecord(value: unknown, label: string): void {
   }
 }
 
-function validateShapes(data: Buffer): void {
+function validateShapes(data: Buffer, allowEmpty: boolean): void {
   const document = object(json(data, 'shapes'), 'shapes');
   const shapes = object(document.shapes, 'shapes.shapes');
+  const streets = document.streets === undefined ? {} : object(document.streets, 'shapes.streets');
+  if (!Object.keys(shapes).length && !Object.keys(streets).length && !allowEmpty) throw new Error('invalid shapes: expected non-empty shapes');
   const allowed = new Set(['Point', 'MultiLineString', 'Polygon', 'MultiPolygon']);
   for (const [key, shape] of Object.entries(shapes)) {
     if (!key) throw new Error('invalid shapes.shapes key');
     geometry(shape, `shapes.shapes.${key}`, allowed);
   }
-  if (document.streets !== undefined) stringRecord(document.streets, 'shapes.streets');
+  if (document.streets !== undefined) stringRecord(streets, 'shapes.streets');
 }
 
 function validatePmtiles(data: Buffer): void {
@@ -117,6 +119,6 @@ export function validateDevAsset(relative: string, data: Buffer, options: { allo
   if (relative.endsWith('/districts.geojson')) validateDistricts(data, allowEmpty);
   else if (relative.endsWith('/map.pmtiles')) validatePmtiles(data);
   else if (relative.endsWith('/streets.json')) validateStreets(data, allowEmpty);
-  else if (relative.endsWith('/shapes.json')) validateShapes(data);
+  else if (relative.endsWith('/shapes.json')) validateShapes(data, allowEmpty);
   else throw new Error(`invalid development asset path: ${relative}`);
 }

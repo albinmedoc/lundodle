@@ -307,21 +307,26 @@ const nodeStep = (stage: string, script: string, city: string, workspace: string
 
 function validateAssets(workspace: string, city: string): void {
   const core = readCityJson(cityContext(city, workspace), 'learn/core.json').core;
-  const allowEmpty = core.areas.length === 0 && core.streets.length === 0;
-  for (const file of [`build/${city}/data/districts.geojson`, `.cache/${city}/map.pmtiles`, `.cache/${city}/streets.json`, `.cache/${city}/shapes.json`]) {
-    validateDevAsset(file, readFileSync(resolve(workspace, file)), { allowEmpty });
-  }
+  const assets = [
+    { file: `build/${city}/data/districts.geojson`, allowEmpty: core.areas.length === 0 },
+    { file: `.cache/${city}/map.pmtiles`, allowEmpty: false },
+    { file: `.cache/${city}/streets.json`, allowEmpty: core.streets.length === 0 },
+    { file: `.cache/${city}/shapes.json`, allowEmpty: core.bridges.length === 0 && core.landmarks.length === 0 }
+  ];
+  for (const { file, allowEmpty } of assets) validateDevAsset(file, readFileSync(resolve(workspace, file)), { allowEmpty });
 }
 
-function writeEmptyPreviewStreets(workspace: string, city: string): boolean {
+type StreetBuildMode = 'empty' | 'bbox' | 'canonical';
+
+function previewStreetBuildMode(workspace: string, city: string): StreetBuildMode {
   const context = cityContext(city, workspace);
   const core = readCityJson(context, 'learn/core.json').core;
-  if (core.areas.length || core.streets.length) return false;
   const districtsBytes = readFileSync(context.buildPath('data/districts.geojson'));
   validateDevAsset(`build/${city}/data/districts.geojson`, districtsBytes, { allowEmpty: true });
-  if (JSON.parse(districtsBytes.toString('utf8')).features.length) return false;
+  if (JSON.parse(districtsBytes.toString('utf8')).features.length || core.areas.length) return 'canonical';
+  if (core.streets.length) return 'bbox';
   writeGeneratedFiles(context, [{ relative: relative(context.root, context.cachePath('streets.json')), data: '[]' }]);
-  return true;
+  return 'empty';
 }
 
 function validatePlayability(workspace: string, city: string): void {
@@ -456,8 +461,9 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     await child({ stage: 'fetch-app-assets', city, executable: process.execPath, args: [resolve(workspace, 'scripts/fetch-app-assets.mjs')], cwd: workspace });
     await child({ stage: 'build-basemap', city, executable: resolve(workspace, 'scripts/build-basemap.sh'), args: cityArgs(city, workspace), cwd: workspace });
     await child(nodeStep('build-districts', 'build-districts.mjs', city, workspace));
-    const emptyStreetIndex = ownedStep(identity, 'landmark-only street index', () => writeEmptyPreviewStreets(workspace, city));
-    if (!emptyStreetIndex) await child(nodeStep('build-streets', 'build-streets.mjs', city, workspace));
+    const streetBuildMode = ownedStep(identity, 'preview street mode', () => previewStreetBuildMode(workspace, city));
+    if (streetBuildMode === 'canonical') await child(nodeStep('build-streets', 'build-streets.mjs', city, workspace));
+    if (streetBuildMode === 'bbox') await child(nodeStep('build-preview-streets', 'build-preview-streets.mjs', city, workspace));
     await child(nodeStep('build-shapes', 'build-shapes.mjs', city, workspace));
     ownedStep(identity, 'dev asset validation', () => validateAssets(workspace, city));
     for (const step of [nodeStep('build-icons', 'build-icons.mjs', city, workspace), nodeStep('build-style', 'build-style.mjs', city, workspace), nodeStep('build-quiz', 'build-quiz.mjs', city, workspace), nodeStep('build-quiz-all', 'build-quiz.mjs', city, workspace, ['--all'])]) await child(step);

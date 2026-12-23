@@ -42,6 +42,13 @@ if (behavior.injectArea && spec.stage === 'install') {
   pending.areas.push('Reviewområde'); about.areas['Reviewområde'] = { text: 'Endast för negativ previewvalidering.', source: 'https://example.invalid/review', verified: false };
   writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(aboutFile, JSON.stringify(about));
 }
+if (behavior.injectStreet && spec.stage === 'install') {
+  const city = join(spec.cwd, 'cities', spec.city), pendingFile = join(city, 'learn/pending.json'), streetsFile = join(city, 'learn/streets.json'), bboxFile = join(city, 'bbox.json');
+  const pending = JSON.parse(readFileSync(pendingFile)), streets = JSON.parse(readFileSync(streetsFile));
+  pending.streets.push('Unused Way'); streets.streets.push({ name: 'Unused Way', description: 'En gata för isolerad previewvalidering.', source: 'https://example.invalid/previewgata', verified: false });
+  writeFileSync(pendingFile, JSON.stringify(pending)); writeFileSync(streetsFile, JSON.stringify(streets));
+  writeFileSync(bboxFile, JSON.stringify({ name: 'staffanstorp-preview-fixture', description: 'Isolerad testyta.', bbox: { west: 13, south: 55, east: 13.24, north: 55.66 } }));
+}
 if (spec.stage === 'fetch-app-assets') copy(join(fixture, 'generated/app'), join(spec.cwd, 'src/app'));
 else if (spec.stage === 'build-basemap') copy(join(fixture, 'generated/cache/map.pmtiles'), join(cache, 'map.pmtiles'));
 else if (spec.stage === 'build-districts') {
@@ -51,6 +58,8 @@ else if (spec.stage === 'build-districts') {
 } else if (spec.stage === 'build-streets') {
   mkdirSync(cache, { recursive: true });
   if (behavior.nonemptyDistricts) copy(join(fixture, 'generated/cache/streets.json'), join(cache, 'streets.json')); else writeFileSync(join(cache, 'streets.json'), '[]');
+} else if (spec.stage === 'build-preview-streets') {
+  mkdirSync(cache, { recursive: true }); copy(join(fixture, 'generated/cache/streets.json'), join(cache, 'streets.json'));
 } else if (spec.stage === 'build-shapes') {
   const places = JSON.parse(readFileSync(join(spec.cwd, 'cities', spec.city, 'places/places.json'))).places;
   const shapes = Object.fromEntries(places.map((place) => ['place:' + place.name, { type: 'Point', coordinates: [place.lon, place.lat] }]));
@@ -101,6 +110,15 @@ test("landmark-only core runs canonical street generation when districts are non
   assert.equal(captured.records().some(({ stage }) => stage === "build-streets"), true);
   assert.ok(JSON.parse(readFileSync(join(workspace, "build/staffanstorp/data/districts.geojson"), "utf8")).features.length > 0);
   assert.ok(JSON.parse(readFileSync(join(workspace, ".cache/staffanstorp/streets.json"), "utf8")).length > 0);
+}));
+
+test("street core routes empty districts through the isolated bbox street builder", () => withPreview("lundodle-preview-staffanstorp-streets-", { injectStreet: true }, ({ captured, result, workspace }) => {
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stderr, /Unused Way: no geometry in the basemap/);
+  assert.deepEqual(captured.records().map(({ stage }) => stage), ["install", "fetch-app-assets", "build-basemap", "build-districts", "build-preview-streets", "build-shapes", "build-icons", "build-style", "build-quiz"]);
+  assert.equal(captured.records().some(({ stage }) => stage === "build-streets"), false);
+  assert.equal(existsSync(workspace), false);
+  assert.equal(existsSync(attestationFile(workspace)), false);
 }));
 
 test("landmark-only street index refuses a child-planted symlink", () => {
