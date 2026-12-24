@@ -23,7 +23,6 @@ const identity = {
 };
 
 const emptySources = {
-  'learn/about.json': { areas: {} },
   'learn/bridges.json': { bridges: [] },
   'learn/core.json': { core: { areas: [], streets: [], bridges: [], landmarks: [] } },
   'learn/days.json': { days: {} },
@@ -32,7 +31,6 @@ const emptySources = {
   'learn/played.json': { days: {} },
   'learn/regions.json': { regions: {} },
   'learn/sources.json': { sources: {}, unlinked: [] },
-  'learn/streets.json': { streets: [] },
   'places/discovery-landmarks.json': { landmarks: [] },
   'places/longlist.json': { categories: {} },
   'places/places.json': { places: [] },
@@ -46,6 +44,50 @@ function filesBelow(path) {
   });
 }
 
+const allowedIdentityFields = new Map([
+  ['learn/pending.json', [
+    [['streets', 1], 'Malmövägen'],
+    [['streets', 3], 'Norra Lundavägen'],
+    [['streets', 8], 'Södra Lundavägen'],
+    [['landmarks', 13, 'name'], 'Norra Lundavägens fickpark'],
+    [['landmarks', 13, 'description'], 'Norra Lundavägens fickpark är en av kommunens namngivna parker i Staffanstorp.'],
+  ]],
+  ['learn/streets.json', [
+    [['streets', 0, 'description'], 'Storgatan går genom centrala Staffanstorp och möter både Malmövägen och Valhallavägen i cirkulationsplatser.'],
+    [['streets', 1, 'name'], 'Malmövägen'],
+    [['streets', 1, 'description'], 'Malmövägen går genom Staffanstorp och möter Storgatan samt Södra Lundavägen i den centrala delen av tätorten.'],
+    [['streets', 3, 'name'], 'Norra Lundavägen'],
+    [['streets', 3, 'description'], 'Norra Lundavägen löper genom centrala Staffanstorp; vid korsningen med Skolgatan finns en fickpark som anlades 2010.'],
+    [['streets', 8, 'name'], 'Södra Lundavägen'],
+    [['streets', 8, 'description'], 'Södra Lundavägen är en äldre gatumiljö med bebyggelse på båda sidor, där flera hus är från omkring sekelskiftet 1900.'],
+  ]],
+  ['editorial/street-review.json', [
+    [['streets', 1, 'name'], 'Malmövägen'],
+    [['streets', 1, 'selection_source', 'name'], 'Malmövägen'],
+    [['streets', 3, 'name'], 'Norra Lundavägen'],
+    [['streets', 3, 'selection_source', 'name'], 'Norra Lundavägen'],
+    [['streets', 8, 'name'], 'Södra Lundavägen'],
+    [['streets', 8, 'selection_source', 'name'], 'Södra Lundavägen'],
+  ]],
+  ['editorial/landmark-review.json', [
+    [['landmarks', 13, 'name'], 'Norra Lundavägens fickpark'],
+  ]],
+]);
+
+function redactAllowedIdentityFields(relative, text) {
+  const allowed = allowedIdentityFields.get(relative);
+  if (!allowed) return text;
+  const document = JSON.parse(text);
+  for (const [path, expected] of allowed) {
+    let parent = document;
+    for (const segment of path.slice(0, -1)) parent = parent[segment];
+    const key = path.at(-1);
+    assert.equal(parent[key], expected, `${relative}:${path.join('.')}`);
+    parent[key] = '';
+  }
+  return JSON.stringify(document);
+}
+
 function assertNoOtherCityIdentity(text) {
   const normalized = text.replaceAll(identity.repository, '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   assert.doesNotMatch(normalized, /malmo|lund/);
@@ -53,6 +95,15 @@ function assertNoOtherCityIdentity(text) {
 
 test('Staffanstorp identity isolation rejects a bare Lund value', () => {
   assert.throws(() => assertNoOtherCityIdentity('{"note":"Lund"}'));
+});
+
+test('Staffanstorp identity isolation permits canonical street names only in their exact fields', () => {
+  const pending = JSON.parse(readFileSync('cities/staffanstorp/learn/pending.json', 'utf8'));
+  pending.note = 'Malmövägen';
+  assert.throws(() => assertNoOtherCityIdentity(redactAllowedIdentityFields('learn/pending.json', JSON.stringify(pending))));
+  delete pending.note;
+  pending.streets[1] = 'Malmö';
+  assert.throws(() => redactAllowedIdentityFields('learn/pending.json', JSON.stringify(pending)));
 });
 
 function treeSnapshot(paths) {
@@ -132,7 +183,10 @@ test('Staffanstorp remains an isolated unreleased city profile', () => {
     assert.deepEqual(JSON.parse(readFileSync(context.cityPath(relative), 'utf8')), expected, relative);
   }
 
-  const profileText = filesBelow(context.cityRoot).map((file) => readFileSync(file, 'utf8')).join('\n');
+  const profileText = filesBelow(context.cityRoot).map((file) => {
+    const relative = file.slice(context.cityRoot.length + 1);
+    return redactAllowedIdentityFields(relative, readFileSync(file, 'utf8'));
+  }).join('\n');
   assertNoOtherCityIdentity(profileText);
 });
 

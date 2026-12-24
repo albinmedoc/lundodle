@@ -1,3 +1,24 @@
 {
-  "areas": {}
+  "areas": {
+    "Trekanten": {
+      "text": "Trekanten är ett villaområde kring Norra och Södra Trekantsvägen som planlades 1973.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    "Polonäsbyn": {
+      "text": "Polonäsbyn är ett bostadsområde i västra Staffanstorp som planlades 1972–1973.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    "Brågarps Industriområde": {
+      "text": "Brågarps Industriområde ligger i östra Staffanstorp, mellan väg 108 och Industrivägen.",
+      "source": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+      "verified": false
+    },
+    "Rondellen": {
+      "text": "Rondellen är ett handelsområde i östra Staffanstorp.",
+      "source": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+      "verified": false
+    }
+  }
 }

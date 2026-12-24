@@ -27,11 +27,18 @@ afterEach(() => {
 
 function recorder(temp, behavior = {}) {
   const runner = join(temp, "runner.mjs"), gitRunner = join(temp, "git-runner.mjs"), record = join(temp, "record.jsonl");
+  const neutralPending = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/pending.json")));
+  neutralPending.areas = []; neutralPending.streets = []; neutralPending.landmarks = neutralPending.landmarks.slice(0, 8);
+  const neutralAbout = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/about.json"))); neutralAbout.areas = {};
   const retainedFiles = {
     "package.json": readFileSync(join(ROOT, "package.json")),
     "package-lock.json": readFileSync(join(ROOT, "package-lock.json")),
     "scripts/build-reviewed-areas.mjs": readFileSync(join(ROOT, "scripts/build-reviewed-areas.mjs")),
     "scripts/lib/reviewed-areas.mts": readFileSync(join(ROOT, "scripts/lib/reviewed-areas.mts")),
+    "cities/staffanstorp/learn/pending.json": `${JSON.stringify(neutralPending, null, 2)}\n`,
+    "cities/staffanstorp/learn/about.json": `${JSON.stringify(neutralAbout, null, 2)}\n`,
+    "cities/staffanstorp/learn/streets.json": `${JSON.stringify({ streets: [] }, null, 2)}\n`,
+    "cities/staffanstorp/editorial/street-review.json": `${JSON.stringify({ version: 1, streets: [] }, null, 2)}\n`,
     "cities/staffanstorp/map/reviewed-areas.mode.json": `${JSON.stringify({ version: 1, enabled: true, municipal_authorities: ["Staffanstorps kommun"], evidence_root: "map/reviewed-area-evidence" }, null, 2)}\n`,
     "cities/staffanstorp/map/reviewed-areas.v1.json": `${JSON.stringify({ version: 1, areas: [] }, null, 2)}\n`,
     "cities/staffanstorp/editorial/area-review.json": `${JSON.stringify({ version: 1, areas: [] }, null, 2)}\n`
@@ -41,7 +48,7 @@ function recorder(temp, behavior = {}) {
     const geometryHash = createHash("sha256").update(JSON.stringify(geometry)).digest("hex"), evidenceHash = createHash("sha256").update(evidenceBytes).digest("hex");
     const area = { name: "Reviewområde", geometry, geometry_sha256: geometryHash, identity_sources: [{ authority: "Staffanstorps kommun", url: "https://staffanstorp.se/omrade", access_date: "2026-12-20", claim: "Kommunalt område." }], geometry_source: { kind: "osm-way", element: "way/123", version: 1, retrieved_at: "2026-12-20", url: "https://www.openstreetmap.org/way/123", evidence_file: "map/reviewed-area-evidence/osm/way-123.json", raw_geometry_sha256: evidenceHash, transformation: "none" }, license_reuse_status: "unresolved", license_reuse_basis: "Preview only.", attribution: { text: "© OpenStreetMap contributors", license: "ODbL 1.0", url: "https://www.openstreetmap.org/copyright", placement: "Map attribution." }, editorial_decision: "Audited preview fixture." };
     const sourceBytes = `${JSON.stringify({ version: 1, areas: [area] }, null, 2)}\n`, sourceHash = createHash("sha256").update(sourceBytes).digest("hex");
-    const pending = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/pending.json"))), about = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/about.json")));
+    const pending = structuredClone(neutralPending), about = structuredClone(neutralAbout);
     pending.landmarks = pending.landmarks.slice(0, 5); pending.areas = [area.name]; about.areas[area.name] = { text: "Isolerat granskningsområde.", source: "https://staffanstorp.se/omrade", verified: false };
     retainedFiles["cities/staffanstorp/map/reviewed-areas.v1.json"] = sourceBytes;
     retainedFiles["cities/staffanstorp/editorial/area-review.json"] = `${JSON.stringify({ version: 1, areas: [{ name: area.name, source_urls: [area.identity_sources[0].url, area.geometry_source.url, area.attribution.url], access_date: "2026-12-20", license_reuse_status: area.license_reuse_status, license_reuse_basis: area.license_reuse_basis, attribution: area.attribution, editorial_decision: area.editorial_decision, geometry_source: { kind: "reviewed-area", source: "map/reviewed-areas.v1.json", document_sha256: sourceHash, name: area.name, geometry_sha256: geometryHash, source_kind: "osm-way" } }] }, null, 2)}\n`;
@@ -49,7 +56,7 @@ function recorder(temp, behavior = {}) {
     if (!behavior.omitRetainedEvidence) retainedFiles["cities/staffanstorp/map/reviewed-area-evidence/osm/way-123.json"] = evidenceBytes;
   }
   if (behavior.retainedStreet) {
-    const pending = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/pending.json"))), streets = JSON.parse(readFileSync(join(ROOT, "cities/staffanstorp/learn/streets.json")));
+    const pending = structuredClone(neutralPending), streets = { streets: [] };
     pending.streets.push("Unused Way"); streets.streets.push({ name: "Unused Way", description: "En gata för isolerad previewvalidering.", source: "https://example.invalid/previewgata", verified: false });
     retainedFiles["cities/staffanstorp/learn/pending.json"] = `${JSON.stringify(pending, null, 2)}\n`;
     retainedFiles["cities/staffanstorp/learn/streets.json"] = `${JSON.stringify(streets, null, 2)}\n`;

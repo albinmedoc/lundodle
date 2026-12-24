@@ -1,12 +1,32 @@
 {
-  "areas": [],
-  "streets": [],
+  "areas": [
+    "Trekanten",
+    "Polonäsbyn",
+    "Brågarps Industriområde",
+    "Rondellen"
+  ],
+  "streets": [
+    "Storgatan",
+    "Malmövägen",
+    "Dalbyvägen",
+    "Norra Lundavägen",
+    "Valhallavägen",
+    "Järnvägsgatan",
+    "Industrivägen",
+    "Genvägen",
+    "Södra Lundavägen",
+    "Lagerlöfs väg",
+    "Västanvägen",
+    "Gullåkravägen"
+  ],
   "bridges": [],
   "landmarks": [
     {
       "name": "Brågarps kyrka",
       "category": "kyrka",
-      "osm": ["way/53089477"],
+      "osm": [
+        "way/53089477"
+      ],
       "lat": 55.6457151,
       "lon": 13.2145083,
       "description": "Brågarps kyrka ligger i Staffanstorp och uppfördes under 1100-talet.",
@@ -16,7 +36,9 @@
     {
       "name": "Rådhuset",
       "category": "byggnad",
-      "osm": ["way/53119571"],
+      "osm": [
+        "way/53119571"
+      ],
       "lat": 55.6443268,
       "lon": 13.2086574,
       "description": "Staffanstorps kommun har sin besöksadress i Rådhuset på Torget 1.",
@@ -26,7 +48,9 @@
     {
       "name": "Bråhögsbadet",
       "category": "bad",
-      "osm": ["way/53119721"],
+      "osm": [
+        "way/53119721"
+      ],
       "lat": 55.6426781,
       "lon": 13.2076953,
       "description": "Bråhögsbadet är Staffanstorps kommunala badanläggning i centrala Staffanstorp.",
@@ -36,7 +60,9 @@
     {
       "name": "Staffansvallen",
       "category": "idrott",
-      "osm": ["way/30074585"],
+      "osm": [
+        "way/30074585"
+      ],
       "lat": 55.6330782,
       "lon": 13.2133829,
       "description": "Staffansvallen är ett idrottsområde med fotbollsplaner och friidrottsanläggning.",
@@ -46,7 +72,9 @@
     {
       "name": "Staffanshallen",
       "category": "idrott",
-      "osm": ["way/53089545"],
+      "osm": [
+        "way/53089545"
+      ],
       "lat": 55.6349751,
       "lon": 13.215758,
       "description": "Staffanshallen är en idrottshall i Staffanstorp med en plan som mäter 20 gånger 40 meter.",
@@ -56,7 +84,9 @@
     {
       "name": "Balders hage",
       "category": "park",
-      "osm": ["way/303729158"],
+      "osm": [
+        "way/303729158"
+      ],
       "lat": 55.6431184,
       "lon": 13.2120993,
       "description": "Balders hage finns med i Staffanstorps kommuns lista över parker och grönområden.",
@@ -66,7 +96,9 @@
     {
       "name": "Gullåkra mosse",
       "category": "vatten",
-      "osm": ["way/37517325"],
+      "osm": [
+        "way/37517325"
+      ],
       "lat": 55.6562178,
       "lon": 13.207692,
       "description": "Gullåkra mosse är en våtmark strax norr om Staffanstorp med dokumenterade kulturhistoriska spår.",
@@ -76,11 +108,133 @@
     {
       "name": "Åstradsgården",
       "category": "museum",
-      "osm": ["way/53092385"],
+      "osm": [
+        "way/53092385"
+      ],
       "lat": 55.6458191,
       "lon": 13.2158705,
       "description": "Åstradsgården är ett hembygdsmuseum nära Brågarps kyrka, och en del av gården används som skolmuseum.",
       "source": "https://staffanstorp.se/uppleva-och-gora/sevart/",
+      "verified": false
+    },
+    {
+      "name": "Torget",
+      "category": "torg",
+      "osm": [
+        "relation/8077990"
+      ],
+      "lat": 55.6439231,
+      "lon": 13.2084619,
+      "description": "Torget ligger i centrala Staffanstorp utanför Rådhuset och har en fontän.",
+      "source": "https://staffanstorp.se/nyheter/arbete-vid-fontan-pa-torget-i-staffanstorp/",
+      "verified": false
+    },
+    {
+      "name": "Prästaparken",
+      "category": "park",
+      "osm": [
+        "way/258452448"
+      ],
+      "lat": 55.6465206,
+      "lon": 13.2113857,
+      "description": "Prästaparken är en namngiven park norr om Staffanstorps centrum, nära Brågarps kyrka.",
+      "source": "https://staffanstorp.se/nyheter/forandrade-allmanna-ordningsregler/",
+      "verified": false
+    },
+    {
+      "name": "Sockerbruksparken",
+      "category": "park",
+      "osm": [
+        "way/330361603"
+      ],
+      "lat": 55.643147,
+      "lon": 13.2174034,
+      "description": "Sockerbruksparken anlades 1885 som en del av miljön kring Staffanstorps sockerbruk.",
+      "source": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/",
+      "verified": false
+    },
+    {
+      "name": "Staffanstorps Gästis",
+      "category": "krog",
+      "osm": [
+        "way/53090613"
+      ],
+      "lat": 55.6410892,
+      "lon": 13.2147207,
+      "description": "Stanstorpa Kru var en föregångare till Staffanstorps Gästis och finns omnämnd redan på 1700-talet.",
+      "source": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+      "verified": false
+    },
+    {
+      "name": "Bråhögsplatsen",
+      "category": "torg",
+      "osm": [
+        "way/23612895"
+      ],
+      "lat": 55.642237,
+      "lon": 13.2047542,
+      "description": "Bråhögsplatsen är en allmän försäljningsplats i centrala Staffanstorp där torghandel får bedrivas.",
+      "source": "https://staffanstorp.se/jobb-och-foretagande/tillstandreglerochtillsyn/torghandel/",
+      "verified": false
+    },
+    {
+      "name": "Norra Lundavägens fickpark",
+      "category": "park",
+      "osm": [
+        "way/556236593"
+      ],
+      "lat": 55.6455033,
+      "lon": 13.2071141,
+      "description": "Norra Lundavägens fickpark är en av kommunens namngivna parker i Staffanstorp.",
+      "source": "https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/",
+      "verified": false
+    },
+    {
+      "name": "Roos damm",
+      "category": "vatten",
+      "osm": [
+        "relation/19739653"
+      ],
+      "lat": 55.6431846,
+      "lon": 13.1999313,
+      "description": "Roos damm är en namngiven damm väster om Staffanstorps centrum.",
+      "source": "https://staffanstorp.se/nyheter/forandrade-allmanna-ordningsregler/",
+      "verified": false
+    },
+    {
+      "name": "Stanstorpsskolan",
+      "category": "skola",
+      "osm": [
+        "way/166198828"
+      ],
+      "lat": 55.6381988,
+      "lon": 13.2027707,
+      "description": "Stanstorpsskolan är en kommunal grundskola på Rättsvägen i Staffanstorp.",
+      "source": "https://staffanstorp.se/utbildning/grundskola/grundskolor/stanstorpsskolan/",
+      "verified": false
+    },
+    {
+      "name": "Mellanvångsskolan",
+      "category": "skola",
+      "osm": [
+        "way/30073613"
+      ],
+      "lat": 55.6369966,
+      "lon": 13.1956869,
+      "description": "Mellanvångsskolan är en kommunal grundskola på Tingsvägen 2 i Staffanstorp.",
+      "source": "https://staffanstorp.se/utbildning/grundskola/grundskolor/mellanvangsskolan/",
+      "verified": false
+    },
+    {
+      "name": "Gullåkraskolan",
+      "category": "skola",
+      "osm": [
+        "way/1312314996"
+      ],
+      "lat": 55.6495007,
+      "lon": 13.2024467,
+      "description": "Gullåkraskolan är en kommunal grundskola på Genvägen 2A i Staffanstorp.",
+      "source": "https://staffanstorp.se/utbildning/grundskola/grundskolor/gullakraskolan/",
       "verified": false
     }
   ]

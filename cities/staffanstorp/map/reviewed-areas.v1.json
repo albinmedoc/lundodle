@@ -1,4 +1,637 @@
 {
   "version": 1,
-  "areas": []
+  "areas": [
+    {
+      "name": "Trekanten",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.2020276,
+              55.6516968
+            ],
+            [
+              13.2021606,
+              55.6516277
+            ],
+            [
+              13.202334,
+              55.6515145
+            ],
+            [
+              13.2022389,
+              55.6514421
+            ],
+            [
+              13.2021201,
+              55.6513545
+            ],
+            [
+              13.2024532,
+              55.6512036
+            ],
+            [
+              13.2026334,
+              55.6510432
+            ],
+            [
+              13.2029249,
+              55.6506003
+            ],
+            [
+              13.203232,
+              55.6502533
+            ],
+            [
+              13.202627,
+              55.6499722
+            ],
+            [
+              13.2020189,
+              55.649673
+            ],
+            [
+              13.2009369,
+              55.6491858
+            ],
+            [
+              13.2006831,
+              55.6490687
+            ],
+            [
+              13.2004187,
+              55.6490609
+            ],
+            [
+              13.1990013,
+              55.6490321
+            ],
+            [
+              13.1986592,
+              55.649007
+            ],
+            [
+              13.1984969,
+              55.6491305
+            ],
+            [
+              13.1985171,
+              55.6492965
+            ],
+            [
+              13.1987536,
+              55.649482
+            ],
+            [
+              13.2020276,
+              55.6516968
+            ]
+          ]
+        ]
+      },
+      "geometry_sha256": "0605cc850628d6f0d9fa11ce1ba4021f3f516a57d571120fc86b980b3a754335",
+      "identity_sources": [
+        {
+          "authority": "Staffanstorps kommun",
+          "url": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+          "access_date": "2026-12-23",
+          "claim": "Kommunens kulturmiljöprogram identifierar Trekanten som ett villaområde kring Norra och Södra Trekantsvägen."
+        }
+      ],
+      "geometry_source": {
+        "kind": "osm-way",
+        "element": "way/306534570",
+        "version": 1,
+        "retrieved_at": "2026-12-23",
+        "url": "https://www.openstreetmap.org/way/306534570",
+        "evidence_file": "map/reviewed-area-evidence/osm/way-306534570.json",
+        "raw_geometry_sha256": "f1e11fe90151999c0de1044848d9f09dd11267845bf6f22d76780099075ca9fd",
+        "transformation": "none"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified."
+    },
+    {
+      "name": "Polonäsbyn",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.1870147,
+              55.6392095
+            ],
+            [
+              13.186945,
+              55.6380177
+            ],
+            [
+              13.1874759,
+              55.6380075
+            ],
+            [
+              13.1876253,
+              55.6380861
+            ],
+            [
+              13.1887515,
+              55.6380759
+            ],
+            [
+              13.1887721,
+              55.6376628
+            ],
+            [
+              13.1875841,
+              55.6376759
+            ],
+            [
+              13.1874552,
+              55.6376948
+            ],
+            [
+              13.1869166,
+              55.6376962
+            ],
+            [
+              13.1868308,
+              55.6362997
+            ],
+            [
+              13.188111,
+              55.6363097
+            ],
+            [
+              13.188111,
+              55.6364626
+            ],
+            [
+              13.1887192,
+              55.636451
+            ],
+            [
+              13.1887295,
+              55.636339
+            ],
+            [
+              13.1903324,
+              55.6363448
+            ],
+            [
+              13.1903339,
+              55.6375329
+            ],
+            [
+              13.1900659,
+              55.6375751
+            ],
+            [
+              13.1900683,
+              55.6376507
+            ],
+            [
+              13.1900632,
+              55.63819
+            ],
+            [
+              13.1903237,
+              55.6381879
+            ],
+            [
+              13.1903197,
+              55.6394439
+            ],
+            [
+              13.1900435,
+              55.639445
+            ],
+            [
+              13.189991,
+              55.6397198
+            ],
+            [
+              13.1883598,
+              55.6396661
+            ],
+            [
+              13.1883655,
+              55.6393873
+            ],
+            [
+              13.1877108,
+              55.6393738
+            ],
+            [
+              13.1875665,
+              55.6394044
+            ],
+            [
+              13.1874248,
+              55.6393709
+            ],
+            [
+              13.1873989,
+              55.6392069
+            ],
+            [
+              13.1870147,
+              55.6392095
+            ]
+          ]
+        ]
+      },
+      "geometry_sha256": "c8e1524d65d40b5ba6c1a36c91d7eaf7ca885ba5ecd8c5e5d55a6e885ab587b9",
+      "identity_sources": [
+        {
+          "authority": "Staffanstorps kommun",
+          "url": "https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf",
+          "access_date": "2026-12-23",
+          "claim": "Kommunens kulturmiljöprogram identifierar Polonäsbyn som ett planlagt bostadsområde i västra Staffanstorp."
+        }
+      ],
+      "geometry_source": {
+        "kind": "osm-way",
+        "element": "way/249020908",
+        "version": 2,
+        "retrieved_at": "2026-12-23",
+        "url": "https://www.openstreetmap.org/way/249020908",
+        "evidence_file": "map/reviewed-area-evidence/osm/way-249020908.json",
+        "raw_geometry_sha256": "8ab13ff39971e90856b28960a3eab8bc704a2b311694ae8382166583f13b0ee0",
+        "transformation": "none"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified."
+    },
+    {
+      "name": "Brågarps Industriområde",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.2213441,
+              55.6554355
+            ],
+            [
+              13.2212252,
+              55.6554193
+            ],
+            [
+              13.2206026,
+              55.655228
+            ],
+            [
+              13.2205669,
+              55.6551958
+            ],
+            [
+              13.2206756,
+              55.6550157
+            ],
+            [
+              13.2207704,
+              55.6548017
+            ],
+            [
+              13.2208583,
+              55.6545656
+            ],
+            [
+              13.2210225,
+              55.6541624
+            ],
+            [
+              13.2211358,
+              55.6538493
+            ],
+            [
+              13.2214758,
+              55.653041
+            ],
+            [
+              13.221758,
+              55.652279
+            ],
+            [
+              13.2219985,
+              55.6517101
+            ],
+            [
+              13.2223315,
+              55.6508359
+            ],
+            [
+              13.2226229,
+              55.6501078
+            ],
+            [
+              13.2228326,
+              55.6495568
+            ],
+            [
+              13.222905,
+              55.6493666
+            ],
+            [
+              13.2230808,
+              55.6489386
+            ],
+            [
+              13.2232404,
+              55.6486035
+            ],
+            [
+              13.2234478,
+              55.6482467
+            ],
+            [
+              13.2236744,
+              55.6479518
+            ],
+            [
+              13.223753,
+              55.6478761
+            ],
+            [
+              13.2240444,
+              55.6477392
+            ],
+            [
+              13.224826,
+              55.6469484
+            ],
+            [
+              13.2250505,
+              55.6467688
+            ],
+            [
+              13.2255892,
+              55.6463377
+            ],
+            [
+              13.2267363,
+              55.6454947
+            ],
+            [
+              13.227171,
+              55.6451345
+            ],
+            [
+              13.2279412,
+              55.6451747
+            ],
+            [
+              13.227423,
+              55.6463961
+            ],
+            [
+              13.2276039,
+              55.6470128
+            ],
+            [
+              13.2290199,
+              55.6473786
+            ],
+            [
+              13.2279619,
+              55.6489461
+            ],
+            [
+              13.2281559,
+              55.6490292
+            ],
+            [
+              13.2274691,
+              55.6499372
+            ],
+            [
+              13.2266711,
+              55.6508635
+            ],
+            [
+              13.2258077,
+              55.6517271
+            ],
+            [
+              13.2241528,
+              55.6532144
+            ],
+            [
+              13.2231978,
+              55.6539931
+            ],
+            [
+              13.2224848,
+              55.6545651
+            ],
+            [
+              13.2213441,
+              55.6554355
+            ]
+          ]
+        ]
+      },
+      "geometry_sha256": "fd2aebe09bc3158254110859a0cb7a641952df51578e17d82868c692b5decd31",
+      "identity_sources": [
+        {
+          "authority": "Staffanstorps kommun",
+          "url": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+          "access_date": "2026-12-23",
+          "claim": "Kommunens sida identifierar Brågarps verksamhetsområde mellan väg 108 och Industrivägen; OSM använder namnet Brågarps Industriområde för den granskade polygonen."
+        }
+      ],
+      "geometry_source": {
+        "kind": "osm-way",
+        "element": "way/238919149",
+        "version": 4,
+        "retrieved_at": "2026-12-23",
+        "url": "https://www.openstreetmap.org/way/238919149",
+        "evidence_file": "map/reviewed-area-evidence/osm/way-238919149.json",
+        "raw_geometry_sha256": "4208d37951ee0bbce9493435923f57258b71344d053514a7633a97d08ecb9555",
+        "transformation": "none"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified."
+    },
+    {
+      "name": "Rondellen",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.2315184,
+              55.6452833
+            ],
+            [
+              13.2318351,
+              55.64411
+            ],
+            [
+              13.2325404,
+              55.6428284
+            ],
+            [
+              13.232904,
+              55.6427012
+            ],
+            [
+              13.2335729,
+              55.642407
+            ],
+            [
+              13.2338186,
+              55.6423219
+            ],
+            [
+              13.2340486,
+              55.6422891
+            ],
+            [
+              13.2342607,
+              55.642283
+            ],
+            [
+              13.2345212,
+              55.6422939
+            ],
+            [
+              13.2361318,
+              55.6424238
+            ],
+            [
+              13.2362136,
+              55.6424279
+            ],
+            [
+              13.236537,
+              55.6424311
+            ],
+            [
+              13.2367534,
+              55.6424739
+            ],
+            [
+              13.2371287,
+              55.6427972
+            ],
+            [
+              13.2370102,
+              55.6429868
+            ],
+            [
+              13.2366911,
+              55.6431378
+            ],
+            [
+              13.2365574,
+              55.6430991
+            ],
+            [
+              13.2364279,
+              55.6430483
+            ],
+            [
+              13.2357786,
+              55.6426489
+            ],
+            [
+              13.2356802,
+              55.6426278
+            ],
+            [
+              13.2355776,
+              55.6426382
+            ],
+            [
+              13.2355097,
+              55.6427063
+            ],
+            [
+              13.2353705,
+              55.6432042
+            ],
+            [
+              13.2351268,
+              55.6440923
+            ],
+            [
+              13.2376238,
+              55.6443118
+            ],
+            [
+              13.2376194,
+              55.645181
+            ],
+            [
+              13.2348503,
+              55.6450545
+            ],
+            [
+              13.2347233,
+              55.6456393
+            ],
+            [
+              13.231885,
+              55.6454574
+            ],
+            [
+              13.2315184,
+              55.6452833
+            ]
+          ]
+        ]
+      },
+      "geometry_sha256": "8502b7a5c9ce0cafd2c4b3bfad0dac5a4dca4105085c71bc308cb94dca4ebe38",
+      "identity_sources": [
+        {
+          "authority": "Staffanstorps kommun",
+          "url": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
+          "access_date": "2026-12-23",
+          "claim": "Kommunens sida identifierar Rondellens handelsområde i östra Staffanstorp; OSM använder namnet Rondellen för den granskade handelsområdespolygonen."
+        }
+      ],
+      "geometry_source": {
+        "kind": "osm-way",
+        "element": "way/238919181",
+        "version": 8,
+        "retrieved_at": "2026-12-23",
+        "url": "https://www.openstreetmap.org/way/238919181",
+        "evidence_file": "map/reviewed-area-evidence/osm/way-238919181.json",
+        "raw_geometry_sha256": "bc026af594d09b8d1f2eaeda82e9d4236d990225038bec979a5bac8b4e297032",
+        "transformation": "none"
+      },
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "The municipal page is linked only as a factual identity or locality reference; no page prose or media is redistributed. Frozen OSM geometry is reused under ODbL 1.0.",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "url": "https://www.openstreetmap.org/copyright",
+        "placement": "Visible map attribution and per-record provenance."
+      },
+      "editorial_decision": "Approved as a separately reviewed, nonoverlapping playable area; remains pending and unverified."
+    }
+  ]
 }
