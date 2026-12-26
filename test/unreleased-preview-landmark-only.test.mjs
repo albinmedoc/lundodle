@@ -56,7 +56,7 @@ function recorder(temp, behavior = {}) {
     if (!behavior.omitRetainedEvidence) retainedFiles["cities/staffanstorp/map/reviewed-area-evidence/osm/way-123.json"] = evidenceBytes;
   }
   if (behavior.retainedStreet) {
-    const pending = structuredClone(neutralPending), streets = { streets: [] };
+    const pending = JSON.parse(retainedFiles["cities/staffanstorp/learn/pending.json"]), streets = { streets: [] };
     pending.streets.push("Unused Way"); streets.streets.push({ name: "Unused Way", description: "En gata för isolerad previewvalidering.", source: "https://example.invalid/previewgata", verified: false });
     retainedFiles["cities/staffanstorp/learn/pending.json"] = `${JSON.stringify(pending, null, 2)}\n`;
     retainedFiles["cities/staffanstorp/learn/streets.json"] = `${JSON.stringify(streets, null, 2)}\n`;
@@ -230,6 +230,15 @@ test("malformed retained reviewed-area source mutation is rejected before the re
 }));
 
 test("street core routes empty districts through the isolated bbox street builder", () => withPreview("lundodle-preview-staffanstorp-streets-", { retainedStreet: true }, ({ captured, result, workspace }) => {
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stderr, /Unused Way: no geometry in the basemap/);
+  assert.deepEqual(captured.records().map(({ stage }) => stage), ["install", "fetch-app-assets", "build-basemap", "build-reviewed-areas", "build-preview-streets", "build-shapes", "build-icons", "build-style", "build-quiz"]);
+  assert.equal(captured.records().some(({ stage }) => stage === "build-streets"), false);
+  assert.equal(existsSync(workspace), false);
+  assert.equal(existsSync(attestationFile(workspace)), false);
+}));
+
+test("reviewed areas with street core still route through the isolated bbox street builder", () => withPreview("lundodle-preview-staffanstorp-reviewed-streets-", { reviewedInputFixture: true, retainedStreet: true }, ({ captured, result, workspace }) => {
   assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stderr, /Unused Way: no geometry in the basemap/);
   assert.deepEqual(captured.records().map(({ stage }) => stage), ["install", "fetch-app-assets", "build-basemap", "build-reviewed-areas", "build-preview-streets", "build-shapes", "build-icons", "build-style", "build-quiz"]);
