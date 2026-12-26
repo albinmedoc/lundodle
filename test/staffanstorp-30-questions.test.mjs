@@ -23,10 +23,14 @@ const newLandmarks = [
 ];
 
 const areas = [
-  ['Trekanten', 'way/306534570'],
-  ['Polonäsbyn', 'way/249020908'],
-  ['Brågarps Industriområde', 'way/238919149'],
-  ['Rondellen', 'way/238919181'],
+  ['Trekanten', 'osm-way', 'way/306534570'],
+  ['Polonäsbyn', 'osm-way', 'way/249020908'],
+  ['Brågarps Industriområde', 'osm-way', 'way/238919149'],
+  ['Rondellen', 'osm-way', 'way/238919181'],
+  ['Sockerstan', 'official-vector', 3, 5, 'map/reviewed-area-evidence/municipal/stp-pub-planering-layer-3-objectid-5.geojson', '0685353d73b8f85f306fa08360bfcd00fdece5e7019ff4afcade7729f1d6725f'],
+  ['Vikhem', 'official-vector', 3, 6, 'map/reviewed-area-evidence/municipal/stp-pub-detaljplanering-layer-3-objectid-6.geojson', '0c870cb1e37a4cb6e31ab7b986e2eb8dd9bab1fcdd8b244d9e0fb6a0cbbd8f1e'],
+  ['Åkershus', 'official-vector', 10, 21, 'map/reviewed-area-evidence/municipal/stp-pub-detaljplanering-layer-10-objectid-21.geojson', 'd1fa216b72d2c75ae51bdcf4e2ae956307a260133b52596101d4e94d57e0031a'],
+  ['Nevishögs kyrkby', 'official-vector', 10, 200, 'map/reviewed-area-evidence/municipal/stp-pub-detaljplanering-layer-10-objectid-200.geojson', 'a43681cbd573e26d22ca8e32e691b03bcc5ae44fed1691171bdc76983ffe3d43'],
 ];
 
 const streets = [
@@ -59,13 +63,14 @@ test('Staffanstorp final-review source and prose remediations stay atomic', () =
   assert.equal(gästisLedger.source_urls.includes(durableSource), true);
   assert.equal(gästisLedger.source_urls.includes('https://staffanstorpsgastis.se/'), false);
   assert.equal(about.areas['Brågarps Industriområde'].text, 'Brågarps Industriområde ligger i östra Staffanstorp, mellan väg 108 och Industrivägen.');
+  assert.equal(about.areas.Åkershus.text, 'Åkershus ligger i centrala Staffanstorp, söder om Genvägen och Gullåkraskolan; den granskade ytan motsvarar detaljplanen för Stanstorp 1:26 med flera.');
 
   const serializedSources = JSON.stringify({ streetDocs: readJson('cities/staffanstorp/learn/streets.json'), streetLedger });
   assert.doesNotMatch(serializedSources, /cms[.]staffanstorp[.]se/);
   assert.equal(serializedSources.match(new RegExp(durableSource.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))?.length, 6);
 });
 
-test('Staffanstorp has 30 landmark/street questions plus four pending reviewed areas without release promotion', () => {
+test('Staffanstorp has 38 pending questions including eight reviewed areas without release promotion', () => {
   const pending = readJson('cities/staffanstorp/learn/pending.json');
   const streetDocs = readJson('cities/staffanstorp/learn/streets.json');
   const landmarkLedger = readJson('cities/staffanstorp/editorial/landmark-review.json');
@@ -80,8 +85,8 @@ test('Staffanstorp has 30 landmark/street questions plus four pending reviewed a
   assert.deepEqual(pending.streets, streets.map(([name]) => name));
   assert.equal(pending.landmarks.length + pending.streets.length, 30);
   assert.deepEqual(pending.areas, areas.map(([name]) => name));
-  assert.equal(pending.areas.length, 4);
-  assert.equal(pending.landmarks.length + pending.streets.length + pending.areas.length, 34);
+  assert.equal(pending.areas.length, 8);
+  assert.equal(pending.landmarks.length + pending.streets.length + pending.areas.length, 38);
   assert.deepEqual(pending.bridges, []);
   assert.deepEqual(pending.landmarks.slice(8).map((item) => [item.name, item.category, item.osm[0], item.lat, item.lon, item.description, item.source]), newLandmarks);
   assert.ok(pending.landmarks.every(({ verified }) => verified === false));
@@ -105,27 +110,51 @@ test('Staffanstorp has 30 landmark/street questions plus four pending reviewed a
   }
 
   assert.equal(areaSource.version, 1);
-  assert.deepEqual(areaSource.areas.map(({ name, geometry_source }) => [name, geometry_source.element]), areas);
+  assert.deepEqual(areaSource.areas.map(({ name }) => name), areas.map(([name]) => name));
+  assert.deepEqual(areaSource.areas.slice(0, 4).map(({ name, geometry_source }) => [name, geometry_source.kind, geometry_source.element]), areas.slice(0, 4).map(([name, kind, element]) => [name, kind, element]));
   assert.deepEqual(areaLedger.areas.map(({ name }) => name), pending.areas);
   assert.deepEqual(Object.keys(about.areas), pending.areas);
+  assert.match(about.areas.Sockerstan.text, /blandstad|blandad stadsdel/);
+  assert.match(areaSource.areas.find(({ name }) => name === 'Sockerstan').editorial_decision, /plan-?program/i);
+  assert.equal(about.areas['Nevishögs kyrkby'].text.includes('Nevishögs kyrkby'), true);
+  assert.equal(Object.hasOwn(about.areas, 'Nevishög'), false);
   const sourceHash = createHash('sha256').update(areaSourceBytes).digest('hex');
   for (const [index, record] of areaLedger.areas.entries()) {
     const source = areaSource.areas[index];
     assert.equal(record.geometry_source.document_sha256, sourceHash);
     assert.equal(record.geometry_source.name, source.name);
     assert.equal(record.geometry_source.geometry_sha256, source.geometry_sha256);
+    assert.equal(record.license_reuse_status, 'confirmed');
     assert.equal(about.areas[source.name].verified, false);
-    assert.equal(existsSync(join(root, 'cities/staffanstorp', source.geometry_source.evidence_file)), true);
+    const evidenceFile = source.geometry_source.evidence_file ?? source.geometry_source.snapshot_file;
+    assert.equal(existsSync(join(root, 'cities/staffanstorp', evidenceFile)), true);
+  }
+  for (const [index, [name, kind, layerId, featureId, snapshotFile, snapshotSha256]] of areas.slice(4).entries()) {
+    const source = areaSource.areas[index + 4];
+    assert.equal(source.name, name);
+    assert.equal(source.geometry_source.kind, kind);
+    assert.equal(source.geometry_source.authority, 'Staffanstorps kommun');
+    assert.equal(source.geometry_source.layer_id, layerId);
+    assert.equal(source.geometry_source.feature_id, featureId);
+    assert.equal(source.geometry_source.snapshot_file, snapshotFile);
+    assert.equal(source.geometry_source.snapshot_sha256, snapshotSha256);
+    const snapshotBytes = readFileSync(join(root, 'cities/staffanstorp', snapshotFile));
+    assert.equal(createHash('sha256').update(snapshotBytes).digest('hex'), snapshotSha256);
+    const snapshot = JSON.parse(snapshotBytes);
+    assert.equal(snapshot.features.length, 1);
+    assert.equal(snapshot.features[0].id, featureId);
+    assert.deepEqual(source.geometry, snapshot.features[0].geometry, `${name} geometry must be byte-derived without coordinate transformation`);
   }
   assert.equal(existsSync(join(root, 'cities/staffanstorp/map/reviewed-area-evidence/osm/way-194486135.json')), false);
   assert.equal(existsSync(join(root, 'cities/staffanstorp/map/reviewed-area-evidence/osm/way-249020907.json')), false);
 
   assert.deepEqual(readJson('cities/staffanstorp/learn/core.json'), { core: { areas: [], streets: [], bridges: [], landmarks: [] } });
   assert.deepEqual(readJson('cities/staffanstorp/places/places.json'), { places: [] });
+  assert.equal(readJson('cities/staffanstorp/city.json').features.handmadeDays, false);
   assert.equal(readJson('cities/released.json').includes('staffanstorp'), false);
   assert.equal(existsSync(join(root, 'cities/staffanstorp/wrangler.jsonc')), false);
-  const serialized = JSON.stringify({ pending, streetDocs, landmarkLedger, streetLedger });
-  for (const excluded of ['Skolvägen', 'Hjärup', '"name":"Skolgatan"']) assert.equal(serialized.includes(excluded), false, excluded);
+  const serialized = JSON.stringify({ pending, about, areaSource, areaLedger, streetDocs, landmarkLedger, streetLedger });
+  for (const excluded of ['Skolvägen', 'Hjärup', 'Trubadurbyn', '"name":"Skolgatan"']) assert.equal(serialized.includes(excluded), false, excluded);
 });
 
 test('Staffanstorp reviewed areas are accepted by the production builder', () => {
