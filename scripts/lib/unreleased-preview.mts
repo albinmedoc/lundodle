@@ -317,11 +317,16 @@ function validateAssets(workspace: string, city: string): void {
 
 type StreetBuildMode = 'empty' | 'bbox' | 'canonical';
 
-function previewStreetBuildMode(workspace: string, city: string): StreetBuildMode {
+function previewStreetBuildMode(workspace: string, city: string, reviewedAreas: boolean): StreetBuildMode {
   const context = cityContext(city, workspace);
   const core = readCityJson(context, 'learn/core.json').core;
   const districtsBytes = readFileSync(context.buildPath('data/districts.geojson'));
   validateDevAsset(`build/${city}/data/districts.geojson`, districtsBytes, { allowEmpty: true });
+  if (reviewedAreas) {
+    if (core.streets.length) return 'bbox';
+    writeGeneratedFiles(context, [{ relative: relative(context.root, context.cachePath('streets.json')), data: '[]' }]);
+    return 'empty';
+  }
   if (JSON.parse(districtsBytes.toString('utf8')).features.length || core.areas.length) return 'canonical';
   if (core.streets.length) return 'bbox';
   writeGeneratedFiles(context, [{ relative: relative(context.root, context.cachePath('streets.json')), data: '[]' }]);
@@ -466,7 +471,7 @@ async function buildPreview(city: string, workspace: string): Promise<void> {
     await child({ stage: 'build-basemap', city, executable: resolve(workspace, 'scripts/build-basemap.sh'), args: cityArgs(city, workspace), cwd: workspace });
     if (retainedReviewed && reviewedOwnership && transformedReviewed) assertTrustedReviewedAreaInputs(reviewedContext, retainedReviewed, reviewedOwnership, transformedReviewed, 'before build-reviewed-areas');
     await child(retainedReviewed ? nodeStep('build-reviewed-areas', 'build-reviewed-areas.mjs', city, workspace) : nodeStep('build-districts', 'build-districts.mjs', city, workspace));
-    const streetBuildMode = ownedStep(identity, 'preview street mode', () => previewStreetBuildMode(workspace, city));
+    const streetBuildMode = ownedStep(identity, 'preview street mode', () => previewStreetBuildMode(workspace, city, retainedReviewed !== undefined));
     if (streetBuildMode === 'canonical') await child(nodeStep('build-streets', 'build-streets.mjs', city, workspace));
     if (streetBuildMode === 'bbox') await child(nodeStep('build-preview-streets', 'build-preview-streets.mjs', city, workspace));
     await child(nodeStep('build-shapes', 'build-shapes.mjs', city, workspace));
