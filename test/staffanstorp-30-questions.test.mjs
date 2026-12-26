@@ -13,7 +13,7 @@ const newLandmarks = [
   ['Torget', 'torg', 'relation/8077990', 55.6439231, 13.2084619, 'Torget ligger i centrala Staffanstorp utanför Rådhuset och har en fontän.', 'https://staffanstorp.se/nyheter/arbete-vid-fontan-pa-torget-i-staffanstorp/'],
   ['Prästaparken', 'park', 'way/258452448', 55.6465206, 13.2113857, 'Prästaparken är en namngiven park norr om Staffanstorps centrum, nära Brågarps kyrka.', 'https://staffanstorp.se/nyheter/forandrade-allmanna-ordningsregler/'],
   ['Sockerbruksparken', 'park', 'way/330361603', 55.643147, 13.2174034, 'Sockerbruksparken anlades 1885 som en del av miljön kring Staffanstorps sockerbruk.', 'https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/planeringsprocess-ny/'],
-  ['Staffanstorps Gästis', 'krog', 'way/53090613', 55.6410892, 13.2147207, 'Stanstorpa Kru var en föregångare till Staffanstorps Gästis och finns omnämnd redan på 1700-talet.', 'https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf'],
+  ['Staffanstorps Gästis', 'byggnad', 'way/53090613', 55.6410892, 13.2147207, 'Stanstorpa Kru var en föregångare till Staffanstorps Gästis och finns omnämnd redan på 1700-talet.', 'https://staffanstorp.se/app/uploads/2021/11/kulturmiljoprogram-staffanstorp-web.pdf'],
   ['Bråhögsplatsen', 'torg', 'way/23612895', 55.642237, 13.2047542, 'Bråhögsplatsen är en allmän försäljningsplats i centrala Staffanstorp där torghandel får bedrivas.', 'https://staffanstorp.se/jobb-och-foretagande/tillstandreglerochtillsyn/torghandel/'],
   ['Norra Lundavägens fickpark', 'park', 'way/556236593', 55.6455033, 13.2071141, 'Norra Lundavägens fickpark är en av kommunens namngivna parker i Staffanstorp.', 'https://staffanstorp.se/trafik-och-resor/park-torg-och-vag/parker/'],
   ['Roos damm', 'vatten', 'relation/19739653', 55.6431846, 13.1999313, 'Roos damm är en namngiven damm väster om Staffanstorps centrum.', 'https://staffanstorp.se/nyheter/forandrade-allmanna-ordningsregler/'],
@@ -85,6 +85,8 @@ test('Staffanstorp has 30 landmark/street questions plus four pending reviewed a
   assert.deepEqual(pending.bridges, []);
   assert.deepEqual(pending.landmarks.slice(8).map((item) => [item.name, item.category, item.osm[0], item.lat, item.lon, item.description, item.source]), newLandmarks);
   assert.ok(pending.landmarks.every(({ verified }) => verified === false));
+  const foodLandmarks = pending.landmarks.filter(({ category, apart }) => category === 'krog' && !apart);
+  assert.ok(foodLandmarks.length === 0 || foodLandmarks.length >= 5, `singleton or undersized food deck: ${foodLandmarks.map(({ name }) => name).join(', ')}`);
   assert.equal(new Set(pending.landmarks.map(({ name }) => name)).size, pending.landmarks.length);
   assert.equal(new Set(pending.landmarks.flatMap(({ osm }) => osm)).size, pending.landmarks.flatMap(({ osm }) => osm).length);
   assert.equal(new Set(pending.streets).size, pending.streets.length);
