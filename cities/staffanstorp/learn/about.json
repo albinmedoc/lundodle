@@ -19,6 +19,26 @@
       "text": "Rondellen är ett handelsområde i östra Staffanstorp.",
       "source": "https://staffanstorp.se/jobb-och-foretagande/mark-och-lokaler/",
       "verified": false
+    },
+    "Sockerstan": {
+      "text": "Sockerstan är en växande blandstad på det tidigare sockerbruksområdet, planerad med bostäder, verksamheter, torg och parker.",
+      "source": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/",
+      "verified": false
+    },
+    "Vikhem": {
+      "text": "Vikhem ligger i södra Staffanstorp; den granskade ytan följer kommunens planprogram för Vikhemsområdet.",
+      "source": "https://kartportal.se/staffanstorp/Dokument/Planprogram_stp/Vikhemsområdet.pdf",
+      "verified": false
+    },
+    "Åkershus": {
+      "text": "Åkershus ligger i centrala Staffanstorp, söder om Genvägen och Gullåkraskolan; den granskade ytan motsvarar detaljplanen för Stanstorp 1:26 med flera.",
+      "source": "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/akershus/",
+      "verified": false
+    },
+    "Nevishögs kyrkby": {
+      "text": "Nevishögs kyrkby är den äldre bymiljön kring kyrkan; den granskade ytan följer kommunens områdesbestämmelser för kyrkbyn.",
+      "source": "https://kartportal.se/staffanstorp/Dokument/Omradesbestammelser_stp/1230-P97-75.pdf",
+      "verified": false
     }
   }
 }

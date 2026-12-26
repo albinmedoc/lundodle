@@ -21,7 +21,7 @@
       "geometry_source": {
         "kind": "reviewed-area",
         "source": "map/reviewed-areas.v1.json",
-        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
         "name": "Trekanten",
         "geometry_sha256": "0605cc850628d6f0d9fa11ce1ba4021f3f516a57d571120fc86b980b3a754335",
         "source_kind": "osm-way"
@@ -47,7 +47,7 @@
       "geometry_source": {
         "kind": "reviewed-area",
         "source": "map/reviewed-areas.v1.json",
-        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
         "name": "Polonäsbyn",
         "geometry_sha256": "c8e1524d65d40b5ba6c1a36c91d7eaf7ca885ba5ecd8c5e5d55a6e885ab587b9",
         "source_kind": "osm-way"
@@ -73,7 +73,7 @@
       "geometry_source": {
         "kind": "reviewed-area",
         "source": "map/reviewed-areas.v1.json",
-        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
         "name": "Brågarps Industriområde",
         "geometry_sha256": "fd2aebe09bc3158254110859a0cb7a641952df51578e17d82868c692b5decd31",
         "source_kind": "osm-way"
@@ -99,10 +99,114 @@
       "geometry_source": {
         "kind": "reviewed-area",
         "source": "map/reviewed-areas.v1.json",
-        "document_sha256": "cdfc5b60cf923b88d56249312e933a67684a0b289b8d14e6f4c3b746e5c79d4d",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
         "name": "Rondellen",
         "geometry_sha256": "8502b7a5c9ce0cafd2c4b3bfad0dac5a4dca4105085c71bc308cb94dca4ebe38",
         "source_kind": "osm-way"
+      }
+    },
+    {
+      "name": "Sockerstan",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/sockerstan/",
+        "https://kartportal.se/gis/rest/services/stp_pub_planering/MapServer",
+        "https://kartportal.se/"
+      ],
+      "access_date": "2026-12-26",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Municipal third-party reuse approval was relayed by repository owner on 2026-12-26.",
+      "attribution": {
+        "text": "Source: Staffanstorps kommun",
+        "license": "Reuse approval relayed; no license name specified",
+        "url": "https://kartportal.se/",
+        "placement": "Technical provenance only; no attribution requirement asserted."
+      },
+      "editorial_decision": "Approved for review as the exact municipal plan-program extent, not as a completed-neighbourhood boundary; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
+        "name": "Sockerstan",
+        "geometry_sha256": "7a3bcf3e9430912472862cffc27c1d94fe2bc58955bf578944f5e332f8d4abac",
+        "source_kind": "official-vector"
+      }
+    },
+    {
+      "name": "Vikhem",
+      "source_urls": [
+        "https://kartportal.se/staffanstorp/Dokument/Planprogram_stp/Vikhemsområdet.pdf",
+        "https://kartportal.se/gis/rest/services/stp_pub_detaljplanering/MapServer",
+        "https://kartportal.se/"
+      ],
+      "access_date": "2026-12-26",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Municipal third-party reuse approval was relayed by repository owner on 2026-12-26.",
+      "attribution": {
+        "text": "Source: Staffanstorps kommun",
+        "license": "Reuse approval relayed; no license name specified",
+        "url": "https://kartportal.se/",
+        "placement": "Technical provenance only; no attribution requirement asserted."
+      },
+      "editorial_decision": "Approved for review as the exact municipal Vikhemsområdet plan-program extent; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
+        "name": "Vikhem",
+        "geometry_sha256": "90c3a98ec969353baa8c6bf01aacab61cff98bd5678eac269556ae23ddd30cbe",
+        "source_kind": "official-vector"
+      }
+    },
+    {
+      "name": "Åkershus",
+      "source_urls": [
+        "https://staffanstorp.se/bygga-bo-och-miljo/plan-och-byggprojekt/staffanstorp/akershus/",
+        "https://kartportal.se/gis/rest/services/stp_pub_detaljplanering/MapServer",
+        "https://kartportal.se/"
+      ],
+      "access_date": "2026-12-26",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Municipal third-party reuse approval was relayed by repository owner on 2026-12-26.",
+      "attribution": {
+        "text": "Source: Staffanstorps kommun",
+        "license": "Reuse approval relayed; no license name specified",
+        "url": "https://kartportal.se/",
+        "placement": "Technical provenance only; no attribution requirement asserted."
+      },
+      "editorial_decision": "Approved for review as the exact adopted detailed-plan extent for Åkershus; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
+        "name": "Åkershus",
+        "geometry_sha256": "0113966d853513aca819eaef54f5d722b483e9a25e040ad5fcb337c50a0b545c",
+        "source_kind": "official-vector"
+      }
+    },
+    {
+      "name": "Nevishögs kyrkby",
+      "source_urls": [
+        "https://kartportal.se/staffanstorp/Dokument/Omradesbestammelser_stp/1230-P97-75.pdf",
+        "https://kartportal.se/gis/rest/services/stp_pub_detaljplanering/MapServer",
+        "https://kartportal.se/"
+      ],
+      "access_date": "2026-12-26",
+      "license_reuse_status": "confirmed",
+      "license_reuse_basis": "Municipal third-party reuse approval was relayed by repository owner on 2026-12-26.",
+      "attribution": {
+        "text": "Source: Staffanstorps kommun",
+        "license": "Reuse approval relayed; no license name specified",
+        "url": "https://kartportal.se/",
+        "placement": "Technical provenance only; no attribution requirement asserted."
+      },
+      "editorial_decision": "Approved for review only as the exact municipal area-regulation extent for Nevishögs kyrkby, not broader Nevishög; remains pending and unverified.",
+      "geometry_source": {
+        "kind": "reviewed-area",
+        "source": "map/reviewed-areas.v1.json",
+        "document_sha256": "f6badfc1aa5a28d915566280277504feaaca4a8933ebdab22169c58c81a9ddef",
+        "name": "Nevishögs kyrkby",
+        "geometry_sha256": "1fb2c4fa084efc1e8c3d75e4aa24ef73eb43429b8d9be45aff671f9da3639c72",
+        "source_kind": "official-vector"
       }
     }
   ]
